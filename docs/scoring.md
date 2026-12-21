@@ -2,11 +2,17 @@
 
 [Project home](../README.md) · [Pilot guide](programme.md) · [Exercises](exercises.md)
 
-A contribution describes what a person demonstrated. A product result describes what a particular service did. A programme review asks whether teams can repeat the work. Keep these three decisions separate.
+An exercise claim describes what a person demonstrated. A product result describes what a particular service did. A programme review asks whether teams can repeat the work. Keep these three decisions separate.
+
+## Champion recognition and belts
+
+A verified gift of personal work, AI work or AI tokens to an approved security cause is sufficient for [Security Champion recognition](contributions.md). Keep the contribution in the programme’s private register. The workbook reports technical maturity. A result of **No belt** is compatible with being a Security Champion.
+
+For example, one volunteer sponsors the model usage for [MODEL-03](exercises.md#model-03) and another evaluates the results. Both can qualify as Champions. The volunteer who demonstrates the M2 research skills can claim two points in Research after review. A donation alone earns no belt or activity points, changes no test result and does not count towards test participation.
 
 ## What stays comparable
 
-The original ten areas remain the basis for recognition. The table translates them into current practice. Two exercises are available at each level in every area. Choose either exercise and verify the required skills.
+The original ten areas remain the basis for belt awards. The table translates them into current practice. Two exercises are available at each level in every area. Choose either exercise and verify the required skills.
 
 | Code | Original area | Example of current work |
 | --- | --- | --- |
@@ -41,7 +47,7 @@ A service failure can support a strong contribution when the Champion explains t
 2. For each submission, check the exercise ID, date, actual result, work performed, reference, independent reviewer and decision. A failed control needs a finding ID. Verify the restricted evidence at its source.
 3. Assign the level of an approved exercise to its contribution area. Keep the maximum per area. Missing areas score zero. Sum those ten values.
 4. Count the number of areas at M2 or M3, then count the M3 areas. Evaluate Black, Green and White in that order.
-5. Add the level of every distinct accepted contribution to activity, including repeats. This figure has no policy cap. A full workbook must be archived and reconciled before starting a new one.
+5. Add the level of every distinct approved exercise claim to activity, including repeats. This figure has no policy cap. A full workbook must be archived and reconciled before starting a new one.
 
 | Verified levels in different areas | Points | M2+ | M3 | Result |
 | --- | ---: | ---: | ---: | --- |
@@ -73,7 +79,7 @@ Use **Setup** for the service, build and dates. **Plan** selects eight checks or
 
 “Ready for review” leaves the decision with the service owner. An approved exclusion never becomes a successful check. Run the normal case as well as the boundary case. Keep prior results and outstanding actions outside the single-build view.
 
-**Team** supports 20 Champions. **Claims** has 150 rows. IDs should be short stable references without wildcard characters or slashes. Reusing an evidence ID in Claims freezes both rows. A matching ID in Runs and Claims deliberately connects the two decisions. Keep proof, signed decisions and audit history in an approved private system. For a cohort covering several builds, maintain one authoritative Claims register for recognition and separate archived Runs snapshots. Reconcile IDs and take maxima across periods only when the evidence remains in the same agreed window. Never add belt totals from separate files.
+**Team** supports 20 Champions. **Claims** has 150 rows. IDs should be short stable references without wildcard characters or slashes. Reusing an evidence ID in Claims freezes both rows. A matching ID in Runs and Claims deliberately connects the two decisions. Keep proof, signed decisions and audit history in an approved private system. For a cohort covering several builds, maintain one authoritative Claims register for scoring and separate archived Runs snapshots. Reconcile IDs and take maxima across periods only when the evidence remains in the same agreed window. Never add belt totals from separate files.
 
 ## Moving from the earlier editions
 
