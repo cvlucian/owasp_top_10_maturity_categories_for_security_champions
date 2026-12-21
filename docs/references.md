@@ -4,6 +4,8 @@
 
 Reviewed 21 December 2026. A code points to the closest topic in a source. These are original exercises and editorial mappings. A passing exercise establishes only the specific result observed in the chosen environment. It cannot establish conformity with a whole framework.
 
+The [Academy crosswalk](../academy/docs/standard.md) maps the 16 local controls. The older specialist workbook retains its original references. Use this register to check the status of project drafts and beta lists when adapting examples.
+
 ## How to read the codes
 
 Numbered references use the edition listed below. For example, API1 means item 1 in the 2023 API list. ASI02 refers to agentic applications, AST02 to skills and MCP02 to protocol integrations. The workbook uses short codes so evidence can be traced without reproducing source text. Unnumbered references give broader guidance.
@@ -23,10 +25,10 @@ Numbered references use the edition listed below. For example, API1 means item 1
 | GEN | [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1) | Evaluation of generative AI, data handling and deployment risks. | [CODE-04](exercises.md#code-04), [MODEL-01](exercises.md#model-01), [MODEL-03](exercises.md#model-03) |
 | LLM | [OWASP LLM Top 10, 2025](https://genai.owasp.org/llm-top-10/) | Retrieval, unsupported output, supply chain and consumption. | [MODEL-01](exercises.md#model-01), [MODEL-02](exercises.md#model-02), [MODEL-03](exercises.md#model-03) |
 | ASI | [OWASP Agentic Applications, 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) | Tool use, delegation and propagation across actions. | [CODE-01](exercises.md#code-01), [CODE-03](exercises.md#code-03), [CODE-06](exercises.md#code-06) |
-| AST | [OWASP Agentic Skills, 2026](https://owasp.github.io/www-project-agentic-skills-top-10/) | Skill origin, permissions, external instructions and changes. | [CODE-06](exercises.md#code-06), [AGENT-01](exercises.md#agent-01), [AGENT-03](exercises.md#agent-03) |
+| AST | [OWASP Agentic Skills, 2026 · v1 public review](https://owasp.github.io/www-project-agentic-skills-top-10/) | Skill origin, permissions, external instructions and changes. | [CODE-06](exercises.md#code-06), [AGENT-01](exercises.md#agent-01), [AGENT-03](exercises.md#agent-03) |
 | MCP | [OWASP MCP Top 10, 2025 beta](https://owasp.org/projects/mcp-top-10) | Server contracts, access decisions and investigation. | [AGENT-01](exercises.md#agent-01), [AGENT-02](exercises.md#agent-02), [AGENT-03](exercises.md#agent-03) |
 | PAA | [OWASP Personal AI Agents, draft v0.1](https://owasp.github.io/Top-10-for-Personal-Agents/) | Personal harm and recovery. Public review announced 16 December 2026. | [MODEL-04](exercises.md#model-04), [AGENT-01](exercises.md#agent-01), [AGENT-02](exercises.md#agent-02) |
-| KEV | [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Real exploitation as a prioritisation input. Exercises use artificial advisories. | [RISK-01](exercises.md#risk-01), [RISK-05](exercises.md#risk-05), [RISK-06](exercises.md#risk-06) |
+| KEV | [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | [CISA catalogue mirror](https://github.com/cisagov/kev-data) for checking exploitation status. Exercises use artificial advisories. | [RISK-01](exercises.md#risk-01), [RISK-05](exercises.md#risk-05), [RISK-06](exercises.md#risk-06) |
 | CSF | [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) | Ownership, exposure decisions, response and recovery. | [RISK-03](exercises.md#risk-03), [RISK-05](exercises.md#risk-05) |
 | IR | [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) | Incident preparation, communication and service recovery. | [BUILD-03](exercises.md#build-03), [RISK-06](exercises.md#risk-06), [IR-01](exercises.md#ir-01) |
 | ASVS | [OWASP ASVS 5.0.0](https://asvs.owasp.org/) | Select detailed application requirements for a local review. | Local verification depth |

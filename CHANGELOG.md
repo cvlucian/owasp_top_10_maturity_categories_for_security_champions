@@ -1,5 +1,11 @@
 # Version history
 
+## Security Champions Academy · workshop update · 21 December 2026
+
+- Added [15-minute workshops](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop) to every course and 18 printable facilitator sheets. Kept the original lesson and answer page numbers.
+- Reviewed all courses, aligned the practicals, strengthened the six coding exercises to 48 checks and made each decision lab respond to its own disruption. See the [review record](academy/docs/course-review.md).
+- Updated the teaching crosswalk to 1.0-rc2. Private adopters should retain prior evidence, plan course reassignment and reassess against the revised control set. The original 2.0 scoring and historical files are unchanged.
+
 ## Security Champions Academy · 2026.12 · 21 December 2026
 
 - Published the [free Academy](https://security-champions-academy.lucc-7315.chatgpt.site/) with five learning paths, 18 courses, six decision labs, six coding workshops and a [teaching handbook](academy/Security_Champions_Academy_Handbook.pdf).

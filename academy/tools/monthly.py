@@ -41,11 +41,13 @@ def check(stage, preview=False):
     changed=[k for k,c in after['controls'].items() if before['controls'].get(k)!=c]
     lessons=[k for k,c in after['courses'].items() if before['courses'].get(k)!=c]
     need(not changed or b['standard']!=a['standard'],'Version changed controls')
-    need(lessons or changed or before['labs']!=after['labs'] or any(x['status']=='No material change' for x in b['updates']),'Document reasoned no-change or update work')
+    workshops=[k for k,w in after['workshops']['cases'].items() if before['workshops']['cases'].get(k)!=w]
+    if before['workshops']['agenda']!=after['workshops']['agenda']:workshops=list(after['workshops']['cases'])
+    need(lessons or changed or workshops or before['labs']!=after['labs'] or any(x['status']=='No material change' for x in b['updates']),'Document reasoned no-change or update work')
     impact=[k for k,c in after['courses'].items() if c['rev']!=before['courses'].get(k,{}).get('rev')]
     return {'candidate':b['version'],'controlsChanged':changed,'reassignChangedCourses':impact,
             'mode':'Human review pending' if preview else 'Review record present. Confirm externally before release',
-            'labsChanged':before['labs']!=after['labs'],'reaudit':before['standardRev']!=after['standardRev'],
+            'workshopsChanged':workshops,'labsChanged':before['labs']!=after['labs'],'reaudit':before['standardRev']!=after['standardRev'],
             'fingerprint':digest([after,record]),'review':record,'installed':False}
 if __name__=='__main__':
     p=argparse.ArgumentParser()

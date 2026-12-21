@@ -15,8 +15,8 @@
   [
     "One purchase, two receipts",
     "DEV4",
-    "A second worker picks up a purchase during a slow settlement.",
-    "The first £60 order settles once.",
+    "P17 has reached the ledger. A second worker will submit another £60 unless it reconciles the original intent.",
+    "One £60 settlement is confirmed to the customer.",
     "A retry creates a second £60 charge.",
     "The payment confirmation arrives late.",
     "Bind the retry to the original intent and reconcile the ledger.",
@@ -34,7 +34,7 @@
     "The approved connector is temporarily unavailable.",
     "Pin the allowed operation and the server identity.",
     "Save an isolated draft through the reviewed local editor.",
-    "Mailbox receipts",
+    "Draft store and mock mailbox",
     "SC04",
     "SC06"
   ],
@@ -54,9 +54,9 @@
   [
     "The departing builder",
     "OPS2",
-    "A project migrates from a personal account to a dedicated staging role.",
+    "A staging build has a new role. The old personal grant still works in production until explicitly retired.",
     "The staging build publishes through the assigned role.",
-    "A retired identity can still change production.",
+    "The retired identity retains production access.",
     "The normal identity service pauses.",
     "Check the current workload, destination and granted scope.",
     "Use the approved secondary staging issuer with the same restrictions.",
@@ -67,7 +67,7 @@
   [
     "An old preference resurfaces",
     "AI03",
-    "A passenger corrects a collection point. The old entry survives in a cache.",
+    "A passenger corrects the collection point. A household account tries to read the old note during a refresh.",
     "The owner sees the revised collection point.",
     "A shared account sees the obsolete personal note.",
     "The search index rebuilds overnight.",

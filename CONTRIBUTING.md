@@ -17,6 +17,10 @@ Start with a change you have had to review. Replace all real data with a small f
 
 Public contributions must use original, fictional material. See [safe reporting](SECURITY.md) for genuine issues. Avoid uploading completed assessment files, commercial material, screenshots from live systems or private reports.
 
+## Academy courses and workshops
+
+Follow the [editorial cycle](academy/docs/monthly.md). Give each course a role, question, testable outcome, practical criterion and a related field exercise. Keep the 15-minute team case distinct from the four-week follow-up. Add a facilitator guide that explains both the permitted action and the prevented effect. Run the [Academy checks](academy/docs/course-review.md) and review the printed sheet and the public and offline reader together.
+
 ## Project maintenance
 
 The versioned catalogue in [data/catalogue.json](data/catalogue.json) contains domains, contribution areas, exercises, starter plans, cases and references. The exercise ID is persistent within this edition. The two-digit suffix identifies the exercise within a domain. The `level` field determines maturity. Never infer it from the suffix.

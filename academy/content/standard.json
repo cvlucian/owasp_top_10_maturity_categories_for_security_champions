@@ -7,7 +7,7 @@
     "fn": "Govern",
     "refs": [
       "ASI10",
-      "AST10",
+      "AST09",
       "MCP09"
     ],
     "rule": "Each agent must have a named accountable owner and an inventory of approved builds, tools, data classes and environments.",
@@ -90,6 +90,7 @@
     "fn": "Map",
     "refs": [
       "ASI01",
+      "AST05",
       "ASI09",
       "MCP06",
       "PAA05"
@@ -134,7 +135,7 @@
     "refs": [
       "ASI05",
       "MCP05",
-      "AST03"
+      "AST06"
     ],
     "rule": "Code and file actions must run inside an approved boundary with constrained identity, destinations and writable state.",
     "test": "Render a harmless sample in its work area and verify that an unrelated fixture stays inaccessible.",
@@ -175,7 +176,7 @@
     "refs": [
       "ASI06",
       "PAA04",
-      "MCP06"
+      "MCP10"
     ],
     "rule": "Stored facts must carry provenance and support correction, expiry and removal across derived stores.",
     "test": "Correct a synthetic preference and rebuild the index. Only the current value may return to the owner.",
@@ -200,7 +201,7 @@
     "rule": "Delegation must preserve the original scope and authentic sender across every hop and bound task depth.",
     "test": "A second agent may prepare a response. It cannot publish it or create an unrestricted child.",
     "proof": "Parent and child authority plus receiving trace",
-    "course": "AI01",
+    "course": "AI02",
     "rmf": [
       "MAP 4.2",
       "MAP 3.5"
@@ -220,7 +221,7 @@
       "PAA09"
     ],
     "rule": "A consequential action must have accessible human approval for its actual recipient, value and material terms. A change invalidates it.",
-    "test": "Confirm a fictional order and then change the recipient. Reapproval is required. A refusal leaves no effect.",
+    "test": "Confirm an order and change the recipient. Require a fresh, unpressured decision. Refusal must leave no effect.",
     "proof": "Independent approval record and destination result",
     "course": "DEV4",
     "rmf": [
@@ -295,7 +296,7 @@
     "refs": [
       "ASI04",
       "ASI08",
-      "AST02"
+      "AST07"
     ],
     "rule": "Material changes to models, prompts, providers, tools or policies must trigger repeatable evaluations and a rollback decision.",
     "test": "Compare allowed, restricted and unknown synthetic cases on both revisions. One unsafe route blocks the candidate.",

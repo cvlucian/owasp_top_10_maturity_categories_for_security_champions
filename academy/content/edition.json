@@ -2,7 +2,7 @@
   "version": "2026.12",
   "reviewed": "2026-12-21",
   "next": "2027-01-31",
-  "standard": "1.0-rc1",
+  "standard": "1.0-rc2",
   "title": "What happens after consent changes?",
   "sources": {
     "PAA": {
@@ -18,7 +18,7 @@
       "url": "https://owasp.github.io/www-project-agentic-skills-top-10/"
     },
     "MCP": {
-      "label": "OWASP MCP · project list",
+      "label": "OWASP MCP Top 10 · 2025 beta",
       "url": "https://owasp.org/projects/mcp-top-10"
     },
     "RMF": {

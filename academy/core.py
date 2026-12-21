@@ -46,6 +46,7 @@ def load(profile=None, folder=None):
     cs=read(folder/'courses.json')
     sc=read(folder/'standard.json')
     labs=read(folder/'labs.json')
+    workshops=read(folder/'workshops.json')
     need(isinstance(org,dict) and set(org)=={'organisation','report','service','renewDays','dueDays','roles','overlays','policy'},'Unexpected context fields')
     for k in ('organisation','report','service','policy'): string(org[k],2,180)
     for k in ('renewDays','dueDays'): need(type(org[k])==int and 1<=org[k]<=730)
@@ -61,6 +62,15 @@ def load(profile=None, folder=None):
     for key,group in ver['paths'].items():
         string(key,2,70)
         need(isinstance(group,list) and len(set(group))==len(group)>0 and set(group)<=ids)
+    need(set().union(*ver['paths'].values())==ids,'Every course needs a learning path')
+    need(set(workshops['cases'])==ids,'Each course needs one workshop')
+    agenda=workshops['agenda']
+    need(len(agenda)==5 and [p[:2] for p in agenda]==[[0,2],[2,5],[5,9],[9,13],[13,15]],'Check the 15-minute agenda')
+    for start,end,label in agenda: string(label,3,60)
+    for w in workshops['cases'].values():
+        need(len(w['roles'])==len(set(w['roles']))==2)
+        for role in w['roles']: string(role,3,60)
+        for k in ('decision','change','evidence','guide','action'): string(w[k],20,520)
     controls={c['id']:c for c in sc}
     need(len(sc)==len(controls)==len({c['signal'] for c in sc})>=16)
     for c in sc:
@@ -69,13 +79,14 @@ def load(profile=None, folder=None):
         need(re.fullmatch('SC[0-9]{2}',c['id']) and c['severity'] in ('High','Critical') and c['course'] in ids)
         need(c['fn'] in ('Map','Measure','Manage','Govern') and all(re.fullmatch('(ASI|AST|PAA|MCP)(0[1-9]|10)',ref) for ref in c['refs']))
         for k in ('rule','test','proof','name'): string(c[k],4,600)
-    need(len(labs)>=6)
+    need(len(labs)==6 and {x[1] for x in labs}=={'AI01','DEV4','AI02','AI04','OPS2','AI03'},'Each lab needs an outcome model')
     for x in labs: need(len(x)==11 and x[1] in ids and set(x[9:])<=set(controls))
     for u in ver['updates']:
         need(u['source'] in ver['sources'] and u['course'] in ids and set(u['controls'])<=set(controls) and dt.date.fromisoformat(u['date'])<=reviewed)
     need(len(ver['updates'])>=1)
     for c in cs:
         identifier(c['id'])
+        string(c['bridge'],20,250)
         need(len(c['questions'])>=4 and len(c['rubric'])>=3 and (re.sub(r'\d+$','',c['source']) in ver['sources'] or c['source'] in ver['sources']))
         need(re.fullmatch('[A-Z0-9]+-[0-9]{2}',c['ref']))
         if c['id'] in org['overlays']:
@@ -87,7 +98,7 @@ def load(profile=None, folder=None):
             c['rubric'].append(string(o['criterion'],8,350))
         for q in c['questions']: valid_question(q)
         c['rev']=digest([c,org['organisation'],org['report'],org['service'],org['policy'],org['renewDays']])
-    return {'labs':labs,'edition':ver,'org':{k:v for k,v in org.items() if k not in ('roles','overlays')},'courses':{c['id']:c for c in cs},'controls':controls,'standardRev':digest([ver['standard'],sc]),'contextRev':digest(org)}
+    return {'courseOrder':[c['id'] for c in cs],'workshops':workshops,'labs':labs,'edition':ver,'org':{k:v for k,v in org.items() if k not in ('roles','overlays')},'courses':{c['id']:c for c in cs},'controls':controls,'standardRev':digest([ver['standard'],sc]),'contextRev':digest(org)}
 def public_course(course):
     return {k:v for k,v in course.items() if k!='questions'}
 def quiz(course,seed,with_keys=False):

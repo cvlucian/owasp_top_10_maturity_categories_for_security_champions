@@ -25,6 +25,12 @@ Use a release that the team can exercise privately. Agree a service identifier, 
 
 A Champion may operate the test. The person approving that work must be different. If staffing is limited, pair reviewers across teams. A belt does not confer authority to accept risk.
 
+## A 15-minute meeting exercise
+
+[Choose a workshop](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop) or print a single facilitator sheet from pages 37–54 of the [Academy handbook](../academy/Security_Champions_Academy_Handbook.pdf). Allow two minutes to read, three to decide, four to consider the new fact, four to check the evidence and two to agree the follow-up. Keep the facilitator’s conclusion covered until the team has made its decision.
+
+For a first session try [retrying P17](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop/DEV4). Ask one person to speak for payments and one for the receiving ledger. A third can challenge the evidence. Finish with an owner and a date. Record a verified demonstration separately if the team later performs the field exercise.
+
 ## A 45-minute session
 
 Use [BUILD-03](exercises.md#build-03) in a clean copy of the workbook. The following fixture is fictional. A paper exercise is useful for practice. Only claim a control outcome for a build you actually verified.

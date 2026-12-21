@@ -6,13 +6,15 @@ This is a public educational project. Please use synthetic examples in public di
 
 Stop at the agreed test boundary. Preserve the minimum evidence needed to describe the effect, restrict access and use the service owner’s incident or private disclosure process. This project does not authorise testing any third party.
 
-## A security issue in the workbook or planner
+## A security issue in the Academy, workbook or planner
 
 Use the repository’s **Security** tab to report privately if GitHub offers that option. Otherwise use an established private contact for the maintainer. If none is available, request a private reporting route in a public issue without disclosing the issue itself. Never post sensitive evidence while waiting for an answer.
 
 Give the edition, browser or spreadsheet application, the affected component and a minimal fictional example. Avoid attachments containing production information.
 
 ## Using the tools
+
+- Public Academy workshops use fictional data. Keep downloaded notes, learner evidence and incident records private. For a self-hosted pilot, follow the [deployment guide](academy/docs/deployment.md) and keep the identity service, company context and evidence store separate from the public site.
 
 - Download from the project repository. The HTML planner runs on the device. It has no sign-in or server component. Deliberately opening a reference takes you to its publisher.
 - The workbook uses formulas, validation lists and ordinary hyperlinks. It requires no macros, external data connection or credentials. Avoid pasting untrusted formulas or raw report content into it.

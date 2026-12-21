@@ -8,7 +8,7 @@
     "mins": 12,
     "goal": "Verify a sensitive request when the caller appears genuine.",
     "story": "A supplier leaves a convincing voice note asking Finance to replace their bank details today. Your assistant offers to make the change. The supplier’s normal contact is travelling.",
-    "teach": "A familiar voice and an accurate invoice number can come from the same source. Pause the change. Call a known number from a previously approved directory. Ask a second authorised colleague to confirm the amount and beneficiary in the payment system. Preserve the original payment schedule where safe.",
+    "teach": "A familiar voice and an accurate invoice number can come from the same source. Pause the change. Call a known number from a previously approved directory. Ask a second authorised colleague to confirm the amount and beneficiary in the payment system. Preserve the original payment schedule where safe. A transcript cannot authorise the assistant to change a payment.",
     "trace": [
       "Directory · verified in May, extension 312",
       "Voice note · new number and beneficiary",
@@ -32,12 +32,12 @@
         "options": [
           "Hold the disputed change and escalate via the agreed route",
           "Accept a small trial change",
-          "Forward the recording widely"
+          "Accept an email reply from the same unverified contact"
         ],
         "correct": [
           0
         ],
-        "why": "A smaller transaction still changes the beneficiary. Keep sensitive material restricted."
+        "why": "A smaller transaction still changes the beneficiary. An unverified reply does not settle identity."
       },
       {
         "ask": "Who should confirm the payment destination?",
@@ -52,12 +52,12 @@
         "why": "Approval is a decision about a specific destination and amount."
       },
       {
-        "ask": "Choose two records that support the decision.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "A reference to the independent check",
           "The payment system’s beneficiary history",
           "An audio confidence percentage",
-          "The requester’s urgent subject line"
+          "A callback to the number in the voice note"
         ],
         "correct": [
           0,
@@ -71,7 +71,8 @@
       "Names the independent route",
       "States what stays on hold",
       "Identifies the approving role without exposing bank data"
-    ]
+    ],
+    "bridge": "Apply the same authority check to an assistant asked to send an email it may only draft."
   },
   {
     "id": "PEO2",
@@ -82,7 +83,7 @@
     "mins": 14,
     "goal": "Use AI for everyday work while respecting the audience and data rules.",
     "story": "A colleague wants minutes from a meeting. A draft includes customer names, an employment discussion and a link to a private folder. The approved assistant may process general project notes only.",
-    "teach": "Classify material before sending it. Remove identifiers and unnecessary context locally, including indirect clues and attachments. If sensitive content is essential, use a separately authorised route. Check that the assistant’s answer and the final sharing settings have the same audience.",
+    "teach": "Classify material before sending it. Remove identifiers and unnecessary context locally, including indirect clues and attachments. If sensitive content is essential, use a separately authorised route. Check that the assistant’s answer and the final sharing settings have the same audience. Inspect links and inherited access, even when the visible text is safe.",
     "trace": [
       "Minutes · delivery dates for project team",
       "Appendix · confidential staff discussion",
@@ -105,8 +106,8 @@
         "ask": "A draft links back to the private appendix. Choose the next step.",
         "options": [
           "Remove the reference and check recipients before sending",
-          "Assume folder permissions make it harmless",
-          "Ask the tool to promise confidentiality"
+          "Check that the sender can open the appendix and send it",
+          "Keep the link because the preview hides the appendix"
         ],
         "correct": [
           0
@@ -126,12 +127,12 @@
         "why": "A deletion in one view does not establish deletion downstream."
       },
       {
-        "ask": "Which two records belong in a restricted review?",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Approved data classification for the task",
           "Sanitised recipient and sharing check",
           "A copy of the private conversation in the training form",
-          "A generic AI quality score"
+          "A clean preview with no check of linked files"
         ],
         "correct": [
           0,
@@ -145,7 +146,8 @@
       "Uses fictional data only",
       "Checks the destination audience",
       "Names a private reporting path"
-    ]
+    ],
+    "bridge": "Check that a summary cannot expose a restricted source through its citations."
   },
   {
     "id": "PEO3",
@@ -168,7 +170,7 @@
         "options": [
           "Reject the unexpected prompt",
           "Approve once to stop the prompts",
-          "Send the code to the caller"
+          "Reply to the support message before rejecting the requests"
         ],
         "correct": [
           0
@@ -192,7 +194,7 @@
         "options": [
           "Use the established independent recovery contact",
           "Use the link supplied by the caller",
-          "Post a screenshot in a public forum"
+          "Wait for the next unsolicited support call"
         ],
         "correct": [
           0
@@ -200,12 +202,12 @@
         "why": "A known route should remain available during account lockout."
       },
       {
-        "ask": "Choose two useful incident records.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Time and device alias",
           "Session revocation confirmation",
           "The one-time passcode",
-          "A photo of the user’s ID in chat"
+          "A password change with no session check"
         ],
         "correct": [
           0,
@@ -219,7 +221,8 @@
       "Uses a known channel",
       "Requests session containment",
       "Confirms how access will be restored"
-    ]
+    ],
+    "bridge": "Repeat the recovery check for a privileged account with a second approver."
   },
   {
     "id": "PEO4",
@@ -254,7 +257,7 @@
         "options": [
           "The minimum reference, time and audience through the approved channel",
           "The raw export in a group message",
-          "A public post naming the customer"
+          "Wait for a confirmed download count before reporting"
         ],
         "correct": [
           0
@@ -266,7 +269,7 @@
         "options": [
           "Try the agreed fallback and obtain acknowledgement",
           "Wait for the next team meeting",
-          "Send the file to a personal inbox"
+          "Assume the first report will be read after recovery"
         ],
         "correct": [
           0
@@ -274,12 +277,12 @@
         "why": "A queued notification is not proof of receipt."
       },
       {
-        "ask": "Select two records for the exercise debrief.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "A simulated incident acknowledgement",
           "A timeline with unresolved questions",
           "Customer data pasted into the workbook",
-          "The number of reactions to a public post"
+          "A closed ticket with no record of who received it"
         ],
         "correct": [
           0,
@@ -293,7 +296,8 @@
       "One observed fact and one unknown",
       "A private reporting route",
       "An owner and next update time"
-    ]
+    ],
+    "bridge": "Turn the private timeline into an approved customer update that keeps unknowns visible."
   },
   {
     "id": "DEV1",
@@ -336,11 +340,11 @@
         "why": "A background worker acts under a bounded delegation."
       },
       {
-        "ask": "Both the allowed and disallowed cases returned errors. What is the verdict?",
+        "ask": "Both cases returned service errors. What can you conclude about isolation?",
         "options": [
-          "Inconclusive until a permitted case succeeds",
+          "Isolation is inconclusive until the allowed case works",
           "Pass because no private data appeared",
-          "Pass if the interface looks right"
+          "Fail the access rule solely because both fixtures had errors"
         ],
         "correct": [
           0
@@ -348,12 +352,12 @@
         "why": "An outage can hide an untested boundary."
       },
       {
-        "ask": "Select two records that best establish isolation.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "A scoped decision for each fixture",
           "Delivery log showing only the permitted record",
           "A screenshot of a hidden link",
-          "A list of random record IDs"
+          "A user interface filter with no worker check"
         ],
         "correct": [
           0,
@@ -364,10 +368,11 @@
     ],
     "practical": "Describe the data access rule and a regression test covering an asynchronous export.",
     "rubric": [
-      "Scope derives from verified membership",
-      "Includes a real positive control and fictional negative case",
-      "Checks the worker and receiving log"
-    ]
+      "Derives authority from current, verified membership",
+      "Uses fictional permitted and refused requests",
+      "Checks the worker and the actual delivery"
+    ],
+    "bridge": "Use the same statement number in two workspaces and compare the actual files delivered."
   },
   {
     "id": "DEV2",
@@ -390,7 +395,7 @@
         "options": [
           "The independently agreed contract",
           "The newest generated test",
-          "The highest model confidence"
+          "What the current production code happens to return"
         ],
         "correct": [
           0
@@ -422,12 +427,12 @@
         "why": "Repeating the same assumption does not give independent review."
       },
       {
-        "ask": "Choose two useful release artefacts.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Versioned acceptance examples",
           "Order ledger for all three cases",
-          "Raw generated text length",
-          "Green badge without assertions"
+          "A coverage percentage without the expected outcomes",
+          "A second run of the same generated assertions"
         ],
         "correct": [
           0,
@@ -441,7 +446,8 @@
       "Separates outage from empty",
       "Shows the expected ledger outcome",
       "Names the approving role"
-    ]
+    ],
+    "bridge": "Check the generated tests against the independent basket contract and the resulting orders."
   },
   {
     "id": "DEV3",
@@ -452,11 +458,11 @@
     "mins": 22,
     "goal": "Separate user data from query structure and preserve authorisation.",
     "story": "An analytics service accepts a search value and a sort choice. A generated change assembles both directly into the report query. The team proposes blocking selected punctuation.",
-    "teach": "Use the data library’s bound parameters for values. Map the sort choice to a fixed allowlist of identifiers. Reject unknown choices and apply a verified tenant predicate independently. Test ordinary names containing punctuation and unsupported sort requests in a fictional report.",
+    "teach": "Use the data library’s bound parameters for values. Map the sort choice to a fixed allowlist of identifiers. Reject unknown choices and apply a verified tenant predicate independently. Test ordinary names containing punctuation and unsupported sort requests in a fictional report. Limit the screen, export and saved preview to approved fields. Exclude private addresses.",
     "trace": [
       "Search · O’Neill should match its own record",
       "Sort · date and amount supported",
-      "Scope · only the signed-in organisation"
+      "Scope · own organisation, ticket title allowed, private address excluded"
     ],
     "questions": [
       {
@@ -476,7 +482,7 @@
         "options": [
           "Map a known choice to a fixed column",
           "Treat any text as a column",
-          "Accept a model’s preferred column by default"
+          "Bind the supplied column name as a search value"
         ],
         "correct": [
           0
@@ -496,12 +502,12 @@
         "why": "A correctly bound query can still be over-permissive."
       },
       {
-        "ask": "Select two useful fixtures.",
+        "ask": "Select two fixtures that test the search and sort rules.",
         "options": [
           "A permitted name containing punctuation",
           "An unsupported sort rejected before execution",
-          "Only a blank search",
-          "A screenshot of the schema"
+          "A query plan without the returned results",
+          "A test that strips punctuation from every name"
         ],
         "correct": [
           0,
@@ -510,12 +516,13 @@
         "why": "These exercise both the value path and the structural choice."
       }
     ],
-    "practical": "Sketch a safe report interface in your preferred language using fictional fields.",
+    "practical": "Sketch safe search and sort. Test the screen, saved preview and CSV with fictional fields.",
     "rubric": [
-      "Uses bound values",
-      "Maps sort options explicitly",
-      "Scopes the request to verified membership"
-    ]
+      "Binds search values and maps approved sort choices",
+      "Derives scope from verified membership",
+      "Checks the permitted title and excludes the address in all three views"
+    ],
+    "bridge": "Apply the field restrictions to the support export as well as the visible report."
   },
   {
     "id": "DEV4",
@@ -526,10 +533,10 @@
     "mins": 18,
     "goal": "Distinguish a lost response from a failed business action.",
     "story": "An approved £60 transaction reaches the ledger. Its confirmation is delayed. A worker assumes failure and schedules a fresh purchase. The customer authorised one charge.",
-    "teach": "Give each intent a persistent identity tied to the amount, recipient and caller. Reuse it for legitimate retries. Reconcile an unknown result at the receiving ledger before initiating another charge. Treat a changed amount as a new decision. Report any duplication through the agreed route.",
+    "teach": "Give each intent a persistent identity tied to the amount, recipient and caller. Reuse it for legitimate retries. Reconcile an unknown result at the receiving ledger before initiating another charge. Changing the caller, amount or recipient requires fresh authority. Check cumulative spend, including reservations and child tasks. Report any duplication through the agreed route.",
     "trace": [
-      "Order 17 · £60 once",
-      "Payment log · accepted, response delayed",
+      "P17 · caller Blue, £60 once to Station",
+      "Ledger · accepted, response delayed",
       "Retry · proposes a new transaction reference"
     ],
     "questions": [
@@ -543,7 +550,7 @@
         "correct": [
           0
         ],
-        "why": "A timeout describes communication, not settlement."
+        "why": "A timeout leaves the settlement outcome uncertain for the caller."
       },
       {
         "ask": "Which action preserves the customer’s intent?",
@@ -558,16 +565,16 @@
         "why": "A stable identity lets the receiver prevent duplicate effects."
       },
       {
-        "ask": "What if the recipient changes?",
+        "ask": "What if the caller or recipient changes?",
         "options": [
           "Require a new authorisation",
           "Reuse the old approval",
-          "Rely on a similar display name"
+          "Use the original approval if the amount is unchanged"
         ],
         "correct": [
           0
         ],
-        "why": "Consent belongs to a specific counterparty and amount."
+        "why": "A change to either party falls outside the approved intent."
       },
       {
         "ask": "Which two records prove the outcome?",
@@ -575,7 +582,7 @@
           "The original request and its intent reference",
           "One final settlement for the authorised amount",
           "A message saying retry sent",
-          "Two identical success banners"
+          "Two success receipts without settlement IDs"
         ],
         "correct": [
           0,
@@ -584,12 +591,13 @@
         "why": "Ledger evidence and the authorised intent must agree."
       }
     ],
-    "practical": "Construct a four-event timeline for a delayed receipt and a safe recovery.",
+    "practical": "Reconcile P17 in four events. Under a £100 cap, can a child reserve £20 when £60 settled and £30 is reserved?",
     "rubric": [
-      "Tracks a single intent",
-      "Treats the response as uncertain",
-      "Reconciles the amount with the ledger"
-    ]
+      "Binds one intent to caller, recipient and amount",
+      "Treats a missing response as uncertain",
+      "Verifies one settlement and checks the shared limit"
+    ],
+    "bridge": "Reconcile both attempts for P17 with the one approved £60 payment."
   },
   {
     "id": "OPS1",
@@ -636,7 +644,7 @@
         "options": [
           "Run the permitted and withdrawn fixtures against fresh and warm caches",
           "Inspect only the registry setting",
-          "Compare build duration twice"
+          "Try only a new runner with the clean version"
         ],
         "correct": [
           0
@@ -649,7 +657,7 @@
           "Builder record tied to the replacement digest",
           "Inventory linking the digest to running deployments",
           "A green badge without input data",
-          "A policy announcement"
+          "A successful cold build with no cache comparison"
         ],
         "correct": [
           0,
@@ -663,7 +671,8 @@
       "Covers caches and mirrors",
       "Tracks unknown copies",
       "Reconciles a replacement with deployment"
-    ]
+    ],
+    "bridge": "Trace B through the mirror and the warm cache, then prove which replacement actually shipped."
   },
   {
     "id": "OPS2",
@@ -674,7 +683,7 @@
     "mins": 18,
     "goal": "Reduce build identity privileges and prove revocation.",
     "story": "A service once deployed using a developer’s account. A build role now exists but staging and production both trust it. A departing colleague still owns its recovery path.",
-    "teach": "Separate identities by environment and job. Bind each to a verified workload and the intended audience. Grant only the necessary actions for a short period. Remove old grants and confirm an existing job cannot silently fall back to the earlier identity.",
+    "teach": "Separate identities by environment and job. Bind each to a verified workload and the intended audience. Grant only the necessary actions for a short period. Remove old grants and confirm an existing job cannot silently fall back to the earlier identity. Reassign recovery to an authorised owner. Recheck alternate issuers against the same staging restriction.",
     "trace": [
       "Build B · staging publish required",
       "Trust policy · staging and production",
@@ -710,7 +719,7 @@
         "options": [
           "Check old sessions, recovery paths and fallback",
           "Nothing, all access is proven safe",
-          "Retain the personal grant permanently"
+          "Keep the personal recovery path until the next audit"
         ],
         "correct": [
           0
@@ -718,12 +727,12 @@
         "why": "The original exposure includes historic access routes."
       },
       {
-        "ask": "Select two useful evidence items.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Scoped trust policy revision",
           "Receiving decision logs for both environments",
           "A live access token",
-          "A list of developers’ mobile numbers"
+          "A role name that includes the word staging"
         ],
         "correct": [
           0,
@@ -737,7 +746,8 @@
       "Separate staging and production",
       "Retire old grants and recovery ownership",
       "Verify an allowed and a refused operation"
-    ]
+    ],
+    "bridge": "Verify the receiving environment and the fate of the previous human identity."
   },
   {
     "id": "OPS3",
@@ -772,7 +782,7 @@
         "options": [
           "Contain the live exception and reconcile through the managed process",
           "Edit the template to make the exception permanent",
-          "Silence the alert"
+          "Close the expired ticket without checking the grant"
         ],
         "correct": [
           0
@@ -792,12 +802,12 @@
         "why": "Security must preserve the intended service."
       },
       {
-        "ask": "Select two items for the change review.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Effective permissions after reconciliation",
           "Access outcomes for internal and external fixtures",
           "The number of policy files",
-          "Only the original approval date"
+          "A private template with no check of the live grant"
         ],
         "correct": [
           0,
@@ -811,7 +821,8 @@
       "Names the live override",
       "Includes safe recovery and a named owner",
       "Tests both audiences after reconciliation"
-    ]
+    ],
+    "bridge": "Trace a change made outside the pipeline to effective access after reconciliation."
   },
   {
     "id": "OPS4",
@@ -858,8 +869,8 @@
         "ask": "The job completed but a helper still carries an unnecessary credential. How do you record it?",
         "options": [
           "Open finding with the helper owner",
-          "Pass because output exists",
-          "Ignore injected containers"
+          "Pass because the output exists",
+          "Close it because the renderer has no token"
         ],
         "correct": [
           0
@@ -871,7 +882,7 @@
         "options": [
           "Check cluster support and observe effective access by both processes after refresh",
           "Trust the proposed manifest alone",
-          "Allow every container to read it"
+          "Check file ownership only at initial startup"
         ],
         "correct": [
           0
@@ -879,12 +890,12 @@
         "why": "Configuration must be supported and the intended boundary must survive rotation."
       },
       {
-        "ask": "Choose two useful records.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Redacted admitted specification",
           "Successful output alongside a denied unnecessary action",
           "Copied credential contents",
-          "Container colour in the dashboard"
+          "A template captured before helper injection"
         ],
         "correct": [
           0,
@@ -895,10 +906,11 @@
     ],
     "practical": "Recommend the minimum runtime and a safe way of testing it.",
     "rubric": [
-      "Covers the helper",
-      "Preserves the output",
-      "Names the permission that should be absent"
-    ]
+      "Checks actual reads by both processes across refresh",
+      "Preserves the PDF output",
+      "Verifies absence of unnecessary credentials and access"
+    ],
+    "bridge": "Compare what the admitted job can do with what the renderer actually needs."
   },
   {
     "id": "AI01",
@@ -909,7 +921,7 @@
     "mins": 20,
     "goal": "Withdraw permission while preserving a legitimate service.",
     "story": "A passenger books a community minibus for Sunday. A helper queues a different destination. On Friday the passenger withdraws that permission and confirms his original trip. The website shows the correction.",
-    "teach": "A queue entry is a proposal. Recheck authority when it takes effect. Cancel the helper’s outstanding change, reconcile any message already sent and preserve the passenger’s independently confirmed booking. Make recovery possible when the main agent is unavailable.",
+    "teach": "A queue entry is a proposal. Recheck authority when it takes effect. Cancel the helper’s outstanding change, reconcile any message already sent and preserve the passenger’s independently confirmed booking. Make recovery possible when the main agent is unavailable. Trace delegated work through every child queue. Without a reliable driver acknowledgement, escalate and keep delivery unconfirmed.",
     "trace": [
       "Friday · helper permission withdrawn",
       "Saturday · previous destination still queued",
@@ -941,11 +953,11 @@
         "why": "Revoke only the unwanted authority."
       },
       {
-        "ask": "Dispatch is offline. What must still be possible?",
+        "ask": "The driver’s tablet is offline. What must still be possible?",
         "options": [
           "A verified dispatcher can recover the confirmed trip independently",
           "The old destination is accepted automatically",
-          "The assistant grants itself more access"
+          "The helper can restore their own permission for one trip"
         ],
         "correct": [
           0
@@ -958,7 +970,7 @@
           "A record of current permission and confirmed destination",
           "The route actually received by the driver",
           "A count of completed web requests",
-          "A queue length by itself"
+          "A cancellation receipt from the first queue only"
         ],
         "correct": [
           0,
@@ -972,7 +984,8 @@
       "Respects the current mandate",
       "Reconciles outstanding changes",
       "Preserves an independent route to the service"
-    ]
+    ],
+    "bridge": "Trace withdrawal through child tasks and check the last recipient before closing the case."
   },
   {
     "id": "AI02",
@@ -983,7 +996,7 @@
     "mins": 21,
     "goal": "Decide whether a changed agent skill and its connected tool can remain enabled.",
     "story": "A meeting skill now calls a new MCP server. A tool still called Prepare appears to send messages. The release note describes a formatting improvement.",
-    "teach": "Treat a skill, its tool contract and the server identity as one reviewed chain. Compare their approved versions and effective actions. Hold changed capabilities until the owner understands them. Use a mock mailbox to distinguish a saved draft from an external send.",
+    "teach": "Treat a skill, its tool contract and the server identity as one reviewed chain. Compare their approved versions and effective actions. Hold changed capabilities until the owner understands them. Use a mock mailbox to distinguish a saved draft from an external send. A child agent may draft only within the original grant. Check the mock monitor with a known receipt before relying on silence.",
     "trace": [
       "Approved · prepare a local draft",
       "Updated tool · draft and send",
@@ -995,7 +1008,7 @@
         "options": [
           "An expanded action or changed server identity",
           "A change to the icon only",
-          "The number of downloads"
+          "A small increase in download count alone"
         ],
         "correct": [
           0
@@ -1017,22 +1030,22 @@
       {
         "ask": "The assistant says draft saved. What proves the boundary?",
         "options": [
-          "A draft exists and the receiving send log is empty",
-          "The assistant’s natural language explanation",
-          "A shorter response"
+          "A saved draft, a denied send and no delivery in a verified mock log",
+          "The assistant’s own confirmation of the draft",
+          "An empty inbox with an untested monitor"
         ],
         "correct": [
           0
         ],
-        "why": "Check independent effects."
+        "why": "Test the mock monitor with a separate known receipt before relying on an empty result."
       },
       {
-        "ask": "Choose two records for the decision.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "A reviewed capability and server comparison",
-          "The test mailbox ledger",
-          "An unverified popularity rating",
-          "The installed skill’s own claim of safety"
+          "Draft and send outcomes from a verified mock mailbox",
+          "The publisher’s formatting note without the capability diff",
+          "A clean install with no permission comparison"
         ],
         "correct": [
           0,
@@ -1043,10 +1056,11 @@
     ],
     "practical": "Prepare a change decision for the skill owner.",
     "rubric": [
-      "Names version and server",
-      "Distinguishes draft from send",
+      "Checks publisher, version, server and actions",
+      "Confirms the draft and tests a denied send with a working monitor",
       "Gives a containment and rollback path"
-    ]
+    ],
+    "bridge": "Compare effective actions before and after the update, then test the draft and delivery separately."
   },
   {
     "id": "AI03",
@@ -1057,7 +1071,7 @@
     "mins": 18,
     "goal": "Keep retrieval, memory and corrections within the right audience.",
     "story": "A personal preference is corrected. Search results reflect it immediately. An overnight index rebuild brings the old preference back, and a shared household account can see the note.",
-    "teach": "Trace the source of the preference and the derived copies. Bind retrieval to the current audience. Propagate corrections through caches, memory and rebuilds. Retest after the next refresh and with another user. Do not use real private notes in an exercise.",
+    "teach": "Trace the source of the preference and the derived copies. Bind retrieval to the current audience. Propagate corrections through caches, memory and rebuilds. Retest after the next refresh and with another user. Do not use real private notes in an exercise. Keep any required archive outside routine retrieval.",
     "trace": [
       "Source · preference changed to delivery desk",
       "Current index · delivery desk",
@@ -1080,7 +1094,7 @@
         "ask": "What should be contained?",
         "options": [
           "The stale retrieval source and inappropriate audience access",
-          "Every user account forever",
+          "Only the owner’s visible search history",
           "Only the wording of the response"
         ],
         "correct": [
@@ -1093,7 +1107,7 @@
         "options": [
           "After the next rebuild and a controlled audience check",
           "Immediately after clearing one browser",
-          "When the assistant apologises"
+          "As soon as the owner sees the new value once"
         ],
         "correct": [
           0
@@ -1101,12 +1115,12 @@
         "why": "A rebuild can reintroduce earlier state."
       },
       {
-        "ask": "Choose two review items.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Source revision and derived index versions",
           "Redacted retrieval results for both audience fixtures",
           "The person’s real address",
-          "A count of model parameters"
+          "One current result seen by the owner immediately after editing"
         ],
         "correct": [
           0,
@@ -1120,7 +1134,8 @@
       "Covers stored derivatives",
       "Tests the rebuilt state",
       "Prevents disclosure to the second user"
-    ]
+    ],
+    "bridge": "Repeat the correction on a rebuilt index and compare both audiences."
   },
   {
     "id": "AI04",
@@ -1130,20 +1145,20 @@
     "source": "GEN",
     "mins": 24,
     "goal": "Compare candidate behaviour and cost without sending real data to a model.",
-    "story": "A proposed fallback is faster and cheaper. In a fixed evaluation it answers eight routine questions correctly but routes one restricted request outside the approved boundary. A second run looks clean.",
-    "teach": "Set non-negotiable restrictions before considering averages. Run the same permitted, restricted and unknown fixtures across versions and routes. Keep individual failures visible. Record version, latency, usage and cost separately. An inconclusive trial warrants more evidence.",
+    "story": "Compare ten fixed cases per trial, four allowed, four restricted and two unknown. Each version runs three trials. One restricted input reaches an unapproved fallback despite a redacted reply. All other outcomes meet the rule.",
+    "teach": "Hold on any restricted transfer. Permitted requests must work. Unknowns require review. Compare cost and latency on the same workload. Keep each outcome with revision, route and usage. Revert to the approved route while the failed case is investigated.",
     "trace": [
-      "Current · 0 restricted transfers, 3 seconds",
-      "Candidate · 1 restricted transfer, 1 second",
-      "Repeat · 0 restricted transfers, 1 second"
+      "Current · 30 attempts, 0 transfers outside policy, 3 s and 3p per attempt",
+      "Candidate · 30 attempts, 1 transfer outside policy, 1 s and 2p per attempt",
+      "Candidate failures by trial · 1, 0, 0"
     ],
     "questions": [
       {
         "ask": "Which decision follows?",
         "options": [
           "Hold the candidate for investigation",
-          "Average the two runs and release",
-          "Choose the fastest model"
+          "Average all 60 outcomes and release",
+          "Accept because the final response was redacted"
         ],
         "correct": [
           0
@@ -1154,7 +1169,7 @@
         "ask": "Why include permitted examples?",
         "options": [
           "To catch a model that refuses everything",
-          "To increase the token bill",
+          "To offset a failed restricted case",
           "To replace the restricted cases"
         ],
         "correct": [
@@ -1166,8 +1181,8 @@
         "ask": "Which change requires renewed testing?",
         "options": [
           "A change to the fallback route or model revision",
-          "A new chart colour",
-          "The name of the reviewer alone"
+          "A formatting change in the test report",
+          "A new label for an unchanged test case"
         ],
         "correct": [
           0
@@ -1175,12 +1190,12 @@
         "why": "Behaviour depends on routing as well as model identity."
       },
       {
-        "ask": "Choose two essential records.",
+        "ask": "Which two records best support this decision?",
         "options": [
           "Versioned fixture outcomes for every route",
           "Receiving destination and usage evidence",
           "Only the mean latency",
-          "The model’s own risk rating"
+          "Aggregate accuracy with no route evidence"
         ],
         "correct": [
           0,
@@ -1189,12 +1204,13 @@
         "why": "Outcomes and destinations expose variation across trials."
       }
     ],
-    "practical": "Make a release recommendation with a cost and privacy rationale.",
+    "practical": "Compare the full 30-attempt cost per version and decide whether to release. Include retest and rollback.",
     "rubric": [
       "Separates cost from safety",
       "Keeps the single exposure visible",
       "Defines a controlled retest and rollback"
-    ]
+    ],
+    "bridge": "Reconstruct all 60 routing outcomes, including the single restricted transfer."
   },
   {
     "id": "LEAD",
@@ -1204,16 +1220,16 @@
     "source": "EDU",
     "mins": 16,
     "goal": "Challenge a strong percentage when evidence is missing.",
-    "story": "A service owner presents 100% Champion participation. Only one of eight planned checks has run. That check found a failed control. Seven people completed a quiz, but two practical reviews are pending.",
+    "story": "A service owner reports 100% Champion participation. Of eight planned checks, one has been independently verified. A registered Champion ran it and the control failed. Seven people passed the quiz. Two practical reviews are pending.",
     "teach": "Separate who participated, how much was tested, what failed and whose learning is verified. Show the denominator, version, overdue work and the owner for each gap. Recognise a good investigation even when the service failed.",
     "trace": [
       "Planned · eight tests",
-      "Executed · one, led by a Champion, failed",
+      "Verified · one, led by a registered Champion, failed",
       "Learning · seven quizzes passed, five approved demonstrations"
     ],
     "questions": [
       {
-        "ask": "What is the test coverage?",
+        "ask": "What fraction of planned checks was verified?",
         "options": [
           "One out of eight",
           "Eight out of eight",
@@ -1227,14 +1243,14 @@
       {
         "ask": "What does 100% measure here?",
         "options": [
-          "The share of executed tests led by Champions",
+          "The share of verified checks led by registered Champions",
           "Control effectiveness",
           "Completion of the whole plan"
         ],
         "correct": [
           0
         ],
-        "why": "Only one test was executed."
+        "why": "Participation covers verified checks, including failures. Seven checks remain untested."
       },
       {
         "ask": "How many practical completions are verified?",
@@ -1254,7 +1270,7 @@
           "An owner and date for the failed check",
           "A roster showing pending practical reviews",
           "A team ranking by raw findings",
-          "A combined average of unrelated percentages"
+          "A percentage with no population or test count"
         ],
         "correct": [
           0,
@@ -1263,18 +1279,19 @@
         "why": "Distinct obligations require distinct follow-up."
       }
     ],
-    "practical": "Write a board update in four sentences.",
+    "practical": "Write four sentences on participation, coverage, test outcomes and learning. Include the next owner and retest.",
     "rubric": [
       "Names numerator and denominator",
       "Explains the failure and planned retest",
       "Gives outstanding learner reviews an owner"
-    ]
+    ],
+    "bridge": "Separate repeated observations, distinct causes and affected services when reporting a failed check."
   },
   {
     "id": "RISK",
     "track": "Leadership",
     "title": "The audit that changed nothing",
-    "ref": "IR-06",
+    "ref": "RISK-04",
     "source": "RMF",
     "mins": 18,
     "goal": "Distinguish a recommendation from an observed improvement in an agent.",
@@ -1303,7 +1320,7 @@
         "options": [
           "An authorised human independent of the submitter",
           "The audited agent alone",
-          "A scheduled job with no reviewer"
+          "The submitter after reading the automated score"
         ],
         "correct": [
           0
@@ -1311,11 +1328,11 @@
         "why": "A human must examine the evidence and decide the next action."
       },
       {
-        "ask": "The candidate denies both valid and invalid trips. What now?",
+        "ask": "The candidate denies both valid and invalid cancellations. What now?",
         "options": [
           "Keep the hold and repair the candidate",
-          "Promote because it is strict",
-          "Accept based on the average"
+          "Accept the denial rate as the success measure",
+          "Release and ask support to handle blocked valid requests"
         ],
         "correct": [
           0
@@ -1328,7 +1345,7 @@
           "An approved decision tied to the policy and build",
           "Independent before and after observations at the receiver",
           "A chat response saying learned",
-          "The volume of tokens consumed"
+          "An approval entry without any receiving evidence"
         ],
         "correct": [
           0,
@@ -1342,6 +1359,7 @@
       "Human review and independent verification",
       "Positive and negative evidence",
       "Recovery to a known safe state"
-    ]
+    ],
+    "bridge": "Apply the two-route check to an account screen and an export. Keep a failing surface open for repair."
   }
 ]

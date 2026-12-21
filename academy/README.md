@@ -10,18 +10,34 @@ On Friday a passenger withdraws his helper’s permission to change his Sunday m
 
 [Try the decision lab](https://security-champions-academy.lucc-7315.chatgpt.site/#lab). Ask one person to speak for the passenger, another for the dispatcher and a third to check what reached the driver. Change the decision, take the tablet offline and replay the journey. The passenger needs his original lift and the old instruction must have no effect.
 
+## Run a 15-minute workshop
+
+[Start with the minibus](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop/AI01) or open any lesson and choose **Run 15-minute workshop**. Two people take the named roles. A third can observe. Choose **Start timer** for guided timing or **Next step** for self-paced discussion.
+
+| Minutes | Activity |
+| --- | --- |
+| 0–2 | Read the case and name the service that must still work. |
+| 2–5 | Decide independently, then compare. |
+| 5–9 | Reveal one new fact. Change the response if needed. |
+| 9–13 | Ask for evidence of the intended outcome and the refused action. |
+| 13–15 | Compare the facilitator notes, agree an owner and set a retest date. |
+
+Each course keeps separate notes in this tab. Changing courses pauses the timer. Resetting the clock keeps the notes. Use **Clear notes** to remove them, or save a local text copy before reloading or closing. Share the course link without including notes. Use fictional examples and aliases. A workshop grants no assessment or belt credit.
+
+The [course review](docs/course-review.md) lists all 18 scenarios, related exercises and checks. For a private upgrade, retain your old evidence. Revised course records become historical and the new control set requires reassessment.
+
 ## Choose a starting point
 
 | What you want to do | Where to start |
 | --- | --- |
 | Learn on your own | Choose one of five paths for all staff, developers, platform engineers, AI builders or decision makers. You can also [download the offline edition](Security_Champions_Academy.html?raw=true) and open it in a browser. |
-| Teach a session | The [36-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
-| Practise writing code | Use [six Python workshops](labs/README.md). Start with the unfinished functions and compare your solution against 36 test cases. |
+| Teach a session | The [54-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
+| Practise writing code | Use [six Python workshops](labs/README.md). Start with the unfinished functions and compare your solution against 48 test cases. |
 | Train your agent | [Load the minibus example](https://security-champions-academy.lucc-7315.chatgpt.site/#agent), inspect the 16 controls and compare proposed changes. Read the [governance guide](docs/governance.md), [project standard](docs/standard.md) and [crosswalk](docs/crosswalk.csv). |
 | Ask for help | In **Training needs**, choose your budget, including Zero, and save a request on your device. Register it through a participating organisation’s [private process](docs/requests.md). |
 | Run an internal pilot | [Set up a private installation](docs/deployment.md). Adapt the [fictional dispatcher example](examples/northbank.json) and review [training evidence and coverage](docs/evidence.md). |
 
-The Academy contains 18 short courses, 73 marked decisions, 18 practical assessments and six interactive decision labs. The [monthly review process](docs/monthly.md) covers both the courses and the agent controls. The December edition includes a draft project standard, version 1.0-rc1.
+The Academy contains 18 short courses, 73 marked decisions, 18 practical assessments and six interactive decision labs. The [monthly review process](docs/monthly.md) covers both the courses and the agent controls. The December edition includes a draft project standard, version 1.0-rc2.
 
 ## How practice works
 
@@ -33,7 +49,7 @@ The public site has no central learner register. Only a separately operated, pri
 
 ## Run the examples locally
 
-Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The exercises and tests use the standard library.
+Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with `node tests/test-workshops.mjs`.
 
 ```sh
 python3 server.py check
@@ -44,7 +60,7 @@ python3 tools/walkthrough.py practice-output
 
 The [walkthrough](tools/walkthrough.py) generates eight fictional records in a new local directory. It follows a zero-budget request, a returned assessment, a human hold, independent retesting and rollback. See the [driver’s simulated record](examples/walkthrough/receiver-replay.json). Keep your training, evidence and identity files out of public repositories. Use a new output directory for each run.
 
-To rebuild the standalone page run `python3 build.py`. Rebuild the [standard and mapping](tools/render_standard.py) with `python3 tools/render_standard.py`. The optional [handbook build](tools/handbook.py) needs ReportLab and the DM Sans and Lora fonts. From a clean release directory, run `sha256sum -c SHA256SUMS` to check file integrity.
+To rebuild the standalone page run `python3 build.py`. Rebuild the [standard and mapping](tools/render_standard.py) with `python3 tools/render_standard.py`. The optional [handbook build](tools/handbook.py) needs ReportLab and the DM Sans and Lora fonts. To compare each rendered answer, workshop and sheet link against the source, run `python3 tools/check_handbook.py` with PyMuPDF installed. From a clean release directory, run `sha256sum -c SHA256SUMS` to check file integrity.
 
 ## Relationship to Security Champions 2.0
 

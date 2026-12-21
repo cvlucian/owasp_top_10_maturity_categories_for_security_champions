@@ -5,7 +5,7 @@ def read_statement(principal, statement, permission):
     return False
 
 def approve_build(release, trusted_builder, withdrawn):
-    """OPS1. A trusted builder must supply a nonempty input list, all known and allowed."""
+    """OPS1. A trusted builder must supply a nonempty input list, with valid IDs and no withdrawn entry."""
     return False
 
 def dispatch(booking, update):
@@ -21,5 +21,5 @@ def tool_allowed(approved, actual):
     return False
 
 def settle(order, history):
-    """DEV4. Return 'submit', 'reconcile', 'settled' or 'reauthorise' for the intent."""
+    """DEV4. Return 'submit', 'reconcile', 'settled' or 'reauthorise' for an intent bound to caller, amount and recipient."""
     return 'reconcile'

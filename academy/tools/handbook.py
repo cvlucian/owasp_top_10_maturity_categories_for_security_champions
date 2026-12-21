@@ -99,7 +99,7 @@ for y,x,num,desc in [(326,L,'18','short courses'),(326,L+172,'06','decision labs
 rule(258,c='#567A77')
 paragraph('A passenger changes his mind. His assistant has already queued a new destination. The driver’s tablet is offline.',224,16,1.36,'Body',paper)
 paragraph('How do you stop the change and still get him to Sunday lunch?',145,18,1.34,'Head',light)
-tx(L,62,'FREE STUDY    /    NO MODEL ACCOUNT REQUIRED','Strong',9.5,light)
+tx(L,62,'18 TEAM WORKSHOPS    /    15 MINUTES EACH    /    FREE STUDY','Strong',9.5,light)
 tx(L,40,'security-champions-academy.lucc-7315.chatgpt.site','Body',11,paper)
 cv.linkURL('https://security-champions-academy.lucc-7315.chatgpt.site/',(L,34,L+300,55),relative=0,thickness=0)
 tx(R,40,'01','Strong',11,light,True)
@@ -113,7 +113,7 @@ y=numbered([
 ],y)
 y=panel('When you have no token budget','Use any lesson in this handbook. Register an offline file through a participating organisation, ask for a printed workshop or invite a peer to observe. No funding, model account or hardship evidence is required.',y)
 finish(y)
-y=add('Learning paths','Choose a starting point','Select a role path. Add the common staff path where required. Shared courses count once.')
+y=add('Learning paths','Choose a starting point','Choose a lesson or its 15-minute workshop. Shared courses count once across paths.')
 for path,ids in ed['paths'].items():
     tx(L,y-12,path,'Strong',11)
     tx(L+134,y-12,'  ·  '.join(ids),'Body',10.6,teal)
@@ -121,16 +121,20 @@ for path,ids in ed['paths'].items():
     y-=23
 y-=12
 label('Courses',y)
+label('Lesson',y,R-106)
+label('Team',y,R-32)
 y-=23
 for i,c in enumerate(courses):
     rule(y+2)
     tx(L,y-13,c['id'],'Strong',10.7,teal)
     tx(L+62,y-13,c['title'],'Body',10.8)
-    tx(R,y-13,str(i+4).zfill(2),'Strong',10.8,grey,True)
-    cv.linkRect('',c['id'],(L,y-17,R,y+2),relative=0,thickness=0)
+    tx(R-72,y-13,str(i+4).zfill(2),'Strong',10.8,grey,True)
+    tx(R-5,y-13,str(i+37),'Strong',10.8,teal,True)
+    cv.linkRect('','ws'+c['id'],(R-53,y-17,R,y+2),relative=0,thickness=0)
+    cv.linkRect('',c['id'],(L,y-17,R-54,y+2),relative=0,thickness=0)
     y-=21.2
 y-=10
-y=panel('For facilitators','Decision labs 22–23    /    Answer key 24–29    /    Agent governance 30–34    /    Private records 35    /    Sources 36',y)
+y=panel('For facilitators','Decision labs 22–23    /    Answer key 24–29    /    Agent governance 30–34    /    Private records 35    /    Sources 36    /    Workshops 37–54',y)
 finish(y)
 key={}
 for c in courses:
@@ -158,7 +162,7 @@ for c in courses:
                 y=par(chr(65+index)+'    '+text,y,n=size-.45,leading=1.17,x=L+12,w=width-12,space=1.2)
             y-=6
         if draw:rule(y)
-        y=par('Show your work    /    '+c['ref'],y-8,n=size-.4,face='Strong',c=teal,space=3)
+        y=par('Show your work    /    '+c['ref']+'    /    Workshop p. '+str(37+courses.index(c)),y-8,n=size-.4,face='Strong',c=teal,space=3)
         y=par(c['practical'],y,n=size,leading=1.2,space=1)
         return y
     size=11.6
@@ -229,4 +233,40 @@ y=panel('Review window','Reviewed '+ed['reviewed']+'  /  Next review by '+ed['ne
 y=paragraph('Independent teaching material by Lucian Corlan. Use only authorised fictional cases. Original sources keep their own rights. Free community edition.',y,10.5,c=grey)
 finish(y)
 assert page==36
+for index,c in enumerate(courses):
+    code=c['id']
+    w=cat['workshops']['cases'][code]
+    y=add(code+'   /   15-minute workshop',c['title'],' and '.join(w['roles'])+'. A third person can observe. Use fictional examples.','ws'+code)
+    def sheet(y,size,draw):
+        def body(text,y,**kw):return paragraph(text,y,n=size,leading=1.26,space=6,draw=draw,**kw)
+        def step(i,y):
+            start,end,heading=cat['workshops']['agenda'][i]
+            if draw:
+                tx(L,y-11,f'{start:02}–{end:02} min','Strong',10.5,teal)
+                tx(L+80,y-11,heading,'Strong',12.5)
+            return y-19
+        y=body(c['story'],step(0,y))
+        for event in c['trace']:
+            y=paragraph(event,y,n=size-.5,leading=1.2,c=grey,x=L+12,w=width-15,space=2,draw=draw)
+        y=body(w['decision']+' Decide alone, then compare.',step(1,y-7))
+        y=body(w['change']+' What changes in your decision?',step(2,y-4))
+        y=body(w['evidence'],step(3,y-4))
+        y=body(w['action'],step(4,y-4))
+        if draw:
+            tx(L,y-10,'Decision and evidence','Strong',10,teal)
+            for offset in [28,49,70,91]:rule(y-offset)
+            tx(L,y-109,'Owner','Strong',10,teal)
+            rule(y-111,L+40,L+256)
+            tx(L+270,y-109,'Retest on','Strong',10,teal)
+            rule(y-111,L+324,R)
+            rule(y-126,c=teal)
+        y=body('Facilitator notes   /   Reveal after the team decides',y-134,face='Strong',c=rust)
+        y=body(w['guide'],y)
+        y=body(c['ref']+'   /   '+c['bridge'],y-1,c=teal)
+        return y
+    size=11.7
+    while sheet(y,size,False)<58:size-=.1
+    assert size>=10.2,(code,size)
+    finish(sheet(y,size,True))
+assert page==54
 cv.save()

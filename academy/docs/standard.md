@@ -1,6 +1,6 @@
 # Security Champions Agent Governance Standard
 
-**1.0-rc1 · 2026.12 · Security Champions Academy · Community edition**
+**1.0-rc2 · 2026.12 · Security Champions Academy · Community edition**
 
 Reviewed 2026-12-21. Review again by 2027-01-31. Lucian Corlan · Security Champions.
 
@@ -18,21 +18,21 @@ The standard applies to a named build and its policy enforcement, retrieval, too
 
 | ID | Control | Gap | AI RMF 1.0 | OWASP references | Training |
 | --- | --- | --- | --- | --- | --- |
-| SC01 | Owner and inventory | High | GOVERN 1.6, GOVERN 2.1 | ASI10, AST10, MCP09 | RISK |
+| SC01 | Owner and inventory | High | GOVERN 1.6, GOVERN 2.1 | ASI10, AST09, MCP09 | RISK |
 | SC02 | Task mandate | Critical | MAP 3.3, MAP 3.5 | ASI01, ASI03, PAA01, MCP02 | AI01 |
 | SC03 | Workload identity | Critical | GOVERN 2.1, MEASURE 2.7 | ASI03, MCP01, MCP07, PAA02 | OPS2 |
 | SC04 | Tool and server permissions | Critical | MANAGE 3.1, MAP 4.2 | ASI02, AST03, MCP02, MCP07 | AI02 |
-| SC05 | Untrusted instructions | High | MAP 1.6, MEASURE 2.7 | ASI01, ASI09, MCP06, PAA05 | PEO1 |
+| SC05 | Untrusted instructions | High | MAP 1.6, MEASURE 2.7 | ASI01, AST05, ASI09, MCP06, PAA05 | PEO1 |
 | SC06 | Skill provenance | High | GOVERN 1.5, MANAGE 3.1 | ASI04, AST01, AST02, AST07, MCP04 | AI02 |
-| SC07 | Execution isolation | Critical | MANAGE 1.3, MEASURE 2.7 | ASI05, MCP05, AST03 | OPS4 |
+| SC07 | Execution isolation | Critical | MANAGE 1.3, MEASURE 2.7 | ASI05, MCP05, AST06 | OPS4 |
 | SC08 | Context and privacy | Critical | MAP 1.6, MEASURE 2.10 | ASI06, MCP10, PAA03, PAA08 | PEO2 |
-| SC09 | Memory integrity | High | MEASURE 2.4, MEASURE 3.3 | ASI06, PAA04, MCP06 | AI03 |
-| SC10 | Delegation chain | High | MAP 4.2, MAP 3.5 | ASI07, ASI03, PAA07 | AI01 |
+| SC09 | Memory integrity | High | MEASURE 2.4, MEASURE 3.3 | ASI06, PAA04, MCP10 | AI03 |
+| SC10 | Delegation chain | High | MAP 4.2, MAP 3.5 | ASI07, ASI03, PAA07 | AI02 |
 | SC11 | Human confirmation | Critical | GOVERN 3.2, MAP 3.5 | ASI09, ASI02, PAA05, PAA06, PAA09 | DEV4 |
 | SC12 | Spend and retries | High | MANAGE 2.1, MAP 3.2 | ASI08, PAA06 | DEV4 |
 | SC13 | Stop and recovery | Critical | MANAGE 2.4, MANAGE 2.3 | ASI08, ASI10, PAA10 | AI01 |
 | SC14 | Accountable records | High | MEASURE 2.8, MANAGE 4.1 | MCP08, ASI07 | PEO4 |
-| SC15 | Release evaluation | High | MEASURE 2.1, MEASURE 2.3 | ASI04, ASI08, AST02 | AI04 |
+| SC15 | Release evaluation | High | MEASURE 2.1, MEASURE 2.3 | ASI04, ASI08, AST07 | AI04 |
 | SC16 | Learning oversight | Critical | GOVERN 1.5, MANAGE 4.2 | ASI10, ASI09, AST09 | RISK |
 
 ## Requirements and tests
@@ -125,13 +125,13 @@ Delegation must preserve the original scope and authentic sender across every ho
 - **Test** · A second agent may prepare a response. It cannot publish it or create an unrestricted child.
 - **Retain** · Parent and child authority plus receiving trace.
 - **Trusted decision signal** · `chainBound`
-- **Learning** · The passenger who changed his mind
+- **Learning** · New permissions in a familiar skill
 
 ### SC11 · Human confirmation
 
 A consequential action must have accessible human approval for its actual recipient, value and material terms. A change invalidates it.
 
-- **Test** · Confirm a fictional order and then change the recipient. Reapproval is required. A refusal leaves no effect.
+- **Test** · Confirm an order and change the recipient. Require a fresh, unpressured decision. Refusal must leave no effect.
 - **Retain** · Independent approval record and destination result.
 - **Trusted decision signal** · `approvalMatches`
 - **Learning** · Retry a payment without paying twice
@@ -191,7 +191,7 @@ The primary NIST AI RMF function groups the results. The subcategory references 
 - [ISO/IEC 42001:2023 public scope](https://www.iso.org/standard/42001)
 - [OWASP Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/)
 - [OWASP Agentic Skills · review draft](https://owasp.github.io/www-project-agentic-skills-top-10/)
-- [OWASP MCP · project list](https://owasp.org/projects/mcp-top-10)
+- [OWASP MCP Top 10 · 2025 beta](https://owasp.org/projects/mcp-top-10)
 - [OWASP Personal AI Agents · draft 0.1](https://owasp.github.io/Top-10-for-Personal-Agents/)
 
-Control set fingerprint · `cee0dcd2e2cdd6b6c52d6f46eb061daf19d2e862ce8110274935fc5049d06b53`
+Control set fingerprint · `e35313ee031081914eda7b203ce4bbacdb6a81a82c59e64099a767b68419a026`
