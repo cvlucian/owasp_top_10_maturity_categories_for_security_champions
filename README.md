@@ -9,6 +9,20 @@ I started working on this method to recognise the different ways engineers contr
 
 This edition gives a Champion and a service owner a way to answer those questions. The Champion earns recognition for independently reviewed work. The service owner sees the outstanding risk, even when the work earns full credit.
 
+## Why Security Champions will always matter
+
+A society can ask every citizen to look out for their neighbour without asking every citizen to join the police. We entrust the police with particular duties because some people will deliberately harm others. Much of what makes a neighbourhood safe, though, is the quiet concern its residents show for one another.
+
+I see the Security Champion in that civic tradition. An engineer can walk into a meeting and leave ten minutes later as the team’s Champion. Their technical knowledge has scarcely changed. **Their answer to the question *‘Is it my place to speak up?’* may have changed profoundly.**
+
+In the final minutes before a release, that change can be enough for someone to ask, *‘Have we checked what’s still in the build worker’s cache?’* The team has made a commitment too. *We asked for your judgement. We owe you the time to exercise it and a fair hearing when the answer is inconvenient.*
+
+I believe the role should be a mark of trust, conferred selectively. The colleague who makes sure a customer can use the service with a screen reader and the one who keeps it running at three in the morning have equally important duties. We all benefit when each has the time to honour them.
+
+However much of our work we entrust to AI, the people who depend on our software will seldom be in the room when we decide to ship it. For as long as that is true, I want someone there who feels personally bound to speak for their safety.
+
+**My favourite sign of progress comes a few releases later, when the Champion is on holiday and somebody else asks about the cache.**
+
 ## Start with a real change
 
 | If you have… | Start here | Leave with |
