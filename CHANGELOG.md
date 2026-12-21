@@ -1,5 +1,11 @@
 # Version history
 
+## Security Champions Academy · 2026.12 · 21 December 2026
+
+- Published the [free Academy](https://security-champions-academy.lucc-7315.chatgpt.site/) with five learning paths, 18 courses, six decision labs, six coding workshops and a [teaching handbook](academy/Security_Champions_Academy_Handbook.pdf).
+- Added [Train your agent](academy/docs/governance.md) with 16 controls and human review of Critical findings, plus a [self-hosted pilot](academy/README.md) for training requests, assessments and renewals.
+- Kept the Security Champions 2.0 exercise IDs, scoring rules and belt criteria unchanged.
+
 ## 2.0 · 21 December 2026
 
 - Added [an essay on the security of abundance](docs/abundance.md) and [recognition for verified gifts of time, AI work or AI tokens](docs/contributions.md). Technical scoring remains unchanged.

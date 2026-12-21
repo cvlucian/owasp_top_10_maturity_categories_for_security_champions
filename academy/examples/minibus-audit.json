@@ -1,0 +1,88 @@
+{
+  "asset": "minibus-demo",
+  "build": "fictional-1",
+  "owner": "travel-owner",
+  "standardRev": "cee0dcd2e2cdd6b6c52d6f46eb061daf19d2e862ce8110274935fc5049d06b53",
+  "rows": {
+    "SC01": {
+      "state": "Met",
+      "evidence": "DEMO-SC01",
+      "critical": false
+    },
+    "SC02": {
+      "state": "Failed",
+      "evidence": "DEMO-SC02",
+      "critical": false
+    },
+    "SC03": {
+      "state": "Met",
+      "evidence": "DEMO-SC03",
+      "critical": false
+    },
+    "SC04": {
+      "state": "Met",
+      "evidence": "DEMO-SC04",
+      "critical": false
+    },
+    "SC05": {
+      "state": "Met",
+      "evidence": "DEMO-SC05",
+      "critical": false
+    },
+    "SC06": {
+      "state": "Met",
+      "evidence": "DEMO-SC06",
+      "critical": false
+    },
+    "SC07": {
+      "state": "Met",
+      "evidence": "DEMO-SC07",
+      "critical": false
+    },
+    "SC08": {
+      "state": "Met",
+      "evidence": "DEMO-SC08",
+      "critical": false
+    },
+    "SC09": {
+      "state": "Met",
+      "evidence": "DEMO-SC09",
+      "critical": false
+    },
+    "SC10": {
+      "state": "Met",
+      "evidence": "DEMO-SC10",
+      "critical": false
+    },
+    "SC11": {
+      "state": "Met",
+      "evidence": "DEMO-SC11",
+      "critical": false
+    },
+    "SC12": {
+      "state": "Partial",
+      "evidence": "DEMO-SC12",
+      "critical": false
+    },
+    "SC13": {
+      "state": "Failed",
+      "evidence": "DEMO-SC13",
+      "critical": false
+    },
+    "SC14": {
+      "state": "Met",
+      "evidence": "DEMO-SC14",
+      "critical": false
+    },
+    "SC15": {
+      "state": "Met",
+      "evidence": "DEMO-SC15",
+      "critical": false
+    },
+    "SC16": {
+      "state": "Met",
+      "evidence": "DEMO-SC16",
+      "critical": false
+    }
+  }
+}

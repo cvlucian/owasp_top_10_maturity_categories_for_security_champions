@@ -9,6 +9,14 @@ I started working on this method to recognise the different ways engineers contr
 
 This edition gives a Champion and a service owner a way to answer those questions. The Champion earns credit for independently reviewed work. The service owner sees the outstanding risk, even when the work earns full credit.
 
+## Security Champions Academy
+
+[**Start learning for free**](https://security-champions-academy.lucc-7315.chatgpt.site/) · [Teaching handbook](academy/Security_Champions_Academy_Handbook.pdf) · [Offline practice, code and company guide](academy/README.md)
+
+A passenger withdraws permission to change his Sunday lift. The booking screen is correct, but the driver’s tablet is offline. [What will the driver actually see?](https://security-champions-academy.lucc-7315.chatgpt.site/#lab)
+
+The Academy gives staff, developers, platform engineers, AI builders and decision makers 18 short courses and six decision labs. No sign-in or AI budget is needed. [Train your agent](https://security-champions-academy.lucc-7315.chatgpt.site/#agent) lets you rehearse changes against 16 governance controls. Teams can run a [private pilot](academy/docs/deployment.md) with their own scenarios, reviewers and training records.
+
 ## Why Security Champions will always matter
 
 A society can ask every citizen to look out for their neighbour without asking every citizen to join the police. We entrust the police with particular duties because some people will deliberately harm others. Much of what makes a neighbourhood safe, though, is the quiet concern its residents show for one another.

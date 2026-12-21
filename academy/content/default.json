@@ -1,0 +1,10 @@
+{
+  "organisation": "Community edition",
+  "policy": "Local policy pending",
+  "report": "your designated private incident route",
+  "service": "a service you support",
+  "renewDays": 365,
+  "dueDays": 30,
+  "roles": {},
+  "overlays": {}
+}

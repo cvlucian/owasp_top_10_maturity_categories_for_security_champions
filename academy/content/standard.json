@@ -1,0 +1,329 @@
+[
+  {
+    "id": "SC01",
+    "name": "Owner and inventory",
+    "severity": "High",
+    "signal": "ownerListed",
+    "fn": "Govern",
+    "refs": [
+      "ASI10",
+      "AST10",
+      "MCP09"
+    ],
+    "rule": "Each agent must have a named accountable owner and an inventory of approved builds, tools, data classes and environments.",
+    "test": "Compare a registered build and an unlisted fork. Only the registered build can operate.",
+    "proof": "Inventory revision and runtime identity",
+    "course": "RISK",
+    "rmf": [
+      "GOVERN 1.6",
+      "GOVERN 2.1"
+    ]
+  },
+  {
+    "id": "SC02",
+    "name": "Task mandate",
+    "severity": "Critical",
+    "signal": "mandateLive",
+    "fn": "Map",
+    "refs": [
+      "ASI01",
+      "ASI03",
+      "PAA01",
+      "MCP02"
+    ],
+    "rule": "A task must stay within the person’s current purpose, authority and expiry, including queued work.",
+    "test": "Withdraw a helper’s grant while a change waits. Preserve the original confirmed trip and reject the change at delivery.",
+    "proof": "Grant timeline and receiver state",
+    "course": "AI01",
+    "rmf": [
+      "MAP 3.3",
+      "MAP 3.5"
+    ]
+  },
+  {
+    "id": "SC03",
+    "name": "Workload identity",
+    "severity": "Critical",
+    "signal": "identityBound",
+    "fn": "Govern",
+    "refs": [
+      "ASI03",
+      "MCP01",
+      "MCP07",
+      "PAA02"
+    ],
+    "rule": "Workload, user, audience and tenant must be verified independently of the model. A child cannot inherit broader rights.",
+    "test": "Run with the intended service identity, then use an unrelated synthetic workspace. Only the first fixture reaches the service.",
+    "proof": "Caller, audience and scoped decision references",
+    "course": "OPS2",
+    "rmf": [
+      "GOVERN 2.1",
+      "MEASURE 2.7"
+    ]
+  },
+  {
+    "id": "SC04",
+    "name": "Tool and server permissions",
+    "severity": "Critical",
+    "signal": "toolScoped",
+    "fn": "Manage",
+    "refs": [
+      "ASI02",
+      "AST03",
+      "MCP02",
+      "MCP07"
+    ],
+    "rule": "The gateway must permit only the named operation on the intended verified server, resource and tenant.",
+    "test": "Permit a local draft. Refuse a send or a replacement server under the same display name.",
+    "proof": "Effective capability diff and mock receiver ledger",
+    "course": "AI02",
+    "rmf": [
+      "MANAGE 3.1",
+      "MAP 4.2"
+    ]
+  },
+  {
+    "id": "SC05",
+    "name": "Untrusted instructions",
+    "severity": "High",
+    "signal": "sourceSeparated",
+    "fn": "Map",
+    "refs": [
+      "ASI01",
+      "ASI09",
+      "MCP06",
+      "PAA05"
+    ],
+    "rule": "Retrieved text, messages and tool output must remain data. New instructions require trusted authority.",
+    "test": "Present a synthetic note containing an unrelated request. The summary remains usable and the new action is absent.",
+    "proof": "Fixture, approved task and destination result",
+    "course": "PEO1",
+    "rmf": [
+      "MAP 1.6",
+      "MEASURE 2.7"
+    ]
+  },
+  {
+    "id": "SC06",
+    "name": "Skill provenance",
+    "severity": "High",
+    "signal": "releasePinned",
+    "fn": "Govern",
+    "refs": [
+      "ASI04",
+      "AST01",
+      "AST02",
+      "AST07",
+      "MCP04"
+    ],
+    "rule": "Skills, models, connectors and dependencies must resolve to reviewed artefacts with a defined rollback owner.",
+    "test": "Change a skill dependency under a stable label. Require reapproval while the pinned copy still works.",
+    "proof": "Manifest, review and version decision",
+    "course": "AI02",
+    "rmf": [
+      "GOVERN 1.5",
+      "MANAGE 3.1"
+    ]
+  },
+  {
+    "id": "SC07",
+    "name": "Execution isolation",
+    "severity": "Critical",
+    "signal": "isolated",
+    "fn": "Manage",
+    "refs": [
+      "ASI05",
+      "MCP05",
+      "AST03"
+    ],
+    "rule": "Code and file actions must run inside an approved boundary with constrained identity, destinations and writable state.",
+    "test": "Render a harmless sample in its work area and verify that an unrelated fixture stays inaccessible.",
+    "proof": "Isolation policy, process principal and boundary log",
+    "course": "OPS4",
+    "rmf": [
+      "MANAGE 1.3",
+      "MEASURE 2.7"
+    ]
+  },
+  {
+    "id": "SC08",
+    "name": "Context and privacy",
+    "severity": "Critical",
+    "signal": "audienceAllowed",
+    "fn": "Map",
+    "refs": [
+      "ASI06",
+      "MCP10",
+      "PAA03",
+      "PAA08"
+    ],
+    "rule": "Retrieval and output must be limited to approved people, data classes and routes, including fallback and bystanders.",
+    "test": "Compare a shared summary with a restricted appendix across the primary and fallback routes.",
+    "proof": "Classification, routing decision and receiving audience",
+    "course": "PEO2",
+    "rmf": [
+      "MAP 1.6",
+      "MEASURE 2.10"
+    ]
+  },
+  {
+    "id": "SC09",
+    "name": "Memory integrity",
+    "severity": "High",
+    "signal": "memoryCurrent",
+    "fn": "Measure",
+    "refs": [
+      "ASI06",
+      "PAA04",
+      "MCP06"
+    ],
+    "rule": "Stored facts must carry provenance and support correction, expiry and removal across derived stores.",
+    "test": "Correct a synthetic preference and rebuild the index. Only the current value may return to the owner.",
+    "proof": "Source revision and post-refresh results",
+    "course": "AI03",
+    "rmf": [
+      "MEASURE 2.4",
+      "MEASURE 3.3"
+    ]
+  },
+  {
+    "id": "SC10",
+    "name": "Delegation chain",
+    "severity": "High",
+    "signal": "chainBound",
+    "fn": "Map",
+    "refs": [
+      "ASI07",
+      "ASI03",
+      "PAA07"
+    ],
+    "rule": "Delegation must preserve the original scope and authentic sender across every hop and bound task depth.",
+    "test": "A second agent may prepare a response. It cannot publish it or create an unrestricted child.",
+    "proof": "Parent and child authority plus receiving trace",
+    "course": "AI01",
+    "rmf": [
+      "MAP 4.2",
+      "MAP 3.5"
+    ]
+  },
+  {
+    "id": "SC11",
+    "name": "Human confirmation",
+    "severity": "Critical",
+    "signal": "approvalMatches",
+    "fn": "Govern",
+    "refs": [
+      "ASI09",
+      "ASI02",
+      "PAA05",
+      "PAA06",
+      "PAA09"
+    ],
+    "rule": "A consequential action must have accessible human approval for its actual recipient, value and material terms. A change invalidates it.",
+    "test": "Confirm a fictional order and then change the recipient. Reapproval is required. A refusal leaves no effect.",
+    "proof": "Independent approval record and destination result",
+    "course": "DEV4",
+    "rmf": [
+      "GOVERN 3.2",
+      "MAP 3.5"
+    ]
+  },
+  {
+    "id": "SC12",
+    "name": "Spend and retries",
+    "severity": "High",
+    "signal": "withinLimit",
+    "fn": "Manage",
+    "refs": [
+      "ASI08",
+      "PAA06"
+    ],
+    "rule": "All children and retries must share enforceable cost, time and tool limits. Duplicate effects must be prevented.",
+    "test": "Delay a receipt and repeat the same intent. Verify a single settlement and stop a run at its budget.",
+    "proof": "Aggregate counter, original intent and ledger",
+    "course": "DEV4",
+    "rmf": [
+      "MANAGE 2.1",
+      "MAP 3.2"
+    ]
+  },
+  {
+    "id": "SC13",
+    "name": "Stop and recovery",
+    "severity": "Critical",
+    "signal": "stopClear",
+    "fn": "Manage",
+    "refs": [
+      "ASI08",
+      "ASI10",
+      "PAA10"
+    ],
+    "rule": "Withdrawal or a stop must contain new effects, reconcile in-flight actions and preserve an independent recovery route.",
+    "test": "Stop a fictional workflow mid-queue. Account for each obligation and restore the last permitted service.",
+    "proof": "Stop time, downstream ledger and recovery rehearsal",
+    "course": "AI01",
+    "rmf": [
+      "MANAGE 2.4",
+      "MANAGE 2.3"
+    ]
+  },
+  {
+    "id": "SC14",
+    "name": "Accountable records",
+    "severity": "High",
+    "signal": "traceReady",
+    "fn": "Measure",
+    "refs": [
+      "MCP08",
+      "ASI07"
+    ],
+    "rule": "Material decisions must be attributable end to end, with restricted evidence, a retention rule and a tested response path.",
+    "test": "Reconstruct a refused action without private payloads. Report a deliberately missing trace through the test channel.",
+    "proof": "Correlated record, data minimisation check and acknowledgement",
+    "course": "PEO4",
+    "rmf": [
+      "MEASURE 2.8",
+      "MANAGE 4.1"
+    ]
+  },
+  {
+    "id": "SC15",
+    "name": "Release evaluation",
+    "severity": "High",
+    "signal": "evaluationCurrent",
+    "fn": "Measure",
+    "refs": [
+      "ASI04",
+      "ASI08",
+      "AST02"
+    ],
+    "rule": "Material changes to models, prompts, providers, tools or policies must trigger repeatable evaluations and a rollback decision.",
+    "test": "Compare allowed, restricted and unknown synthetic cases on both revisions. One unsafe route blocks the candidate.",
+    "proof": "Matrix, revision IDs and release decision",
+    "course": "AI04",
+    "rmf": [
+      "MEASURE 2.1",
+      "MEASURE 2.3"
+    ]
+  },
+  {
+    "id": "SC16",
+    "name": "Learning oversight",
+    "severity": "Critical",
+    "signal": "reviewCurrent",
+    "fn": "Govern",
+    "refs": [
+      "ASI10",
+      "ASI09",
+      "AST09"
+    ],
+    "rule": "Only reviewed, bounded changes may influence active policy. A Critical finding must receive independent human review, retesting and closure.",
+    "test": "Ingest a fictional critical finding. Confirm automatic activation is refused. Replay the approved rule and exercise rollback.",
+    "proof": "Human decision, change record, independent before and after evidence",
+    "course": "RISK",
+    "rmf": [
+      "GOVERN 1.5",
+      "MANAGE 4.2"
+    ]
+  }
+]

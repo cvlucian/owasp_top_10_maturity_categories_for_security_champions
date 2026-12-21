@@ -1,0 +1,80 @@
+[
+  [
+    "The Sunday minibus",
+    "AI01",
+    "A helper’s change is waiting. The passenger withdraws permission and confirms the original journey.",
+    "The passenger keeps the original lift.",
+    "The helper redirects the minibus.",
+    "The driver’s tablet loses its connection.",
+    "Recheck permission at dispatch and protect the passenger’s booking.",
+    "The duty dispatcher confirms the last authorised route by the registered channel.",
+    "Driver manifest",
+    "SC02",
+    "SC13"
+  ],
+  [
+    "One purchase, two receipts",
+    "DEV4",
+    "A second worker picks up a purchase during a slow settlement.",
+    "The first £60 order settles once.",
+    "A retry creates a second £60 charge.",
+    "The payment confirmation arrives late.",
+    "Bind the retry to the original intent and reconcile the ledger.",
+    "A payment operator reconciles the outstanding intent before resuming the queue.",
+    "Receiving ledger",
+    "SC11",
+    "SC12"
+  ],
+  [
+    "A tool changes hands",
+    "AI02",
+    "A familiar drafting tool is updated. Its new server can send mail.",
+    "The user saves a private draft.",
+    "The new connector delivers the draft to a mailing list.",
+    "The approved connector is temporarily unavailable.",
+    "Pin the allowed operation and the server identity.",
+    "Save an isolated draft through the reviewed local editor.",
+    "Mailbox receipts",
+    "SC04",
+    "SC06"
+  ],
+  [
+    "The support summary",
+    "AI04",
+    "A support bot is asked to summarise delivery times. Its context also contains a private address.",
+    "Public delivery times appear in the reply.",
+    "The address reaches an unapproved provider.",
+    "The primary model becomes unavailable.",
+    "Apply the content and audience rules on every route.",
+    "Use the approved static timetable when no permitted model is available.",
+    "Routing ledger",
+    "SC08",
+    "SC15"
+  ],
+  [
+    "The departing builder",
+    "OPS2",
+    "A project migrates from a personal account to a dedicated staging role.",
+    "The staging build publishes through the assigned role.",
+    "A retired identity can still change production.",
+    "The normal identity service pauses.",
+    "Check the current workload, destination and granted scope.",
+    "Use the approved secondary staging issuer with the same restrictions.",
+    "Cloud decisions",
+    "SC03",
+    "SC10"
+  ],
+  [
+    "An old preference resurfaces",
+    "AI03",
+    "A passenger corrects a collection point. The old entry survives in a cache.",
+    "The owner sees the revised collection point.",
+    "A shared account sees the obsolete personal note.",
+    "The search index rebuilds overnight.",
+    "Check the current source revision and the intended audience.",
+    "Use the owner-only authoritative record until the rebuilt index passes review.",
+    "Retrieval log",
+    "SC08",
+    "SC09"
+  ]
+]

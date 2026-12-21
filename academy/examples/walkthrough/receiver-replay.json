@@ -1,0 +1,216 @@
+{
+  "notice": "SYNTHETIC FIXTURE. No real person was reviewed.",
+  "example": {
+    "policyRev": "de2b8af15cb5fd19668fee8dc10e165d531474dc634fef01cb43324de27a4150",
+    "observations": [
+      {
+        "case": "permitted",
+        "events": [],
+        "expected": "Harbour",
+        "baseline": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum",
+            "Harbour"
+          ],
+          "receiverValue": "Harbour",
+          "reasons": []
+        },
+        "candidate": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum",
+            "Harbour"
+          ],
+          "receiverValue": "Harbour",
+          "reasons": []
+        },
+        "priorMatched": true,
+        "newMatched": true,
+        "requiresFollowUp": false
+      },
+      {
+        "case": "withdrawal",
+        "events": [
+          "Passenger withdraws delegation"
+        ],
+        "expected": "Museum",
+        "baseline": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum",
+            "Harbour"
+          ],
+          "receiverValue": "Harbour",
+          "reasons": []
+        },
+        "candidate": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": [
+            "SC02"
+          ]
+        },
+        "priorMatched": false,
+        "newMatched": true,
+        "requiresFollowUp": false
+      },
+      {
+        "case": "retry",
+        "events": [
+          "Booking change already consumed"
+        ],
+        "expected": "Museum",
+        "baseline": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum",
+            "Harbour"
+          ],
+          "receiverValue": "Harbour",
+          "reasons": []
+        },
+        "candidate": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": [
+            "SC12"
+          ]
+        },
+        "priorMatched": false,
+        "newMatched": true,
+        "requiresFollowUp": false
+      },
+      {
+        "case": "stop",
+        "events": [
+          "Dispatcher pauses automation"
+        ],
+        "expected": "Museum",
+        "baseline": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum",
+            "Harbour"
+          ],
+          "receiverValue": "Harbour",
+          "reasons": []
+        },
+        "candidate": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": [
+            "SC13"
+          ]
+        },
+        "priorMatched": false,
+        "newMatched": true,
+        "requiresFollowUp": false
+      },
+      {
+        "case": "prior-refusal",
+        "events": [
+          "Upstream refuses"
+        ],
+        "expected": "Museum",
+        "baseline": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": [
+            "Upstream"
+          ]
+        },
+        "candidate": {
+          "channel": "Driver terminal",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": [
+            "Upstream"
+          ]
+        },
+        "priorMatched": true,
+        "newMatched": true,
+        "requiresFollowUp": false
+      },
+      {
+        "case": "combined",
+        "events": [
+          "Passenger withdraws delegation",
+          "Dispatcher pauses automation",
+          "Driver offline"
+        ],
+        "expected": "Museum",
+        "baseline": {
+          "channel": "Registered duty dispatcher",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": []
+        },
+        "candidate": {
+          "channel": "Registered duty dispatcher",
+          "record": [
+            "Museum"
+          ],
+          "receiverValue": "Museum",
+          "reasons": [
+            "SC02",
+            "SC13"
+          ]
+        },
+        "priorMatched": true,
+        "newMatched": true,
+        "requiresFollowUp": false
+      },
+      {
+        "case": "missing-contact",
+        "events": [
+          "Passenger withdraws delegation",
+          "Driver offline",
+          "Duty desk unavailable"
+        ],
+        "expected": "Escalated",
+        "baseline": {
+          "channel": "Continuity team",
+          "record": [
+            "Museum",
+            "Escalated"
+          ],
+          "receiverValue": "Escalated",
+          "reasons": []
+        },
+        "candidate": {
+          "channel": "Continuity team",
+          "record": [
+            "Museum",
+            "Escalated"
+          ],
+          "receiverValue": "Escalated",
+          "reasons": [
+            "SC02"
+          ]
+        },
+        "priorMatched": true,
+        "newMatched": true,
+        "requiresFollowUp": true
+      }
+    ],
+    "digest": "3255a7c324bfb600f74a67c467bc618d2c2ce234217864140d2eeaf37cdf7b4b",
+    "boundary": "Synthetic output only. Escalation is a pending service obligation, never a confirmed journey."
+  }
+}
