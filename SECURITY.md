@@ -1,0 +1,20 @@
+# Handling a concern
+
+This is a public educational project. Please use synthetic examples in public discussions. Keep real findings, customer information, credentials, employer details, approval records and completed assessments private.
+
+## A problem in a service you are assessing
+
+Stop at the agreed test boundary. Preserve the minimum evidence needed to describe the effect, restrict access and use the service owner’s incident or private disclosure process. This project does not authorise testing any third party.
+
+## A security issue in the workbook or planner
+
+Use the repository’s **Security** tab to report privately if GitHub offers that option. Otherwise use an established private contact for the maintainer. If none is available, request a private reporting route in a public issue without disclosing the issue itself. Never post sensitive evidence while waiting for an answer.
+
+Give the edition, browser or spreadsheet application, the affected component and a minimal fictional example. Avoid attachments containing production information.
+
+## Using the tools
+
+- Download from the project repository. The HTML planner runs on the device. It has no sign-in or server component. Deliberately opening a reference takes you to its publisher.
+- The workbook uses formulas, validation lists and ordinary hyperlinks. It requires no macros, external data connection or credentials. Avoid pasting untrusted formulas or raw report content into it.
+- Keep a blank master copy and work in an access-controlled location. Workbook fields are editable. Verify the approver’s identity in your organisation’s evidence system and preserve the original, dated decision.
+- The simulation, workbook and exercises do not grant a release approval, professional accreditation or compliance status.

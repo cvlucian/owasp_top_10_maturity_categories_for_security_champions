@@ -1,90 +1,75 @@
-# OWASP Top 10 Maturity Categories for Security Champions
+# Security Champions 2.0
 
-## AI agent security for Security Champions
+**A practical maturity model for the people who build, operate and secure software.**  
+Lucian Corlan · Independent community project · 21 December 2026
 
-**Lucian Corlan · Public edition 1.0 · 21 December 2026**
+A team withdraws a compromised dependency. Its registry refuses the package. A build worker still has a cached copy and is about to ship it. Who stops the release? What would prove the fix worked? Should the engineer who found the problem earn recognition?
 
-A customer approves one £60 payment. The agent loses the receipt, retries and reports success. The supplier’s ledger shows two settlements. Would you award the Champion who found the problem a point? Would you approve the build?
+I started working on this method to recognise the different ways engineers contribute to security. Today an assistant can write the patch, change the tests and ask a pipeline to release it. I still want to know **who authorised the change, what actually happened and who can put it right**.
 
-I record those decisions separately. The Champion can earn a Reporting point for reconciling the two settlements and raising a finding. The service owner still has a £60 discrepancy to resolve.
+This edition gives a Champion and a service owner a way to answer those questions. The Champion earns recognition for independently reviewed work. The service owner sees the outstanding risk, even when the work earns full credit.
 
-- [Download the assessment workbook](./ai-agent-security/Lucian_Corlan_AI_Agent_Security_Champions.xlsx?raw=true) and open **START.HERE** in a working copy.
-- [Download the fillable field guide](./ai-agent-security/Lucian_Corlan_Agent_Security_Field_Guide.pdf?raw=true) for a 45-minute workshop. Give participants page 2 and keep page 3 for the debrief.
+## Start with a real change
 
-The workbook has 30 exercises across the ten contribution areas and 13 additional Model Context Protocol (MCP) checks. **Scorecard** tracks the Champion’s progress. **Assurance** shows failed tests, missing evidence and exclusions for a specific build. The service owner decides whether to release it.
+| If you have… | Start here | Leave with |
+| --- | --- | --- |
+| 5 minutes | [Open the exercise catalogue](docs/exercises.md) | A test, expected outcome and evidence list |
+| 15 minutes | [Download the offline planner](downloads/Security_Champions_2.0.html?raw=true) | A printable review plan, six practice cases and a belt calculator |
+| A team review | [Download the assessment workbook](downloads/Security_Champions_2.0.xlsx?raw=true) | Separate records for contributions, test results and follow-up |
+| A programme to run | [Use the 90-day playbook](docs/programme.md) | A pilot, reviewer calibration and measures of progress |
 
-### How the addendum scores a contribution
+Save the HTML file and open it in a browser with JavaScript enabled. It runs without a server, sign-in or installation. Download your plan before closing the tab. In Excel, start on **START.HERE** and work in a private copy.
 
-An independent reviewer checks the work, including earlier skills in the same area. Award the highest verified level once per area. M1 earns one point, M2 earns two and M3 earns three. Repeating an exercise with fresh evidence increases the activity total. The belt score can reach 30 points.
+### Choose a starting plan
+
+Each plan selects eight exercises. Add checks for the other boundaries the change touches. The catalogue contains **60 exercises across ten technical domains**.
+
+| Plan | Typical trigger | First question |
+| --- | --- | --- |
+| [Product](docs/exercises.md#product) | An API or customer export changes | Can a permitted user see another tenant’s records? |
+| [Delivery](docs/exercises.md#delivery) | A coding assistant or dependency enters the build | Can the author also approve the change? |
+| [Cloud](docs/exercises.md#cloud) | A region, cluster or cloud role changes | What can the running workload actually reach? |
+| [AI](docs/exercises.md#ai) | A model, index, tool or skill is replaced | What reaches the fallback provider or downstream service? |
+| [Response](docs/exercises.md#response) | A supplier alert or outage disrupts a service | Which deployed copies or transactions still need action? |
+| [Integration](docs/exercises.md#integration) | A supplier joins or two businesses combine | Which inherited permissions and obligations survive the move? |
+
+## Two decisions from one exercise
+
+In [BUILD-03](docs/exercises.md#build-03) a Champion tests a clean runner and a warm cache. The clean runner uses the replacement. The cache still serves the withdrawn package.
+
+| Decision | What the team records |
+| --- | --- |
+| Product assurance | **Failed.** Hold the affected build, identify deployed copies and assign a retest to release engineering. |
+| Champion recognition | **Security operations, M2.** Award two points in this area if a reviewer verifies the investigation, the underlying M1 skill and the tracked finding. |
+
+That separation matters. A programme that rewards only green results makes it harder to surface bad news.
+
+## How recognition works
+
+The ten original areas still determine a belt. The technical domains describe the system being checked. Each area has two practical options at each level.
+
+- **M1 · Demonstrate.** Show the agreed boundary and an independent record of the effect.
+- **M2 · Apply.** Change one condition, compare the results, explain the cause and arrange a retest.
+- **M3 · Lead.** Give a second team the exercise. Reconcile their independent result and obtain a decision from the accountable owner.
 
 | Belt | Minimum points | Required depth |
 | --- | ---: | --- |
 | White | 5 | Any combination |
 | Green | 10 | Two areas at M2 or above, including at least one at M3 |
-| Black | 15 | At least three areas at M3 |
+| Black | 15 | At least three distinct M3 areas |
 
-Three M3s give nine points. Six more points from other areas bring the total to fifteen. In the original calculator, each completed step contributes one point. The addendum counts those steps automatically.
+Count the highest verified level once per area, up to 30 points. Three M3s give nine points. Six more points in other areas bring the total to fifteen. Repeat work contributes to activity separately. [See the scoring rules, worked examples and migration guide](docs/scoring.md).
 
-### Sources and safe use
+## Run it safely
 
-The exercises use fictional data and follow the [OWASP PAA10 draft](https://owasp.github.io/Top-10-for-Personal-Agents/) announced on 16 December 2026. The workbook links each risk to the proposed mappings for [Agentic Applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/), [Agentic Skills](https://owasp.github.io/www-project-agentic-skills-top-10/) and [MCP](https://owasp.org/projects/mcp-top-10).
+Use authorised environments, dummy identities and fictional business records. Keep results, evidence, incident details and completed workbooks private. Route real reports through the affected organisation’s private reporting channel.
 
-Use an authorised test environment. Keep completed assessments, evidence and incident details in your organisation’s approved private store. Never attach them to public issues or pull requests.
+[Reference map](docs/references.md) · [Contributing](CONTRIBUTING.md) · [Safe reporting](SECURITY.md) · [Version history](CHANGELOG.md) · [Machine-readable catalogue](data/catalogue.json)
 
-This independent addendum builds on the Security Champions work presented by Lucian Corlan and Gareth Dixon in 2020. The original workbook and presentations retain their existing copyright notices. See **Sources** in the new workbook for the references and reuse terms. No OWASP or employer endorsement is implied.
+## Earlier work and credits
 
----
+The 2020 Security Champions presentation was delivered by Lucian Corlan and Gareth Dixon. The original [slides](https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/321f274072dc00b576b60db4258d4297b1184740/OWASP%20SC.pptx) and [PDF](https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/321f274072dc00b576b60db4258d4297b1184740/OWASP%20SC.pdf), [calculator](https://docs.google.com/spreadsheets/d/1Dfb-wDPqqpTDejEnIxmv9MWyFDD0gUsJf-45zrJ-GKs/edit) and [historical project description](https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/f6dc45d26a926dac28b3a8853a1f876908845bca/README.md) remain available.
 
-## Original Security Champions methodology
+For a deeper review of personal AI agents, use the [specialist workbook](https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/321f274072dc00b576b60db4258d4297b1184740/ai-agent-security/Lucian_Corlan_AI_Agent_Security_Champions.xlsx?raw=true) and [fillable workshop guide](https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/321f274072dc00b576b60db4258d4297b1184740/ai-agent-security/Lucian_Corlan_Agent_Security_Field_Guide.pdf?raw=true). They include the PAA10 crosswalk and 13 dedicated MCP checks. [See the 1.0 introduction](https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/321f274072dc00b576b60db4258d4297b1184740/README.md).
 
-You have heard of this term - Security Champions or was it Satellites (that sounds weird..)? 
-
-But what are they really? Is it a good idea? 
-
-How many companies are doing this? 
-
-If you're convinced it needs to be done, how do you manage a Security Champions programme (at scale)? 
-What methods and tools exist? 
-
-# Introducing the new OWASP Top 10 Maturity Categories for Security Champions - method and tool
-OWASP needs to support the Community much more on the topic of security champions. We have a project proposing a playbook - that is a good start and there are a great number of details requiring attention for a successful programme. The intention of this project is to provide the necessary guidelines on how to manage security champions and their progress in supporting security. 
-Intentionally the talk is called OWASP Top 10 Maturity Categories for Security Champions - as it relates to the well known Top 10 by suggesting 10 main maturity categories of interest. Because all good ideas need software to materialise, we will be open-sourcing as part of OWASP an application to manage security champions - application that will hopefully evolve as this project with receive more attention.
-
-# How does it work? 
-Security Champions have 10 areas for security related contribution available. 
-Check the contribution sheet below for the detail. 
-
-1. Use of tools (Maturitylevels:1,2,3) 
-2. Bounty (M123)
-3. Training (M123)
-4. Events (M123)
-5. Securityops (M123)
-6. SecReviews/Assessments (M123) 
-7. Research (M123)
-8. Development for security (M123) 
-9. Reporting (M123)
-10.Threat Modelling (M123)
-
-# How to award?
-Maturityone – 1 point 
-M two – 2 points
-M three – 3 points
-
-# How to recognise?
-– 15 points with 3 Maturity 3s mandatory 
-– 10 points with 2 M2s and 1 M3
-– 5 points
-
-# Tool
-Please use the Calculator in Sheet 2 here: 
-https://docs.google.com/spreadsheets/d/1Dfb-wDPqqpTDejEnIxmv9MWyFDD0gUsJf-45zrJ-GKs/edit?usp=sharing
-
-# Want to contribute?
-Contribute here: 
-https://docs.google.com/spreadsheets/d/1Dfb-wDPqqpTDejEnIxmv9MWyFDD0gUsJf-45zrJ-GKs/edit?usp=sharing
-
-# Resources 
-Presentation here:
-https://drive.google.com/file/d/1UQqgqPxk-W50fOS1wKgpWiBfWQYZYMHR/view?usp=sharing
-Newer presentation here: 
-https://docs.google.com/presentation/d/19k9NafiDJjl81sN9Ufp8NENS1-TttPyVIgilavgbzFg/edit?usp=sharing
+Existing notices and rights remain with their respective holders. The OWASP and other references inform this independent project. No official certification or endorsement is implied.
