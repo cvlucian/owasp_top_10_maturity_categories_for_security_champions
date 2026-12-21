@@ -1,4 +1,8 @@
-# Contributing an exercise
+# Contributing to Security Champions
+
+To support a security cause with your time, work produced by AI or AI tokens, use the [contribution guide](docs/contributions.md). Arrange the gift privately with the recipient. This repository welcomes original exercises and contains no facility for transferring credits.
+
+## Contributing an exercise
 
 Start with a change you have had to review. Replace all real data with a small fictional case that another team can reproduce safely. A useful proposal shows a permitted action, a boundary and an independent way of checking the result.
 

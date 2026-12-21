@@ -7,7 +7,7 @@ A team withdraws a compromised dependency. Its registry refuses the package. A b
 
 I started working on this method to recognise the different ways engineers contribute to security. Today an assistant can write the patch, change the tests and ask a pipeline to release it. I still want to know **who authorised the change, what actually happened and who can put it right**.
 
-This edition gives a Champion and a service owner a way to answer those questions. The Champion earns recognition for independently reviewed work. The service owner sees the outstanding risk, even when the work earns full credit.
+This edition gives a Champion and a service owner a way to answer those questions. The Champion earns credit for independently reviewed work. The service owner sees the outstanding risk, even when the work earns full credit.
 
 ## Why Security Champions will always matter
 
@@ -22,6 +22,14 @@ I believe the role should be a mark of trust, conferred selectively. The colleag
 However much of our work we entrust to AI, the people who depend on our software will seldom be in the room when we decide to ship it. For as long as that is true, I want someone there who feels personally bound to speak for their safety.
 
 **My favourite sign of progress comes a few releases later, when the Champion is on holiday and somebody else asks about the cache.**
+
+## Who protects a world of abundance?
+
+We are inviting people to let machines take care of their everyday needs so that they can spend more time with one another. I believe that future will demand **more protection than the world we live in today**. Who is paying attention during the hour we have just given people back?
+
+[Read my essay on security, a community minibus and the freedom to leave your phone in the hall.](docs/abundance.md)
+
+One way to share that abundance is to give some of it away. **You can qualify as a Security Champion by donating your time, work produced with AI or AI tokens to an approved security cause.** Any one of the three is enough once the contribution has been independently verified. [See how to contribute](docs/contributions.md).
 
 ## Start with a real change
 
@@ -60,7 +68,7 @@ That separation matters. A programme that rewards only green results makes it ha
 
 ## How recognition works
 
-The ten original areas still determine a belt. The technical domains describe the system being checked. Each area has two practical options at each level.
+You can be a Security Champion without a belt. The ten original areas still determine which belt a person earns. The technical domains describe the system being checked. Each area has two practical options at each level.
 
 - **M1 · Demonstrate.** Show the agreed boundary and an independent record of the effect.
 - **M2 · Apply.** Change one condition, compare the results, explain the cause and arrange a retest.

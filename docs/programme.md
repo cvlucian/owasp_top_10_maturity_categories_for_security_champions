@@ -6,6 +6,10 @@ When I ask a team to check a release, the first thing I want to see is a normal 
 
 A pull request can tell you what a coding assistant intended to change. The repository history tells you what merged. A deployment manifest describes the intended role. The cloud decision log tells you which identity actually acted. Ask for both sides.
 
+## Choose who serves on the team
+
+A [verified contribution to a security cause](contributions.md) can qualify someone as a Security Champion. The team separately agrees who will take on the operational duties below, with the time, access and support the work requires. A contributor can sponsor a test without joining the service team. Use the workbook’s Team list for people carrying out the assessment.
+
 ## Begin with one service
 
 Use a release that the team can exercise privately. Agree a service identifier, an immutable build reference, an operator and an independent reviewer. Include changes to dependencies, infrastructure, policies, models, prompts, tool contracts and retrieval data in the release reference where relevant.

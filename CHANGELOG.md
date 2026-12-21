@@ -2,6 +2,7 @@
 
 ## 2.0 · 21 December 2026
 
+- Added [an essay on the security of abundance](docs/abundance.md) and [recognition for verified gifts of time, AI work or AI tokens](docs/contributions.md). Technical scoring remains unchanged.
 - Extended the programme across AI-assisted development, APIs, workload identity, software supply chains, cloud infrastructure, Kubernetes, models, autonomous actions, exposure management and recovery.
 - Added 60 exercises and six eight-check starting plans, with an offline planner, six decision cases, a belt simulator and a new assessment workbook.
 - Added a pilot guide, exercise catalogue, reference notes, evidence and migration rules, contributor guidance and release checks.
