@@ -10,7 +10,7 @@ def fingerprint(text):
     return "'sha256-" + b64encode(sha256(text.encode('utf-8')).digest()).decode('ascii') + "'"
 
 
-def build(out, profile=None, hosted=False):
+def render(profile=None, hosted=False):
     need(not (hosted and profile), 'The hosted edition cannot use a company profile')
     data = load(profile)
     html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
@@ -18,6 +18,11 @@ def build(out, profile=None, hosted=False):
     script = (ROOT / 'web/app.js').read_text(encoding='utf-8')
     need('</script' not in script.lower() and '</style' not in style.lower())
     js = 'window.ACADEMY=' + canonical(data).replace('<', r'\u003c') + ';\n' + script
+    # Static hosts may redirect .html paths to extensionless pages. Give the
+    # browser the exact standalone release, independent of the current lesson.
+    if hosted:
+        reader = b64encode(render().encode('utf-8')).decode('ascii')
+        js = "window.ACADEMY_FILE='" + reader + "';\n" + js
     policy = ("default-src 'none'; connect-src 'none'; script-src " + fingerprint(js)
               + "; style-src " + fingerprint(style)
               + "; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'")
@@ -29,7 +34,11 @@ def build(out, profile=None, hosted=False):
         html = html.replace('The package includes a printable handbook.',
                             '<a href="./Security_Champions_Academy_Handbook.pdf">Open the printable handbook.</a>')
     need('window.ACADEMY=' in html and 'src="/app' not in html)
-    Path(out).write_bytes(html.encode('utf-8'))
+    return html
+
+
+def build(out, profile=None, hosted=False):
+    Path(out).write_bytes(render(profile, hosted).encode('utf-8'))
 
 
 if __name__ == '__main__':

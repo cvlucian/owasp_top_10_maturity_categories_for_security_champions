@@ -41,7 +41,14 @@ const community='https://security-champions-academy.lucc-7315.chatgpt.site/';
 const project='https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/tree/master/academy';
 const hosted=offline&&document.documentElement.dataset.edition==='web';
 const sections=['study','lab','needs','agent','resources','briefing'];
-const download=(file,label)=>'<a href="'+(hosted?'./':community)+file+'" download rel="noreferrer">'+label+'</a>';
+// The hosted page serves the blank standalone reader, never the learner's current DOM.
+const standaloneURL=hosted?URL.createObjectURL(new Blob([
+ Uint8Array.from(atob(window.ACADEMY_FILE),ch=>ch.charCodeAt(0))
+],{type:'text/html;charset=utf-8'})):null;
+function download(file,label){
+ const href=standaloneURL&&file==='Security_Champions_Academy.html'?standaloneURL:(hosted?'./':community)+file;
+ return '<a href="'+esc(href)+'" download="'+esc(file)+'" rel="noreferrer">'+label+'</a>'
+}
 function materials(){
  return '<div class="materials noprint">'+
  link((hosted?'./':community)+'Security_Champions_Academy_Handbook.pdf','Handbook (PDF)')+
