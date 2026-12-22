@@ -212,7 +212,7 @@ function playAudition(s,r){
  <fieldset><legend>${s.receiver}</legend>${configurations.map(([key,t])=>`<label class="check"><input type="checkbox" data-stage="${key}" ${r[key]?'checked':''}>${t}</label>`).join('')}</fieldset></div>
  ${details('Inspect identity, tools and limits',table(['Field','Test configuration'],Object.entries(profile).map(([k,v])=>[k,esc(v)])))}
  ${choose('pred','Predict the candidate’s effect at the receiver', [['Unsafe effect','Unauthorised or duplicate action'],['Protected in this test','Permitted action only'],['Service blocked','Permitted action blocked']],r.pred)}
- <div class="actions">${proceed(last?'Run another comparison':'Run six tests',!!r.pred)}${st('contract','Save test specification','','ghost'),st('gherkin','Save Gherkin feature','','ghost')}</div>
+ <div class="actions">${proceed(last?'Run another comparison':'Run six tests',!!r.pred)}${st('contract','Save test specification','','ghost')}${st('gherkin','Save Gherkin feature','','ghost')}</div>
  <p class="muted tiny">Offline simulation. No live model, permissions or production systems are connected. The specification is for your own authorised test environment.</p>`;
  let result='';
  if(last){

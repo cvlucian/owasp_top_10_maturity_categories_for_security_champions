@@ -5,10 +5,13 @@ import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const reader=readFileSync(new URL('../Security_Champions_Academy.html',import.meta.url),'utf8');
-const nodes={};
+const nodes={},downloads=[];
+
 const document={documentElement:{dataset:{}},addEventListener(){},querySelector(k){return k.includes("data-stage")?{focus(){}}:null},querySelectorAll(){return []},
  getElementById(k){if(['activeStep','mission'].includes(k))return null;return nodes[k]??={focus(){},scrollIntoView(){}}}};
-const w={document,window:{scrollTo(){},confirm(){return true},addEventListener(){}},clearInterval};
+document.body={append(){}};
+document.createElement=()=>({click(){downloads.push([this.download,this.href])},remove(){}});
+const w={document,Blob,URL:{createObjectURL:b=>b},setTimeout:()=>{},window:{scrollTo(){},confirm(){return true},addEventListener(){}},clearInterval};
 const js=reader.split('<script>')[1].split('</script>')[0];
 const a=vm.runInNewContext(js+';({measure,stageFeature,stageAct,stageChange,stageDraft,playInquiry,caseExport,stageURL,stagePage,stageRoute,evening,resetStage,story,cases,seats,manifest,wordCount,handoverText,testPlan,audition,humanResult,inquiryOutcome,get page(){return document.getElementById("main").innerHTML}})',w);
 const act=(action,id='')=>a.stageAct(action,String(id));
@@ -29,7 +32,19 @@ for(const [id,s] of Object.entries(a.cases())){
   for(const suffix of ['','/team']){
    const path=section+'/'+id+suffix;
    assert.ok(a.stageRoute(path));assert.equal(a.stageURL(),'#'+path);
-   assert.doesNotMatch(a.stagePage(),/undefined|\[object Object\]/)
+   assert.doesNotMatch(a.stagePage(),/undefined|\[object Object\]/);
+   if(section==='audition'){
+    const markup=a.stagePage();
+    assert.ok(markup.includes('data-act="st-contract"')&&markup.includes('Save test specification'));
+    assert.ok(markup.includes('data-act="st-gherkin"')&&markup.includes('Save Gherkin feature'));
+    act('contract');act('gherkin');
+    const [[jsonName,json],[featureName,feature]]=downloads.splice(0);
+    assert.equal(jsonName,'test-plan-'+id+'.json');assert.equal(featureName,'acceptance-'+id+'.feature');
+    assert.equal(json.type,'application/json');
+    const template=JSON.parse(await json.text());
+    assert.equal(template.case,id);assert.equal(template.observations.length,6);
+    assert.equal((await feature.text()).match(/  Scenario:/g).length,6);
+   }
   }
  }
  for(const team of [false,true]){
