@@ -161,8 +161,8 @@ function mount(){
  if(view||tab!=='Workshop'||!D.workshops)pauseWorkshop();
  const yes=offline||D.role;
  $('mastActions').innerHTML=(offline?materials():'<div class="row">'+(yes?tag(D.actor+' · '+D.role)+btn('refresh','Refresh','','ghost small')+btn('logout','Sign out','','ghost small'):tag('Private installation'))+'</div>');
- $('nav').innerHTML=yes?navs.map(n=>btn('nav',n,n,n===tab?'on':'')).join(''):'';
- $('main').innerHTML=yes?(view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
+ $('nav').innerHTML=yes?stageNav():'';
+ $('main').innerHTML=yes?(view==='stage'?stagePage():view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
  $('foot').innerHTML='Lucian Corlan &nbsp; / &nbsp; Security Champions Academy'+(yes?' &nbsp; · &nbsp; '+esc(D.org.organisation)+' &nbsp; · &nbsp; '+esc(D.edition.release)+' &nbsp; · &nbsp; '+(offline?'Session only. Save your work before closing.':'Keep all records private.'):'');
  if($('activeStep'))tickWorkshop();
  const selected=document.querySelector('#nav .on');
@@ -179,8 +179,8 @@ function study(){
  const n=Object.keys(D.courses).length;
  const pathnames=Object.keys(D.edition.paths);
  const due=(D.tasks||[]).filter(x=>x.learner===D.actor&&['Assigned','Retake','Review due'].includes(x.state));
- const hero=nativeHome();
- const intro=offline?'<p class="intro"><b>Independent, free training by Lucian Corlan</b><span>No account or AI tokens required. Use fictional examples. Save your work before closing this tab.</span></p>':'';
+ const hero=view==='library'||filter?'':stageHome();
+ const intro=offline&&hero?'<p class="intro"><b>Independent, free training by Lucian Corlan</b><span>No account or AI tokens required. Use fictional examples. Save your work before closing this tab.</span></p>':'';
  return hero+intro+(offline?'':call('<b>'+esc(D.org.organisation)+'</b> · '+esc(D.org.policy)+' · '+esc(D.org.service)+'<br>Report privately via '+esc(D.org.report)+'.'))+(due.length?'<h2 class="space">My assigned work</h2>'+due.map(a=>taskCard(a)).join(''):'')+'<div class="row spread space" id="catalogue"><div><h2>Course library</h2><span class="muted counts">'+n+' short courses &nbsp; · &nbsp; '+pathnames.length+' learning paths &nbsp; · &nbsp; '+D.labs.length+' decision labs</span></div>'+btn('print','Print view','','ghost small')+'</div><div class="tools"><label>Learning path<select id="path">'+opt('','All courses',!filter)+picks(pathnames,filter)+'</select></label><label>Find a skill<input type="search" id="search" placeholder="Try identity, agents or payments" value="'+esc(search)+'"></label></div><div class="grid" id="cards">'+cards()+'</div>'
 }
 function cards(){
@@ -356,8 +356,8 @@ function taskCard(a){
 }
 function records(){
  if(offline)return title('Security Champions Academy','Teaching materials and downloads','Learn on your own, run a workshop or set up a private programme for your team.')+
- '<div class="grid">'+card('<h3>Offline practice</h3><p>Save all 27 courses and workshops, six decision labs and four games in one HTML file. Open it in your browser with JavaScript enabled.</p>'+row([download('Security_Champions_Academy.html','Download HTML')]))+
- card('<h3>Teaching handbook</h3><p>Print lessons or use the 15-minute facilitator sheets on pages 37–54 and 68–76. Keep the answer key for the discussion afterwards.</p>'+row([link((hosted?'./':community)+'Security_Champions_Academy_Handbook.pdf','Open 84-page PDF')]))+
+ '<div class="grid">'+card('<h3>Offline practice</h3><p>Save the three linked cases, all 27 courses and workshops, six decision labs and four games in one HTML file. Open it in your browser with JavaScript enabled.</p>'+row([download('Security_Champions_Academy.html','Download HTML')]))+
+ card('<h3>Teaching handbook</h3><p>Print The Empty Chair on pages 85–92 or run workshops from pages 37–54 and 68–76. Keep the answer key for the discussion afterwards.</p>'+row([link((hosted?'./':community)+'Security_Champions_Academy_Handbook.pdf','Open 92-page PDF')]))+
  card('<h3>Complete package</h3><p>Includes the six Python workshops, a self-hosted pilot, fictional examples and guidance for reviewers.</p>'+row([download('Security_Champions_Academy_2026-12.zip','Download ZIP')]))+'</div>'+
  row([nx('report','Save practice record'),btn('nav','Open challenges','Challenges','ghost')])+'<h2 class="space">For programme leads</h2><p>'+link(project.replace('/tree/','/blob/')+'/docs/ai-native.md','AI-native curriculum and checks')+' &nbsp; · &nbsp; '+link(project.replace('/tree/','/blob/')+'/docs/market-study.md','Commercial comparison and SWOT')+'</p><p>'+link(project,'Guide and source code')+' &nbsp; · &nbsp; '+link(project.replace('/tree/','/blob/')+'/docs/course-review.md','Review of the original 18 courses')+' &nbsp; · &nbsp; '+link(project+'/labs','Coding workshops')+' &nbsp; · &nbsp; '+link(project+'/docs','Governance and assessment')+'</p>'+
  call('<b>Practice stays on your device.</b> Save feedback or replay logs before closing this tab. Only a private installation can register requests, assign training and record a reviewer’s decision. Use fictional examples here. Practice grants no certification.')+
@@ -388,6 +388,7 @@ function fillAudit(d){
  }
 }
 document.addEventListener('change',async e=>{try{
+ if(e.target.dataset.stage)return stageChange(e.target);
  const el=e.target;
  if(el.id==='profileChoice'){chooseProfile(el.value);return}
  if(el.id==='workCourse'){
@@ -401,7 +402,7 @@ document.addEventListener('change',async e=>{try{
  if(el.id==='requestfile'){const d=await getFile(el.files[0]);const f=document.querySelector('form[data-form=request]').elements;for(const k of ['topic','format','language','budget','outcome']){if(typeof d[k]!=='string')throw Error('Invalid request');f[k].value=d[k]}}
  if(el.id==='auditfile')fillAudit(await getFile(el.files[0]));
 }catch(err){warn(err)}});
-document.addEventListener('input',e=>{if(e.target.dataset.note)session()[e.target.dataset.note]=e.target.value;if(e.target.id==='search'){search=e.target.value;$('cards').innerHTML=cards()}});
+document.addEventListener('input',e=>{if(e.target.dataset.draft)stageDraft(e.target);if(e.target.dataset.note)session()[e.target.dataset.note]=e.target.value;if(e.target.id==='search'){search=e.target.value;$('cards').innerHTML=cards()}});
 function spreadsheet(rows){
  const keys=['learner','course','title','id','rev','edition','policy','created','due','state','overdue','completed','expires','reviewer','receipt'];
  const cell=v=>'"'+String(v??'').replace(/^\s*[=@+\-]/,m=>"'"+m).replace(/"/g,'""')+'"';
@@ -409,6 +410,7 @@ function spreadsheet(rows){
 }
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
  try{const id=el.dataset.id;
+ if(el.dataset.act.startsWith('st-'))return stageAct(el.dataset.act.slice(3),id);
  if(el.dataset.act.startsWith('nx-'))return await nativeAction(el.dataset.act.slice(3),id);
  if(el.dataset.act.startsWith('work-'))return handleWorkshop(el.dataset.act.slice(5));
  switch(el.dataset.act){

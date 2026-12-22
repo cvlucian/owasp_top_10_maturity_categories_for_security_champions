@@ -44,7 +44,9 @@ def render(profile=None, hosted=False):
     html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
     html = brand_html(html, hosted)
     style = (ROOT / 'web/app.css').read_text(encoding='utf-8')
-    script = (ROOT / 'web/native.js').read_text(encoding='utf-8')+'\n'+(ROOT / 'web/app.js').read_text(encoding='utf-8')
+    script = '\n'.join((ROOT / 'web' / name).read_text(encoding='utf-8')
+                       for name in ('stage.js','native.js','app.js'))
+    html = html.replace('<script src="/stage.js"></script>', '')
     need('</script' not in script.lower() and '</style' not in style.lower())
     js = 'window.ACADEMY=' + canonical(data).replace('<', r'\u003c') + ';\n' + script
     # Static hosts may redirect .html paths to extensionless pages. Give the

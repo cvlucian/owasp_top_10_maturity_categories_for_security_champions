@@ -3,11 +3,14 @@
 let selectedProfile='feature', visitor='', pendingProof=null, game=null;
 const practice=new Map(), runs=new Map(), reviews=new Map();
 function clearNative(){
+ resetStage();
  selections={};trialResult=null;runs.clear();reviews.clear();practice.clear();visitor='';pendingProof=null;game=null;selectedProfile='feature'
 }
 function trackPractice(code,result){if(offline)practice.set(code,result)}
 function sheetNumber(id){const i=D.courseOrder.indexOf(id);return i<18?37+i:68+i-18}
 function currentURL(){
+ if(view==='stage')return stageURL();
+ if(view==='library')return '#courses';
  if(view==='design')return '#trial';
  if(view==='profile')return '#github';
  if(view===''&&tab==='Study'&&filter)return '#path/'+encodeURIComponent(filter);
@@ -24,6 +27,8 @@ function refreshView(anchor=''){
  if(anchor&&$(anchor))$(anchor).scrollIntoView({block:'start'})
 }
 function readNativeRoute(address){
+ if(address==='courses'){tab='Study';view='library';filter=search='';return true}
+ if(stageRoute(address))return true;
  const [type,id,time,variant='0']=address.split('/');
  if(type==='trial'){view='design';tab='Challenges';return true}
  if(type==='github'&&hosted){view='profile';tab='Study';return true}
@@ -43,16 +48,6 @@ function readNativeRoute(address){
  return false
 }
 const nx=(act,label,id='',style='')=>btn('nx-'+act,label,id,style);
-function nativeHome(){
- return '<section class="hero premiere"><div><div class="label">AI-native engineering &nbsp; / &nbsp; Release challenge</div>'+
- '<h1>Two doors. One seat.</h1><p>An AI agent says all 112 tests passed. Two people have a green light for seat D12. You have two minutes before curtain up. Who gets in?</p>'+
- row([nx('play','Play in 5 minutes','ticket/5/0','accent'),btn('nav','Explore AI-DLC v2','AI-native','outline')])+'</div>'+
- '<aside aria-label="Two passes for the same seat"><div class="playbill"><div class="stub rear"><span>East door &nbsp; / &nbsp; 19.58</span><strong>D12</strong><small>Revision 80</small></div><div class="stub front"><span>West door &nbsp; / &nbsp; 19.58</span><strong>D12</strong><small>Revision 81</small></div></div></aside></section>'+
- '<div class="fastRoutes">'+
- '<section><div class="label">15 minutes · team</div><h3>Lead a workshop</h3><p>Choose roles, introduce a new fact and leave with a retest.</p>'+btn('workshop','15-minute workshop','DLC3','ghost small')+'</section>'+
- '<section><div class="label">30 minutes · challenge</div><h3>Take the night shift</h3><p>Pick two records, repair the rule and face a second surprise.</p>'+btn('nav','Choose a challenge','Challenges','ghost small')+'</section>'+
- '<section><div class="label">90 minutes · nine lessons</div><h3>From intent to release</h3><p>Practise writing specs, supervising agents and verifying outcomes.</p>'+nx('path','AI-native engineering','AI-native engineering','ghost small')+'</section></div>'
-}
 function chooseProfile(id){
  if(!Object.hasOwn(D.lifecycle.profiles,id))return;
  selectedProfile=id;tab='AI-native';view='';refreshView();$('profileChoice').focus({preventScroll:true})

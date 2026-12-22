@@ -1,7 +1,7 @@
 # Security Champions 2.0
 
 **A practical maturity model for the people who build, operate and secure software.**  
-Lucian Corlan · Independent community project · 21 December 2026
+Lucian Corlan · Independent community project · 22 December 2026
 
 A team withdraws a compromised dependency. Its registry refuses the package. A build worker still has a cached copy and is about to ship it. Who stops the release? What would prove the fix worked? Should the engineer who found the problem earn recognition?
 
@@ -13,7 +13,9 @@ This edition gives a Champion and a service owner a way to answer those question
 
 [**Start learning for free**](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Teaching handbook](academy/Security_Champions_Academy_Handbook.pdf) · [Offline practice, code and company guide](academy/README.md)
 
-A coding agent reports 112 passing tests. Two people have a green light for seat D12. The curtain rises in two minutes. [Decide who gets in](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#challenge/ticket/5/0) or [find six faulty patches with five tests](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#trial).
+**Your Champion is away. A customer hasn’t scanned in. Would you sell their seat again?** Play [The Empty Chair](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/d12) alone or [with a team](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/d12/team). Test a changed connector in [The Agent Audition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#audition/d12), then work backwards from a second ticket in [The Inquiry](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#inquiry/d12). The [facilitator guide](academy/docs/empty-chair.md) covers all nine roles, four cases, independent observation and a four-week handover.
+
+In a separate engineering challenge, a coding agent reports 112 passing tests. Two people have a green light for seat D12. The curtain rises in two minutes. [Decide who gets in](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#challenge/ticket/5/0) or [find six faulty patches with five tests](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#trial).
 
 [Choose an AI-DLC v2 workflow](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#engineering/feature) · [Study the nine AI-native lessons](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#path/AI-native%20engineering) · [Curriculum checks](academy/docs/ai-native.md) · [Market comparison and SWOT](academy/docs/market-study.md)
 

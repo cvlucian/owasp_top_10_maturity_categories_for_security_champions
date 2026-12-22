@@ -1,10 +1,20 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="web/brand/SCA-Header-reverse.svg"><img src="web/brand/SCA-Header-primary.svg" width="456" alt="Security Champions Academy"></picture>
 
-**Free practical security training by Lucian Corlan** · AI-native edition 2026.12.2
+**Free practical security training by Lucian Corlan** · The Empty Chair edition 2026.12.3
 
 [Open the Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Download the teaching handbook](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_Handbook.pdf) · [Get the complete package](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_2026-12.zip)
 
-## How much time do you have?
+## Who gets seat D12?
+
+The Champion is away. A sales assistant is 99% sure a customer will miss the show. The next customer has returned their ticket. Which seat can the theatre resell?
+
+1. [The Empty Chair](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/d12) takes five minutes alone or [15 with a team](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/d12/team). Choose from nine roles and decide before the recommendation appears.
+2. [The Agent Audition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#audition/d12) takes 30 minutes. Compare two tool configurations, separate attempted writes from actual effects and take six acceptance tests away.
+3. [The Inquiry](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#inquiry/d12) takes ten minutes. Work backwards from an incident, question the evidence and decide what can safely continue.
+
+[Write the handover](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#handover/d12) in 30 words. In four weeks try supplier support, a data export or a software release with a fresh colleague. See the [facilitator guide](docs/empty-chair.md) for an equal-time comparison, private observations and requirements. The [printable exercises](Security_Champions_Academy_Handbook.pdf#page=85) begin on page 85.
+
+## More short challenges
 
 An agent reports 112 passing tests. Two people at different doors have a green light for seat D12. The curtain goes up in two minutes.
 
@@ -45,7 +55,7 @@ The [course review](docs/course-review.md) lists the original 18 scenarios, rela
 | What you want to do | Where to start |
 | --- | --- |
 | Learn on your own | Choose from nine paths, including spec-driven change, agent-led delivery and safe release. You can also [download the offline edition](Security_Champions_Academy.html?raw=true) and open it in a browser. |
-| Teach a session | The [84-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
+| Teach a session | The [92-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
 | Practise writing code | Use [six Python workshops](labs/README.md). Start with the unfinished functions and compare your solution against 48 test cases. |
 | Train your agent | [Load the minibus example](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#agent), inspect the 16 controls and compare proposed changes. Read the [governance guide](docs/governance.md), [project standard](docs/standard.md) and [crosswalk](docs/crosswalk.csv). |
 | Ask for help | In **Training needs**, choose your budget, including Zero, and save a request on your device. Register it through a participating organisation’s [private process](docs/requests.md). |
@@ -65,13 +75,14 @@ The public site has no central learner register. Only a separately operated, pri
 
 ## Run the examples locally
 
-Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with both commands below.
+Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with the three Node commands below.
 
 ```sh
 python3 server.py check
 python3 -m unittest discover -s tests
 node tests/test-workshops.mjs
 node tests/test-native.mjs
+node tests/test-ensemble.mjs
 python3 labs/run.py --solution
 python3 tools/walkthrough.py practice-output
 ```

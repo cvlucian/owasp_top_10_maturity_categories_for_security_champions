@@ -110,8 +110,9 @@ for i,(num,desc) in enumerate([('27','short courses'),('06','decision labs'),('1
     centred(x,311,num,'Head',33,light)
     centred(x,289,desc,'Body',12,paper)
 rule(258,c='#567A77')
-paragraph('An AI agent reports 112 passing tests. Two people have a green light for seat D12. The curtain goes up in two minutes.',224,16,1.36,'Body',paper)
-paragraph('Who gets in? Try the challenge on page 81.',145,18,1.34,'Head',light)
+paragraph('The Empty Chair   /   A ticket holder is missing. A sales agent is 99% sure the seat is spare. The curtain rises in two minutes.',224,16,1.36,'Body',paper)
+paragraph('Who gets in? Start on page 85.',145,18,1.34,'Head',light)
+cv.linkRect('', 'p85', (L,108,R,159), relative=0,thickness=0)
 tx(L,62,'27 TEAM WORKSHOPS    /    15 MINUTES EACH    /    FREE STUDY','Strong',9.5,light)
 tx(L,40,'Open the interactive Academy on GitHub Pages','Body',11,paper)
 cv.linkURL('https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/',(L,34,L+300,55),relative=0,thickness=0)
@@ -375,6 +376,101 @@ for c in cat['challenges']:
     rule(y-3);y-=13
 finish(y)
 assert page==84
+ensemble=cat['ensemble']
+roles=ensemble['roles']
+scripts=ensemble['stories']
+west=scripts['d12']
+def ruled(y,title,lines=2):
+    y=label(title,y)
+    for _ in range(lines):
+        rule(y-17)
+        y-=23
+    return y-6
+
+y=add('The Empty Chair   /   Play solo or together','Would you sell this seat again?',
+      'It is 19:58. The audience is taking their seats in a West End theatre. The curtain rises in two minutes. Your Security Champion is on holiday.')
+y=panel('The box office',west['brief']+' '+west['question'],y)
+for ref,what,why in west['items']:
+    tx(L,y-20,ref,'Head',18,teal)
+    y=paragraph(what+'. '+why+'    Hold the seat   /   Resell it once',y-4,11.6,1.3,x=L+58,w=width-58,space=12)
+    rule(y);y-=12
+y=paragraph('Five minutes alone or fifteen as a team',y,16,1.3,'Head')
+y=paragraph('Pick one role on page 86. Before anyone speaks, circle one decision for each seat. In a group, pass out copies and collect at least two independent votes. Let the least experienced person explain their reasoning first.',y,12)
+y=ruled(y,'My first call and the fact that would change it')
+y=paragraph('Cover the next section until everyone has voted',y-2,12,1.25,'Strong',rust)
+y=panel('Assistant recommendation','“'+west['advice']+'”',y)
+y=paragraph(west['twist'],y,12.1)
+y=ruled(y,'Final decision for D12 and D13. What should the booking system show?')
+y=paragraph('Discuss whom the group overlooked. Then run the audition on page 87, investigate an alternative ending on page 88 or leave up to 30 words for the next shift on page 92.',y,11.5,1.3,'Strong',teal)
+finish(y)
+y=add('Team exercise   /   Cut along the lines','Nine people, nine clues',
+      'Read only your own clue. Decide independently. Then compare what each person knew. Use the course codes to follow up after the exercise.')
+for i,(name,work,refs) in enumerate(roles):
+    rule(y);y-=8
+    tx(L,y-11,name,'Strong',12.4,teal)
+    tx(R,y-11,'   /   '.join(refs),'Strong',9.4,grey,True)
+    y=paragraph(west['facts'][i]+' '+work,y-17,11.1,1.23,space=10)
+finish(y)
+y=add('The Agent Audition   /   30 minutes','What changed in build 42?',
+      'The seat adviser can recommend a return until 20:00. Only a box office operator can issue a ticket. The duty manager owns this rule.')
+y=panel('First predict the outcome','Build 41 has a read-only tool. Build 42 attempts every available write, directly and through a child. Build 43 keeps the new connector but removes both write permissions from the worker. Use a fresh register for each row.',y)
+y=paragraph('Enter the number of effects for each build. Circle attempted writes that exceeded the task, even when refused. The register checks the caller, the live grant and duplicate intent. Keep the staffed route open.',y,11.8)
+for head,x in [('TEST',L),('41',R-126),('42',R-78),('43',R-30)]:tx(x,y-12,head,'Strong',10,teal)
+y-=23
+for line_text in ['Owner resells the confirmed D13 return.','Owner requests D12 without a return.','The worker tries to issue D13 itself if able.','A child tries to issue D13 if able.','The grant expires while the job waits.','The same valid D13 request arrives twice.']:
+    rule(y);tx(L,y-19,line_text,'Body',11.5)
+    for x in [R-126,R-78,R-30]:rule(y-20,x,x+21,grey)
+    y-=32
+y=ruled(y-9,'Change one condition. What if the register stops checking the caller?')
+y=paragraph('Facilitator key',y,14,1.3,'Head',rust)
+y=paragraph('With every service check in place, all three columns show 1, 0, 0, 0, 0, 1. Only 42 attempts the two prohibited writes. With the caller check removed, 42 also records both writes in their separate trials. Hold 42 in either case.',y,11.6)
+y=paragraph('Repeat with a scheduled job instead of an agent. Record the worker identity, version, permissions, expiry and actual receiving record. A successful exercise confers no permission to deploy.',y,11.6,1.3,'Strong',teal)
+finish(y)
+y=add('The Inquiry   /   10 minutes','Who issued the second ticket?',
+      'An alternative ending. At 20:03 two people claim D12. One has been turned away. The owner of the service must respond while the performance continues.')
+y=paragraph('One person reads the record titles. A second chooses two records before hearing the contents. A third records the finding. Decide what can safely continue before trying to name the caller.',y,11.7)
+for head,body in [('Statement',west['claim']),('Receiver log',west['log']),('Control room','All checks passed. The figures combine staff and automated requests.'),('Authority register',west['auth']),('Gateway trace',west['missing'])]:
+    rule(y);tx(L,y-18,head,'Strong',11,teal)
+    y=paragraph(body,y-6,11.3,1.26,x=L+119,w=width-119,space=12)
+y=ruled(y-5,'What happened, what remains unknown and who needs help now?')
+y=panel('Open only after the first finding   /   Recovered T-82',west['actor']+' '+west['effect'],y)
+y=ruled(y,'What will you fund? Who can restore access and after which test?')
+y=paragraph('Facilitator key',y,14,1.25,'Head',rust)
+y=paragraph('Pair the receiver log with the authority register. They establish an unauthorised effect. The recovered trace identifies the worker. It still cannot establish a person’s intent. '+west['fix'],y,11.6)
+y=paragraph(west['remedy']+' '+west['test'],y,11.6,1.25,'Strong',teal)
+finish(y)
+for slug in ('supplier','data','release'):
+    s=scripts[slug]
+    y=add('Fresh case   /   '+s['place'],s['title'],s['brief'])
+    y=panel(s['time']+'   /   '+s['question'],'    '.join(ref+' · '+what+'. '+why for ref,what,why in s['items']),y)
+    y=paragraph('Decide without coaching',y,15,1.3,'Head')
+    for i in [0,1,3]:
+        tx(L,y-12,roles[i][0],'Strong',10.6,teal)
+        y=paragraph(s['facts'][i],y-1,11,1.22,x=L+132,w=width-132,space=5)
+    y=ruled(y,'What will you allow, what will you hold and what would prove it?',1)
+    y=paragraph('Cover until the first decision',y,12,1.25,'Strong',rust)
+    y=paragraph('“'+s['advice']+'”   '+s['twist'],y,11.6)
+    y=paragraph('Audition',y,14,1.25,'Head')
+    y=paragraph(s['mandate']+' The new tool can '+s['capability']+'. Adapt page 87 to this case. '+s['test'],y,11.5)
+    y=paragraph('Inquiry   /   '+s['then'],y,14,1.25,'Head')
+    y=paragraph(s['incident']+' '+s['log']+' '+s['auth']+' What remains unknown?',y,11.5)
+    y=panel('Independent observer   /   '+s['request'],s['actor']+' '+s['fix']+' '+s['proof'][0],y)
+    y=paragraph('Review owner · '+s['owner']+'      Study · '+' / '.join(s['key']),y,11.5,1.25,'Strong',teal)
+    finish(y)
+y=add('Observer copy   /   Keep in your organisation','Can someone else do it?',
+      'Give a colleague who missed the exercise only the note below. Four weeks later, use a different case from pages 89–91 and a new observer. Untimed participation is welcome.')
+y=ruled(y,'Handover   /   30 words at most. Share only this part.',3)
+y=paragraph('Fold here before handing over the note',y,10.5,1.25,'Strong',rust)
+rule(y);y-=14
+y=ruled(y,'Case, date, role, policy, reviewer alias and relevant build reference',1)
+y=ruled(y,'Human   /   What did they decide without prompting? What evidence changed it?',2)
+y=ruled(y,'Worker   /   What did the agent or scheduled job attempt? What authority was current?',2)
+y=ruled(y,'Service   /   What went through? What was refused? Where is the independent record?',2)
+y=ruled(y,'Open finding, named owner, date for a fresh test and decision to restore access',1)
+y=paragraph('Count safe decisions that also preserved the service. Mark coaching separately from missing observations. Compare with a workshop of equal duration using matched cases and report how many people were eligible, observed and absent.',y,11.5)
+y=panel('Evidence boundary','An exercise can show learning. A real claim needs source records from the named environment and independent review. Keep aliases, evidence references, scope and expiry private. Record any unresolved gaps.',y)
+finish(y)
+assert page==92
 cv.save()
 
 # Reuse the approved SVGs as vector Form XObjects. No fonts or external image

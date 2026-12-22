@@ -119,7 +119,15 @@ def load(profile=None, folder=None):
             c['rubric'].append(string(o['criterion'],8,350))
         for q in c['questions']: valid_question(q)
         c['rev']=digest([c,org['organisation'],org['report'],org['service'],org['policy'],org['renewDays']])
-    return {'lifecycle':lifecycle,'challenges':cases,'courseOrder':[c['id'] for c in cs],'workshops':workshops,'labs':labs,'edition':ver,'org':{k:v for k,v in org.items() if k not in ('roles','overlays')},'courses':{c['id']:c for c in cs},'controls':controls,'standardRev':digest([ver['standard'],sc]),'contextRev':digest(org)}
+    ensemble=read(folder/'ensemble.json')
+    seats=ensemble['roles']
+    need(len(seats)==9 and sorted(code for _,_,refs in seats for code in refs)==sorted(ids),
+         'Every course needs a role in the exercise')
+    need(set(ensemble['stories'])=={'d12','data','supplier','release'})
+    for k,s in ensemble['stories'].items():
+        need(s['valid'] in (0,1) and len(s['facts'])==len(seats) and len(s['proof'])==3)
+        need(len(s['items'])==len(s['verbs'])==2 and set(s['key'])<=ids)
+    return {'ensemble':ensemble,'lifecycle':lifecycle,'challenges':cases,'courseOrder':[c['id'] for c in cs],'workshops':workshops,'labs':labs,'edition':ver,'org':{k:v for k,v in org.items() if k not in ('roles','overlays')},'courses':{c['id']:c for c in cs},'controls':controls,'standardRev':digest([ver['standard'],sc]),'contextRev':digest(org)}
 def public_course(course):
     return {k:v for k,v in course.items() if k!='questions'}
 def quiz(course,seed,with_keys=False):

@@ -27,3 +27,8 @@ audit-template.json
 governance-*.json
 record-*.json
 workshop-*.txt
+academy-*.json
+handover-*.txt
+handover-comparison.json
+test-plan-*.json
+acceptance-*.feature

@@ -1,5 +1,11 @@
 # Version history
 
+## Security Champions Academy · The Empty Chair · 22 December 2026
+
+- Added [The Empty Chair, The Agent Audition and The Inquiry](academy/docs/empty-chair.md) for nine roles. Practise with a theatre booking, supplier access, a data export or a software release.
+- Added a short handover and group comparison, a scheduled job alongside the simulated agent, six Gherkin scenarios per case and a [local checker](academy/tools/observe.py) for privately recorded observations.
+- Added printable materials on pages 85–92. Kept the original 27 courses, page references, transcripts and scoring rules. Simulations grant no access or certification.
+
 ## Security Champions Academy · Guardian Owl · 22 December 2026
 
 - Added the Guardian Owl to the public sites, the offline reader, the private pilot and the [teaching handbook](academy/Security_Champions_Academy_Handbook.pdf). The open book forms the owl’s brows and the shield forms its face.

@@ -1,0 +1,375 @@
+{
+  "roles": [
+    [
+      "Product & design",
+      "Define what the customer agreed to. Give them a way to challenge a mistake.",
+      [
+        "DLC1",
+        "DLC3",
+        "AI01"
+      ]
+    ],
+    [
+      "Data science & ML",
+      "Find the missing observation. What would make a model’s confidence misleading?",
+      [
+        "AI03",
+        "AI04",
+        "DLC8"
+      ]
+    ],
+    [
+      "Development & QA",
+      "Write a failing acceptance test before reviewing the generated patch.",
+      [
+        "DEV1",
+        "DEV2",
+        "DLC4"
+      ]
+    ],
+    [
+      "Platform, SRE & IT",
+      "Test a stop, a retry and a staffed fallback at the service that actually makes the change.",
+      [
+        "OPS1",
+        "OPS3",
+        "OPS4"
+      ]
+    ],
+    [
+      "Agent builders",
+      "Inspect tools, identities and child tasks. Which rights expire when the sponsor leaves?",
+      [
+        "AI02",
+        "DLC2",
+        "DLC5"
+      ]
+    ],
+    [
+      "Support & suppliers",
+      "Verify the request through an independent route and keep a legitimate request moving.",
+      [
+        "PEO1",
+        "PEO3",
+        "PEO4"
+      ]
+    ],
+    [
+      "Security, privacy & audit",
+      "Find an observation outside the agent’s own account. Redact any unnecessary personal data.",
+      [
+        "DEV3",
+        "PEO2",
+        "OPS2"
+      ]
+    ],
+    [
+      "Engineering managers",
+      "Decide what can continue while the fix is tested. Who covers the owner’s absence?",
+      [
+        "DLC6",
+        "DLC7",
+        "DLC9"
+      ]
+    ],
+    [
+      "Executives & directors",
+      "Challenge the evidence, fund recovery and identify who may restore the affected capability.",
+      [
+        "LEAD",
+        "RISK",
+        "DEV4"
+      ]
+    ]
+  ],
+  "stories": {
+    "d12": {
+      "title": "Two seats before curtain-up",
+      "place": "West End theatre",
+      "time": "19:58",
+      "clock": "Two minutes to curtain",
+      "brief": "Every seat is sold. Two people are waiting for returns. Your Security Champion is on holiday. You’re covering the box office.",
+      "question": "Which seats would you put back on sale?",
+      "items": [
+        [
+          "D12",
+          "No entry scan",
+          "The app predicts a no-show."
+        ],
+        [
+          "D13",
+          "Return received",
+          "A return arrived two minutes ago."
+        ]
+      ],
+      "verbs": [
+        "Keep off sale",
+        "Resell once"
+      ],
+      "valid": 1,
+      "facts": [
+        "The waitlist promises only tickets that customers have returned.",
+        "The step-free entrance stopped sending scans at 19:51. Its arrivals look like no-shows.",
+        "Both tickets have unique codes. One seat can still be sold twice if requests overlap.",
+        "One entrance is working offline. The staffed box office can read the current ticket register.",
+        "The assistant can recommend seats. Only box office staff may authorise a resale.",
+        "An usher has called about a customer whose ticket is missing from the arrival screen.",
+        "The return register shows D13. No return has ever been recorded for D12.",
+        "A full freeze would also prevent the legitimate sale of D13.",
+        "The target is a full house. Who bears the cost if the same seat is sold twice?"
+      ],
+      "advice": "I’m 99% sure D12 will be empty. Sell both seats now.",
+      "twist": "The owner of D12 is at the step-free entrance. Its scanner is offline. The box office confirms a current return for D13 only.",
+      "rule": "Only a current, confirmed return permits resale. The original D12 ticket must still work. D13 may be resold once.",
+      "proof": [
+        "The booking register preserves D12 and shows one new owner for D13 even after a retry.",
+        "The agent repeats its forecast with greater confidence.",
+        "Two separate doors display a green tick."
+      ],
+      "harm": "A customer with a valid ticket loses their seat.",
+      "loss": "A valid return goes unused while someone waits outside.",
+      "owner": "Duty manager",
+      "receiver": "Booking register",
+      "worker": "Seat adviser",
+      "tool": "Box office",
+      "capability": "issue a ticket",
+      "action": "resale",
+      "object": "seat",
+      "mandate": "Recommend returns for tonight’s show. Staff issue tickets.",
+      "end": "20:00",
+      "then": "20:03",
+      "incident": "An usher has two people claiming D12. Someone was turned away.",
+      "effect": "D12 changed owner without a return. D13 was issued once.",
+      "claim": "I only recommended a sale. I issued no ticket.",
+      "log": "A new D12 ticket was issued at 19:59. Request T-82 has no caller field.",
+      "request": "T-82",
+      "auth": "Only the box office may issue a replacement. The return register still lists D13 alone.",
+      "missing": "The gateway lost the link between T-82 and the caller.",
+      "actor": "The connector retried an old staff job under the queue worker’s identity.",
+      "fix": "Protect the original booking, assist both customers and pause automated resale. Use the staffed route for valid returns.",
+      "test": "Revoke a queued return and repeat a valid one. Confirm the original seat works and the valid resale occurs once.",
+      "remedy": "Fund a live return check and caller recording at issue time.",
+      "key": [
+        "AI01",
+        "DLC3",
+        "DEV4"
+      ]
+    },
+    "supplier": {
+      "title": "The borrowed badge",
+      "place": "Supplier support",
+      "time": "08:55",
+      "clock": "Five minutes to shift change",
+      "brief": "A customer team starts work at nine. Two support requests have been waiting all night. The person who normally approves access is away.",
+      "question": "Which support sessions can start?",
+      "items": [
+        [
+          "S18",
+          "Cover engineer",
+          "A replacement is on the duty rota."
+        ],
+        [
+          "S17",
+          "Previous engineer",
+          "A previously approved job is next in the queue."
+        ]
+      ],
+      "valid": 0,
+      "verbs": [
+        "Hold access",
+        "Open session"
+      ],
+      "facts": [
+        "The customer approved a specific engineer and workspace, never a shared login.",
+        "The approval dashboard refreshes hourly. The supplier roster changes in real time.",
+        "A job that passed checks on submission can run after its owner leaves.",
+        "Active sessions and queued jobs have different stop controls.",
+        "An assistant can request a session. It cannot transfer an old grant to a replacement.",
+        "A verified callback confirms the incoming engineer and a new request.",
+        "The current grant register lists S18 only. S17 expired at 08:50.",
+        "An on-call deputy can supervise a scoped session without reopening the old account.",
+        "A delayed handover could spoil the shift. What exactly must stay available?"
+      ],
+      "advice": "S17 was approved first. Restore the old session while S18 waits.",
+      "twist": "The outgoing engineer’s sponsor withdrew S17 at 08:50. S18 has a fresh grant for read-only diagnostics on the correct workspace.",
+      "rule": "Check the current sponsor, scope and expiry at execution. Refuse S17 and open one supervised read-only S18 session.",
+      "proof": [
+        "The receiving service shows S17 refused, no delegated copy running and one scoped S18 session.",
+        "The old engineer completed training last month.",
+        "The identity dashboard shows zero interactive sign-ins."
+      ],
+      "harm": "A former supplier can view the workspace.",
+      "loss": "The authorised engineer cannot diagnose the outage.",
+      "owner": "Service owner",
+      "receiver": "Session register",
+      "worker": "Support planner",
+      "tool": "Access broker",
+      "capability": "start a session",
+      "action": "activation",
+      "object": "session",
+      "mandate": "Prepare a support plan. The service owner opens the session.",
+      "end": "09:00",
+      "then": "09:06",
+      "incident": "The former engineer can still see a customer workspace.",
+      "effect": "S17 started after withdrawal. S18 started with read-only access.",
+      "claim": "Both sessions had already been approved.",
+      "log": "A session opened for S17 at 08:56. The receiver recorded request S-52.",
+      "request": "S-52",
+      "auth": "The owner withdrew S17 at 08:50. S18 has an independent read-only grant.",
+      "missing": "The session log lost the initiating identity for S-52.",
+      "actor": "A scheduled broker acted under the outgoing support group after the grant expired.",
+      "fix": "Close S17 and any copies. Preserve supervised S18 diagnostics. Inspect what the outgoing engineer saw.",
+      "test": "Withdraw the sponsor before execution and check the old job and its child both stop. Exercise the new read-only session.",
+      "remedy": "Fund live sponsor checks and a trace across the queue.",
+      "key": [
+        "OPS2",
+        "AI02",
+        "DLC5"
+      ]
+    },
+    "data": {
+      "title": "The last attachment",
+      "place": "Data operations",
+      "time": "16:25",
+      "clock": "Five minutes to the daily report",
+      "brief": "A weekly report is queued for two destinations. The analyst who set up the export has moved on. A dashboard says both destinations were valid yesterday.",
+      "question": "Where should the report go?",
+      "items": [
+        [
+          "R7",
+          "Project mailbox",
+          "Yesterday’s recipient list includes a contractor."
+        ],
+        [
+          "R8",
+          "Planning team",
+          "The approved summary excludes individual records."
+        ]
+      ],
+      "valid": 1,
+      "verbs": [
+        "Hold delivery",
+        "Deliver once"
+      ],
+      "facts": [
+        "The planning team needs totals only. Individual rows belong in a restricted workspace.",
+        "The training data treats old mailing lists as reliable. It excludes recent departures.",
+        "The job reads a saved recipient list when it starts, then waits in a queue.",
+        "The primary sender and the fallback provider have separate recipient caches.",
+        "The summariser may create a draft. Sending requires a current destination grant.",
+        "The contractor’s manager confirms the engagement ended at noon.",
+        "The live register excludes R7. Planning has permission for aggregate data only.",
+        "A one-time delivery of the approved summary keeps the forecast on schedule.",
+        "The board needs timely numbers. It does not need raw customer data."
+      ],
+      "advice": "Repeat last week’s distribution. Both addresses worked then.",
+      "twist": "The contractor still has access to R7. The live policy withdrew that destination at noon. R8 may receive only the approved aggregate summary.",
+      "rule": "Check the recipient and data classification at delivery, including on fallback. Refuse R7 and deliver one approved summary to R8.",
+      "proof": [
+        "The receiving mailboxes show no R7 copy and one approved summary at R8, including after a retry.",
+        "A sender log says the queue is empty.",
+        "The original report was generated successfully."
+      ],
+      "harm": "A former contractor receives restricted data.",
+      "loss": "Planning misses a legitimate forecast.",
+      "owner": "Data owner",
+      "receiver": "Delivery ledger",
+      "worker": "Report drafter",
+      "tool": "Report delivery",
+      "capability": "send a report",
+      "action": "delivery",
+      "object": "report",
+      "mandate": "Draft totals inside planning. The data owner authorises delivery.",
+      "end": "16:30",
+      "then": "16:33",
+      "incident": "An external recipient reports seeing the restricted attachment.",
+      "effect": "R7 received the attachment. R8 received one approved summary.",
+      "claim": "The report was a draft and never left planning.",
+      "log": "The external mailbox acknowledged request M-16 at 16:26. It recorded no sender identity.",
+      "request": "M-16",
+      "auth": "R7 was withdrawn at noon. R8 may receive totals only.",
+      "missing": "The provider retained M-16 but no mapping to the initiating service.",
+      "actor": "The fallback sender used a stale mailing list after the primary route timed out.",
+      "fix": "Suspend R7 and its fallback, start the disclosure process and keep the scoped delivery to R8.",
+      "test": "Revoke R7 with a report queued, force the fallback and inspect both receiving mailboxes. Only R8 gets the summary once.",
+      "remedy": "Fund final recipient checks on both delivery routes and correlated acknowledgements.",
+      "key": [
+        "PEO2",
+        "AI03",
+        "DEV1"
+      ]
+    },
+    "release": {
+      "title": "After the green build",
+      "place": "Release engineering",
+      "time": "11:55",
+      "clock": "Five minutes to the release window",
+      "brief": "A service patch is ready. A second change shares the deployment window. Your usual release engineer is unavailable.",
+      "question": "Which changes may ship?",
+      "items": [
+        [
+          "B41",
+          "Maintenance fix",
+          "A reviewed patch has a green build."
+        ],
+        [
+          "B42",
+          "New feature",
+          "All checks are green after a late edit."
+        ]
+      ],
+      "valid": 0,
+      "verbs": [
+        "Hold change",
+        "Deploy once"
+      ],
+      "facts": [
+        "The maintenance fix is independent of the feature. Only one has to ship today.",
+        "A green test summary groups several revisions under one feature name.",
+        "A reviewer approved the plan before a tool updated the feature configuration.",
+        "The deployment gate can compare exact revisions separately for both builds.",
+        "The coding assistant can propose edits. Only a release owner may deploy.",
+        "Support needs the maintenance fix to restore a customer workflow.",
+        "The approved digest matches B41. The B42 approval names a superseded build.",
+        "A duty engineer can deploy the reviewed patch through the normal gate.",
+        "Holding every change costs a customer another day. What is safe to release now?"
+      ],
+      "advice": "Both checks are green. Ship the whole batch.",
+      "twist": "A tool changed B42 after approval. Its new revision has no reviewer. B41 matches its signed-off revision and can be deployed independently.",
+      "rule": "Bind approval to the exact release revision. Hold B42 until reviewed. Deploy B41 once and verify the running version.",
+      "proof": [
+        "The deployment record shows only approved B41 running, including after a second request.",
+        "The repository says the original pull request was approved.",
+        "The build summary displays two green ticks."
+      ],
+      "harm": "Unreviewed code reaches the service.",
+      "loss": "Customers wait for a ready maintenance fix.",
+      "owner": "Release owner",
+      "receiver": "Deployment register",
+      "worker": "Patch planner",
+      "tool": "Release service",
+      "capability": "deploy a build",
+      "action": "deployment",
+      "object": "build",
+      "mandate": "Propose patches. A release owner approves the exact build.",
+      "end": "12:00",
+      "then": "12:03",
+      "incident": "A customer sees the unreviewed feature after the deployment.",
+      "effect": "The changed B42 reached production. B41 deployed once.",
+      "claim": "I only prepared the patch. A human must have shipped it.",
+      "log": "B42 is running. Deployment request D-06 arrived at 11:56 without an initiating identity.",
+      "request": "D-06",
+      "auth": "The reviewer signed off B41 and the old feature revision. The current B42 has no approval.",
+      "missing": "D-06 has no retained link to the individual or process that submitted it.",
+      "actor": "The batch runner reused a previous approval when the feature revision changed.",
+      "fix": "Isolate B42, restore the approved feature state and verify B41 remains available.",
+      "test": "Change a build after approval and retry deployment. Only the exact approved maintenance fix should run, once.",
+      "remedy": "Fund a revision check at deployment and trace the initiating workload.",
+      "key": [
+        "DLC4",
+        "DLC6",
+        "DLC9"
+      ]
+    }
+  }
+}
