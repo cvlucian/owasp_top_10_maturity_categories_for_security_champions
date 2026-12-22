@@ -27,3 +27,41 @@ class Download(unittest.TestCase):
     def test_company_profile_never_hosted(self):
         with self.assertRaises(ValueError):
             render(ROOT / 'examples/northbank.json', hosted=True)
+
+    def test_guardian_owl_across_editions(self):
+        from tempfile import TemporaryDirectory
+        from build import BRAND, ICONS, PUBLIC_ASSETS, build
+        from server import application
+
+        web = (ROOT/'web/index.html').read_text()
+        reader = render()
+        self.assertIn('alt="Security Champions Academy"', web)
+        self.assertIn('data-act="nav" data-id="Study"', web)
+        self.assertNotIn('/brand/', reader)
+        self.assertIn('img-src data:;', reader)
+        with TemporaryDirectory() as folder:
+            dst = Path(folder)/'index.html'
+            build(dst, hosted=True)
+            page = dst.read_text()
+            self.assertLess(page.index('Content-Security-Policy'), page.index('rel="icon"'))
+            self.assertNotIn('og:image',reader)
+            for asset in PUBLIC_ASSETS:
+                self.assertEqual((dst.parent/asset).read_bytes(),(BRAND/asset).read_bytes())
+                self.assertIn('/'+asset,page)
+            for name,mime in {**ICONS,'SCA-Header-primary.svg':'image/svg+xml'}.items():
+                path = '/brand/'+name
+                self.assertIn(path, web)
+                binary = (BRAND/name).read_bytes()
+                uri = 'data:'+mime+';base64,'+base64.b64encode(binary).decode()
+                self.assertIn(uri, reader)
+                self.assertIn('./'+name if name in ICONS else uri, page)
+                response = []
+                result = application({'PATH_INFO':path,'REQUEST_METHOD':'GET'},
+                                     lambda status,h: response.append((status,dict(h))))
+                self.assertEqual(response[0][0],'200 OK')
+                self.assertEqual(response[0][1]['Content-Type'],mime)
+                self.assertEqual(b''.join(result),binary)
+            response = []
+            application({'PATH_INFO':'/brand/unused.svg','REQUEST_METHOD':'GET'},
+                        lambda status,h: response.append(status))
+            self.assertEqual(response,['404 Not Found'])

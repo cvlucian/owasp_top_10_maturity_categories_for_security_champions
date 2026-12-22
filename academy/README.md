@@ -1,4 +1,4 @@
-# Security Champions Academy
+# <picture><source media="(prefers-color-scheme: dark)" srcset="web/brand/SCA-Header-reverse.svg"><img src="web/brand/SCA-Header-primary.svg" width="456" alt="Security Champions Academy"></picture>
 
 **Free practical security training by Lucian Corlan** · AI-native edition 2026.12.2
 
@@ -78,7 +78,7 @@ python3 tools/walkthrough.py practice-output
 
 The [walkthrough](tools/walkthrough.py) generates eight fictional records in a new local directory. It follows a zero-budget request, a returned assessment, a human hold, independent retesting and rollback. See the [driver’s simulated record](examples/walkthrough/receiver-replay.json). Keep your training, evidence and identity files out of public repositories. Use a new output directory for each run.
 
-To rebuild the standalone page run `python3 build.py`. Rebuild the [standard and mapping](tools/render_standard.py) with `python3 tools/render_standard.py`. The optional [handbook build](tools/handbook.py) needs ReportLab and the DM Sans and Lora fonts. To compare each rendered answer, workshop and sheet link against the source, run `python3 tools/check_handbook.py` with PyMuPDF installed. From a clean release directory, run `sha256sum -c SHA256SUMS` to check file integrity.
+To rebuild the standalone page run `python3 build.py`. Rebuild the [standard and mapping](tools/render_standard.py) with `python3 tools/render_standard.py`. The optional [handbook build](tools/handbook.py) needs ReportLab, PyMuPDF and the DM Sans and Lora fonts. The [Guardian Owl artwork](web/brand/SCA-Owl-primary.svg) and wordmarks use vector outlines. The standalone page includes its own artwork and icons. To compare each rendered answer, workshop and sheet link against the source, run `python3 tools/check_handbook.py` with PyMuPDF installed. From a clean release directory, run `sha256sum -c SHA256SUMS` to check file integrity.
 
 ## Relationship to Security Champions 2.0
 

@@ -160,8 +160,7 @@ function mount(){
  if(view!=='profile')pendingProof=null;
  if(view||tab!=='Workshop'||!D.workshops)pauseWorkshop();
  const yes=offline||D.role;
- const brand='<button type="button" class="brand" data-act="nav" data-id="Study"><strong aria-hidden="true">SC</strong><span>Security Champions Academy</span></button>';
- $('mast').innerHTML=brand+(offline?materials():'<div class="row">'+(yes?tag(D.actor+' · '+D.role)+btn('refresh','Refresh','','ghost small')+btn('logout','Sign out','','ghost small'):tag('Private installation'))+'</div>');
+ $('mastActions').innerHTML=(offline?materials():'<div class="row">'+(yes?tag(D.actor+' · '+D.role)+btn('refresh','Refresh','','ghost small')+btn('logout','Sign out','','ghost small'):tag('Private installation'))+'</div>');
  $('nav').innerHTML=yes?navs.map(n=>btn('nav',n,n,n===tab?'on':'')).join(''):'';
  $('main').innerHTML=yes?(view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
  $('foot').innerHTML='Lucian Corlan &nbsp; / &nbsp; Security Champions Academy'+(yes?' &nbsp; · &nbsp; '+esc(D.org.organisation)+' &nbsp; · &nbsp; '+esc(D.edition.release)+' &nbsp; · &nbsp; '+(offline?'Session only. Save your work before closing.':'Keep all records private.'):'');

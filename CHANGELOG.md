@@ -1,5 +1,10 @@
 # Version history
 
+## Security Champions Academy · Guardian Owl · 22 December 2026
+
+- Added the Guardian Owl to the public sites, the offline reader, the private pilot and the [teaching handbook](academy/Security_Champions_Academy_Handbook.pdf). The open book forms the owl’s brows and the shield forms its face.
+- Added browser and home screen icons, a link preview image and light and dark versions of the project artwork. Lesson IDs, assessments, scores and handbook page numbers are unchanged.
+
 ## Security Champions Academy · AI-native engineering · 21 December 2026
 
 - Published [GitHub Pages](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) with anonymous practice and optional GitHub handle verification for local exports. The existing hosted edition remains available.

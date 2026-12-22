@@ -5,6 +5,34 @@ from hashlib import sha256
 from pathlib import Path
 from core import ROOT, load, canonical, need
 
+BRAND = ROOT / 'web/brand'
+ICONS = {'favicon.ico':'image/x-icon', 'favicon.svg':'image/svg+xml',
+         'apple-touch-icon.png':'image/png'}
+PUBLIC_ASSETS = (*ICONS, 'SCA-avatar.png')
+
+
+def brand_html(html, hosted):
+    """Use the same approved vector header everywhere, including a disconnected reader."""
+    for name, mime in {**ICONS, 'SCA-Header-primary.svg':'image/svg+xml'}.items():
+        ref = '/brand/' + name
+        need(ref in html, 'Missing artwork reference ' + name)
+        if hosted and name in ICONS:
+            url = './' + name
+        else:
+            url = 'data:' + mime + ';base64,' + b64encode((BRAND / name).read_bytes()).decode('ascii')
+        html = html.replace(ref, url)
+    if hosted:
+        preview = """<meta property="og:type" content="website">
+<meta property="og:title" content="Security Champions Academy">
+<meta property="og:description" content="Free security courses, AI-native engineering workshops and interactive challenges by Lucian Corlan.">
+<meta property="og:image" content="https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/SCA-avatar.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="The Guardian Owl of Security Champions Academy">
+<meta name="twitter:card" content="summary">"""
+        html = html.replace('</head>',preview + '</head>')
+    return html
+
 
 def fingerprint(text):
     return "'sha256-" + b64encode(sha256(text.encode('utf-8')).digest()).decode('ascii') + "'"
@@ -14,6 +42,7 @@ def render(profile=None, hosted=False):
     need(not (hosted and profile), 'The hosted edition cannot use a company profile')
     data = load(profile)
     html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+    html = brand_html(html, hosted)
     style = (ROOT / 'web/app.css').read_text(encoding='utf-8')
     script = (ROOT / 'web/native.js').read_text(encoding='utf-8')+'\n'+(ROOT / 'web/app.js').read_text(encoding='utf-8')
     need('</script' not in script.lower() and '</style' not in style.lower())
@@ -27,10 +56,12 @@ def render(profile=None, hosted=False):
               + "; style-src " + fingerprint(style)
               + "; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'")
     if hosted:
+        policy = policy.replace('img-src data:', "img-src 'self' data:")
         policy = policy.replace("connect-src 'none'", "connect-src https://api.github.com/gists/")
     html = html.replace('<script src="/native.js"></script>', '')
-    html = html.replace('<link rel="stylesheet" href="/app.css">',
-                        '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><style>' + style + '</style>')
+    # Keep the policy ahead of all icon references.
+    html = html.replace('<title>', '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><title>', 1)
+    html = html.replace('<link rel="stylesheet" href="/app.css">','<style>' + style + '</style>')
     html = html.replace('<script src="/app.js"></script>', '<script>' + js + '</script>')
     if hosted:
         html = html.replace('<html lang="en-GB">','<html lang="en-GB" data-edition="web">')
@@ -42,6 +73,9 @@ def render(profile=None, hosted=False):
 
 def build(out, profile=None, hosted=False):
     Path(out).write_bytes(render(profile, hosted).encode('utf-8'))
+    if hosted:
+        for name in PUBLIC_ASSETS:
+            (Path(out).parent / name).write_bytes((BRAND / name).read_bytes())
 
 
 if __name__ == '__main__':

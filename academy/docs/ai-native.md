@@ -128,7 +128,7 @@ python3 tools/check_handbook.py
 
 The checks compare course IDs and assignments, correct and incorrect selections, independent reviews, print keys and sheets, the workflow matrix, all challenge time budgets and both orders of the later decisions. They test every policy combination and five-test set. The static reader embedded in the hosted page must exactly match the standalone file. The optional identity checks use synthetic GitHub responses, including stale and invalid cases. They do not verify a live account.
 
-For the separate private pilot, compare revision fingerprints before upgrading. The existing 18 lesson records and control set were retained from the workshop update. The nine new lessons need explicit assignment. Build the hosted page with `python3 build.py --hosted --out index.html`. Only the public index, offline HTML, PDF, public package and Pages marker belong on the publication branch. Keep credentials, local profiles, records and review exports out of both branches.
+For the separate private pilot, compare revision fingerprints before upgrading. The existing 18 lesson records and control set were retained from the workshop update. The nine new lessons need explicit assignment. Build the hosted page with `python3 build.py --hosted --out index.html`. Publish the index and all four companion files written alongside it by this command (two favicons, the home screen icon and the preview image), together with the standalone HTML, PDF, public package and Pages marker. Keep credentials, local profiles, records and review exports out of both branches.
 
 ## Optional GitHub profile
 

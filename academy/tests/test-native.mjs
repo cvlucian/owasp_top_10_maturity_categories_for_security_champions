@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const reader=readFileSync(new URL('../Security_Champions_Academy.html',import.meta.url),'utf8');
 const js=reader.split('<script>')[1].split('</script>')[0];
 let called=0, gitFixture, now=Date.now();
-const nodes={proofStatus:{},mast:{},nav:{},main:{focus(){}},foot:{},notice:{}};
+const nodes={proofStatus:{},mastActions:{},nav:{},main:{focus(){}},foot:{},notice:{}};
 const context={window:{ACADEMY_FILE:'',scrollTo(){}},document:{documentElement:{dataset:{edition:'web'}},
  getElementById:id=>nodes[id],addEventListener:()=>{},querySelector:()=>null},clearInterval,URL,atob,Blob,crypto:webcrypto,
  AbortSignal,history:{pushState(){}},location:{host:'academy.example',hash:''},

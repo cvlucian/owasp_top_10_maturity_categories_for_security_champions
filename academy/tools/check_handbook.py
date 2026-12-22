@@ -54,6 +54,13 @@ def check():
                 assert answer in key,(code,j,answer)
                 count += 1
         assert count == 109
+        # A cover with invisible text can still pass a plain extraction test.
+        # Check the rendered text modes as well as the presence of vector marks.
+        assert all(pg.get_xobjects() for pg in pdf)
+        visible = ' '.join(''.join(chr(ch[0]) for ch in span['chars'])
+                           for span in pdf[0].get_texttrace() if span['type'] == 0)
+        for phrase in ('Practical security', 'short courses', 'Who gets in?', 'GitHub Pages'):
+            assert phrase in visible, phrase
         stages=' '.join(compact(pdf[n].get_text()) for n in (77,78,79))
         for s in data['lifecycle']['stages']:
             assert compact(s['ask']) in stages and compact(s['proof']) in stages

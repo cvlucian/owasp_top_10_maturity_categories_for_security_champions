@@ -1,6 +1,8 @@
-"""Optional publication build. Requires ReportLab, a DM Sans and a Lora TTF family."""
+"""Optional publication build. Requires ReportLab, PyMuPDF, a DM Sans and a Lora TTF family."""
 from pathlib import Path
 import sys, random, os
+from io import BytesIO
+import fitz
 from html import escape
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from core import ROOT, load, need
@@ -23,9 +25,10 @@ W,H=A4
 L=44
 R=W-L
 width=R-L
-ink='#132E36'; teal='#0B6254'; light='#B3EED6'; paper='#FAF9F4'; pale='#E2F1EB'; grey='#49616A'; rust='#983A20'; line='#BBCFC8'
+ink='#102F36'; teal='#0B6254'; light='#B3EED6'; paper='#FAF9F4'; pale='#E2F1EB'; grey='#49616A'; rust='#983A20'; line='#BBCFC8'
 file=ROOT/'Security_Champions_Academy_Handbook.pdf'
-cv=Canvas(str(file),pagesize=A4,pageCompression=1)
+source=BytesIO()
+cv=Canvas(source,pagesize=A4,pageCompression=1,invariant=1)
 cv.setTitle('Security Champions Academy | Teaching and review handbook')
 cv.setAuthor('Lucian Corlan')
 cv.setCreator('Security Champions Academy')
@@ -55,7 +58,7 @@ def add(section,name,sub='',bookmark=''):
     cv.bookmarkPage(bookmark or 'p'+str(page))
     cv.addOutlineEntry(name,bookmark or 'p'+str(page))
     fill(0,0,W,H,paper)
-    tx(L,H-34,'SECURITY CHAMPIONS ACADEMY','Strong',9.5,teal)
+    tx(L+26,H-34,'SECURITY CHAMPIONS ACADEMY','Strong',9.5,teal)
     tx(R,H-34,section.upper(),'Strong',9.5,grey,True)
     rule(H-46)
     rule(42)
@@ -89,13 +92,23 @@ fill(0,0,W,H,ink)
 tx(L,H-49,'LUCIAN CORLAN','Strong',11,light)
 tx(R,H-49,'COMMUNITY EDITION     /     '+ed['version'],'Strong',10,light,True)
 rule(H-66,c='#567A77')
-tx(L,671,'Security','Head',59,paper)
-tx(L,596,'Champions','Head',59,paper)
-tx(L,524,'Academy','Head',59,light)
-paragraph('Practical security for people who write specifications, build with agents and review releases.',477,20,1.35,'Essay',paper,w=470)
-for y,x,num,desc in [(326,L,'27','short courses'),(326,L+172,'06','decision labs'),(326,L+346,'16','agent controls')]:
-    tx(x,y,num,'Head',33,light)
-    tx(x,y-22,desc,'Body',12,paper)
+# Keep the title searchable when the outlined wordmark is placed on the cover.
+cv.saveState()
+title=cv.beginText(L,H-290)
+title.setTextRenderMode(3)
+title.setFont('Head',22)
+title.textLine('Security Champions Academy')
+cv.drawText(title)
+cv.restoreState()
+def centred(x,y,text,face,size,colour):
+    tx(x-pm.stringWidth(text,face,size)/2,y,text,face,size,colour)
+centred(W/2,428,'Practical security for people who write specifications,','Essay',17.5,paper)
+centred(W/2,403,'build with agents and review releases.','Essay',17.5,paper)
+rule(363,c='#567A77')
+for i,(num,desc) in enumerate([('27','short courses'),('06','decision labs'),('16','agent controls')]):
+    x=L+width*(i+.5)/3
+    centred(x,311,num,'Head',33,light)
+    centred(x,289,desc,'Body',12,paper)
 rule(258,c='#567A77')
 paragraph('An AI agent reports 112 passing tests. Two people have a green light for seat D12. The curtain goes up in two minutes.',224,16,1.36,'Body',paper)
 paragraph('Who gets in? Try the challenge on page 81.',145,18,1.34,'Head',light)
@@ -363,3 +376,16 @@ for c in cat['challenges']:
 finish(y)
 assert page==84
 cv.save()
+
+# Reuse the approved SVGs as vector Form XObjects. No fonts or external image
+# links are needed to display the artwork on another person's PDF reader.
+def artwork(name):
+    with fitz.open(ROOT/'web/brand'/name) as vector:
+        return fitz.open(stream=vector.convert_to_pdf(), filetype='pdf')
+
+with fitz.open(stream=source.getvalue(), filetype='pdf') as book, \
+        artwork('SCA-Stacked-reverse.svg') as cover, artwork('SCA-Owl-primary.svg') as owl:
+    book[0].show_pdf_page(fitz.Rect(W/2-209,80,W/2+209,376),cover,0)
+    for n in range(1,len(book)):
+        book[n].show_pdf_page(fitz.Rect(L,19,L+20,39),owl,0)
+    book.save(file,garbage=4,deflate=True,no_new_id=True)

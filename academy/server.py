@@ -298,6 +298,13 @@ def application(env,respond):
         return [result]
     try:
         path=env.get('PATH_INFO')
+        # Only public interface assets are accessible from the sign-in screen.
+        media = {'/brand/SCA-Header-primary.svg':'image/svg+xml',
+                 '/brand/favicon.svg':'image/svg+xml', '/brand/favicon.ico':'image/x-icon',
+                 '/brand/apple-touch-icon.png':'image/png'}
+        if path in media and env['REQUEST_METHOD']=='GET':
+            headers[0]=('Content-Type',media[path])
+            return done('200 OK',(ROOT/'web'/path[1:]).read_bytes())
         if path in ('/','/app.js','/app.css','/native.js') and env['REQUEST_METHOD']=='GET':
             f='index.html' if path=='/' else path[1:]
             headers[0]=('Content-Type',{'html':'text/html','js':'text/javascript','css':'text/css'}[f.split('.')[-1]]+'; charset=utf-8')

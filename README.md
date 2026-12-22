@@ -9,7 +9,7 @@ I started working on this method to recognise the different ways engineers contr
 
 This edition gives a Champion and a service owner a way to answer those questions. The Champion earns credit for independently reviewed work. The service owner sees the outstanding risk, even when the work earns full credit.
 
-## Security Champions Academy
+## <picture><source media="(prefers-color-scheme: dark)" srcset="academy/web/brand/SCA-Owl-reverse.svg"><img src="academy/web/brand/SCA-Owl-primary.svg" width="36" align="absmiddle" alt=""></picture> Security Champions Academy
 
 [**Start learning for free**](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Teaching handbook](academy/Security_Champions_Academy_Handbook.pdf) · [Offline practice, code and company guide](academy/README.md)
 
