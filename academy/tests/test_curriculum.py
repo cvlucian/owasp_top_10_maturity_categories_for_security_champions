@@ -18,23 +18,23 @@ class Curriculum(unittest.TestCase):
     def test_agenda_and_links(self):
         cat = core.load()
         courses = cat['courses']
-        self.assertEqual(len(courses), 18)
-        self.assertEqual(len(set(cat['courseOrder'])), 18)
-        self.assertEqual(sum(len(c['questions']) for c in courses.values()), 73)
-        self.assertEqual(len(cat['edition']['paths']), 5)
+        self.assertEqual(len(courses), 27)
+        self.assertEqual(len(set(cat['courseOrder'])), 27)
+        self.assertEqual(sum(len(c['questions']) for c in courses.values()), 109)
+        self.assertEqual(len(cat['edition']['paths']), 9)
         self.assertEqual(set(courses), set().union(*cat['edition']['paths'].values()))
         workshops = cat['workshops']
         self.assertEqual(sum(b-a for a,b,_ in workshops['agenda']), 15)
         for field in ('decision', 'change', 'evidence', 'guide', 'action'):
-            self.assertEqual(len(set(case[field] for case in workshops['cases'].values())), 18)
-        self.assertEqual(len({c['ref'] for c in courses.values()}), 18)
+            self.assertEqual(len(set(case[field] for case in workshops['cases'].values())), 27)
+        self.assertEqual(len({c['ref'] for c in courses.values()}), 27)
         for code, c in courses.items():
             with self.subTest(code=code):
                 self.assertGreaterEqual(len(c['trace']), 3)
                 self.assertTrue(c['goal'] and c['practical'] and c['bridge'])
                 self.assertEqual(len(c['rubric']), 3)
                 self.assertIn('| '+code+' |', (core.ROOT/'docs/transfer.md').read_text())
-                self.assertTrue(c['ref'] in (core.ROOT/'docs/course-review.md').read_text())
+                self.assertTrue(c['ref'] in (core.ROOT/('docs/ai-native.md' if code.startswith('DLC') else 'docs/course-review.md')).read_text())
         field_guide = core.ROOT.parent/'docs/exercises.md'
         if field_guide.exists() and (core.ROOT.parent/'data/catalogue.json').is_file():
             anchors = field_guide.read_text().splitlines()
@@ -104,7 +104,7 @@ class PrivatePath(unittest.TestCase):
         call = school.call
         courses = school.cat['courses']
         data = dict(learners=['learner'], courses=list(courses), due=core.date(3))
-        self.assertEqual(call('manager', 'assign', data)['assigned'], 18)
+        self.assertEqual(call('manager', 'assign', data)['assigned'], 27)
         state = call('learner')
         self.assertEqual(set(state['workshops']['cases']), set(courses))
         for a in state['tasks']:
@@ -126,5 +126,5 @@ class PrivatePath(unittest.TestCase):
             call('reviewer','mark',dict(mark,rubric=[False]*len(c['rubric'])),status=400)
             call('reviewer','mark',dict(mark,rubric=[True]*len(c['rubric'])))
         records = call('manager','export')['assignments']
-        self.assertEqual(Counter(r['state'] for r in records), {'Complete':18})
+        self.assertEqual(Counter(r['state'] for r in records), {'Complete':27})
         self.assertTrue(all(len(r['attempts'])==2 for r in records))

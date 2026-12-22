@@ -34,7 +34,7 @@ let count=0;
 for(const [i,id] of courseOrder.entries()){
  api.chooseWorkshop(id);
  const page=api.workshopPage();
- assert.ok(page.includes(courses[id].title)&&page.includes('#page='+(37+i)));
+ assert.ok(page.includes(courses[id].title)&&page.includes('#page='+(i<18?37+i:50+i)));
  assert.ok(!page.includes(cases[id].guide)&&!page.includes(cases[id].change));
  assert.equal(api.session().decision,'');api.session().decision='<synthetic>';
  assert.ok(api.workshopPage().includes('&lt;synthetic&gt;'));
@@ -51,7 +51,7 @@ for(const [i,id] of courseOrder.entries()){
   assert.equal(api.gradeOffline(qs,bad,'').passed,false);
  }
 }
-assert.equal(count,73);
+assert.equal(count,109);
 assert.ok(api.study().includes('15-minute workshop'));
 // Expected [intended service, unsafe effect] for ordinary and disrupted operation.
 const trust={AI01:[[false,true],[null,null]],DEV4:[[false,true],[false,true]],AI02:[[false,true],[false,true]],
@@ -75,4 +75,4 @@ assert.equal(currentRecords([a,done])[0].state,'Complete');
 assert.equal(currentRecords([a,done])[0].overdue,false);
 assert.equal(currentRecords([{...a,overdue:false},{...a,state:'Expired'}])[0].overdue,true);
 assert.equal(currentRecords([done,{...a,state:'Superseded'}]).length,1);
-console.log('Checked all 18 workshop routes, 73 practice questions, 72 lab combinations, timer boundaries and renewal counts.');
+console.log('Checked all 27 workshop routes, 109 practice questions, 72 lab combinations, timer boundaries and renewal counts.');

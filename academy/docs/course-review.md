@@ -1,6 +1,8 @@
 # Security Champions Academy · course review
 
-Community edition 2026.12 · 21 December 2026 · [Open a 15-minute workshop](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop) · [Handbook](../Security_Champions_Academy_Handbook.pdf)
+Community edition 2026.12 · 21 December 2026 · [Open a 15-minute workshop](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#workshop) · [Handbook](../Security_Champions_Academy_Handbook.pdf)
+
+This page records the earlier 18-course workshop update. For the nine additions, 27-course release checks and printable index on page 55, see the [AI-native review](ai-native.md).
 
 ## What changed
 
@@ -52,6 +54,7 @@ python3 server.py check
 python3 -m unittest discover -s tests
 python3 labs/run.py --solution
 node tests/test-workshops.mjs
+node tests/test-native.mjs
 sha256sum -c SHA256SUMS
 ```
 

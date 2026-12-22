@@ -2,11 +2,11 @@
 
 [Academy](../README.md) · [Evidence](evidence.md) · [Governance](governance.md)
 
-Use one organisation per isolated installation. Each gets its own process, profile, evidence volume, identity boundary and backup keys. A learning manager can see all learner assignments in that instance. Use separate installations when organisational units require strict separation.
+The optional [GitHub profile check](ai-native.md#optional-github-profile) in the hosted reader has no role in private authentication. Use one organisation per isolated installation. Each gets its own process, profile, evidence volume, identity boundary and backup keys. A learning manager can see all learner assignments in that instance. Use separate installations when organisational units require strict separation.
 
 ## Local pilot
 
-Use Python 3.11 or later. [Download the Academy package](https://security-champions-academy.lucc-7315.chatgpt.site/Security_Champions_Academy_2026-12.zip) and unpack it. Run from the directory containing `server.py`. The following example uses a POSIX shell. Windows users can run Python using `py -3` and set environment variables in PowerShell with `$env:SC_DB` and `$env:SC_PROFILE`.
+Use Python 3.11 or later. [Download the Academy package](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_2026-12.zip) and unpack it. Run from the directory containing `server.py`. The following example uses a POSIX shell. Windows users can run Python using `py -3` and set environment variables in PowerShell with `$env:SC_DB` and `$env:SC_PROFILE`.
 
 ```sh
 mkdir -p "$HOME/.sc-academy"

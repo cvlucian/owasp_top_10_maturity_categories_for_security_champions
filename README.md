@@ -11,13 +11,17 @@ This edition gives a Champion and a service owner a way to answer those question
 
 ## Security Champions Academy
 
-[**Start learning for free**](https://security-champions-academy.lucc-7315.chatgpt.site/) · [Teaching handbook](academy/Security_Champions_Academy_Handbook.pdf) · [Offline practice, code and company guide](academy/README.md)
+[**Start learning for free**](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Teaching handbook](academy/Security_Champions_Academy_Handbook.pdf) · [Offline practice, code and company guide](academy/README.md)
 
-A passenger withdraws permission to change his Sunday lift. The booking screen is correct, but the driver’s tablet is offline. [What will the driver actually see?](https://security-champions-academy.lucc-7315.chatgpt.site/#lab)
+A coding agent reports 112 passing tests. Two people have a green light for seat D12. The curtain rises in two minutes. [Decide who gets in](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#challenge/ticket/5/0) or [find six faulty patches with five tests](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#trial).
 
-The Academy gives staff, developers, platform engineers, AI builders and decision makers 18 short courses, 18 team workshops and six decision labs. No sign-in or AI budget is needed. [Train your agent](https://security-champions-academy.lucc-7315.chatgpt.site/#agent) lets you rehearse changes against 16 governance controls. Teams can run a [private pilot](academy/docs/deployment.md) with their own scenarios, reviewers and training records.
+[Choose an AI-DLC v2 workflow](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#engineering/feature) · [Study the nine AI-native lessons](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#path/AI-native%20engineering) · [Curriculum checks](academy/docs/ai-native.md) · [Market comparison and SWOT](academy/docs/market-study.md)
 
-[**Run a 15-minute workshop**](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop) in a team meeting. Pick any course. Ask for a decision, reveal one new fact, then agree what would prove the outcome. Each [facilitator sheet](academy/Security_Champions_Academy_Handbook.pdf#page=37) includes space for an owner and a retest date. [Read the course-by-course review](academy/docs/course-review.md).
+A passenger withdraws permission to change his Sunday lift. The booking screen is correct, but the driver’s tablet is offline. [What will the driver actually see?](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#lab)
+
+The Academy gives staff, developers, platform engineers, AI builders and decision makers 27 short courses, 27 team workshops, three release challenges and six decision labs. No sign-in or AI budget is needed. [Optional GitHub profile verification](academy/docs/ai-native.md#optional-github-profile) lets learners add a handle to a local practice record. [Train your agent](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#agent) lets you rehearse changes against 16 governance controls. Teams can run a [private pilot](academy/docs/deployment.md) with their own scenarios, reviewers and training records.
+
+[**Run a 15-minute workshop**](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#workshop) in a team meeting. Pick any course. Ask for a decision, reveal one new fact, then agree what would prove the outcome. Each [facilitator sheet](academy/Security_Champions_Academy_Handbook.pdf#page=37) includes space for an owner and a retest date. [Review the original 18 courses](academy/docs/course-review.md).
 
 ## Why Security Champions will always matter
 

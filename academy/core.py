@@ -47,6 +47,8 @@ def load(profile=None, folder=None):
     sc=read(folder/'standard.json')
     labs=read(folder/'labs.json')
     workshops=read(folder/'workshops.json')
+    lifecycle=read(folder/'lifecycle.json')
+    cases=read(folder/'challenges.json')
     need(isinstance(org,dict) and set(org)=={'organisation','report','service','renewDays','dueDays','roles','overlays','policy'},'Unexpected context fields')
     for k in ('organisation','report','service','policy'): string(org[k],2,180)
     for k in ('renewDays','dueDays'): need(type(org[k])==int and 1<=org[k]<=730)
@@ -71,6 +73,24 @@ def load(profile=None, folder=None):
         need(len(w['roles'])==len(set(w['roles']))==2)
         for role in w['roles']: string(role,3,60)
         for k in ('decision','change','evidence','guide','action'): string(w[k],20,520)
+    stages=lifecycle['stages']
+    numbers=[str(p)+'.'+str(n+1) for p,size in enumerate([3,7,9,7,7]) for n in range(size)]
+    need([s['id'] for s in stages]==numbers and len(lifecycle['phases'])==5,'Check lifecycle stages')
+    need(len(lifecycle['order'])==len(lifecycle['profiles'])==11 and set(lifecycle['order'])==set(lifecycle['profiles']))
+    for step in stages:
+        need(step['course'] in ids)
+        for part in ['ask','proof','label']: string(step[part],4,240)
+    for profile in lifecycle['profiles'].values():
+        selected=profile['stages']
+        need([k for k in numbers if k in selected]==selected and {'0.1','0.2','0.3','2.3','3.5','3.6'}<=set(selected))
+    need(len(cases)==3 and {v['id'] for v in cases}=={'ticket','orbit','pit'})
+    for case in cases:
+        need(set(case['courses'])<=ids and len(case['roles'])==3)
+        need(len(case['evidence'])==4 and all(len(r)==2 for r in case['evidence']))
+        need(len(case['rounds'])==5 and len(case['controls'])==3 and all(len(r)==4 for r in case['controls']))
+        for question in [*case['rounds'],case['decision'],case['extra'],case['alternate']]:
+            need(len(question['options'])==len(set(question['options']))==3)
+            string(question['why'],12,310)
     controls={c['id']:c for c in sc}
     need(len(sc)==len(controls)==len({c['signal'] for c in sc})>=16)
     for c in sc:
@@ -86,6 +106,7 @@ def load(profile=None, folder=None):
     need(len(ver['updates'])>=1)
     for c in cs:
         identifier(c['id'])
+        need(set(c.get('sources',[]))<=set(ver['sources']))
         string(c['bridge'],20,250)
         need(len(c['questions'])>=4 and len(c['rubric'])>=3 and (re.sub(r'\d+$','',c['source']) in ver['sources'] or c['source'] in ver['sources']))
         need(re.fullmatch('[A-Z0-9]+-[0-9]{2}',c['ref']))
@@ -98,7 +119,7 @@ def load(profile=None, folder=None):
             c['rubric'].append(string(o['criterion'],8,350))
         for q in c['questions']: valid_question(q)
         c['rev']=digest([c,org['organisation'],org['report'],org['service'],org['policy'],org['renewDays']])
-    return {'courseOrder':[c['id'] for c in cs],'workshops':workshops,'labs':labs,'edition':ver,'org':{k:v for k,v in org.items() if k not in ('roles','overlays')},'courses':{c['id']:c for c in cs},'controls':controls,'standardRev':digest([ver['standard'],sc]),'contextRev':digest(org)}
+    return {'lifecycle':lifecycle,'challenges':cases,'courseOrder':[c['id'] for c in cs],'workshops':workshops,'labs':labs,'edition':ver,'org':{k:v for k,v in org.items() if k not in ('roles','overlays')},'courses':{c['id']:c for c in cs},'controls':controls,'standardRev':digest([ver['standard'],sc]),'contextRev':digest(org)}
 def public_course(course):
     return {k:v for k,v in course.items() if k!='questions'}
 def quiz(course,seed,with_keys=False):

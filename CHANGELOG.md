@@ -1,14 +1,21 @@
 # Version history
 
+## Security Champions Academy · AI-native engineering · 21 December 2026
+
+- Published [GitHub Pages](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) with anonymous practice and optional GitHub handle verification for local exports. The existing hosted edition remains available.
+- Added [nine courses](academy/docs/ai-native.md), four learning paths, 36 questions, nine workshops and nine follow-up exercises. The workflow selector covers 11 profiles and 33 security checks aligned with AWS Labs AI-DLC Workflows v2.12.0.
+- Added three release challenges playable in 5, 15 or 30 minutes and [a ten-minute acceptance test game](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#trial). Expanded the handbook to 84 pages and retained the previous lesson and workshop page numbers.
+- Published a [five-provider comparison and SWOT](academy/docs/market-study.md). The existing score method, agent controls and historical materials are unchanged.
+
 ## Security Champions Academy · workshop update · 21 December 2026
 
-- Added [15-minute workshops](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop) to every course and 18 printable facilitator sheets. Kept the original lesson and answer page numbers.
+- Added [15-minute workshops](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#workshop) to every course and 18 printable facilitator sheets. Kept the original lesson and answer page numbers.
 - Reviewed all courses, aligned the practicals, strengthened the six coding exercises to 48 checks and made each decision lab respond to its own disruption. See the [review record](academy/docs/course-review.md).
 - Updated the teaching crosswalk to 1.0-rc2. Private adopters should retain prior evidence, plan course reassignment and reassess against the revised control set. The original 2.0 scoring and historical files are unchanged.
 
 ## Security Champions Academy · 2026.12 · 21 December 2026
 
-- Published the [free Academy](https://security-champions-academy.lucc-7315.chatgpt.site/) with five learning paths, 18 courses, six decision labs, six coding workshops and a [teaching handbook](academy/Security_Champions_Academy_Handbook.pdf).
+- Published the [free Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) with five learning paths, 18 courses, six decision labs, six coding workshops and a [teaching handbook](academy/Security_Champions_Academy_Handbook.pdf).
 - Added [Train your agent](academy/docs/governance.md) with 16 controls and human review of Critical findings, plus a [self-hosted pilot](academy/README.md) for training requests, assessments and renewals.
 - Kept the Security Champions 2.0 exercise IDs, scoring rules and belt criteria unchanged.
 

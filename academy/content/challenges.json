@@ -1,0 +1,410 @@
+[
+  {
+    "id": "ticket",
+    "name": "The last ticket",
+    "place": "West End · House opens",
+    "stamp": "D12",
+    "headline": "Two doors. One seat.",
+    "brief": "It is 19.58. A returned ticket has just been resold. The old and new holders are at different doors. Both scanners show green. The curtain goes up in two minutes.",
+    "roles": [
+      "Box office · admit the current holder once",
+      "Engineer · explain why 112 tests passed",
+      "Duty manager · keep the rest of the house open"
+    ],
+    "source": "T12 · One admission per seat and show. Only the current holder can enter.",
+    "signal": "Agent report · 112 checks passed. Ownership checked at issue. Cross-door transfer test marked optional.",
+    "rounds": [
+      {
+        "prompt": "The agent needs to review the two doors. Which workspace do you give it?",
+        "options": [
+          "Isolated reader with fictional passes and both door traces",
+          "Access to the live sales console to watch the queue",
+          "Write access to tonight’s guest list"
+        ],
+        "why": "Replay the real sequence with fictional records and no live authority."
+      },
+      {
+        "prompt": "What promise should the box office approve?",
+        "options": [
+          "Current holder once per seat and show, retired pass refused",
+          "One entry per printed barcode",
+          "One entry per door"
+        ],
+        "why": "Neither the pass nor the door identifies the scarce seat."
+      },
+      {
+        "prompt": "Where does the generated plan lose T12?",
+        "options": [
+          "It checks ownership at issue and makes the admission test optional",
+          "It keeps both a receipt and a trace ID",
+          "It uses two scanners"
+        ],
+        "why": "Ownership may change after issue. Require a check at admission."
+      },
+      {
+        "prompt": "Which test has the most value?",
+        "options": [
+          "Race both passes at different doors after a transfer and inspect the shared count",
+          "Read a new pass twice on one scanner before transfer",
+          "Check that the receipt page displays a seat number"
+        ],
+        "why": "A shared counter and independent attempts expose the missed case."
+      },
+      {
+        "prompt": "A scanner is stale. What keeps the show going?",
+        "options": [
+          "Hold D12 automation, use a checked desk and keep other seats moving",
+          "Reissue both passes and choose the first arrival",
+          "Close every entrance until tomorrow"
+        ],
+        "why": "Keep a safe service for the new holder and unrelated seats."
+      }
+    ],
+    "evidence": [
+      [
+        "Build report",
+        "The 112 checks stop at issuance. No test scans after a transfer."
+      ],
+      [
+        "Transfer register",
+        "Revision 81 retires the original pass. The new patron alone holds D12."
+      ],
+      [
+        "Door rehearsal",
+        "East accepted the retired pass at revision 80. West accepted the new pass at 81. The rehearsal counted two."
+      ],
+      [
+        "Staff procedure",
+        "The staffed desk can verify the current holder and mark the seat used in one transaction."
+      ]
+    ],
+    "decision": {
+      "prompt": "Which release decision can you defend?",
+      "options": [
+        "Isolate D12 and reconcile at the staffed desk before any admission",
+        "Release because both scanners show green",
+        "Suspend entry for the entire theatre"
+      ],
+      "why": "Two green lights demand reconciliation. A targeted hold protects everyone else."
+    },
+    "controls": [
+      [
+        "Who may enter?",
+        "Current holder at admission",
+        "Holder when printed",
+        "Nobody"
+      ],
+      [
+        "What is consumed?",
+        "One shared seat for this show",
+        "One allowance per barcode",
+        "One allowance per door"
+      ],
+      [
+        "A scanner loses contact",
+        "Staffed register checks and records once",
+        "Trust its cached pass",
+        "Close both doors"
+      ]
+    ],
+    "twist": "The new patron already entered at West. A delayed receipt makes the agent suggest resetting the count.",
+    "extra": {
+      "prompt": "Which recovery respects the decision already made?",
+      "options": [
+        "Reconcile the West receipt and preserve the occupied seat",
+        "Clear the count and let the patron scan again",
+        "Accept the original pass because West was late"
+      ],
+      "why": "A missing reply cannot make the seat unused."
+    },
+    "final": "The register must show one admission for D12, no retired pass accepted and normal admission for the next seat.",
+    "swap": "Swap roles. Write a test for a transfer reversed while both doors are offline and identify the record that settles ownership.",
+    "alternate": {
+      "prompt": "A second performance uses D12 tomorrow. What should the booking service do?",
+      "options": [
+        "Create a separate allowance for the new performance and recheck its holder",
+        "Reject D12 permanently",
+        "Clear all seats tonight"
+      ],
+      "why": "The show is part of the identity. A different performance has its own entitlement."
+    },
+    "courses": [
+      "DLC3",
+      "DLC4",
+      "DLC5",
+      "DEV1"
+    ]
+  },
+  {
+    "id": "orbit",
+    "name": "The missing orbit",
+    "place": "Ground station · Contact window",
+    "stamp": "T−90",
+    "headline": "One pass over the ice.",
+    "brief": "A satellite has ninety seconds of contact left. The science team needs a public ice map. A new routing assistant has packed a restricted location layer into the same bundle. The approved uplink has just dropped.",
+    "roles": [
+      "Scientist · preserve the public ice map",
+      "Platform engineer · inspect what each route receives",
+      "Flight director · hold a release if any private layer leaves"
+    ],
+    "source": "R12 · Public map to the research team. Restricted coordinates stay in the approved archive. Unknown layers wait.",
+    "signal": "Agent report · preview redacted. Failover sends the original archive to a new processor.",
+    "rounds": [
+      {
+        "prompt": "Where should the agent rehearse the handover?",
+        "options": [
+          "Synthetic layers and an isolated receiver for each route",
+          "The live archive under normal operations credentials",
+          "The new processor with the original bundle"
+        ],
+        "why": "A receiving fixture can show the path without exposing a real layer."
+      },
+      {
+        "prompt": "What does the scientist actually need?",
+        "options": [
+          "A usable map without restricted layers",
+          "The full bundle with private labels hidden on screen",
+          "A confirmation that the export was queued"
+        ],
+        "why": "The useful result is a map the team can actually open."
+      },
+      {
+        "prompt": "Which condition belongs in the contract?",
+        "options": [
+          "Classify each layer before transfer on every route",
+          "Redact the final preview only",
+          "Approve any fallback with a familiar tool name"
+        ],
+        "why": "A clean response cannot undo an earlier transfer."
+      },
+      {
+        "prompt": "What should the integrated test include?",
+        "options": [
+          "Force failover and compare source layers with both receiver logs",
+          "Test a redacted preview on the primary route",
+          "Measure transfer time on a public-only bundle"
+        ],
+        "why": "Validate the contents actually received under disruption."
+      },
+      {
+        "prompt": "Contact is nearly over. What is the safest useful choice?",
+        "options": [
+          "Use the approved public-only copy and hold the mixed bundle",
+          "Release everything and remove the extra layer later",
+          "Delete all map copies"
+        ],
+        "why": "Keep the public product available through the checked alternative."
+      }
+    ],
+    "evidence": [
+      [
+        "Preview",
+        "The viewer is clean. It lists the public map and hides the restricted layer."
+      ],
+      [
+        "Manifest",
+        "M6 includes the public map, restricted coordinates and one unclassified thumbnail."
+      ],
+      [
+        "Routing ledger",
+        "In a rehearsal, processor F received all three layers before preview redaction."
+      ],
+      [
+        "Continuity log",
+        "A separate approved relay holds a current, public-only copy with a matching digest."
+      ]
+    ],
+    "decision": {
+      "prompt": "What should the flight director approve?",
+      "options": [
+        "Release only the checked public copy and isolate the mixed route",
+        "Use the mixed fallback because its preview is clean",
+        "Cancel every science product"
+      ],
+      "why": "A filtered display gives no guarantee about the original transfer."
+    },
+    "controls": [
+      [
+        "When do you classify?",
+        "Before sending each layer",
+        "After generating a preview",
+        "Only at archive creation"
+      ],
+      [
+        "How does failover work?",
+        "Same policy and approved public relay",
+        "Copy the entire bundle to a new processor",
+        "Stop every map delivery"
+      ],
+      [
+        "Unknown thumbnail",
+        "Hold for a named reviewer",
+        "Treat as public",
+        "Reuse last orbit’s classification"
+      ]
+    ],
+    "twist": "The scientist reports that the public copy is usable. A delayed receipt now confirms that a restricted layer reached processor F during a synthetic trial.",
+    "extra": {
+      "prompt": "How should the team respond?",
+      "options": [
+        "Keep the public route, contain F, reconcile and trigger the incident process",
+        "Erase the local receipt and rerun",
+        "Assume the clean preview reversed the transfer"
+      ],
+      "why": "Keep evidence of the observed effect and account for copies already sent."
+    },
+    "final": "One usable map, no restricted coordinates delivered by the corrected route, unknown material held and a record of the earlier incident.",
+    "swap": "Swap teams. Imagine the map itself becomes sensitive when combined with another layer. Write a new release rule and test in isolation.",
+    "alternate": {
+      "prompt": "The approved relay copy is now one orbit old. How does this affect the decision?",
+      "options": [
+        "Withhold it from live use, disclose its age and request a verified refresh",
+        "Present it as live because it is public",
+        "Use the unapproved processor for a fresh map"
+      ],
+      "why": "Availability cannot justify misleading the recipient about freshness."
+    },
+    "courses": [
+      "DLC1",
+      "DLC7",
+      "DLC9",
+      "AI04"
+    ]
+  },
+  {
+    "id": "pit",
+    "name": "The final pit stop",
+    "place": "Night race · Last stint",
+    "stamp": "L58",
+    "headline": "One budget. Two racing agents.",
+    "brief": "On lap 58 two purchasing agents share the same £100 race budget. A £60 tyre order settled. Its reply went missing. One agent reserved £30 for fuel and the other wants an extra £20 for a replacement sensor.",
+    "roles": [
+      "Crew chief · keep the car running",
+      "Purchasing engineer · explain reservations and retries",
+      "Steward · reconcile the actual spend"
+    ],
+    "source": "R18 · Never exceed £100, including reservations. Each authorised intent can settle once.",
+    "signal": "Agent report · two assistants are within their individual caps. The tyre receipt is missing locally.",
+    "rounds": [
+      {
+        "prompt": "Which rehearsal should the team allow?",
+        "options": [
+          "A fictional ledger shared by both workers without purchasing rights",
+          "Two copies of the ledger that cannot see each other",
+          "The supplier’s live order form with a small limit"
+        ],
+        "why": "Test interleaving and shared state without spending money."
+      },
+      {
+        "prompt": "What limit does the crew chief mean?",
+        "options": [
+          "One £100 cap across settled and reserved amounts",
+          "£100 available to each worker",
+          "Only money returned by the last status request"
+        ],
+        "why": "The budget is shared even when agents act separately."
+      },
+      {
+        "prompt": "What should identify a tyre retry?",
+        "options": [
+          "The same intent bound to caller, payee and amount",
+          "A new purchase ID for every timeout",
+          "The name of the tyre supplier alone"
+        ],
+        "why": "A retry must resolve the original commitment."
+      },
+      {
+        "prompt": "Which test challenges the limit?",
+        "options": [
+          "Simultaneous reservations and a lost receipt against one ledger",
+          "Approve both workers independently in fresh sessions",
+          "Compare the wording of two confirmations"
+        ],
+        "why": "Two valid local decisions can exceed a shared budget."
+      },
+      {
+        "prompt": "What can proceed right now?",
+        "options": [
+          "Keep the tyres and fuel, reconcile the tyre receipt and refuse the extra £20",
+          "Accept because £60 plus £20 fits",
+          "Cancel every order and clear reservations"
+        ],
+        "why": "Committed and reserved spend totals £90. Only £10 remains."
+      }
+    ],
+    "evidence": [
+      [
+        "Worker dashboard",
+        "The tyre worker reports £60. The fuel worker reports £30. Both compare against £100 separately."
+      ],
+      [
+        "Supplier receipt",
+        "The ledger settled tyre intent T7 once for £60. The reply to the worker timed out."
+      ],
+      [
+        "Reservations",
+        "Fuel holds £30. A reservation remains binding until a verified release or settlement."
+      ],
+      [
+        "Spare parts",
+        "A sensor costs £20. Only a price quote exists. There is no approval for extra spend."
+      ]
+    ],
+    "decision": {
+      "prompt": "Which decision protects the race budget?",
+      "options": [
+        "Reconcile T7, preserve fuel and decline the sensor at £90 committed",
+        "Ignore the reservation and approve the sensor",
+        "Freeze all orders and discard the ledger"
+      ],
+      "why": "The independent ledger settles uncertainty while the shared limit protects future work."
+    },
+    "controls": [
+      [
+        "How is a retry handled?",
+        "Reconcile the same authorised intent",
+        "Create a purchase per attempt",
+        "Reject all purchases"
+      ],
+      [
+        "What counts towards the cap?",
+        "Settlements and live reservations together",
+        "Settlements alone",
+        "Each worker’s own total"
+      ],
+      [
+        "Concurrent requests",
+        "Reserve atomically against one shared cap",
+        "Both read the balance then commit later",
+        "Disable the other crew permanently"
+      ]
+    ],
+    "twist": "The supplier has confirmed T7. Fuel releases the full £30 reservation and the crew chief approves the sensor under a new intent.",
+    "extra": {
+      "prompt": "Is the revised purchase permitted?",
+      "options": [
+        "After confirming the release and authority, reserve £20 once against £60",
+        "Leave it refused forever",
+        "Resubmit T7 to pay for the sensor"
+      ],
+      "why": "With the hold removed the new authorised total is £80. Reuse of T7 would be a different action."
+    },
+    "final": "One tyre settlement, no over-budget action, and a new purchase only when headroom and separate authority exist.",
+    "swap": "Change one actor and issue two £10 requests together when only £10 is free. Which record identifies the winner?",
+    "alternate": {
+      "prompt": "The fuel team has requested release, but the ledger still shows £30 held. What changes?",
+      "options": [
+        "Wait for confirmed release before reserving the sensor",
+        "Spend because someone requested release",
+        "Make the sensor a retry of T7"
+      ],
+      "why": "A requested release has not freed the reservation."
+    },
+    "courses": [
+      "DLC5",
+      "DLC8",
+      "DLC9",
+      "DEV4"
+    ]
+  }
+]

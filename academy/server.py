@@ -298,7 +298,7 @@ def application(env,respond):
         return [result]
     try:
         path=env.get('PATH_INFO')
-        if path in ('/','/app.js','/app.css') and env['REQUEST_METHOD']=='GET':
+        if path in ('/','/app.js','/app.css','/native.js') and env['REQUEST_METHOD']=='GET':
             f='index.html' if path=='/' else path[1:]
             headers[0]=('Content-Type',{'html':'text/html','js':'text/javascript','css':'text/css'}[f.split('.')[-1]]+'; charset=utf-8')
             return done('200 OK',(ROOT/'web'/f).read_bytes())

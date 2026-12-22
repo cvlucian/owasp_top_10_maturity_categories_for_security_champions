@@ -1,0 +1,530 @@
+{
+  "baseline": "v2.12.0",
+  "phases": [
+    "Initialization",
+    "Ideation",
+    "Inception",
+    "Construction",
+    "Operation"
+  ],
+  "stages": [
+    {
+      "id": "0.1",
+      "label": "Workspace boundary",
+      "course": "DLC2",
+      "ask": "Create an isolated workspace and identify who may change its instructions.",
+      "proof": "Workspace alias, task owner and allowed inputs"
+    },
+    {
+      "id": "0.2",
+      "label": "Existing environment",
+      "course": "DLC2",
+      "ask": "List the tools and persistent instructions that actually load. Remove unrelated access.",
+      "proof": "Observed tool grants and failed out-of-scope read"
+    },
+    {
+      "id": "0.3",
+      "label": "Starting state",
+      "course": "DLC2",
+      "ask": "Record the starting revision, decision owner and safe point to resume from.",
+      "proof": "Baseline and audit reference"
+    },
+    {
+      "id": "1.1",
+      "label": "User intent",
+      "course": "DLC1",
+      "ask": "Name the user, the useful effect and one outcome they have not authorised.",
+      "proof": "A one-sentence customer promise"
+    },
+    {
+      "id": "1.2",
+      "label": "Alternatives",
+      "course": "DLC1",
+      "ask": "Compare building with buying. Which option moves customer data elsewhere?",
+      "proof": "Two choices, recipients and trust assumptions"
+    },
+    {
+      "id": "1.3",
+      "label": "Feasibility",
+      "course": "DLC1",
+      "ask": "Which constraint could invalidate this approach, including who may see the data?",
+      "proof": "A named constraint and a safe fallback"
+    },
+    {
+      "id": "1.4",
+      "label": "Scope",
+      "course": "DLC1",
+      "ask": "State what the agent may change and what requires another decision.",
+      "proof": "Included, excluded and stop conditions"
+    },
+    {
+      "id": "1.5",
+      "label": "People",
+      "course": "DLC5",
+      "ask": "Who can propose, independently accept and reverse a change when agents work in parallel?",
+      "proof": "Decision owners and deputy"
+    },
+    {
+      "id": "1.6",
+      "label": "Early sketch",
+      "course": "DLC3",
+      "ask": "Sketch what a refused or uncertain action looks like without revealing private information.",
+      "proof": "A useful empty state and a safe error"
+    },
+    {
+      "id": "1.7",
+      "label": "Handoff",
+      "course": "DLC1",
+      "ask": "Ask the owner to approve the intended behaviour and the smallest safe release.",
+      "proof": "Versioned brief with unresolved questions"
+    },
+    {
+      "id": "2.1",
+      "label": "Existing behaviour",
+      "course": "DLC4",
+      "ask": "Trace the current behaviour through workers, cached views and the final receiver.",
+      "proof": "A current flow and a preserved example"
+    },
+    {
+      "id": "2.2",
+      "label": "Team practices",
+      "course": "DLC7",
+      "ask": "Separate established team rules from conventions inferred by an agent.",
+      "proof": "Validated rules and exceptions"
+    },
+    {
+      "id": "2.3",
+      "label": "Requirements",
+      "course": "DLC3",
+      "ask": "Express the promise as an allowed, a refused and an uncertain example.",
+      "proof": "Stable requirement ID with expected outcomes"
+    },
+    {
+      "id": "2.4",
+      "label": "User stories",
+      "course": "DLC3",
+      "ask": "Which former member or bystander could still be affected by the story?",
+      "proof": "Current, revoked and indirect actors"
+    },
+    {
+      "id": "2.5",
+      "label": "Detailed interface",
+      "course": "DLC3",
+      "ask": "Check who can see a linked file, an export and a preview after a permission change.",
+      "proof": "Audience and field map per view"
+    },
+    {
+      "id": "2.6",
+      "label": "Domain decisions",
+      "course": "DLC5",
+      "ask": "Which service decides ownership when two systems disagree?",
+      "proof": "Named authority and conflict rule"
+    },
+    {
+      "id": "2.7",
+      "label": "Units of work",
+      "course": "DLC5",
+      "ask": "Split independent work and identify the rule that must survive integration.",
+      "proof": "Unit dependency and story map"
+    },
+    {
+      "id": "2.8",
+      "label": "Contract",
+      "course": "DLC5",
+      "ask": "Specify what receivers do with expired, missing or incompatible authority.",
+      "proof": "Versioned interface and denial examples"
+    },
+    {
+      "id": "2.9",
+      "label": "Bolt plan",
+      "course": "DLC5",
+      "ask": "Order the work so dependent Units meet in a tested delivery increment.",
+      "proof": "Sequence, integration gate and owner"
+    },
+    {
+      "id": "3.1",
+      "label": "Functional design",
+      "course": "DLC3",
+      "ask": "Trace one requirement through normal use, refusal, cancellation and retry.",
+      "proof": "A state transition with a forbidden effect"
+    },
+    {
+      "id": "3.2",
+      "label": "Quality requirements",
+      "course": "DLC8",
+      "ask": "Choose measurable privacy, cost, availability and correctness limits before testing.",
+      "proof": "Thresholds and the release stop rule"
+    },
+    {
+      "id": "3.3",
+      "label": "Control design",
+      "course": "DLC7",
+      "ask": "Choose where the system enforces the restriction if the assistant ignores it.",
+      "proof": "Independent control and useful refusal"
+    },
+    {
+      "id": "3.4",
+      "label": "Infrastructure design",
+      "course": "DLC7",
+      "ask": "Review actual environment, workload identity, tools and egress for each step.",
+      "proof": "Permissions by environment and recovery path"
+    },
+    {
+      "id": "3.5",
+      "label": "Code changes",
+      "course": "DLC6",
+      "ask": "Compare generated code, tests, dependencies and workflow changes against the task.",
+      "proof": "Complete reviewed diff at one revision"
+    },
+    {
+      "id": "3.6",
+      "label": "Build and test",
+      "course": "DLC4",
+      "ask": "Make the old behaviour fail an independent example. Run integrated checks across Units.",
+      "proof": "Failing and fixed traces plus an unchanged case"
+    },
+    {
+      "id": "3.7",
+      "label": "CI workflow",
+      "course": "DLC6",
+      "ask": "Which identity executes the change? Check that the author cannot approve a changed build.",
+      "proof": "Approved revision and build provenance"
+    },
+    {
+      "id": "4.1",
+      "label": "Release pipeline",
+      "course": "DLC6",
+      "ask": "Bind the deployment to reviewed inputs and write the stop and reversal conditions.",
+      "proof": "Source, build identity and rollback owner"
+    },
+    {
+      "id": "4.2",
+      "label": "Provisioning",
+      "course": "DLC7",
+      "ask": "Observe actual access and configuration after the plan is applied.",
+      "proof": "Allowed job and refused environment change"
+    },
+    {
+      "id": "4.3",
+      "label": "Rollout",
+      "course": "DLC9",
+      "ask": "Limit initial exposure and verify the destination sees exactly the intended result.",
+      "proof": "Canary version and receiving record"
+    },
+    {
+      "id": "4.4",
+      "label": "Observability",
+      "course": "DLC9",
+      "ask": "Correlate a refusal with a working alert and an acknowledgement without logging payloads.",
+      "proof": "Trace ID, delivery count and alert receipt"
+    },
+    {
+      "id": "4.5",
+      "label": "Incident handling",
+      "course": "DLC9",
+      "ask": "Contain the affected path, reconcile queued work and retain a safe route for valid users.",
+      "proof": "Incident owner, next update and service status"
+    },
+    {
+      "id": "4.6",
+      "label": "Performance",
+      "course": "DLC8",
+      "ask": "Compare costs, delays and failures on the same workload, including restricted cases.",
+      "proof": "Per-case timings, costs, failures and unknowns"
+    },
+    {
+      "id": "4.7",
+      "label": "Learning loop",
+      "course": "DLC9",
+      "ask": "Turn the failure into a regression test and run it on the restored baseline.",
+      "proof": "Restored versions, retest and follow-up date"
+    }
+  ],
+  "profiles": {
+    "feature": {
+      "name": "Feature",
+      "fit": "A product change with open questions",
+      "gap": "Ask the service owner to agree the promise before work splits. Test the integrated result before expanding traffic.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4",
+        "1.5",
+        "1.6",
+        "1.7",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.8",
+        "2.9",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6",
+        "4.7"
+      ]
+    },
+    "express": {
+      "name": "Express",
+      "fit": "A bounded change with known requirements",
+      "gap": "Confirm the change really is narrow. Review the diff and deployment identity even where a separate design or CI stage is absent.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.1",
+        "2.3",
+        "3.5",
+        "3.6",
+        "4.1",
+        "4.3",
+        "4.4"
+      ]
+    },
+    "classic": {
+      "name": "Classic",
+      "fit": "Established inception and construction process",
+      "gap": "Identify the operational owner separately. A successful build leaves deployment and recovery to another process.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.8",
+        "2.9",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6"
+      ]
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "fit": "Cross-team, regulated or high-assurance work",
+      "gap": "Keep the full decision trail. Identify the independent approval owner for each significant change and verify recovery across teams.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "1.1",
+        "1.2",
+        "1.3",
+        "1.4",
+        "1.5",
+        "1.6",
+        "1.7",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.8",
+        "2.9",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6",
+        "4.7"
+      ]
+    },
+    "mvp": {
+      "name": "MVP",
+      "fit": "The smallest usable product increment",
+      "gap": "Define the first safe user group and manual fallback. Arrange the operational checks separately before serving real traffic.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "1.1",
+        "1.3",
+        "1.4",
+        "1.6",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.8",
+        "2.9",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7"
+      ]
+    },
+    "poc": {
+      "name": "Proof of concept",
+      "fit": "An isolated feasibility experiment",
+      "gap": "Keep data fictional, tools restricted and resources temporary. Stop and replan before customer use.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "1.1",
+        "2.1",
+        "2.3",
+        "3.5",
+        "3.6"
+      ]
+    },
+    "bugfix": {
+      "name": "Bugfix",
+      "fit": "A known defect with a reproducible example",
+      "gap": "Keep evidence of the failure, the corrected run and the things that must remain unchanged. Own monitoring beyond this route.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.1",
+        "2.3",
+        "3.5",
+        "3.6",
+        "4.1",
+        "4.3"
+      ]
+    },
+    "refactor": {
+      "name": "Refactor",
+      "fit": "An implementation change with stable behaviour",
+      "gap": "Compare the old and new behaviours on the same allowed, refused and unknown cases. A new audience is a scope change.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.1",
+        "2.3",
+        "3.1",
+        "3.5",
+        "3.6",
+        "4.1",
+        "4.3"
+      ]
+    },
+    "infra": {
+      "name": "Infrastructure",
+      "fit": "Identity, environment and deployment work",
+      "gap": "Read effective permissions after provisioning, exercise a safe reversal and confirm the application still works.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.2",
+        "2.3",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4"
+      ]
+    },
+    "security-patch": {
+      "name": "Security patch",
+      "fit": "A time-sensitive, focused remediation",
+      "gap": "Confirm the affected versions and owner. Retest a clean baseline, the corrected case, deployed copies and rollback.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.1",
+        "2.3",
+        "3.2",
+        "3.5",
+        "3.6",
+        "4.1",
+        "4.3"
+      ]
+    },
+    "workshop": {
+      "name": "Workshop",
+      "fit": "A facilitated AI-DLC delivery exercise",
+      "gap": "Use a disposable project. Rotate the reviewer, ask for a receiver observation and never treat a class result as production approval.",
+      "stages": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.8",
+        "2.9",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5",
+        "3.6",
+        "3.7",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6",
+        "4.7"
+      ]
+    }
+  },
+  "order": [
+    "feature",
+    "express",
+    "classic",
+    "enterprise",
+    "mvp",
+    "poc",
+    "bugfix",
+    "refactor",
+    "infra",
+    "security-patch",
+    "workshop"
+  ]
+}

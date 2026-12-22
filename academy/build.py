@@ -15,7 +15,7 @@ def render(profile=None, hosted=False):
     data = load(profile)
     html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
     style = (ROOT / 'web/app.css').read_text(encoding='utf-8')
-    script = (ROOT / 'web/app.js').read_text(encoding='utf-8')
+    script = (ROOT / 'web/native.js').read_text(encoding='utf-8')+'\n'+(ROOT / 'web/app.js').read_text(encoding='utf-8')
     need('</script' not in script.lower() and '</style' not in style.lower())
     js = 'window.ACADEMY=' + canonical(data).replace('<', r'\u003c') + ';\n' + script
     # Static hosts may redirect .html paths to extensionless pages. Give the
@@ -26,6 +26,9 @@ def render(profile=None, hosted=False):
     policy = ("default-src 'none'; connect-src 'none'; script-src " + fingerprint(js)
               + "; style-src " + fingerprint(style)
               + "; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'")
+    if hosted:
+        policy = policy.replace("connect-src 'none'", "connect-src https://api.github.com/gists/")
+    html = html.replace('<script src="/native.js"></script>', '')
     html = html.replace('<link rel="stylesheet" href="/app.css">',
                         '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><style>' + style + '</style>')
     html = html.replace('<script src="/app.js"></script>', '<script>' + js + '</script>')

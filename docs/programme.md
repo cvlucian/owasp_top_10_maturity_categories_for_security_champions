@@ -27,9 +27,11 @@ A Champion may operate the test. The person approving that work must be differen
 
 ## A 15-minute meeting exercise
 
-[Choose a workshop](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop) or print a single facilitator sheet from pages 37–54 of the [Academy handbook](../academy/Security_Champions_Academy_Handbook.pdf). Allow two minutes to read, three to decide, four to consider the new fact, four to check the evidence and two to agree the follow-up. Keep the facilitator’s conclusion covered until the team has made its decision.
+[Choose a workshop](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#workshop) or print a single facilitator sheet from pages 37–54 or 68–76 of the [Academy handbook](../academy/Security_Champions_Academy_Handbook.pdf). Allow two minutes to read, three to decide, four to consider the new fact, four to check the evidence and two to agree the follow-up. Keep the facilitator’s conclusion covered until the team has made its decision.
 
-For a first session try [retrying P17](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop/DEV4). Ask one person to speak for payments and one for the receiving ledger. A third can challenge the evidence. Finish with an owner and a date. Record a verified demonstration separately if the team later performs the field exercise.
+For engineers working from a specification, try [five tests for six patches](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#trial) or take the [workflow checklist](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#engineering/feature) into a review. The [evidence guide](../academy/docs/ai-native.md) connects all nine engineering lessons to the lifecycle.
+
+For a first session try [retrying P17](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#workshop/DEV4). Ask one person to speak for payments and one for the receiving ledger. A third can challenge the evidence. Finish with an owner and a date. Record a verified demonstration separately if the team later performs the field exercise.
 
 ## A 45-minute session
 

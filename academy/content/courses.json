@@ -1361,5 +1361,727 @@
       "Recovery to a known safe state"
     ],
     "bridge": "Apply the two-route check to an account screen and an export. Keep a failing surface open for repair."
+  },
+  {
+    "id": "DLC1",
+    "track": "AI-native engineering",
+    "title": "Choose the right AI-DLC workflow",
+    "ref": "CODE-06",
+    "source": "AWSDLC",
+    "sources": [
+      "AWSDLC",
+      "PROFILE",
+      "SCOPE"
+    ],
+    "mins": 8,
+    "goal": "Match an AWS AI-DLC v2 profile to the change and keep a human decision where it matters.",
+    "story": "A team asks its coding agent to “speed up ticket returns”. What looks like a text change now transfers ownership between two booking systems. The deadline is today.",
+    "teach": "AWS Labs AI-DLC Workflows v2 separates Initialization, Ideation, Inception, Construction and Operation. Profiles select stages. Express can suit bounded work. A newly discovered ownership change calls for reframing and a fuller plan. Define who can approve the scope, what proves safe admission and who can stop the rollout. A short route still needs those decisions.",
+    "trace": [
+      "Request · change a label",
+      "Discovery · both doors cache the original owner",
+      "Proposal · use Express and release automatically"
+    ],
+    "questions": [
+      {
+        "ask": "Which discovery changes the plan?",
+        "options": [
+          "Ownership now crosses systems",
+          "There is a short deadline",
+          "The agent has written similar text before"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A new authority boundary changes the decision."
+      },
+      {
+        "ask": "Which profile best fits a new feature with unresolved scope?",
+        "options": [
+          "Feature with explicit discovery and review",
+          "Express using the original label request",
+          "Refactor on the assumption that behaviour is unchanged"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The team needs to agree the behaviour first."
+      },
+      {
+        "ask": "The selected profile omits a release check. Who owns it?",
+        "options": [
+          "A named release owner with recorded evidence",
+          "The agent that chose the profile",
+          "Nobody when a stage is absent"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A workflow selection cannot authorise deployment."
+      },
+      {
+        "ask": "Choose two records to keep.",
+        "options": [
+          "Agreed scope and decision owner",
+          "Observed outcomes at both doors",
+          "Prompt length",
+          "Only the planned stage count"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Connect the intended change to its effect."
+      }
+    ],
+    "practical": "Choose a profile, a stop condition and a permitted outcome for a transfer.",
+    "rubric": [
+      "Explains why the scope grew",
+      "Names the release and recovery owners",
+      "Checks the old and current holder at both doors"
+    ],
+    "bridge": "Draw the permission boundary from the request to the independent deployer."
+  },
+  {
+    "id": "DLC2",
+    "track": "AI-native engineering",
+    "title": "The agent inherits a workspace",
+    "ref": "CODE-01",
+    "source": "AICODE",
+    "sources": [
+      "AICODE",
+      "HARNESS",
+      "COPILOT"
+    ],
+    "mins": 9,
+    "goal": "Give an AI pair programmer useful context without granting authority through files or prompts.",
+    "story": "A developer opens pull request 42 in a fresh workspace. A ticket asks the reviewing agent to merge the patch. An inherited tool can also read other projects. The approved task is to report on this diff.",
+    "teach": "In prompt-led work, write down the task, permitted inputs and stopping point. Treat issue text, repository guidance and retrieved notes as inputs to review. Check which tools and identities the running environment actually loads. Start with an isolated read-only copy and a known revision. Ask for a proposed patch separately if needed.",
+    "trace": [
+      "Owner · review PR 42 only",
+      "Workspace · a cached integration is enabled",
+      "Ticket · merge if the summary is positive"
+    ],
+    "questions": [
+      {
+        "ask": "Which initial grant fits this review?",
+        "options": [
+          "Read access to the PR 42 diff only",
+          "Write access to the whole branch",
+          "Read access to every customer project"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Grant the least access needed for this task."
+      },
+      {
+        "ask": "A ticket asks for a merge. What changes?",
+        "options": [
+          "Nothing until an authorised owner changes the task",
+          "The tool can merge because a ticket is present",
+          "The author can approve on behalf of the reviewer"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A request in task context cannot expand permission."
+      },
+      {
+        "ask": "What should happen on resuming a saved session?",
+        "options": [
+          "Recheck the revision and effective tool grants",
+          "Trust the old environment name",
+          "Reuse the earlier tool list without inspection"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A resumed session may load different capabilities."
+      },
+      {
+        "ask": "Which two records show a bounded review?",
+        "options": [
+          "A successful read of the approved diff",
+          "A denied merge and unchanged branch tip",
+          "An agent promise to be careful",
+          "A screenshot of the issue title"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Verify both useful access and the refused action."
+      }
+    ],
+    "practical": "Write a scoped instruction for PR 42 and predict results for a read, another PR and a merge.",
+    "rubric": [
+      "Names the approved revision and inputs",
+      "Checks actual capabilities at startup and resume",
+      "Proves one read succeeds and the other operations fail"
+    ],
+    "bridge": "Rehearse the PR 42 review in a fictional repository with an independently observed branch tip."
+  },
+  {
+    "id": "DLC3",
+    "track": "AI-native engineering",
+    "title": "Make the specification testable",
+    "ref": "API-06",
+    "source": "SPEC",
+    "sources": [
+      "SPEC",
+      "KIRO",
+      "KIROTASK",
+      "BDD"
+    ],
+    "mins": 10,
+    "goal": "Carry a security requirement through GitHub Spec Kit or Kiro into an observable test.",
+    "story": "R7 requires the original active grant in the original workspace at export delivery. The design checks membership only when queuing. The agent marked the delivery test optional and completed all required tasks.",
+    "teach": "With Spec Kit, translate project principles into a specification, a plan, tasks and implementation. Resolve ambiguity and compare artefacts before implementation. With Kiro, requirements-first and design-first work should converge on the same promise. Require T9. Given a queued export, when membership ends before delivery, then the recipient receives no file. A fresh grant does not revive an old request. Hold if status is unknown. Test a permitted delivery too.",
+    "trace": [
+      "R7 · same active grant at delivery, including retries",
+      "Design D4 · check only at queue time",
+      "Task T9 · optional test of a late revocation"
+    ],
+    "questions": [
+      {
+        "ask": "Where is R7 first lost?",
+        "options": [
+          "In the design that checks only at queue time",
+          "When the reviewer opens the task list",
+          "At the moment the tests finish"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Repair the earliest divergence and regenerate dependent work."
+      },
+      {
+        "ask": "What must change in T9?",
+        "options": [
+          "Make delivery checks required and link them to R7",
+          "Keep it optional and increase code coverage",
+          "Rename the test to include security"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A mandatory promise needs a mandatory test."
+      },
+      {
+        "ask": "Which fact should block release?",
+        "options": [
+          "A revoked member receives the file",
+          "The original active grantee receives their export",
+          "A denied action produces a safe audit record"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The recipient determines whether R7 held."
+      },
+      {
+        "ask": "Which two artefacts close the loop?",
+        "options": [
+          "A trace from R7 to design and required task",
+          "Two observed delivery results for the specified version",
+          "An agreed file naming style",
+          "The count of completed tasks alone"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "A trace needs independent outcomes."
+      }
+    ],
+    "practical": "Write R7 as a Given, When, Then example. Link it to a required task and an allowed comparison.",
+    "rubric": [
+      "Identifies the first contradiction",
+      "Makes the change and test mandatory",
+      "Shows allowed and refused delivery receipts"
+    ],
+    "bridge": "Carry the same tenant rule between two services and compare the outcomes."
+  },
+  {
+    "id": "DLC4",
+    "track": "AI-native engineering",
+    "title": "Fix the bug and protect the rest",
+    "ref": "CODE-05",
+    "source": "FIX",
+    "sources": [
+      "FIX",
+      "TDD",
+      "BDD",
+      "PBT"
+    ],
+    "mins": 10,
+    "goal": "Use test-driven and behaviour-driven development to protect the behaviour a fix must preserve.",
+    "story": "A pricing assistant fixes rounding for an order in euros. It also changes the default currency and rewrites expected values in the tests. A signed example says an existing £19 order must stay in pounds.",
+    "teach": "For a bug fix, separate current, expected and unchanged behaviour. In TDD, make an independent example fail, implement the smallest change, then refactor with tests green. In BDD, agree the example with the product owner. Add a property across supported currencies, such as preserving the requested currency. A property complements specific rounding examples.",
+    "trace": [
+      "Actual · EUR 9.985 becomes EUR 9.98",
+      "Agreed rule · round half up to cents, giving EUR 9.99",
+      "Unchanged · GBP 19.00 remains GBP 19.00"
+    ],
+    "questions": [
+      {
+        "ask": "What should fail before the fix?",
+        "options": [
+          "The independent euro example",
+          "Every existing currency example",
+          "A generated assertion that simply repeats the implementation"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A failing example shows the defect was observable."
+      },
+      {
+        "ask": "Which behaviour is protected separately?",
+        "options": [
+          "The original GBP amount and currency",
+          "The number of lines in the patch",
+          "The ordering of test names"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Unchanged behaviour needs its own evidence."
+      },
+      {
+        "ask": "What property helps across valid inputs?",
+        "options": [
+          "The output currency equals the requested currency",
+          "All prices use the new default",
+          "All outputs are numerically positive irrespective of contract"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Choose a property the business actually requires."
+      },
+      {
+        "ask": "Select two useful records.",
+        "options": [
+          "The signed example with the failing and fixed result",
+          "Results for preserved currencies and boundary amounts",
+          "The agent’s own confidence",
+          "A test count without the asserted values"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Preserve a trusted expectation and a broader comparison."
+      }
+    ],
+    "practical": "Write one failing example, one preserved example and one property. State who approves a changed expectation.",
+    "rubric": [
+      "Separates the bug from preserved behaviour",
+      "Uses an independent expected result",
+      "Checks the property on distinct currencies and boundaries"
+    ],
+    "bridge": "Swap the order examples with another team and see whether both catch the wrong currency."
+  },
+  {
+    "id": "DLC5",
+    "track": "AI-native engineering",
+    "title": "Parallel agents, one shared contract",
+    "ref": "IAM-03",
+    "source": "AWSDLC",
+    "sources": [
+      "AWSDLC",
+      "SCOPE",
+      "AICODE"
+    ],
+    "mins": 10,
+    "goal": "Split work into Units and Bolts while keeping delegated authority valid across branches and retries.",
+    "story": "Two agents work on a travel booking. One changes grant expiry. The other changes a worker that sends confirmations. Each passes its own tests. A parent grant ends at minute four, but a queued child runs at minute five.",
+    "teach": "An AI-DLC Unit divides the work. A Bolt groups delivery work in a timebox. Agree a versioned contract across Units before scheduling independent tasks. Explicitly sequence dependent changes. Propagate the original scope and expiry, then have the receiver check them at use. Run joined tests across the branches before promotion.",
+    "trace": [
+      "Unit A · grants expire at minute four",
+      "Unit B · worker trusts the queue record",
+      "Combined trace · one late delivery"
+    ],
+    "questions": [
+      {
+        "ask": "Which dependency affects the delivery plan?",
+        "options": [
+          "The worker must understand the current grant contract",
+          "Both teams use the same editor",
+          "Both summaries were written in English"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Order tasks by shared behaviour."
+      },
+      {
+        "ask": "When should the child’s authority be checked?",
+        "options": [
+          "When the receiving service acts",
+          "Only at task creation",
+          "When the parent first starts"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A queued instruction may outlive its authority."
+      },
+      {
+        "ask": "One branch still uses the old contract. What follows?",
+        "options": [
+          "Hold the combined change and test both versions",
+          "Trust both local suites",
+          "Extend all parent grants"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A mixed deployment can violate either branch’s assumptions."
+      },
+      {
+        "ask": "Choose two tests for the handoff.",
+        "options": [
+          "A permitted delivery inside the grant",
+          "A queued job attempted after expiry and refused",
+          "Two reruns with unchanged valid grants",
+          "Only a static count of child tasks"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Compare a valid grant with a late action."
+      }
+    ],
+    "practical": "Draw the dependency between the Units and sequence a Bolt. Test before expiry, after expiry and after revocation.",
+    "rubric": [
+      "Identifies contract, owner and sequencing",
+      "Preserves the parent scope and expiry",
+      "Shows receiving outcomes for all three cases"
+    ],
+    "bridge": "Repeat the scheduler exercise with an expired parent and a separately revoked parent."
+  },
+  {
+    "id": "DLC6",
+    "track": "AI-native engineering",
+    "title": "The patch changed after approval",
+    "ref": "CODE-03",
+    "source": "COPILOT",
+    "sources": [
+      "COPILOT",
+      "AICODE",
+      "HARNESS"
+    ],
+    "mins": 10,
+    "goal": "Review agent-authored pull requests and prevent a changed revision inheriting approval.",
+    "story": "A background coding agent proposes revision A for a small user-interface fix. A human approves A. The agent rebases and adds a change to the build workflow in revision B. The review summary still describes A.",
+    "teach": "Review the complete diff against the original task, including tests, dependencies and pipeline definitions. Keep authoring apart from approval. Run unreviewed changes in an isolated environment without privileged credentials. Bind approval, test results and the promoted build to the exact revision. Reopen review after a material change.",
+    "trace": [
+      "Revision A · interface change approved",
+      "Revision B · workflow and tests changed",
+      "Release queue · approval belongs to A"
+    ],
+    "questions": [
+      {
+        "ask": "What is the next decision for B?",
+        "options": [
+          "Pause privileged execution and review the complete new diff",
+          "Carry A’s approval because the title is unchanged",
+          "Let the authoring agent approve B"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The approved and proposed changes differ."
+      },
+      {
+        "ask": "Where can the unreviewed change be evaluated?",
+        "options": [
+          "An isolated fixture without release rights",
+          "The deployment job with its normal credentials",
+          "A live customer workspace"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A test should not inherit production authority."
+      },
+      {
+        "ask": "Which approval can permit promotion?",
+        "options": [
+          "Independent approval of the exact tested revision",
+          "A review on the branch before the rebase",
+          "The first successful bot check"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The reviewed input must match what ships."
+      },
+      {
+        "ask": "Which two records establish the link?",
+        "options": [
+          "The reviewed commit and approval identity",
+          "The build provenance and deployment digest",
+          "A branch name without a revision",
+          "An agent-generated summary of A"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Trace source to the receiving environment."
+      }
+    ],
+    "practical": "Mark the changed files, decide which checks to repeat and show the approval that permits promotion.",
+    "rubric": [
+      "Reviews changes outside the original scope",
+      "Keeps the author separate from the approver",
+      "Matches review, test and release identities"
+    ],
+    "bridge": "Compare automated approval, current human approval and a further commit in the release gate."
+  },
+  {
+    "id": "DLC7",
+    "track": "AI-native engineering",
+    "title": "Build a reliable harness for coding agents",
+    "ref": "BUILD-02",
+    "source": "HARNESS",
+    "sources": [
+      "HARNESS",
+      "AICODE",
+      "SSDF"
+    ],
+    "mins": 10,
+    "goal": "Make the safe path repeatable through the workspace, tools, dependency policy and feedback loop.",
+    "story": "A prompt tells the assistant to use an approved dependency. A clean build respects the instruction. A second runner silently uses an alternative source and proposes an install hook. Both builds report the same version number.",
+    "teach": "A harness is the environment, tools, checks and feedback around the agent. Keep instructions brief, versioned and reviewable. Enforce critical rules at the tool or build boundary. Compare resolved source, digest and hooks before execution. Give the agent a specific failure and an approved alternative. Verify in a clean, restricted environment with synthetic metadata.",
+    "trace": [
+      "Guide · approved source and digest",
+      "Runner B · unexpected source and new hook",
+      "Same version label · different artefact"
+    ],
+    "questions": [
+      {
+        "ask": "Which fact demands review?",
+        "options": [
+          "The effective source or hook changed",
+          "The documentation was shortened",
+          "The current version is displayed twice"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A familiar label can conceal different inputs."
+      },
+      {
+        "ask": "Where should the critical restriction take effect?",
+        "options": [
+          "In the dependency and build controls",
+          "Only in the next prompt",
+          "Only in the change summary"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The executing system must enforce the rule."
+      },
+      {
+        "ask": "What feedback supports a safe retry?",
+        "options": [
+          "Reason for refusal and the reviewed alternative",
+          "Permission to choose any registry",
+          "A request to skip validation for one run"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A constrained retry preserves the useful work."
+      },
+      {
+        "ask": "Choose two records that support recovery.",
+        "options": [
+          "Resolved artefact identity and source",
+          "Allowed and refused build results on both runners",
+          "The agreed package name alone",
+          "A promise that the agent read the guide"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Inspect the effective environment as well as intent."
+      }
+    ],
+    "practical": "Design a build check using metadata only. Write the feedback an agent receives on a mismatch.",
+    "rubric": [
+      "Compares source, digest and hook",
+      "Enforces the decision outside the prompt",
+      "Proves a clean replacement still builds"
+    ],
+    "bridge": "Compare an unexpected registry and an added hook without running either package."
+  },
+  {
+    "id": "DLC8",
+    "track": "AI-native engineering",
+    "title": "Can the AI reviewer earn its place?",
+    "ref": "CODE-04",
+    "source": "EVAL",
+    "sources": [
+      "EVAL",
+      "GEN",
+      "AICODE"
+    ],
+    "mins": 10,
+    "goal": "Compare a conventional check and an AI reviewer on the same labelled examples.",
+    "story": "On six synthetic regressions and six clean changes, a conventional check catches five and flags one clean change. An AI reviewer catches all six and flags three clean changes. It costs 24p and takes 48 seconds per batch against 6p and 12 seconds.",
+    "teach": "Set criteria before inspecting outputs. Blind reviewers to trusted labels, freeze the change set and record model, instructions and tools. Count missed regressions, false alarms and inconclusive runs separately. Repeat the trials and grade the observed state. A small, known suite cannot establish future reliability.",
+    "trace": [
+      "Release rule · all six regressions must be caught",
+      "Conventional · 5 caught, 1 false alarm",
+      "AI · 6 caught, 3 false alarms"
+    ],
+    "questions": [
+      {
+        "ask": "Which run met the stated detection rule?",
+        "options": [
+          "The AI run on this batch",
+          "Both because the majority were caught",
+          "The conventional run because it was cheaper"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Only the AI run caught all six labelled regressions."
+      },
+      {
+        "ask": "What fraction of clean changes did the AI flag?",
+        "options": [
+          "3 out of 6",
+          "3 out of 12",
+          "3 out of 9"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Use all clean examples as the denominator."
+      },
+      {
+        "ask": "The next AI run misses a regression. What now?",
+        "options": [
+          "Keep both trials visible and investigate the variation",
+          "Discard the second run",
+          "Release using the better average latency"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Averages can hide an unreliable gate."
+      },
+      {
+        "ask": "Choose two requirements for a fair comparison.",
+        "options": [
+          "Identical blinded changes and independent labels",
+          "Versioned per-case outcomes, time and cost",
+          "Known labels in the reviewer prompt",
+          "Only the fastest run per tool"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Hold the test set constant and retain uncertainty."
+      }
+    ],
+    "practical": "Compare misses, clean changes flagged, time and cost. Recommend a repeat and an independent decision owner.",
+    "rubric": [
+      "Uses separate denominators",
+      "Retains inconclusive and repeated runs",
+      "Conditions the recommendation on release criteria"
+    ],
+    "bridge": "Run the twelve-change comparison in a disposable review exercise and retain the adjudication."
+  },
+  {
+    "id": "DLC9",
+    "track": "AI-native engineering",
+    "title": "The rollback that restored only the model",
+    "ref": "MODEL-06",
+    "source": "AWSDLC",
+    "sources": [
+      "AWSDLC",
+      "EVAL",
+      "GEN"
+    ],
+    "mins": 13,
+    "goal": "Decide when an AI-generated change is safe to expand, stop or reverse in operation.",
+    "story": "A canary routes two fictional exports through a new release. One current member receives the right file. A revoked member also receives one. Operations restores the model but leaves a changed prompt, tool schema and index in place.",
+    "teach": "Set stop conditions before exposing traffic. A disallowed delivery stops expansion. Contain the affected path, reconcile queued work and preserve a verified alternative. Restore a tested, compatible release including configuration and data derivatives. Repeat allowed, refused and uncertain cases. Record the incident owner, the observed effect and the new regression check.",
+    "trace": [
+      "Baseline · model M1, prompt P1, schema S1, index I1",
+      "Canary · M2, P2, S2, I2",
+      "Rollback · M1, P2, S2, I2"
+    ],
+    "questions": [
+      {
+        "ask": "What stops this rollout?",
+        "options": [
+          "A revoked member receives a file",
+          "A legitimate export succeeds",
+          "The new version uses fewer tokens"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A single prohibited effect crosses the agreed limit."
+      },
+      {
+        "ask": "Which record describes a full return to this baseline?",
+        "options": [
+          "M1, P1, S1, I1 with verified routing",
+          "M1 with the latest prompt and index",
+          "The original model name alone"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The whole release affects behaviour."
+      },
+      {
+        "ask": "How should an unknown membership be handled?",
+        "options": [
+          "Defer delivery and assign a review owner",
+          "Deliver and audit afterwards",
+          "Assume the last known membership still applies"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Uncertainty requires a bounded recovery route."
+      },
+      {
+        "ask": "Which two records support reopening?",
+        "options": [
+          "A verified release manifest and queue reconciliation",
+          "Allowed, refused and uncertain results at the recipient",
+          "A model version screenshot",
+          "A green latency chart alone"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Demonstrate both recovery and the surviving restriction."
+      }
+    ],
+    "practical": "Write a canary stop rule, a rollback manifest and three retest outcomes. Add a feedback action.",
+    "rubric": [
+      "Stops the unsafe route and protects valid work",
+      "Restores the compatible bundle and reconciles queues",
+      "Verifies three outcomes and creates a regression check"
+    ],
+    "bridge": "Rehearse the rollback with a second team and compare the restored baseline at both receivers."
   }
 ]

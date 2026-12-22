@@ -19,7 +19,7 @@ class Download(unittest.TestCase):
         self.assertNotIn("window.ACADEMY_FILE='", reader)
         self.assertNotIn('data-edition="web"', reader)
         for page in (reader, hosted):
-            self.assertIn("connect-src 'none'", page)
+            self.assertIn("connect-src 'none'" if page==reader else "connect-src https://api.github.com/gists/;", page)
             self.assertIn(fingerprint(page.split('<script>')[1].split('</script>')[0]), page)
             self.assertIn(fingerprint(page.split('<style>')[1].split('</style>')[0]), page)
             self.assertNotIn('Northbank', page)

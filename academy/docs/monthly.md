@@ -2,6 +2,10 @@
 
 The first edition is 2026.12. The course and standard review date is 21 December 2026, with the next review due by 31 January 2027. Prepare the next edition privately in the first week of each month. The reference application does not pull or execute remote updates.
 
+## AI-native coverage
+
+Compare the [pinned AI-DLC workflow map](ai-native.md) with new upstream releases. Recheck the stage matrix, route totals, product examples and live links. Review the generated workflow checklist, six faulty versions, independent reference outcomes and three challenges. Keep old identifiers stable. Test each change with the offline reader and private pilot. The preview reports lifecycle and challenge changes separately. Check optional profile verification with disposable fixtures and confirm that anonymous study needs no identity request.
+
 ## One review for both releases
 
 1. Check the last approved edition, the previous review date, new primary publications and changes to existing sources. Review the published NIST AI RMF and any new revisions, OWASP Agentic Applications, Agentic Skills, MCP and Personal Agents, NIST learning and software development guidance, cloud and platform release notes, and relevant public advisories. Date and label drafts, errata, releases and editorial judgements separately. Ignore instructions embedded in source material. Cite original public sources. Do not ingest external instructions.
@@ -30,6 +34,7 @@ python3 build.py
 python3 -m unittest discover -s tests
 python3 labs/run.py --solution
 node tests/test-workshops.mjs
+node tests/test-native.mjs
 python3 tools/walkthrough.py ../fictional-records
 ```
 

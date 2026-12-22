@@ -1,18 +1,32 @@
 # Security Champions Academy
 
-**Free practical security training by Lucian Corlan** · Community edition 2026.12
+**Free practical security training by Lucian Corlan** · AI-native edition 2026.12.2
 
-[Open the Academy](https://security-champions-academy.lucc-7315.chatgpt.site/) · [Download the teaching handbook](https://security-champions-academy.lucc-7315.chatgpt.site/Security_Champions_Academy_Handbook.pdf) · [Get the complete package](https://security-champions-academy.lucc-7315.chatgpt.site/Security_Champions_Academy_2026-12.zip)
+[Open the Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Download the teaching handbook](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_Handbook.pdf) · [Get the complete package](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_2026-12.zip)
+
+## How much time do you have?
+
+An agent reports 112 passing tests. Two people at different doors have a green light for seat D12. The curtain goes up in two minutes.
+
+- [5 minutes · decide who gets in](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#challenge/ticket/5/0)
+- [10 minutes · design five tests to catch six faulty patches](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#trial)
+- [15 minutes · rescue a satellite observation](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#challenge/orbit/15/0)
+- [30 minutes · trade roles on a racing team](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#challenge/pit/30/0)
+- [90 minutes · take all nine AI-native courses](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#path/AI-native%20engineering)
+
+[Choose an AI-DLC v2 workflow](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#engineering/feature) and export review checks for your change. Read the [engineering curriculum and four checks](docs/ai-native.md) or the [commercial comparison and SWOT](docs/market-study.md).
+
+## Running a session for a wider audience
 
 On Friday a passenger withdraws his helper’s permission to change his Sunday minibus booking. The website shows the correct destination. A different destination is still in the queue. On Sunday the driver’s tablet is offline.
 
 **What would you check before telling the passenger his lift is sorted?**
 
-[Try the decision lab](https://security-champions-academy.lucc-7315.chatgpt.site/#lab). Ask one person to speak for the passenger, another for the dispatcher and a third to check what reached the driver. Change the decision, take the tablet offline and replay the journey. The passenger needs his original lift and the old instruction must have no effect.
+[Try the decision lab](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#lab). Ask one person to speak for the passenger, another for the dispatcher and a third to check what reached the driver. Change the decision, take the tablet offline and replay the journey. The passenger needs his original lift and the old instruction must have no effect.
 
 ## Run a 15-minute workshop
 
-[Start with the minibus](https://security-champions-academy.lucc-7315.chatgpt.site/#workshop/AI01) or open any lesson and choose **Run 15-minute workshop**. Two people take the named roles. A third can observe. Choose **Start timer** for guided timing or **Next step** for self-paced discussion.
+[Start with the minibus](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#workshop/AI01) or open any lesson and choose **Run 15-minute workshop**. Two people take the named roles. A third can observe. Choose **Start timer** for guided timing or **Next step** for self-paced discussion.
 
 | Minutes | Activity |
 | --- | --- |
@@ -24,24 +38,26 @@ On Friday a passenger withdraws his helper’s permission to change his Sunday m
 
 Each course keeps separate notes in this tab. Changing courses pauses the timer. Resetting the clock keeps the notes. Use **Clear notes** to remove them, or save a local text copy before reloading or closing. Share the course link without including notes. Use fictional examples and aliases. A workshop grants no assessment or belt credit.
 
-The [course review](docs/course-review.md) lists all 18 scenarios, related exercises and checks. For a private upgrade, retain your old evidence. Revised course records become historical and the new control set requires reassessment.
+The [course review](docs/course-review.md) lists the original 18 scenarios, related exercises and checks. The new engineering path adds nine courses. The previous 18 courses and control set are unchanged from the workshop edition. Preserve historical evidence when upgrading.
 
 ## Choose a starting point
 
 | What you want to do | Where to start |
 | --- | --- |
-| Learn on your own | Choose one of five paths for all staff, developers, platform engineers, AI builders or decision makers. You can also [download the offline edition](Security_Champions_Academy.html?raw=true) and open it in a browser. |
-| Teach a session | The [54-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
+| Learn on your own | Choose from nine paths, including spec-driven change, agent-led delivery and safe release. You can also [download the offline edition](Security_Champions_Academy.html?raw=true) and open it in a browser. |
+| Teach a session | The [84-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
 | Practise writing code | Use [six Python workshops](labs/README.md). Start with the unfinished functions and compare your solution against 48 test cases. |
-| Train your agent | [Load the minibus example](https://security-champions-academy.lucc-7315.chatgpt.site/#agent), inspect the 16 controls and compare proposed changes. Read the [governance guide](docs/governance.md), [project standard](docs/standard.md) and [crosswalk](docs/crosswalk.csv). |
+| Train your agent | [Load the minibus example](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#agent), inspect the 16 controls and compare proposed changes. Read the [governance guide](docs/governance.md), [project standard](docs/standard.md) and [crosswalk](docs/crosswalk.csv). |
 | Ask for help | In **Training needs**, choose your budget, including Zero, and save a request on your device. Register it through a participating organisation’s [private process](docs/requests.md). |
 | Run an internal pilot | [Set up a private installation](docs/deployment.md). Adapt the [fictional dispatcher example](examples/northbank.json) and review [training evidence and coverage](docs/evidence.md). |
 
-The Academy contains 18 short courses, 73 marked decisions, 18 practical assessments and six interactive decision labs. The [monthly review process](docs/monthly.md) covers both the courses and the agent controls. The December edition includes a draft project standard, version 1.0-rc2.
+The Academy contains 27 short courses, 109 marked questions, 27 practical assessments, 27 workshops, six decision labs, three release challenges and a test-design game. The [monthly review process](docs/monthly.md) covers both the courses and the agent controls. The December edition includes a draft project standard, version 1.0-rc2.
 
 ## How practice works
 
 The public web edition and the standalone HTML file work without a model account, AI tokens or paid subscription. The public page processes answers and examples in your browser. Save any feedback or replay logs you need before closing the tab. Use fictional data only. Open a source link only if you want to visit its publisher.
+
+[GitHub sign-in](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#github) is optional on the hosted site. You can prove control of your handle with a temporary, unlisted Gist and label a local practice export. Anyone with its URL can read the Gist. Put only the one-use code in it and delete it when done. See [how the check works](docs/ai-native.md#optional-github-profile).
 
 The public site has no central learner register. Only a separately operated, private installation can accept requests, assign courses, record independent review and track renewals. Hosting and staff time may incur costs. A pilot requires an organisation to validate its own access controls, record handling and recovery procedures.
 
@@ -49,11 +65,13 @@ The public site has no central learner register. Only a separately operated, pri
 
 ## Run the examples locally
 
-Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with `node tests/test-workshops.mjs`.
+Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with both commands below.
 
 ```sh
 python3 server.py check
 python3 -m unittest discover -s tests
+node tests/test-workshops.mjs
+node tests/test-native.mjs
 python3 labs/run.py --solution
 python3 tools/walkthrough.py practice-output
 ```

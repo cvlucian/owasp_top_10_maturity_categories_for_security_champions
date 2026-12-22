@@ -3,7 +3,7 @@
   "reviewed": "2026-12-21",
   "next": "2027-01-31",
   "standard": "1.0-rc2",
-  "title": "What happens after consent changes?",
+  "title": "Who checked the agent’s acceptance test?",
   "sources": {
     "PAA": {
       "label": "OWASP Personal AI Agents · draft 0.1",
@@ -92,9 +92,78 @@
     "KVOL": {
       "label": "Kubernetes 1.38 · file owner fields beta",
       "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/"
+    },
+    "AWSDLC": {
+      "label": "AWS Labs · AI-DLC v2.12.0 stages",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/04-phases-and-stages.md"
+    },
+    "SCOPE": {
+      "label": "AWS Labs · stage and profile matrix",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/05-scopes-and-depth.md#stage-by-scope-matrix"
+    },
+    "PROFILE": {
+      "label": "AWS Labs · workflow profiles",
+      "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/workflow-profiles.md"
+    },
+    "SPEC": {
+      "label": "GitHub Spec Kit",
+      "url": "https://github.com/github/spec-kit"
+    },
+    "KIRO": {
+      "label": "Kiro · feature specifications",
+      "url": "https://kiro.dev/docs/specs/feature-specs/"
+    },
+    "FIX": {
+      "label": "Kiro · bug fix specifications",
+      "url": "https://kiro.dev/docs/specs/bugfix-specs/"
+    },
+    "AICODE": {
+      "label": "OWASP · secure coding with AI",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html"
+    },
+    "COPILOT": {
+      "label": "GitHub · agent review",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/review-copilot-output"
+    },
+    "HARNESS": {
+      "label": "OpenAI · harness engineering",
+      "url": "https://openai.com/index/harness-engineering/"
+    },
+    "EVAL": {
+      "label": "Anthropic · agent evaluations",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    },
+    "TDD": {
+      "label": "Martin Fowler · test-driven development",
+      "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html"
+    },
+    "BDD": {
+      "label": "Cucumber · Gherkin reference",
+      "url": "https://cucumber.io/docs/gherkin/reference/"
+    },
+    "PBT": {
+      "label": "Kiro · correctness properties",
+      "url": "https://kiro.dev/docs/specs/correctness/"
+    },
+    "KIROTASK": {
+      "label": "Kiro · specs and task execution",
+      "url": "https://kiro.dev/docs/specs/"
     }
   },
   "updates": [
+    {
+      "date": "2026-12-21",
+      "status": "Curriculum review",
+      "source": "AWSDLC",
+      "title": "Choose the workflow before assigning authority",
+      "lesson": "Follow the same requirement from workspace setup to a receiving record. Try the 5-minute challenge or use the lifecycle map to select checks for your workflow.",
+      "course": "DLC1",
+      "controls": [
+        "SC01",
+        "SC04",
+        "SC15"
+      ]
+    },
     {
       "date": "2026-12-18",
       "status": "Beta feature",
@@ -179,7 +248,35 @@
       "PEO4",
       "LEAD",
       "RISK"
+    ],
+    "AI-native engineering": [
+      "DLC1",
+      "DLC2",
+      "DLC3",
+      "DLC4",
+      "DLC5",
+      "DLC6",
+      "DLC7",
+      "DLC8",
+      "DLC9"
+    ],
+    "Spec-driven change": [
+      "DLC3",
+      "DLC4",
+      "DLC5"
+    ],
+    "Agent-led delivery": [
+      "DLC2",
+      "DLC6",
+      "DLC7",
+      "DLC8"
+    ],
+    "Safe release": [
+      "DLC6",
+      "DLC8",
+      "DLC9"
     ]
   },
-  "project": "https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/d04b3aaa8a3d102b73ad48016044b849464d890d/docs/exercises.md#"
+  "project": "https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/d04b3aaa8a3d102b73ad48016044b849464d890d/docs/exercises.md#",
+  "release": "AI-native engineering · 2026.12.2"
 }

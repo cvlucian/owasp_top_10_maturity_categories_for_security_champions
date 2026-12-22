@@ -126,3 +126,90 @@ select:disabled{background-color:#ebf2ef}
  .workFields{grid-template-columns:1fr}.desk p,#phaseTime{font-size:.83rem}
 }
 @media print{.desk,.desk .label,#phaseTime{background:white;color:black}.workGrid{display:block}.agenda li{font-size:.78rem}.desk{padding:0}.workGrid aside{break-inside:avoid}}
+/* The box office */
+.premiere{overflow:hidden;background:radial-gradient(ellipse at 80% -40%,#29605b,transparent 58%),#0c2e36}
+.premiere aside{padding:0;border:0}
+.playbill{position:relative;width:min(340px,95%);height:220px;margin:auto}
+.stub{width:51%;max-width:174px;position:absolute;border-radius:9px;display:grid;justify-items:center;gap:5px;padding:17px 7px 13px;color:#092d35;box-shadow:4px 14px 22px #041d2566;text-align:center}
+.stub span,.stub small{font:700 .76rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;color:#153b40}
+.stub strong{font:700 clamp(3.2rem,5vw,4.5rem)/1.06 Georgia,serif;letter-spacing:-.06em;text-indent:-.05em}
+.stub small{border-top:2px dashed #1e544866;padding:10px 0 6px;width:96%}
+.stub::after{content:'';width:72%;height:20px;background:repeating-linear-gradient(90deg,#102f36 0 2px,transparent 2px 6px,#102f36 6px 7px,transparent 7px 11px,#102f36 11px 16px,transparent 16px 18px,#102f36 18px 19px,transparent 19px 21px)}
+.rear{top:4px;left:0;transform:rotate(-10deg);background:#f7ce98}
+.front{right:0;top:21px;transform:rotate(10deg);background:#bbf2d8}
+.fastRoutes,.choices,.formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.3rem 0}
+.fastRoutes section,.choices section,.formats p{padding:1.3rem;border-radius:10px;border:1px solid var(--line);background:white;display:flex;flex-direction:column;align-items:flex-start;margin:0}
+.fastRoutes h3{margin:.55rem 0 .35rem;font-size:1.45rem;letter-spacing:-.025em}
+.fastRoutes p,.choices p{color:#354f55;margin:0 0 1rem;font-size:1rem}
+.fastRoutes button,.choices button{margin-top:auto}
+.choices b,.formats b{display:block;margin-bottom:.5rem;color:var(--teal);font-size:1.08rem}
+.native h1{font-size:clamp(2.05rem,4vw,3.15rem);line-height:1.1;margin:.32em 0;letter-spacing:-.038em}
+.native h2{letter-spacing:-.025em}
+.native .lede{max-width:74ch;font-size:1.12rem}
+.routeHeader,.routeCheck,.caseTitle,.missionList article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.6rem;align-items:center}
+.routeHeader{grid-template-columns:minmax(15rem,1fr) 2fr}
+.routeHeader h3,.routeHeader p{margin:.3rem 0}
+.routeBox{border-top:5px solid var(--teal)}
+.routeCheck{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
+.routeCheck label{margin:0;line-height:1.6}
+.routeCheck input{flex-shrink:0}
+.missionList article{grid-template-columns:auto minmax(0,1fr);gap:2.1rem}
+.missionList article h2{margin:.1rem 0}
+.missionList p,.caseTitle p{max-width:74ch;margin:.5rem 0;font-size:1.04rem}
+.stamp{display:grid;align-content:center;text-align:center;position:relative;width:10rem;aspect-ratio:1;font:bold 2.45rem/1 Georgia,serif;letter-spacing:-.045em;border-radius:50%;background:#fad7a8;box-shadow:inset 0 0 0 7px #ffffff70;outline:2px dashed #0c2e3650;outline-offset:-10px}
+.stamp.orbit{background:#cce1f5}.stamp.pit{background:#ace7d2}
+.caseTitle{margin-top:1.3rem}
+.caseTitle .stamp{width:8rem;font-size:1.9rem}
+.missionBar{display:flex;gap:5px;margin:1.2rem 0}
+.missionBar span{flex:1;height:6px;border-radius:5px;background:#c7d9d6}
+.missionBar .now{background:#b55223}.missionBar .done{background:var(--teal)}
+.votes,.evidence{display:grid;gap:.85rem;margin:1.25rem 0 .5rem}
+.votes button,.evidence button{text-align:left;line-height:1.45;font-size:1.02rem;white-space:pre-wrap;padding:.9rem}
+.votes button:hover,.evidence button:hover{background:#e0f5ec;color:#073e34}
+.evidence{grid-template-columns:repeat(2,minmax(0,1fr))}
+.evidence .record{background:var(--warm);padding:1rem;border-left:3px solid var(--teal)}
+.debrief li{margin-bottom:1rem}
+#mission .table{font-size:.92rem}
+#round,#catalogue{scroll-margin-top:1rem}
+#nonce{font:1rem/1.5 ui-monospace,monospace}
+#paperCase{display:none}
+@media(max-width:850px){
+ .fastRoutes,.choices,.formats,.routeHeader{grid-template-columns:1fr;gap:.7rem}
+ .fastRoutes section,.choices section,.formats p{padding:1rem}
+ .premiere{grid-template-columns:1fr}
+ .playbill{height:179px;max-width:284px}
+ .stub{padding:12px 7px;gap:3px}
+ .stub strong{font-size:3rem}
+ .stub span,.stub small{font-size:.67rem}
+ .front{top:13px}
+ .caseTitle .stamp{width:6rem;font-size:1.5rem}
+ .routeCheck{gap:.6rem}
+}
+@media(max-width:580px){
+ .routeCheck,.missionList article,.caseTitle,.evidence{grid-template-columns:1fr;gap:.65rem}
+ .routeCheck button{justify-self:start}
+ .missionList .stamp{width:auto;aspect-ratio:auto;border-radius:6px;font-size:1.25rem;padding:.7rem;outline:none;box-shadow:none}
+ .caseTitle .stamp{display:none}
+ .playbill{max-width:252px;height:163px}
+ .stub{width:52%;padding-inline:2px}
+ .stub strong{font-size:2.6rem}
+ .stub span{letter-spacing:0;font-size:.62rem}
+ .fastRoutes p,.choices p{margin-bottom:.7rem}
+ .materials{row-gap:.25rem}
+ .workGrid>*{min-width:0}
+}
+@media print{
+ .playbill{display:none}
+ body:has(#paperCase)>:not(#paperCase){display:none!important}
+ #paperCase{display:block;color:black;font:11pt/1.3 sans-serif}
+ #paperCase h1{font-size:20pt}
+ #paperCase h3{font-size:13pt;margin:.6rem 0}
+ #paperCase li{margin:.25rem 0}
+}
+.trialPromo{background:#143b42;color:white;padding:1.35rem 1.5rem;display:flex;gap:1.6rem;align-items:center;margin:1.1rem 0 1.5rem;border-radius:12px;justify-content:space-between}
+.trialPromo .label{color:#aee9d2}.trialPromo h3{font-size:1.52rem;margin:.4rem 0}.trialPromo p{margin:0;max-width:65ch}
+.trialPromo button{background:#bef2de;color:#10383c;flex-shrink:0}
+.sample{display:grid;grid-template-columns:minmax(0,1fr) 8rem;gap:.8rem;align-items:center;border-top:1px solid var(--line);padding-top:.65rem;font-weight:400}
+.sample select{margin:0}.caseRule{margin-bottom:1rem;background:#e0f1ec;padding:1rem 1.4rem;line-height:1.65;border-radius:8px}
+#suiteReport{scroll-margin-top:2rem}
+@media(max-width:750px){.trialPromo{display:block}.trialPromo button{margin-top:1rem}.sample{grid-template-columns:1fr;gap:.3rem}}

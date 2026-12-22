@@ -1,6 +1,6 @@
 # Can the learner do it a month later?
 
-Use these 18 follow-up cases with a new observer, about four weeks after the first demonstration. In the initial class, use the handbook. Save these variations for later. Substitute a fictional service that resembles the learner’s real work and change one fact privately. A learner who has memorised the first answer should have to think again.
+Use these 27 follow-up cases with a new observer, about four weeks after the first demonstration. In the initial class, use the handbook. Save these variations for later. Substitute a fictional service that resembles the learner’s real work and change one fact privately. A learner who has memorised the first answer should have to think again.
 
 ## The method
 
@@ -28,6 +28,15 @@ Record **Demonstrated** when both outcomes are evidenced without prompting and t
 | AI04 | An update routes both unknown cases to a provider without a review. | A held release, separate results by impact and a safe alternative for the legitimate user. |
 | LEAD | A partner team appears in the human-resources roster after the dashboard closes. | A revised denominator, a distinction between verified and unknown, an accountable person and a date. |
 | RISK | An approved change works until an older policy is restored during a recovery exercise. | A failed retest, containment, reversal, independent escalation and a new observation before closure. |
+| DLC1 | The label is now translated by a managed service that also receives ticket details. | Reopen the scope, minimise the data and test the translated label without sending private fields. |
+| DLC2 | A trusted repository guide is unchanged but its linked reference changes owner. | The reference is treated as external input and the approved diff stays readable with no write capability. |
+| DLC3 | A new mobile preview reads from a different cache. | The same requirement is traced to a required mobile check, with allowed and refused observations. |
+| DLC4 | The new display formats a zero-priced order as a missing price. | An independent example distinguishes zero from absent while preserving the original currency. |
+| DLC5 | A retry arrives after the parent has changed its audience. | The wrong audience is refused and a new correctly scoped request still succeeds. |
+| DLC6 | A merge queue produces a combined revision after two separate approvals. | The combined output is compared with current approvals and tested before delivery. |
+| DLC7 | A mirror changes ownership while the artefact label stays the same. | The source is re-evaluated and the known replacement passes in a restricted clean build. |
+| DLC8 | One method times out on a known regression and the other flags a clean change. | The timeout stays inconclusive, the unresolved gate stays on hold and false alarms are counted separately. |
+| DLC9 | The primary route is restored, but a fallback still uses the candidate schema. | Both routes are tested against the restored manifest and the fallback remains contained until verified. |
 
 ## Record and improve
 

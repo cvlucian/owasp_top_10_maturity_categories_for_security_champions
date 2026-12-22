@@ -14,7 +14,7 @@ Give the edition, browser or spreadsheet application, the affected component and
 
 ## Using the tools
 
-- Public Academy workshops use fictional data. Keep downloaded notes, learner evidence and incident records private. For a self-hosted pilot, follow the [deployment guide](academy/docs/deployment.md) and keep the identity service, company context and evidence store separate from the public site.
+- Public Academy workshops use fictional data. The hosted [optional profile](academy/docs/ai-native.md#optional-github-profile) checks a one-use code in a temporary GitHub Gist. A secret Gist is readable by anyone with its URL. Delete it after the check. Never supply passwords, access tokens or company material. A profile label on a local export provides no access rights. Keep downloaded notes, learner evidence and incident records private. For a self-hosted pilot, follow the [deployment guide](academy/docs/deployment.md) and keep the identity service, company context and evidence store separate from the public site.
 
 - Download from the project repository. The HTML planner runs on the device. It has no sign-in or server component. Deliberately opening a reference takes you to its publisher.
 - The workbook uses formulas, validation lists and ordinary hyperlinks. It requires no macros, external data connection or credentials. Avoid pasting untrusted formulas or raw report content into it.
