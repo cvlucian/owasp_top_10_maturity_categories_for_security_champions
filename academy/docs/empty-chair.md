@@ -1,6 +1,8 @@
 # Who can decide when the Champion is away?
 
-**Security Champions Academy · The Empty Chair · 22 December 2026**
+**Security Champions Academy · The Empty Chair · 23 December 2026**
+
+The exercise uses zero model tokens. Replacing our illustrative three-turn AI conversation avoids about 1,400 tokens per session. [Estimate your savings](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings), [build a customer edition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) or [host a copy](self-hosting.md) on your own infrastructure.
 
 A theatre is full. The sales assistant thinks a customer will miss the start. A different customer has returned a ticket. Which seat can you sell, and how would you know the original ticket holder can still get in?
 

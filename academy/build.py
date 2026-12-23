@@ -24,7 +24,7 @@ def brand_html(html, hosted):
     if hosted:
         preview = """<meta property="og:type" content="website">
 <meta property="og:title" content="Security Champions Academy">
-<meta property="og:description" content="Free security courses, AI-native engineering workshops and interactive challenges by Lucian Corlan.">
+<meta property="og:description" content="The Empty Chair uses zero AI tokens. Estimate the saving, add your own policy and host the Academy wherever you serve static HTML.">
 <meta property="og:image" content="https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/SCA-avatar.png">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="1024">
@@ -45,8 +45,11 @@ def render(profile=None, hosted=False):
     html = brand_html(html, hosted)
     style = (ROOT / 'web/app.css').read_text(encoding='utf-8')
     script = '\n'.join((ROOT / 'web' / name).read_text(encoding='utf-8')
-                       for name in ('stage.js','native.js','app.js'))
+                       for name in ('organisation.js','stage.js','native.js','app.js'))
+    html = html.replace('<script src="/organisation.js"></script>', '')
     html = html.replace('<script src="/stage.js"></script>', '')
+    if profile:
+        html = html.replace('<html lang="en-GB">','<html lang="en-GB" data-edition="customer">')
     need('</script' not in script.lower() and '</style' not in style.lower())
     js = 'window.ACADEMY=' + canonical(data).replace('<', r'\u003c') + ';\n' + script
     # Static hosts may redirect .html paths to extensionless pages. Give the
@@ -66,7 +69,7 @@ def render(profile=None, hosted=False):
     html = html.replace('<link rel="stylesheet" href="/app.css">','<style>' + style + '</style>')
     html = html.replace('<script src="/app.js"></script>', '<script>' + js + '</script>')
     if hosted:
-        html = html.replace('<html lang="en-GB">','<html lang="en-GB" data-edition="web">')
+        html = html.replace('<html lang="en-GB">','<html lang="en-GB" data-edition="web">',1)
         html = html.replace('The package includes a printable handbook.',
                             '<a href="./Security_Champions_Academy_Handbook.pdf">Open the printable handbook.</a>')
     need('window.ACADEMY=' in html and 'src="/app' not in html)

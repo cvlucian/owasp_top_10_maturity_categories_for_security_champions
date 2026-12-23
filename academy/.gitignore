@@ -32,3 +32,7 @@ handover-*.txt
 handover-comparison.json
 test-plan-*.json
 acceptance-*.feature
+index.html
+customer-profile.json
+token-estimate.json
+d12-example.json

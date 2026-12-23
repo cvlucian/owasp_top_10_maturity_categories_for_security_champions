@@ -1,5 +1,7 @@
 # Deploy in your own environment
 
+For single-file practice with your own policy, start with the [self-hosting guide](self-hosting.md). The [customer edition builder](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) runs in the browser. Continue below for centrally managed assignments and evidence.
+
 [Academy](../README.md) · [Evidence](evidence.md) · [Governance](governance.md)
 
 The optional [GitHub profile check](ai-native.md#optional-github-profile) in the hosted reader has no role in private authentication. Use one organisation per isolated installation. Each gets its own process, profile, evidence volume, identity boundary and backup keys. A learning manager can see all learner assignments in that instance. Use separate installations when organisational units require strict separation.
@@ -41,6 +43,7 @@ Copy [Northbank](../examples/northbank.json) into a restricted configuration dir
 | --- | --- |
 | organisation, policy, report, service | Displayed during study. Use a real internal policy revision, actionable reporting route and service alias. A changed value changes the lesson fingerprints. |
 | renewDays, dueDays | Renewal after human approval and suggested assignment window, in calendar days. Choose values from your obligations. |
+| chair | Optional starting case, policy rule, decision owner and source of evidence used in The Empty Chair. See the [customer profile](../examples/harbour.json). |
 | roles | Adds role paths as lists of course IDs. Include all-staff coverage separately when required. |
 | overlays | A course-specific local brief, question, answer indices starting at zero, feedback, a practical prompt and extra review criterion. These add to core requirements. |
 

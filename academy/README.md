@@ -1,8 +1,14 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="web/brand/SCA-Header-reverse.svg"><img src="web/brand/SCA-Header-primary.svg" width="456" alt="Security Champions Academy"></picture>
 
-**Free practical security training by Lucian Corlan** · The Empty Chair edition 2026.12.3
+**Free practical security training by Lucian Corlan** · The Empty Chair edition 2026.12.4
 
 [Open the Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Download the teaching handbook](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_Handbook.pdf) · [Get the complete package](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_2026-12.zip)
+
+## Zero model tokens per exercise
+
+**The Empty Chair can save about 1,400 tokens each time it replaces our example three-turn AI chat.** That works out to about 138,500 tokens for 100 comparable sessions using the worked estimate of 1,385 per session. An existing human-led session using no AI saves zero. [Estimate your own savings](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings) or [check the transcript](content/token-example.json).
+
+[Create your edition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) with your own service, policy, decision owner, evidence source and escalation route. Download one HTML file for an intranet, your own cloud, an on-premises server or a disconnected laptop. No API key or backend is needed for practice. The [hosting guide](docs/self-hosting.md) covers offline builds, reusable JSON profiles and private records.
 
 ## Who gets seat D12?
 
@@ -55,7 +61,7 @@ The [course review](docs/course-review.md) lists the original 18 scenarios, rela
 | What you want to do | Where to start |
 | --- | --- |
 | Learn on your own | Choose from nine paths, including spec-driven change, agent-led delivery and safe release. You can also [download the offline edition](Security_Champions_Academy.html?raw=true) and open it in a browser. |
-| Teach a session | The [92-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
+| Teach a session | The [94-page handbook](Security_Champions_Academy_Handbook.pdf) includes the lessons, decisions and answer key. Use a [fresh case](docs/transfer.md) four weeks later. |
 | Practise writing code | Use [six Python workshops](labs/README.md). Start with the unfinished functions and compare your solution against 48 test cases. |
 | Train your agent | [Load the minibus example](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#agent), inspect the 16 controls and compare proposed changes. Read the [governance guide](docs/governance.md), [project standard](docs/standard.md) and [crosswalk](docs/crosswalk.csv). |
 | Ask for help | In **Training needs**, choose your budget, including Zero, and save a request on your device. Register it through a participating organisation’s [private process](docs/requests.md). |
@@ -75,7 +81,7 @@ The public site has no central learner register. Only a separately operated, pri
 
 ## Run the examples locally
 
-Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with the three Node commands below.
+Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with the four Node commands below.
 
 ```sh
 python3 server.py check
@@ -83,6 +89,8 @@ python3 -m unittest discover -s tests
 node tests/test-workshops.mjs
 node tests/test-native.mjs
 node tests/test-ensemble.mjs
+node tests/test-organisation.mjs
+python3 tools/estimate.py --sessions 100
 python3 labs/run.py --solution
 python3 tools/walkthrough.py practice-output
 ```

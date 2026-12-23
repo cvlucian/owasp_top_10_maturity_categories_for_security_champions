@@ -382,3 +382,63 @@ nav button,nav button:hover,nav summary{font-size:.93rem;white-space:nowrap;font
 .exercise details input[type=number]{margin-bottom:.5rem}
 
 .houseMore>div>.narrow{position:static;padding:0;min-width:0;border:0;border-radius:0;box-shadow:none;max-height:none;overflow:visible}
+
+/* A continuous programme panel, then the two longer exercises. */
+.evening .marquee{border-radius:1.12rem 1.12rem 0 0}
+.houseOffer{display:grid;grid-template-columns:1fr 1fr;background:#def2ea;border:1px solid #b0d3c7;border-top:none;border-radius:0 0 1.12rem 1.12rem;padding:1.4rem 0}
+.houseOffer section{padding:0 clamp(1.35rem,3.5vw,2.8rem);display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.houseOffer section+section{border-left:1px solid #aacbbe}
+.houseOffer h2,.portable h2,.policyCard h2{font-size:clamp(1.55rem,2vw,1.9rem);margin:0;color:#063d37}
+.houseOffer p{max-width:52ch;color:#1d504b;margin:.48rem 0 .2rem}
+.houseOffer button{margin-top:auto;text-decoration:underline;text-underline-offset:.25rem}
+.portable{max-width:1048px;margin:auto}
+.portable h1{font-size:clamp(2.1rem,4vw,3.4rem)}
+.portable .lead{font-size:1.125rem;max-width:78ch}
+.portable .costGrid,.portable .builder,.policyCard{display:grid;grid-template-columns:1.06fr 1fr;padding:clamp(1.15rem,2.8vw,2rem);gap:clamp(1.25rem,3vw,2.2rem);background:white;border:1px solid var(--wire);border-radius:1rem;margin:1.5rem 0 1rem;align-items:start}
+.portable .builder{grid-template-columns:1.25fr 1fr}
+.portable .costGrid>*,.portable .builder>*,.portable .cols>*,.policyCard>*,.houseOffer h2,.policyTag{min-width:0;overflow-wrap:anywhere}
+.portable .costGrid label,.portable .builder label{font-size:.96rem;margin:.7rem 0 0;display:block}
+.portable :is(input,select){font:400 1rem/1.4 system-ui,sans-serif;border:1px solid #91aea8;color:var(--ink);border-radius:.4rem;width:100%;min-height:46px;margin:.32rem 0 0;padding:.65rem}
+.portable .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem 1rem}
+.portable .wideRule{grid-column:1/-1}
+#avoided,.builder aside{border-radius:.85rem;background:var(--night);color:white;padding:clamp(1.25rem,2.6vw,2rem);align-self:stretch}
+#avoided{display:flex;flex-direction:column;justify-content:center}
+#avoided .houseTag,.builder aside .houseTag,.builder aside dt{color:var(--sea);font-size:.875rem}
+#avoided strong{display:block;line-height:1.1;font:600 clamp(2.55rem,5vw,4rem)/1.1 Georgia,serif;letter-spacing:-.045em;color:#ffcd72;margin-top:.5rem;font-variant-numeric:tabular-nums}
+#avoided p,.builder aside p{margin:.7rem 0 0;color:#e5f4ef}
+#avoided .error{color:#ffd88b}
+.builder aside h2,.builder aside h3{color:#ffefcf;margin:.5rem 0}
+.builder aside h3{font-size:1.32rem;margin:1rem 0}
+.builder aside dl,.policyCard dl{display:grid;grid-template-columns:1fr 1.5fr;gap:.5rem;font-size:.96rem}
+.builder dd,.policyCard dd{margin:0}
+#buildStatus,#basisHint,.costForm p{font-size:.94rem;line-height:1.55}
+.portable>h2{margin:2rem 0 .75rem}
+.portable .deployRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;border-top:1px solid var(--wire);padding:1rem 0 0}
+.deployRows h3{font-size:1.32rem;margin:.25rem 0 .6rem}
+.portable pre,.scriptText{white-space:pre-wrap;overflow-wrap:anywhere}
+.portable pre{padding:1rem;background:var(--night);color:#d6fff3;border-radius:.5rem}
+.policyCard,.policyTag{background:#def2ea;color:#16483f}
+.policyTag{border-left:4px solid var(--teal);padding:.7rem 1rem}
+.policyCard h2{margin:.4rem 0}
+.policyCard dt{font-weight:700}
+.houseMore[open]>div{max-height:70vh;overflow-y:auto;overflow-x:hidden}
+@media(max-width:800px){
+ .portable .costGrid,.portable .builder,.policyCard,.portable .deployRows{grid-template-columns:minmax(0,1fr);gap:1rem}
+ .houseOffer h2{font-size:1.47rem}
+ .builder aside dl,.policyCard dl{grid-template-columns:1fr 1.35fr}
+}
+@media(max-width:600px){
+ .houseOffer{grid-template-columns:1fr;padding:1.15rem 1.25rem .45rem}
+ .houseOffer section{padding:0}
+ .houseOffer section+section{border:0;border-top:1px solid #aacbbe;padding-top:1rem;margin-top:.35rem}
+ .portable .cols{grid-template-columns:minmax(0,1fr)}
+ .billing .houseTag{letter-spacing:.035em;font-size:.8rem}
+ .portable .builder,.portable .costGrid{padding:1rem}
+}
+@media print{.houseOffer,.policyCard,.portable .costGrid,.portable .builder{display:block;break-inside:avoid}.portable :is(#avoided,.builder aside){background:white;color:black}.portable :is(#avoided,.builder aside) *{color:black!important}}
+.clientStart{padding:clamp(1.35rem,3.5vw,2.8rem);background:var(--night);color:#fcf9ef;border-radius:1.1rem 1.1rem 0 0;overflow-wrap:anywhere}
+.clientStart h1{color:#fff9ec;font-size:clamp(2.25rem,4vw,3.6rem);margin:.35em 0}
+.clientStart .houseTag,.clientStart .startDetail{color:var(--sea);margin-bottom:0}
+.clientStart p{max-width:70ch;font-size:1.1rem}
+#local-rule{min-height:5.6rem;font:400 1rem/1.45 system-ui,sans-serif;border:1px solid #91aea8;width:100%;resize:vertical}
+

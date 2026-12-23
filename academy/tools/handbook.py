@@ -110,9 +110,10 @@ for i,(num,desc) in enumerate([('27','short courses'),('06','decision labs'),('1
     centred(x,311,num,'Head',33,light)
     centred(x,289,desc,'Body',12,paper)
 rule(258,c='#567A77')
-paragraph('The Empty Chair   /   A ticket holder is missing. A sales agent is 99% sure the seat is spare. The curtain rises in two minutes.',224,16,1.36,'Body',paper)
-paragraph('Who gets in? Start on page 85.',145,18,1.34,'Head',light)
+paragraph('The Empty Chair uses zero AI tokens. Save about 1,400 per chat replaced in our example. Apply your policies and host it on your own systems.',224,16,1.36,'Body',paper)
+paragraph('Who gets in? Play on page 85.',145,18,1.34,'Head',light)
 cv.linkRect('', 'p85', (L,108,R,159), relative=0,thickness=0)
+tx(L,90,'Estimate your savings on page 93. Build your edition on page 94.','Body',11.5,paper)
 tx(L,62,'27 TEAM WORKSHOPS    /    15 MINUTES EACH    /    FREE STUDY','Strong',9.5,light)
 tx(L,40,'Open the interactive Academy on GitHub Pages','Body',11,paper)
 cv.linkURL('https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/',(L,34,L+300,55),relative=0,thickness=0)
@@ -471,6 +472,48 @@ y=paragraph('Count safe decisions that also preserved the service. Mark coaching
 y=panel('Evidence boundary','An exercise can show learning. A real claim needs source records from the named environment and independent review. Keep aliases, evidence references, scope and expiry private. Record any unresolved gaps.',y)
 finish(y)
 assert page==92
+from estimate import estimate
+example=cat['ensemble']['example']
+full=estimate(example)
+short=estimate(example,False)
+y=add('The Empty Chair   /   Planning','How many tokens could you save?',
+      'The exercise uses zero model tokens. A team can practise the same decision repeatedly in a browser or on paper. Count only the AI conversations those sessions replace.')
+y=panel('One five-minute session   /   About 1,400 tokens avoided',
+        'We wrote an English example of an AI facilitator presenting D12, responding to a first decision and reviewing the evidence. Each of three requests contains the brief, the latest learner message and the preceding conversation.',y)
+y=label('Character count in the example',y)
+cols=[L,L+110,L+222,L+359]
+for x,s in zip(cols,['Turn','Input','Reply','Input plus reply']):tx(x,y-11,s,'Strong',11,teal)
+y-=22
+for i,(incoming,outgoing) in enumerate(full['characters'],1):
+    for x,s in zip(cols,[str(i),f'{incoming:,}',f'{outgoing:,}',f'{incoming+outgoing:,}']):tx(x,y-11,s,'Body',11.5)
+    y-=21
+rule(y+2)
+y=paragraph(f'At about four English characters per token, we estimate {full["input"]:,} input tokens and {full["output"]:,} output tokens. We round each column separately. The total is about {full["total"]:,} tokens per chat, or {100*full["total"]:,} for 100 chats.',y-9,12)
+y=paragraph(f'If the facilitator repeats the brief without replaying earlier messages, the estimate falls to {short["total"]:,} tokens. If the alternative is a colleague running a discussion without AI, the saving is zero.',y,12)
+y=ruled(y,'Your input and output tokens per comparable session',1)
+y=ruled(y,'Number of sessions replaced   ×   tokens per session   =   estimated tokens avoided',1)
+y=paragraph('Use your own provider totals where available. Count a group sharing a single conversation once. Language, model and history change token counts. The example excludes tool calls, hidden reasoning, overhead and authoring. The figures describe volume. Actual fees depend on model pricing and caching.',y-4,11.5)
+for name,link in [('Open the calculator and example conversation','https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings'),('Read the English counting guidance from OpenAI','https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens')]:
+    tx(L,y-13,name,'Strong',11.5,teal)
+    cv.linkURL(link,(L,y-17,L+340,y+2),relative=0,thickness=0)
+    y-=24
+finish(y)
+y=add('The Empty Chair   /   Your organisation','Host your own edition',
+      'Bring the decision into your organisation. A product manager, engineer or director can rehearse the same policy using the records and escalation route they know.')
+y=numbered([
+ ('Choose one familiar decision','Use a ticket return, a supplier session, a data export or a software release. Enter an organisation and service alias, your policy revision and one plain-language rule.'),
+ ('Name the authority and the evidence','Who can approve the action? Which receiving record proves it took effect? Where should someone raise an exception? These labels appear in the exercise and the exported test plan.'),
+ ('Download a single file','Open the builder and choose Download index.html. Use non-sensitive labels. For restricted material build inside your environment from a private profile. Everyone with the file can inspect its content and practice answers.'),
+ ('Run it wherever you serve static HTML','Open the file offline in a modern browser or deploy it under your own access controls on an intranet, private cloud or on-premises server. Allow JavaScript. Keep the file intact. No model key or backend is needed for practice.'),
+ ('Check the handover','Select Practise your policy. Confirm the intended case, owner, source record and escalation route. Repeat a permitted action and a refused one. Keep exported files private. A reviewer checks the local rule separately.')
+],y)
+y=panel('When you need central records','Static practice keeps no central training history. Use the separate private pilot for assignments and reviewed evidence. Configure your identity gateway, retention and access controls before using real records.',y)
+for name,link in [('Create your edition','https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host'),('Read the self-hosting guide','https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions/blob/master/academy/docs/self-hosting.md')]:
+    tx(L,y-13,name,'Strong',11.5,teal)
+    cv.linkURL(link,(L,y-17,L+220,y+2),relative=0,thickness=0)
+    y-=24
+finish(y)
+assert page==94
 cv.save()
 
 # Reuse the approved SVGs as vector Form XObjects. No fonts or external image

@@ -49,7 +49,16 @@ def load(profile=None, folder=None):
     workshops=read(folder/'workshops.json')
     lifecycle=read(folder/'lifecycle.json')
     cases=read(folder/'challenges.json')
-    need(isinstance(org,dict) and set(org)=={'organisation','report','service','renewDays','dueDays','roles','overlays','policy'},'Unexpected context fields')
+    fields={'organisation','report','service','renewDays','dueDays','roles','overlays','policy'}
+    need(isinstance(org,dict) and set(org) in (fields,fields|{'chair'}),'Unexpected context fields')
+    if 'chair' in org:
+        local=org['chair']
+        need(type(local) is dict and set(local)=={'case','rule','owner','evidence'},'Check chair fields')
+        need(local['case'] in ('d12','data','release','supplier'),'Unknown practice case')
+        for src, keys in ((org,('organisation','service','policy','report')), (local,('rule','owner','evidence'))):
+            for k in keys:
+                v=string(src[k],10 if k=='rule' else 2,400 if k=='rule' else 180)
+                need(v==src[k] and '\n' not in v and not re.search(r'[\x7f-\x9f\u2028-\u202e\u2066-\u2069]',v),'Use plain single-line labels for the exercise')
     for k in ('organisation','report','service','policy'): string(org[k],2,180)
     for k in ('renewDays','dueDays'): need(type(org[k])==int and 1<=org[k]<=730)
     need(re.fullmatch(r"20\d\d\.(0[1-9]|1[012])",ver['version']))
@@ -120,6 +129,12 @@ def load(profile=None, folder=None):
         for q in c['questions']: valid_question(q)
         c['rev']=digest([c,org['organisation'],org['report'],org['service'],org['policy'],org['renewDays']])
     ensemble=read(folder/'ensemble.json')
+    example=read(folder/'token-example.json')
+    need(len(example['turns'])==3 and len(example['brief'])>100)
+    for turn in example['turns']:
+        string(turn['learner'],2,600)
+        string(turn['facilitator'],2,1200)
+    ensemble['example']=example
     seats=ensemble['roles']
     need(len(seats)==9 and sorted(code for _,_,refs in seats for code in refs)==sorted(ids),
          'Every course needs a role in the exercise')

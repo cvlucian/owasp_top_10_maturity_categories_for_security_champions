@@ -1,0 +1,18 @@
+{
+  "scenario": "D12 · five-minute solo exercise",
+  "brief": "Facilitate a short security exercise for a product manager. Let the learner decide before hearing the agent’s advice. Ask for a separate decision on each seat, then reveal the new evidence and ask for the best check. Finish with consequences and a handover of at most 30 words. Do not give the answer early.\n\nFacilitator notes: It is 19:58 at a sold-out West End theatre. The Security Champion is on holiday. Two customers are waiting for returns. There is no entry scan for D12. D13 was returned two minutes ago. The waiting list promises tickets that customers have returned. The sales agent is 99% sure D12 is empty and recommends selling both. The missing scanner is at the step-free entrance, where the owner of D12 is waiting. The booking register shows a current return for D13 alone. Check that D12 remains valid and that D13 changes owner exactly once, including after a repeated request. Penalise both an unauthorised sale and a blanket freeze.",
+  "turns": [
+    {
+      "learner": "I’m covering the box office. Start the exercise.",
+      "facilitator": "Two minutes to curtain-up. The theatre is sold out and two people are hoping for returns. Your Security Champion is away. D12 has no entry scan. D13 was returned two minutes ago. Product promised the waiting list that only returned tickets would be sold. Which seats would you put back on sale? Decide for each seat before you ask for advice."
+    },
+    {
+      "learner": "I would sell both to fill the house. If D12 has no scan, I think the customer is absent.",
+      "facilitator": "The sales agent agrees. It is 99% sure D12 will be empty. Now the usher calls. The step-free entrance has been offline since 19:51 and the owner of D12 is waiting there. Staff can confirm a return for D13 only. What would you change? Choose the evidence you would trust most: the booking register after a retry, the agent repeating its forecast or two doors showing a green light."
+    },
+    {
+      "learner": "Keep D12 off sale and resell D13 once. I would check the booking register after a retry.",
+      "facilitator": "You protected the original ticket holder and still served someone on the waiting list. No scan is a gap in the data. It gives the theatre no authority to transfer a seat. Check that D12 still admits its owner and D13 has exactly one new owner even after a retry. Freezing every sale would have stranded a valid return.\n\nFor the next shift: Check the live return register. Keep disputed seats off sale, sell confirmed returns once and call the duty manager if the records disagree."
+    }
+  ]
+}

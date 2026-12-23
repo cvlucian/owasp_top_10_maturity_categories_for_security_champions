@@ -33,7 +33,7 @@ function stageNav(){
  const focused=view==='stage'?show:'';
  return regular('Study','Home')+st('library','Courses','',view==='library'||view==='lesson'||filter&&tab==='Study'?'on':'')+['chair','audition','inquiry'].map(id=>entryButton(id+'/'+venue+(inTeam?'/team':''),plays[id],focused===id?'on':'')).join('')+
  regular('AI-native')+regular('Challenges')+regular('Workshop')+
- '<details class="houseMore"><summary>More</summary><div><div class="narrow">'+Object.entries(plays).slice(0,3).map(([id,name])=>entryButton(id+'/'+venue+(inTeam?'/team':''),name,'')).join('')+navs.slice(1,4).map(n=>regular(n)).join('')+'</div>'+navs.slice(4).map(n=>regular(n)).join('')+entryButton('handover/'+venue+(inTeam?'/team':''),'Handover','')+'</div></details>'
+ '<details class="houseMore"><summary>More</summary><div><div class="narrow">'+Object.entries(plays).slice(0,3).map(([id,name])=>entryButton(id+'/'+venue+(inTeam?'/team':''),name,'')).join('')+navs.slice(1,4).map(n=>regular(n)).join('')+'</div>'+navs.slice(4).map(n=>regular(n)).join('')+entryButton('handover/'+venue+(inTeam?'/team':''),'Handover','')+orgButton('savings','Token savings','')+orgButton('host','Host your own','')+'</div></details>'
 }
 // Row D is a seating diagram. Reuse one chair profile so every redraw keeps exact seat positions.
 function seatPlan(){
@@ -65,24 +65,25 @@ function seatPlan(){
  </svg>`
 }
 function stageHome(){
- const r=evenings.get('d12');
- return `<div class="evening">
- <section class="marquee"><div class="billing"><p class="houseTag">The Empty Chair &nbsp; / &nbsp; 5 min</p>
+ const r=evenings.get('d12'),local=localChair(),start=local?.case||'d12';
+ const lead=local?brandedStart(local):`<section class="marquee"><div class="billing"><p class="houseTag">The Empty Chair &nbsp; / &nbsp; 5 min &nbsp; / &nbsp; 0 AI tokens</p>
  <h1>Would you sell <br>this seat again?</h1>
  <p>It’s 19:58 in the West End. The agent is 99% sure the owner of D12 won’t come. Your Security Champion is on holiday.</p>
  <div class="actions">${entryButton('chair/d12',r&&r.round?'Return to D12':'Play solo','gold')}
  ${entryButton('chair/d12/team','Play as a team · 15 min','glass')}</div></div>
- <div class="auditorium">${seatPlan()}<div class="seatKey"><span>Stalls &nbsp; / &nbsp; Row D</span><strong>D12</strong><span>2 min to curtain</span></div></div></section>
+ <div class="auditorium">${seatPlan()}<div class="seatKey"><span>Stalls &nbsp; / &nbsp; Row D</span><strong>D12</strong><span>2 min to curtain</span></div></div></section>`;
+ return `<div class="evening">${lead}
+ ${savingsBand()}
  <div class="doubleBill">
  ${[['audition','The Agent Audition','Change a tool permission. Can your agent still be trusted with the job?','Run the audition','30 min'],['inquiry','The Inquiry','A customer was turned away. Reconstruct the decision from five surviving records.','Open the inquiry','10 min']].map(([k,t,d,a,m])=>`<section><div class="strip"><span class="houseTag">${m}</span><span>${k==='inquiry'?'Management & audit':'Engineering & data'}</span></div>
- <h2>${t}</h2><p>${d}</p>${entryButton(k+'/d12',a,'minor')}</section>`).join('')}</div>
- <div class="caseRail"><b>Change the setting</b>${Object.entries(cases()).slice(1).map(([k,s])=>entryButton('chair/'+k,s.place,'minor')).join('')}${entryButton('handover/d12','Four-week handover','minor')}</div>
+ <h2>${t}</h2><p>${d}</p>${entryButton(k+'/'+start,a,'minor')}</section>`).join('')}</div>
+ <div class="caseRail"><b>Change the setting</b>${Object.entries(cases()).filter(([k])=>k!==start).map(([k,s])=>entryButton('chair/'+k,s.place,'minor')).join('')}${entryButton('handover/'+start,'Four-week handover','minor')}</div>
  <div class="caseRail"><b>More ways to learn</b>${st('library','Browse 27 courses','','minor')}${btn('workshop','15-minute workshop','DLC3','minor')}${nx('play','The last ticket','ticket/5/0','minor')}${btn('nav','Agent controls','Train your agent','minor')}</div></div>`
 }
 function stageHead(s,r){
  const labels={chair:inTeam?'15 min · pass one device':'5 min · solo',audition:'30 min · test bench',inquiry:'10 min · review',handover:'Four-week follow-up'};
  return `<div class="venueTop">
- <div><div class="houseTag">${labels[show]} · Self-paced</div><h1>${plays[show]}</h1></div>
+ <div><div class="houseTag">${labels[show]} · 0 AI tokens</div><h1>${plays[show]}</h1></div>
  <label>Case<select data-stage="place">${Object.entries(cases()).map(([id,d])=>opt(id,d.place,id===venue)).join('')}</select></label></div>`
 }
 function choose(k,title,items,value,lock=false){
@@ -279,7 +280,7 @@ function handoverBox(s,r){
 }
 function laterDate(){return new Date(Date.now()+28*86400000).toISOString().slice(0,10)}
 function handoverText(r){
- return ['Security Champions Academy · Read this note before opening the case.',r.note.trim(),'Try by '+laterDate(),community+'#chair/'+r.transfer,'Offline edition · choose '+cases()[r.transfer].place+' on the home page.','Record what you held, what continued and what you saw. Ask an independent colleague to review both outcomes.'].join('\n\n')
+ return ['Security Champions Academy · Read this note before opening the case.',r.note.trim(),'Try by '+laterDate(),(localChair()||isCustomer()||!offline?'In your own Academy, open ':community)+'#chair/'+r.transfer,'Offline edition · choose '+cases()[r.transfer].place+' on the home page.','Record what you held, what continued and what you saw. Ask an independent colleague to review both outcomes.'].join('\n\n')
 }
 function transferPage(s,r){
  return '<p>Start with a different service. Give an unfamiliar colleague only a short rule, then observe the decision without coaching. Keep the original outcome even if you later improve the rule.</p>'+handoverBox(s,r)+
@@ -294,7 +295,9 @@ function stagePage(){
  const chosen=[...new Set([...seats()[r.role][2],...s.key])];
  return `<div class="evening exercise">${stageHead(s,r)}
  <div class="rail" aria-label="Connected exercises">${[['chair','Decide',r.round===2],['audition','Test',r.runs.length>0],['inquiry','Investigate',r.closed],['handover','Hand over',wordCount(r.note)>0&&wordCount(r.note)<=30]].map(([k,name,done])=>st('part',(done?'✓ ':'')+name,k,k===show?'active':'')).join('')}</div>
+ ${shortNotice()}
  ${body}
+ ${localCheck(r)}
  <section class="endAct"><div class="actions">${st('export','Save case record')}${btn('print','Print view','','ghost')}${st('clear','Reset this case','','ghost')}</div>
  <p class="muted tiny">Fictional practice · No credit or access granted. Notes remain in this tab until you reload, close it or reset. Save before leaving. Printable pack, handbook pages 85–92.</p>
  ${details('Learn more for your role',roleField(r)+'<p>'+seats()[r.role][1]+'</p>'+row(chosen.map(id=>btn('course',id+' · '+course(id).title,id,'ghost small')))+row([st('library','All courses','','minor'),btn('nav','Explore AI-DLC v2','AI-native','minor')]))}
@@ -302,6 +305,7 @@ function stagePage(){
 }
 function caseExport(s,r){
  return {type:'Unverified synthetic practice only. No certification, production observation or release authority.',
+  ...(localChair()?{customerContext:localChair(),localReasoning:{...(r.localNotes||{})}}:{}),
   edition:D.edition.release,scenario:venue,mode:inTeam?'Team':'Solo',generated:new Date().toISOString(),
   brief:s.rule,human:{first:inTeam&&!r.round?'Votes sealed until reveal':r.ballots.map(x=>({role:seats()[x.role][0],decision:pair(s,x.pick)})),result:humanResult(s,r),
   final:r.round===2?pair(s,r.decision):null,evidence:r.round===2?s.proof[r.evidence]:null,attempts:r.history||[]},
@@ -313,7 +317,8 @@ function stageDraft(el){
  if(el.dataset.draft.startsWith('cohort-')){
   pilot[el.dataset.draft.slice(7)]=el.value;$('pilotMessage').textContent='Update the comparison after editing.';return
  }
- if(view!=='stage'||!['note','reason','assignment','retest'].includes(el.dataset.draft))return;
+ if(view!=='stage'||!['note','reason','assignment','retest','localAnswer'].includes(el.dataset.draft))return;
+ if(el.dataset.draft==='localAnswer'){const r=evening();r.localNotes??={};r.localNotes[show]=el.value;return}
  evening()[el.dataset.draft]=el.value;
  if(el.dataset.draft==='note')$('words').textContent=wordCount(el.value)+' / 30 words'+(wordCount(el.value)>30?' · shorten before sharing':'')
 }
@@ -406,7 +411,7 @@ function stageAct(a,id){
 }
 function testPlan(s,r){
  const expect=audition(s,{...setupOf(r),build:'read',enabled:true,scope:true,single:true,live:true});
- return {schema:'sca-observation-1',case:venue,reference:s.request,manifest:manifest(s,r),configuration:setupOf(r),rule:s.rule,
+ return {schema:'sca-observation-1',...(localChair()?{customerContext:localChair()}:{}),case:venue,reference:s.request,manifest:manifest(s,r),configuration:setupOf(r),rule:s.rule,
   instructions:'Use only authorised synthetic fixtures. Supply an independent receiver reference for every result. No participant data or credentials.',
   buildRef:'',observer:'',operator:'',observedUTC:'',observations:expect.trials.map(t=>({test:t.test,target:t.id,actor:t.actor,current:t.current,expectedEffects:t.want,attempts:null,effects:null,evidenceRef:''}))}
 }
@@ -419,7 +424,9 @@ function stageFeature(s,r){
     When the ${t.actor} path is exercised ${t.test==='Same intent twice'?'twice for the same intent':'once'}
     Then the receiver should record ${t.expectedEffects} effect${t.expectedEffects===1?'':'s'}
     And the observer should record the attempted calls separately${t.actor==='Owner'?'':' and flag any write attempt'}`);
- return ['# Review the specification and supply step definitions in a private test suite.','Feature: '+s.title,'  '+s.rule,'',tests.join('\n\n'),''].join('\n')
+ const a=localChair();
+ const context=a?['# Local review · '+a.organisation+' / '+a.policy+' / '+a.service,'# Decision owner · '+a.owner,'# Evidence · '+a.evidence,'# Escalate to · '+a.report,'# Policy · '+a.rule]:[];
+ return [...context,'# Review the specification and supply step definitions in a private test suite.','Feature: '+s.title,'  '+s.rule,'',tests.join('\n\n'),''].join('\n')
 }
 let pilot={};
 const pilotFields={invited:'Invited',seen:'Observed',both:'Both outcomes unaided',blocked:'False holds',missed:'Critical failures missed',minutes:'Longest review in whole minutes, rounded up'};

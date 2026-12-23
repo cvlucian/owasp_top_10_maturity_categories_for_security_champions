@@ -1,0 +1,16 @@
+{
+  "organisation": "Harbour Arts",
+  "service": "Ticket returns",
+  "policy": "Admissions policy 4.2",
+  "report": "Box office supervisor",
+  "chair": {
+    "case": "d12",
+    "rule": "Resell a seat only after a recorded return. Keep the staffed entrance open if a scanner fails.",
+    "owner": "Duty manager",
+    "evidence": "Live returns register"
+  },
+  "renewDays": 365,
+  "dueDays": 30,
+  "roles": {},
+  "overlays": {}
+}

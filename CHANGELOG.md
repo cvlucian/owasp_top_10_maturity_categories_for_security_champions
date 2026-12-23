@@ -1,5 +1,11 @@
 # Version history
 
+## Security Champions Academy · Customer hosting and token savings · 23 December 2026
+
+- Added a [token calculator](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings) with a reproducible three-turn D12 comparison, an option for actual session totals and a zero baseline for existing human-led training.
+- Added a [customer edition builder](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) that produces a self-contained HTML file and a reusable JSON profile. Use your own policy, record, owner and escalation route across the four practice scenarios.
+- Added local policy notes by exercise, customer details in private test exports and a [self-hosting guide](academy/docs/self-hosting.md). The handbook now includes planning sheets on pages 93–94. Courses, answer keys and the six-test technical rubric are unchanged.
+
 ## Security Champions Academy · The Empty Chair · 22 December 2026
 
 - Added [The Empty Chair, The Agent Audition and The Inquiry](academy/docs/empty-chair.md) for nine roles. Practise with a theatre booking, supplier access, a data export or a software release.

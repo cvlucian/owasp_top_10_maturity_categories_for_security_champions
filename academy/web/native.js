@@ -9,6 +9,7 @@ function clearNative(){
 function trackPractice(code,result){if(offline)practice.set(code,result)}
 function sheetNumber(id){const i=D.courseOrder.indexOf(id);return i<18?37+i:68+i-18}
 function currentURL(){
+ if(['host','savings'].includes(view))return '#'+view;
  if(view==='stage')return stageURL();
  if(view==='library')return '#courses';
  if(view==='design')return '#trial';
@@ -22,11 +23,12 @@ function currentURL(){
 }
 function refreshView(anchor=''){
  const route=currentURL();
- if(hosted&&location.hash!==route)history.pushState(null,'',route);
+ if(routing&&location.hash!==route)history.pushState(null,'',route);
  mount();
  if(anchor&&$(anchor))$(anchor).scrollIntoView({block:'start'})
 }
 function readNativeRoute(address){
+ if(address==='savings'||address==='host'){tab='Study';view=address;filter=search='';return true}
  if(address==='courses'){tab='Study';view='library';filter=search='';return true}
  if(stageRoute(address))return true;
  const [type,id,time,variant='0']=address.split('/');
