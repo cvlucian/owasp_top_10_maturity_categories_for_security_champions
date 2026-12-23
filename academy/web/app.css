@@ -442,3 +442,28 @@ nav button,nav button:hover,nav summary{font-size:.93rem;white-space:nowrap;font
 .clientStart p{max-width:70ch;font-size:1.1rem}
 #local-rule{min-height:5.6rem;font:400 1rem/1.45 system-ui,sans-serif;border:1px solid #91aea8;width:100%;resize:vertical}
 
+
+/* Agent training and independent recall. */
+.trainingLink{display:flex;align-items:center;justify-content:space-between;gap:1.6rem;flex-wrap:wrap;border-radius:.9rem;padding:1.45rem 1.75rem;margin:1rem 0 1.55rem;background:#103a3f;color:#f4fffc}
+.trainingLink>div{flex:1 1 28rem}
+.trainingLink .houseTag{color:#a3efcf;font:700 .87rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em}
+.trainingLink h2{color:#fff9ed;font:600 2rem/1.15 Georgia,serif;letter-spacing:-.04em;margin:.3rem 0 .5rem}
+.trainingLink p{color:#def2ea;max-width:72ch;margin:0}
+.trainingLink button.gold{color:#103033;background:#ffbd52;border-color:#ffbd52}
+.trainingLink button.gold:hover{background:#ffd895}
+.learnAgent .testBrief{margin:1rem 0 0;border-radius:.9rem .9rem 0 0}
+.learnAgent .testBrief h2{color:#fff8ea;margin:.55rem 0}
+.trainingSetup,.walkthrough{background:#fff;padding:clamp(1.2rem,2.7vw,2rem);border:1px solid #bad1ca;border-radius:0 0 .9rem .9rem}
+.walkthrough{margin:1.2rem 0;border-radius:.9rem}
+.walkthrough h2{margin:1rem 0 .5rem}
+.learnAgent label{font-size:1rem;display:block;min-width:0;margin:.65rem 0}
+.learnAgent li{margin:.5rem 0}
+.learnAgent select{max-width:100%;font-size:1rem}
+.runReview{padding:1.1rem 1.3rem;border-left:4px solid var(--teal);background:#e7f5ef;margin:1rem 0 1.4rem;scroll-margin-top:1.5rem}
+.runReview h2{margin:.5rem 0}
+.runReview details{background:white}
+.memorySlip{background:#fff;border-radius:.45rem;padding:1rem 1.2rem;overflow-wrap:anywhere}
+.memorySlip p{margin:0.4rem 0}
+.memorySlip p:last-of-type{font-size:.94rem;color:#365b59}
+@media(max-width:630px){.trainingLink{gap:1rem;padding:1.25rem}.learnAgent .cols{grid-template-columns:minmax(0,1fr)}.runReview{padding:1rem}.learnAgent details{padding:.8rem}}
+

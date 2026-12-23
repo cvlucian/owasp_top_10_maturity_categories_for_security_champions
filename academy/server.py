@@ -305,7 +305,7 @@ def application(env,respond):
         if path in media and env['REQUEST_METHOD']=='GET':
             headers[0]=('Content-Type',media[path])
             return done('200 OK',(ROOT/'web'/path[1:]).read_bytes())
-        if path in ('/','/app.js','/app.css','/organisation.js','/stage.js','/native.js') and env['REQUEST_METHOD']=='GET':
+        if path in ('/','/app.js','/app.css','/organisation.js','/stage.js','/training.js','/native.js') and env['REQUEST_METHOD']=='GET':
             f='index.html' if path=='/' else path[1:]
             headers[0]=('Content-Type',{'html':'text/html','js':'text/javascript','css':'text/css'}[f.split('.')[-1]]+'; charset=utf-8')
             return done('200 OK',(ROOT/'web'/f).read_bytes())

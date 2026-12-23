@@ -53,6 +53,10 @@ Existing profiles work unchanged. To add a local case, merge the `chair` object 
 - Try a customer case with networking disabled. Verify the original ticket stays valid, a return can still be sold and local notes survive switching between stages. Save the record, then reload. The policy should remain and the session notes should be gone. Check that exported labels and notes stay in your approved storage.
 - Set an owner and date for reviewing each deployment. Keep the previous HTML for rollback. For a new version, rerun the build from the reviewed profile, repeat the checks and replace the published file. A downloaded file cannot be recalled remotely.
 
+## Train a customer-owned system
+
+Use [Agent training](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#training) to choose two settings and download a plan. The [customer test kit](agent-training.md) accepts structured decisions from your adapter. Keep the reviewer’s key, memory and service traces in a restricted directory. Running the checker does not contact a model. Include any calls to your own agent separately in usage calculations.
+
 ## How we estimated 1,385 tokens
 
 The [sample conversation](../content/token-example.json) represents one learner choosing between D12 and D13, revising the decision and hearing the result. We wrote the messages to make the comparison reproducible. We did not send the prompts to a model or collect customer usage. The exercise uses prewritten clues, browser logic and a scripted agent.

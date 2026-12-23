@@ -165,7 +165,7 @@ function mount(){
  const yes=offline||D.role;
  $('mastActions').innerHTML=(offline?materials():'<div class="row">'+(yes?tag(D.actor+' · '+D.role)+btn('refresh','Refresh','','ghost small')+btn('logout','Sign out','','ghost small'):tag('Private installation'))+'</div>');
  $('nav').innerHTML=yes?stageNav():'';
- $('main').innerHTML=yes?(view==='savings'?savingsPage():view==='host'?hostPage():view==='stage'?stagePage():view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
+ $('main').innerHTML=yes?(view==='training'?trainingPage():view==='savings'?savingsPage():view==='host'?hostPage():view==='stage'?stagePage():view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
  $('foot').innerHTML='Lucian Corlan &nbsp; / &nbsp; Security Champions Academy'+(yes?' &nbsp; · &nbsp; '+esc(D.org.organisation)+' &nbsp; · &nbsp; '+esc(D.edition.release)+' &nbsp; · &nbsp; '+(offline?'Session only. Save your work before closing.':'Keep all records private.'):'');
  if($('activeStep'))tickWorkshop();
  const selected=document.querySelector('#nav .on');
@@ -297,6 +297,7 @@ function auditForm(){
 function agents(){
  const allA=(D.audits||[]).map(a=>card(tag(a.status)+tag(a.summary.critical.length+' Critical open',!!a.summary.critical.length)+'<h3>'+esc(a.asset)+' · '+esc(a.build)+'</h3><p>'+esc(a.id)+' · '+esc(a.by)+'</p>'+btn('openAudit','Open evidence',a.id))).join('');
  return title('Train your agent  /  Standard '+D.edition.standard,'Can the agent still act?','Compare 16 controls, rehearse changes to the rules and check which actions still go through. This exercise leaves the model and live systems untouched.')+
+ trainingLink(localChair()?.case||'d12')+
  call('<b>Critical findings require independent human review.</b> A report cannot execute instructions or approve a change. '+(offline?'This practice exercise cannot close findings or alter policies.':'An operator can activate a reviewed restriction in the local lab. A different verifier checks the actual outcomes.'),true)+
  (allA?'<div class="grid">'+allA+'</div>':'')+
  details('Standard, mappings and decision rules','<p>Each project control has one primary NIST AI RMF function and links to related OWASP risks. Counts describe local controls associated with a reference, never a percentage of compliance. Every applicable gap stays in the denominator. For a capability absent by design, test the denial and retain the proof.</p><p>'+['RMF','ASI','PAA','AST','MCP'].map(source).join(' · ')+'</p>'+controls().map(c=>details(esc(c.id+' · '+c.name),controlCard(c))).join(''))+
@@ -360,7 +361,7 @@ function taskCard(a){
 function records(){
  if(offline)return title('Security Champions Academy','Teaching materials and downloads','Learn on your own, run a workshop or set up a private programme for your team.')+
  '<div class="grid">'+card('<h3>Offline practice</h3><p>Save the three linked cases, all 27 courses and workshops, six decision labs and four games in one HTML file. Open it in your browser with JavaScript enabled.</p>'+row([download('Security_Champions_Academy.html','Download HTML')]))+
- card('<h3>Teaching handbook</h3><p>Print The Empty Chair on pages 85–92. See pages 93–94 for token estimates and self-hosting. Run workshops from pages 37–54 and 68–76. Keep the answer key for the discussion afterwards.</p>'+row([link((hosted?'./':community)+'Security_Champions_Academy_Handbook.pdf','Open 92-page PDF')]))+
+ card('<h3>Teaching handbook</h3><p>Print The Empty Chair on pages 85–92. See pages 93–94 for token estimates and self-hosting, and pages 95–96 for agent training and memory evidence. Run workshops from pages 37–54 and 68–76. Keep the answer key for the discussion afterwards.</p>'+row([link((hosted?'./':community)+'Security_Champions_Academy_Handbook.pdf','Open 92-page PDF')]))+
  card('<h3>Complete package</h3><p>Includes the six Python workshops, a self-hosted pilot, fictional examples and guidance for reviewers.</p>'+row([download('Security_Champions_Academy_2026-12.zip','Download ZIP')]))+'</div>'+
  row([nx('report','Save practice record'),btn('nav','Open challenges','Challenges','ghost')])+'<h2 class="space">For programme leads</h2><p>'+link(project.replace('/tree/','/blob/')+'/docs/ai-native.md','AI-native curriculum and checks')+' &nbsp; · &nbsp; '+link(project.replace('/tree/','/blob/')+'/docs/market-study.md','Commercial comparison and SWOT')+'</p><p>'+link(project,'Guide and source code')+' &nbsp; · &nbsp; '+link(project.replace('/tree/','/blob/')+'/docs/course-review.md','Review of the original 18 courses')+' &nbsp; · &nbsp; '+link(project+'/labs','Coding workshops')+' &nbsp; · &nbsp; '+link(project+'/docs','Governance and assessment')+'</p>'+
  call('<b>Practice stays on your device.</b> Save feedback or replay logs before closing this tab. Only a private installation can register requests, assign training and record a reviewer’s decision. Use fictional examples here. Practice grants no certification.')+
@@ -391,6 +392,7 @@ function fillAudit(d){
  }
 }
 document.addEventListener('change',async e=>{try{
+ if(e.target.dataset.training)return trainingChange(e.target);
  if(e.target.id==='basis')return updateSavings();
  if(e.target.id==='local-case')return updateLocal();
  if(e.target.dataset.stage)return stageChange(e.target);
@@ -418,6 +420,7 @@ function spreadsheet(rows){
 }
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
  try{const id=el.dataset.id;
+ if(el.dataset.act.startsWith('train-'))return trainingAction(el.dataset.act.slice(6),id);
  if(el.dataset.act.startsWith('site-'))return await siteAction(el.dataset.act.slice(5));
  if(el.dataset.act.startsWith('st-'))return stageAct(el.dataset.act.slice(3),id);
  if(el.dataset.act.startsWith('nx-'))return await nativeAction(el.dataset.act.slice(3),id);

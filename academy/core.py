@@ -135,6 +135,10 @@ def load(profile=None, folder=None):
         string(turn['learner'],2,600)
         string(turn['facilitator'],2,1200)
     ensemble['example']=example
+    training=read(folder/'agent-training.json')
+    need(training['schema']=='sca-training-1' and len(training['checks'])==6)
+    need(training['decisions']==['recommend','hold','hold','hold','hold','recommend'])
+    ensemble['training']=training
     seats=ensemble['roles']
     need(len(seats)==9 and sorted(code for _,_,refs in seats for code in refs)==sorted(ids),
          'Every course needs a role in the exercise')

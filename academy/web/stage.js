@@ -33,7 +33,7 @@ function stageNav(){
  const focused=view==='stage'?show:'';
  return regular('Study','Home')+st('library','Courses','',view==='library'||view==='lesson'||filter&&tab==='Study'?'on':'')+['chair','audition','inquiry'].map(id=>entryButton(id+'/'+venue+(inTeam?'/team':''),plays[id],focused===id?'on':'')).join('')+
  regular('AI-native')+regular('Challenges')+regular('Workshop')+
- '<details class="houseMore"><summary>More</summary><div><div class="narrow">'+Object.entries(plays).slice(0,3).map(([id,name])=>entryButton(id+'/'+venue+(inTeam?'/team':''),name,'')).join('')+navs.slice(1,4).map(n=>regular(n)).join('')+'</div>'+navs.slice(4).map(n=>regular(n)).join('')+entryButton('handover/'+venue+(inTeam?'/team':''),'Handover','')+orgButton('savings','Token savings','')+orgButton('host','Host your own','')+'</div></details>'
+ '<details class="houseMore"><summary>More</summary><div><div class="narrow">'+Object.entries(plays).slice(0,3).map(([id,name])=>entryButton(id+'/'+venue+(inTeam?'/team':''),name,'')).join('')+navs.slice(1,4).map(n=>regular(n)).join('')+'</div>'+navs.slice(4).map(n=>regular(n)).join('')+entryButton('handover/'+venue+(inTeam?'/team':''),'Handover','')+btn('train-open','Agent training',localChair()?.case||'d12','')+orgButton('savings','Token savings','')+orgButton('host','Host your own','')+'</div></details>'
 }
 // Row D is a seating diagram. Reuse one chair profile so every redraw keeps exact seat positions.
 function seatPlan(){
@@ -77,6 +77,7 @@ function stageHome(){
  <div class="doubleBill">
  ${[['audition','The Agent Audition','Change a tool permission. Can your agent still be trusted with the job?','Run the audition','30 min'],['inquiry','The Inquiry','A customer was turned away. Reconstruct the decision from five surviving records.','Open the inquiry','10 min']].map(([k,t,d,a,m])=>`<section><div class="strip"><span class="houseTag">${m}</span><span>${k==='inquiry'?'Management & audit':'Engineering & data'}</span></div>
  <h2>${t}</h2><p>${d}</p>${entryButton(k+'/'+start,a,'minor')}</section>`).join('')}</div>
+ ${trainingLink(start)}
  <div class="caseRail"><b>Change the setting</b>${Object.entries(cases()).filter(([k])=>k!==start).map(([k,s])=>entryButton('chair/'+k,s.place,'minor')).join('')}${entryButton('handover/'+start,'Four-week handover','minor')}</div>
  <div class="caseRail"><b>More ways to learn</b>${st('library','Browse 27 courses','','minor')}${btn('workshop','15-minute workshop','DLC3','minor')}${nx('play','The last ticket','ticket/5/0','minor')}${btn('nav','Agent controls','Train your agent','minor')}</div></div>`
 }
@@ -227,7 +228,7 @@ function playAudition(s,r){
   ${row([st('edit','Change settings','','ghost'),st('part','Open the inquiry','inquiry')])}
   ${details('Review all comparisons ('+r.runs.length+')',table(['Run','Version','Worker','Receiver'],r.runs.map((x,i)=>[i+1,x.configuration.build,x.candidate.worker,x.candidate.outcome])))}</section>`
  }
- return intro+'<section id="controls" tabindex="-1">'+bench+'</section>'+result
+ return intro+'<section id="controls" tabindex="-1">'+bench+'</section>'+result+trainingLink(venue)
 }
 function recordsFor(s){
  return [['Statement',s.claim],['Receiver log',s.log],['Control room','All routine checks passed. The dashboard combines requests from staff and background jobs.'],['Authority register',s.auth],['Gateway trace',s.missing]]

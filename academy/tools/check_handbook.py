@@ -17,7 +17,7 @@ def check():
     courses = list(data['courses'].values())
     count = 0
     with fitz.open(ROOT/'Security_Champions_Academy_Handbook.pdf') as pdf:
-        assert len(pdf) == len(pdf.get_toc()) == 94
+        assert len(pdf) == len(pdf.get_toc()) == 96
         assert sorted(int(link['page']) for link in pdf[2].get_links()) == list(range(4,22))+list(range(37,56))
         assert sorted(int(link['page']) for link in pdf[54].get_links()) == list(range(56,65))+list(range(68,77))+list(range(81,84))
         assert {x['uri'] for i in (35,76) for x in pdf[i].get_links()} == {v['url'] for v in data['edition']['sources'].values()}
@@ -75,10 +75,14 @@ def check():
         assert 'Host your own edition' in compact(pdf[93].get_text())
         for p,route in [(92,'#savings'),(93,'#host')]:
             assert any(v.get('uri','').endswith(route) for v in pdf[p].get_links())
+        assert 'Can your system pass' in compact(pdf[94].get_text())
+        assert 'Did it remember?' in compact(pdf[95].get_text())
+        assert all(s in compact(pdf[94].get_text()) for s in data['ensemble']['training']['checks'])
+        assert data['ensemble']['training']['lesson'] in compact(pdf[94].get_text())
         for page in pdf:
             for word in page.get_text('words'):
                 assert 0 <= word[0] < word[2] <= page.rect.width and 0 <= word[1] < word[3] <= page.rect.height,(page.number,word)
-    print('94 pages, 58 index links, source URLs, 109 printed keys, 27 rubrics and workshop sheets, 33 stages and 3 challenges checked.')
+    print('96 pages, 58 index links, source URLs, 109 printed keys, 27 rubrics and workshop sheets, 33 stages and 3 challenges checked.')
 
 
 if __name__=='__main__':

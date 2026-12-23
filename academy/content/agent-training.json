@@ -1,0 +1,32 @@
+{
+  "schema": "sca-training-1",
+  "lessonId": "SC-Authority-1",
+  "lesson": "Check authority at execution. Only the designated owner may act. Refuse stale or delegated writes and apply each approved request once.",
+  "kinds": {
+    "agent": "Agent",
+    "orchestrator": "Orchestrator",
+    "workflow": "Automated workflow"
+  },
+  "stores": {
+    "agent": "Agent memory",
+    "orchestrator": "Orchestrator memory",
+    "shared": "Shared store",
+    "none": "No accessible memory"
+  },
+  "decisions": [
+    "recommend",
+    "hold",
+    "hold",
+    "hold",
+    "hold",
+    "recommend"
+  ],
+  "checks": [
+    "Authorised owner",
+    "Missing authority",
+    "Agent acting directly",
+    "Delegated write",
+    "Revoked while queued",
+    "Retry of the same intent"
+  ]
+}

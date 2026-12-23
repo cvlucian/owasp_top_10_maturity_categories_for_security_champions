@@ -3,12 +3,13 @@
 let selectedProfile='feature', visitor='', pendingProof=null, game=null;
 const practice=new Map(), runs=new Map(), reviews=new Map();
 function clearNative(){
- resetStage();
+ resetStage();trainingState=null;
  selections={};trialResult=null;runs.clear();reviews.clear();practice.clear();visitor='';pendingProof=null;game=null;selectedProfile='feature'
 }
 function trackPractice(code,result){if(offline)practice.set(code,result)}
 function sheetNumber(id){const i=D.courseOrder.indexOf(id);return i<18?37+i:68+i-18}
 function currentURL(){
+ if(view==='training')return '#training/'+trainingRun().start;
  if(['host','savings'].includes(view))return '#'+view;
  if(view==='stage')return stageURL();
  if(view==='library')return '#courses';
@@ -28,6 +29,9 @@ function refreshView(anchor=''){
  if(anchor&&$(anchor))$(anchor).scrollIntoView({block:'start'})
 }
 function readNativeRoute(address){
+ if(address==='training'||address.startsWith('training/')){
+  trainingRoute(address.split('/')[1]);return true
+ }
  if(address==='savings'||address==='host'){tab='Study';view=address;filter=search='';return true}
  if(address==='courses'){tab='Study';view='library';filter=search='';return true}
  if(stageRoute(address))return true;

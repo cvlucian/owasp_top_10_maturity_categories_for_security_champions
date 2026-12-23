@@ -1,5 +1,11 @@
 # Version history
 
+## Security Champions Academy · Agent training and recall · 23 December 2026
+
+- Added [Did it remember?](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#training) and a [private customer test kit](academy/docs/agent-training.md). Training is assessed through six decisions with independent service observations. A separate test checks recall in another case.
+- Added a two-process example with a memory-disabled control, an answer-free follow-up, a local checker and a shareable summary. The underlying evidence remains with the customer.
+- Added handbook pages 95–96. All 27 courses and existing controls remain available.
+
 ## Security Champions Academy · Customer hosting and token savings · 23 December 2026
 
 - Added a [token calculator](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings) with a reproducible three-turn D12 comparison, an option for actual session totals and a zero baseline for existing human-led training.

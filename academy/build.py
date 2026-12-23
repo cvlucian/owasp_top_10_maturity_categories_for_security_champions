@@ -45,9 +45,10 @@ def render(profile=None, hosted=False):
     html = brand_html(html, hosted)
     style = (ROOT / 'web/app.css').read_text(encoding='utf-8')
     script = '\n'.join((ROOT / 'web' / name).read_text(encoding='utf-8')
-                       for name in ('organisation.js','stage.js','native.js','app.js'))
+                       for name in ('organisation.js','stage.js','training.js','native.js','app.js'))
     html = html.replace('<script src="/organisation.js"></script>', '')
     html = html.replace('<script src="/stage.js"></script>', '')
+    html = html.replace('<script src="/training.js"></script>', '')
     if profile:
         html = html.replace('<html lang="en-GB">','<html lang="en-GB" data-edition="customer">')
     need('</script' not in script.lower() and '</style' not in style.lower())

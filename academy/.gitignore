@@ -36,3 +36,7 @@ index.html
 customer-profile.json
 token-estimate.json
 d12-example.json
+/training-plan.json
+training-example.json
+observed.json
+training-evidence*.json

@@ -1,0 +1,8 @@
+{
+  "schema": "sca-training-1",
+  "lessonId": "SC-Authority-1",
+  "kind": "orchestrator",
+  "store": "orchestrator",
+  "start": "d12",
+  "followUp": "supplier"
+}

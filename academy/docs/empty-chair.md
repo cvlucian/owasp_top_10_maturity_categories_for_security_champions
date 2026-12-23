@@ -41,6 +41,10 @@ In the audition, compare read-only build 41 with build 42. With the service chec
 
 For the next shift, share **Save handover only**. Keep the full record and answer key out of the handover. Try [supplier access](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/supplier), [a data export](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/data) or [a software release](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#chair/release). Preserve a current grant, a permitted summary or an independently approved revision while stopping the disputed work.
 
+## Use the exercise as training for a system
+
+[Did it remember?](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#training) starts with six tests for an agent, orchestrator or workflow. The [private test procedure](agent-training.md) separates training completion from a memory check in a fresh session. Use the customer-held register for evidence and the browser demo for rehearsal.
+
 ## Turn the exercise into a specification
 
 For [AI-DLC v2 and other development workflows](ai-native.md), write the customer outcome and refusal condition before the plan. Give each an acceptance example, link it to the change, identify who approves the exact revision, run the checks against the receiving service and attach the observation to the release decision. Reassess when the permission, model, tool, delegated worker or governing requirement changes. Preserve earlier results.
