@@ -291,7 +291,7 @@ def actions(db,cat,actor,role,op,d):
 
 def application(env,respond):
     headers=[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Referrer-Policy','no-referrer'),('X-Frame-Options','DENY'),
-             ('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")]
+             ('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")]
     def done(status,data):
         result=data if isinstance(data,bytes) else canonical(data).encode()
         respond(status,headers+[('Content-Length',str(len(result)))])
@@ -299,13 +299,16 @@ def application(env,respond):
     try:
         path=env.get('PATH_INFO')
         # Only public interface assets are accessible from the sign-in screen.
-        media = {'/brand/SCA-Header-primary.svg':'image/svg+xml',
+        media = {'/brand/SCA-Header-primary.svg':'image/svg+xml','/brand/SCA-Owl-reverse.svg':'image/svg+xml',
+                 '/art/programme.webp':'image/webp', '/art/stage.webp':'image/webp',
+                 '/art/DMSans_400Regular.woff2':'font/woff2','/art/DMSans_700Bold.woff2':'font/woff2',
+                 '/art/SpaceGrotesk_700Bold.woff2':'font/woff2',
                  '/brand/favicon.svg':'image/svg+xml', '/brand/favicon.ico':'image/x-icon',
                  '/brand/apple-touch-icon.png':'image/png'}
         if path in media and env['REQUEST_METHOD']=='GET':
             headers[0]=('Content-Type',media[path])
             return done('200 OK',(ROOT/'web'/path[1:]).read_bytes())
-        if path in ('/','/app.js','/app.css','/organisation.js','/stage.js','/training.js','/native.js') and env['REQUEST_METHOD']=='GET':
+        if path in ('/','/app.js','/app.css','/organisation.js','/stage.js','/training.js','/native.js','/theatre.js') and env['REQUEST_METHOD']=='GET':
             f='index.html' if path=='/' else path[1:]
             headers[0]=('Content-Type',{'html':'text/html','js':'text/javascript','css':'text/css'}[f.split('.')[-1]]+'; charset=utf-8')
             return done('200 OK',(ROOT/'web'/f).read_bytes())

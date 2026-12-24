@@ -1,7 +1,7 @@
 # Security Champions 2.0
 
 **A practical maturity model for the people who build, operate and secure software.**  
-Lucian Corlan · Independent community project · 23 December 2026
+Lucian Corlan · Independent community project · 24 December 2026
 
 A team withdraws a compromised dependency. Its registry refuses the package. A build worker still has a cached copy and is about to ship it. Who stops the release? What would prove the fix worked? Should the engineer who found the problem earn recognition?
 
@@ -12,6 +12,11 @@ This edition gives a Champion and a service owner a way to answer those question
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="academy/web/brand/SCA-Owl-reverse.svg"><img src="academy/web/brand/SCA-Owl-primary.svg" width="36" align="absmiddle" alt=""></picture> Security Champions Academy
 
 [**Start learning for free**](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Teaching handbook](academy/Security_Champions_Academy_Handbook.pdf) · [Offline practice, code and company guide](academy/README.md)
+
+**The Empty Chair 3.0**  
+**Security is everyone’s responsibility. We are all in that chair.**
+
+[Choose a scenario](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#scenarios) or [customise your Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#customise). Try the five-minute solo exercise or bring a team. Change the lighting and reading layout, then choose a role for your next decision. Use **Pass the chair** to share your setup without sharing your answers.
 
 **The Empty Chair uses zero AI tokens.** Each session replacing our three-turn example saves approximately 1,400 tokens. [Calculate the saving](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings) using your own chat totals. [Build a customer edition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) with your policies, decision owners, evidence and escalation routes. [Host it yourself](academy/docs/self-hosting.md) on any static HTML service that permits JavaScript, or run the single file offline.
 

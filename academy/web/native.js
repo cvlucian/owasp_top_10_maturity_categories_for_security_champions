@@ -12,7 +12,8 @@ function currentURL(){
  if(view==='training')return '#training/'+trainingRun().start;
  if(['host','savings'].includes(view))return '#'+view;
  if(view==='stage')return stageURL();
- if(view==='library')return '#courses';
+ if(view==='scenarios')return '#scenarios';
+ if(view==='library')return filter?'#path/'+encodeURIComponent(filter):'#courses';
  if(view==='design')return '#trial';
  if(view==='profile')return '#github';
  if(view===''&&tab==='Study'&&filter)return '#path/'+encodeURIComponent(filter);
@@ -33,6 +34,7 @@ function readNativeRoute(address){
   trainingRoute(address.split('/')[1]);return true
  }
  if(address==='savings'||address==='host'){tab='Study';view=address;filter=search='';return true}
+ if(address==='scenarios'){tab='Study';view='scenarios';filter=search='';return true}
  if(address==='courses'){tab='Study';view='library';filter=search='';return true}
  if(stageRoute(address))return true;
  const [type,id,time,variant='0']=address.split('/');

@@ -163,10 +163,12 @@ function mount(){
  if(view!=='profile')pendingProof=null;
  if(view||tab!=='Workshop'||!D.workshops)pauseWorkshop();
  const yes=offline||D.role;
- $('mastActions').innerHTML=(offline?materials():'<div class="row">'+(yes?tag(D.actor+' · '+D.role)+btn('refresh','Refresh','','ghost small')+btn('logout','Sign out','','ghost small'):tag('Private installation'))+'</div>');
+ const pageHome=yes&&tab==='Study'&&!view&&!filter;
+ document.documentElement.dataset.home=pageHome?'yes':'no';
+ $('mastActions').innerHTML=mastControls(yes);
  $('nav').innerHTML=yes?stageNav():'';
- $('main').innerHTML=yes?(view==='training'?trainingPage():view==='savings'?savingsPage():view==='host'?hostPage():view==='stage'?stagePage():view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
- $('foot').innerHTML='Lucian Corlan &nbsp; / &nbsp; Security Champions Academy'+(yes?' &nbsp; · &nbsp; '+esc(D.org.organisation)+' &nbsp; · &nbsp; '+esc(D.edition.release)+' &nbsp; · &nbsp; '+(offline?'Session only. Save your work before closing.':'Keep all records private.'):'');
+ $('main').innerHTML=yes?(view==='scenarios'?scenarioPage():view==='training'?trainingPage():view==='savings'?savingsPage():view==='host'?hostPage():view==='stage'?stagePage():view==='design'?designPage():view==='profile'?profilePage():view==='lesson'?lesson():view==='audit'?auditDetail():[study,engineeringPage,challengePage,workshopPage,labPage,needs,agents,records,monthly][navs.indexOf(tab)]()):login();
+ $('foot').innerHTML=theatreFoot(yes);
  if($('activeStep'))tickWorkshop();
  const selected=document.querySelector('#nav .on');
  if(selected)selected.setAttribute('aria-current','page');
@@ -182,9 +184,11 @@ function study(){
  const n=Object.keys(D.courses).length;
  const pathnames=Object.keys(D.edition.paths);
  const due=(D.tasks||[]).filter(x=>x.learner===D.actor&&['Assigned','Retake','Review due'].includes(x.state));
- const hero=view==='library'||filter?'':stageHome();
- const intro=offline&&hero?'<p class="intro"><b>Independent, free training by Lucian Corlan</b><span>No account required for practice. Use fictional examples. Save your work before closing this tab.</span></p>':'';
- return hero+intro+(offline?'':call('<b>'+esc(D.org.organisation)+'</b> · '+esc(D.org.policy)+' · '+esc(D.org.service)+'<br>Report privately via '+esc(D.org.report)+'.'))+(due.length?'<h2 class="space">My assigned work</h2>'+due.map(a=>taskCard(a)).join(''):'')+'<div class="row spread space" id="catalogue"><div><h2>Course library</h2><span class="muted counts">'+n+' short courses &nbsp; · &nbsp; '+pathnames.length+' learning paths &nbsp; · &nbsp; '+D.labs.length+' decision labs</span></div>'+btn('print','Print view','','ghost small')+'</div><div class="tools"><label>Learning path<select id="path">'+opt('','All courses',!filter)+picks(pathnames,filter)+'</select></label><label>Find a skill<input type="search" id="search" placeholder="Try identity, agents or payments" value="'+esc(search)+'"></label></div><div class="grid" id="cards">'+cards()+'</div>'
+ const home=view!=='library'&&!filter;
+ const org=offline?'':call('<b>'+esc(D.org.organisation)+'</b> · '+esc(D.org.policy)+' · '+esc(D.org.service)+'<br>Report privately via '+esc(D.org.report)+'.');
+ const tasks=due.length?'<h2 class="space">My assigned work</h2>'+due.map(a=>taskCard(a)).join(''):'';
+ if(home)return (offline?'':'<div class="bounds privateHome">'+org+tasks+'</div>')+stageHome();
+ return org+tasks+'<div class="row spread" id="catalogue"><div><h1>Course library</h1><span class="muted counts">'+n+' short courses &nbsp; · &nbsp; '+pathnames.length+' learning paths &nbsp; · &nbsp; '+D.labs.length+' decision labs</span></div>'+btn('print','Print view','','ghost small')+'</div><div class="tools"><label>Learning path<select id="path">'+opt('','All courses',!filter)+picks(pathnames,filter)+'</select></label><label>Find a skill<input type="search" id="search" placeholder="Try identity, agents or payments" value="'+esc(search)+'"></label></div><div class="grid" id="cards">'+cards()+'</div>'
 }
 function cards(){
  const ids=filter?D.edition.paths[filter]:[...D.courseOrder.slice(18),...D.courseOrder.slice(0,18)];
@@ -360,7 +364,7 @@ function taskCard(a){
 }
 function records(){
  if(offline)return title('Security Champions Academy','Teaching materials and downloads','Learn on your own, run a workshop or set up a private programme for your team.')+
- '<div class="grid">'+card('<h3>Offline practice</h3><p>Save the three linked cases, all 27 courses and workshops, six decision labs and four games in one HTML file. Open it in your browser with JavaScript enabled.</p>'+row([download('Security_Champions_Academy.html','Download HTML')]))+
+ '<div class="grid">'+card('<h3>Offline practice</h3><p>Save the four linked cases, all 27 courses and workshops, six decision labs and four games in one HTML file. Open it in your browser with JavaScript enabled.</p>'+row([download('Security_Champions_Academy.html','Download HTML')]))+
  card('<h3>Teaching handbook</h3><p>Print The Empty Chair on pages 85–92. See pages 93–94 for token estimates and self-hosting, and pages 95–96 for agent training and memory evidence. Run workshops from pages 37–54 and 68–76. Keep the answer key for the discussion afterwards.</p>'+row([link((hosted?'./':community)+'Security_Champions_Academy_Handbook.pdf','Open 92-page PDF')]))+
  card('<h3>Complete package</h3><p>Includes the six Python workshops, a self-hosted pilot, fictional examples and guidance for reviewers.</p>'+row([download('Security_Champions_Academy_2026-12.zip','Download ZIP')]))+'</div>'+
  row([nx('report','Save practice record'),btn('nav','Open challenges','Challenges','ghost')])+'<h2 class="space">For programme leads</h2><p>'+link(project.replace('/tree/','/blob/')+'/docs/ai-native.md','AI-native curriculum and checks')+' &nbsp; · &nbsp; '+link(project.replace('/tree/','/blob/')+'/docs/market-study.md','Commercial comparison and SWOT')+'</p><p>'+link(project,'Guide and source code')+' &nbsp; · &nbsp; '+link(project.replace('/tree/','/blob/')+'/docs/course-review.md','Review of the original 18 courses')+' &nbsp; · &nbsp; '+link(project+'/labs','Coding workshops')+' &nbsp; · &nbsp; '+link(project+'/docs','Governance and assessment')+'</p>'+
@@ -392,6 +396,9 @@ function fillAudit(d){
  }
 }
 document.addEventListener('change',async e=>{try{
+ if(e.target.id==='loadLook'){const file=e.target.files[0];e.target.value='';return loadLook(file)}
+ if(e.target.dataset.look)return changeLook(e.target.dataset.look,e.target.value);
+ if(e.target.id==='myRole')return changeLook('perspective',e.target.value);
  if(e.target.dataset.training)return trainingChange(e.target);
  if(e.target.id==='basis')return updateSavings();
  if(e.target.id==='local-case')return updateLocal();
@@ -403,7 +410,7 @@ document.addEventListener('change',async e=>{try{
   if(routing&&location.hash!==workshopRoute())history.pushState(null,'',workshopRoute());
   mount();$('workCourse').focus({preventScroll:true})
  }
- if(el.id==='path'){filter=el.value;$('cards').innerHTML=cards();if(routing)history.replaceState(null,'',currentURL())}
+ if(el.id==='path'){filter=el.value;view='library';$('cards').innerHTML=cards();if(routing)history.replaceState(null,'',currentURL())}
  if(el.name==='path'){const ids=D.edition.paths[el.value]||[];all('[name=courses]').forEach(x=>x.checked=ids.includes(x.value))}
  if(el.id==='labpick'){lab=Number(el.value);simulation=null;mount()}
  if(el.id==='requestfile'){const d=await getFile(el.files[0]);const f=document.querySelector('form[data-form=request]').elements;for(const k of ['topic','format','language','budget','outcome']){if(typeof d[k]!=='string')throw Error('Invalid request');f[k].value=d[k]}}
@@ -420,6 +427,8 @@ function spreadsheet(rows){
 }
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
  try{const id=el.dataset.id;
+ if($('studio')?.open&&!editor)dismissStudio();
+ if(el.dataset.act.startsWith('house-'))return await houseAction(el.dataset.act.slice(6),id,el);
  if(el.dataset.act.startsWith('train-'))return trainingAction(el.dataset.act.slice(6),id);
  if(el.dataset.act.startsWith('site-'))return await siteAction(el.dataset.act.slice(5));
  if(el.dataset.act.startsWith('st-'))return stageAct(el.dataset.act.slice(3),id);
@@ -513,6 +522,14 @@ document.addEventListener('submit',async e=>{
 });
 function fromAddress(){
  const address=location.hash.slice(1);
+ if($('studio')?.open)dismissStudio();
+ if(hosted&&address.startsWith('look/')){
+  const shared=parseLookHash(address);
+  tab='Study';view='';filter=search='';
+  if(!shared)flash='This setup link is incomplete or from another version. Your settings are unchanged.';
+  mount();if(shared)openStudio('setup',shared);return
+ }
+ if(address==='customise'){tab='Study';view='';filter=search='';mount();openStudio('setup');return}
  if(address==='main')return;
  if(readNativeRoute(address)){mount();if(address.startsWith('path/'))$('catalogue').scrollIntoView();return}
  if(address==='study'||address===''){filter='';search=''}
@@ -521,7 +538,7 @@ function fromAddress(){
  }
  const lessonId=Object.hasOwn(D.courses,address)?address:'';
  const i=sections.indexOf(address);
- tab=i>=0?navs[i]:'Study';view=lessonId?'lesson':'';focusId=lessonId;
+ filter=search='';tab=i>=0?navs[i]:'Study';view=lessonId?'lesson':'';focusId=lessonId;
  lab=0;quizItems=[];feedback=simulation=null;mount()
 }
 if(hosted){

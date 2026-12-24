@@ -13,7 +13,7 @@ PUBLIC_ASSETS = (*ICONS, 'SCA-avatar.png')
 
 def brand_html(html, hosted):
     """Use the same approved vector header everywhere, including a disconnected reader."""
-    for name, mime in {**ICONS, 'SCA-Header-primary.svg':'image/svg+xml'}.items():
+    for name, mime in {**ICONS, 'SCA-Header-primary.svg':'image/svg+xml', 'SCA-Owl-reverse.svg':'image/svg+xml'}.items():
         ref = '/brand/' + name
         need(ref in html, 'Missing artwork reference ' + name)
         if hosted and name in ICONS:
@@ -24,7 +24,7 @@ def brand_html(html, hosted):
     if hosted:
         preview = """<meta property="og:type" content="website">
 <meta property="og:title" content="Security Champions Academy">
-<meta property="og:description" content="The Empty Chair uses zero AI tokens. Estimate the saving, add your own policy and host the Academy wherever you serve static HTML.">
+<meta property="og:description" content="Security is everyone’s responsibility. We are all in that chair. Make a decision in five minutes, run a team exercise or test your agent.">
 <meta property="og:image" content="https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/SCA-avatar.png">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="1024">
@@ -38,17 +38,35 @@ def fingerprint(text):
     return "'sha256-" + b64encode(sha256(text.encode('utf-8')).digest()).decode('ascii') + "'"
 
 
+def embedded_style():
+    """Carry artwork and type with the reader. Keep its CSP free of remote font requests."""
+    web = ROOT / 'web'
+    style = (web / 'app.css').read_text(encoding='utf-8')
+    for path in sorted((web / 'art').iterdir()):
+        if path.suffix == '.txt':
+            licence = path.read_text(encoding='utf8')
+            need('*/' not in licence)
+            style += '\n/* ' + licence + ' */\n'
+            continue
+        mime = {'.webp': 'image/webp', '.woff2': 'font/woff2'}[path.suffix]
+        ref = 'art/' + path.name
+        need(ref in style, 'Missing stylesheet reference to ' + ref)
+        style = style.replace(ref, 'data:' + mime + ';base64,' + b64encode(path.read_bytes()).decode('ascii'))
+    return style
+
+
 def render(profile=None, hosted=False):
     need(not (hosted and profile), 'The hosted edition cannot use a company profile')
     data = load(profile)
     html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
     html = brand_html(html, hosted)
-    style = (ROOT / 'web/app.css').read_text(encoding='utf-8')
+    style = embedded_style()
     script = '\n'.join((ROOT / 'web' / name).read_text(encoding='utf-8')
-                       for name in ('organisation.js','stage.js','training.js','native.js','app.js'))
+                       for name in ('organisation.js','stage.js','training.js','native.js','theatre.js','app.js'))
     html = html.replace('<script src="/organisation.js"></script>', '')
     html = html.replace('<script src="/stage.js"></script>', '')
     html = html.replace('<script src="/training.js"></script>', '')
+    html = html.replace('<script src="/theatre.js"></script>', '')
     if profile:
         html = html.replace('<html lang="en-GB">','<html lang="en-GB" data-edition="customer">')
     need('</script' not in script.lower() and '</style' not in style.lower())
@@ -57,10 +75,11 @@ def render(profile=None, hosted=False):
     # browser the exact standalone release, independent of the current lesson.
     if hosted:
         reader = b64encode(render().encode('utf-8')).decode('ascii')
-        js = "window.ACADEMY_FILE='" + reader + "';\n" + js
+        prefs = (ROOT / 'web/device.js').read_text(encoding='utf-8')
+        js = "window.ACADEMY_FILE='" + reader + "';\n" + prefs + '\n' + js
     policy = ("default-src 'none'; connect-src 'none'; script-src " + fingerprint(js)
               + "; style-src " + fingerprint(style)
-              + "; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'")
+              + "; img-src data:; font-src data:; form-action 'none'; base-uri 'none'; object-src 'none'")
     if hosted:
         policy = policy.replace('img-src data:', "img-src 'self' data:")
         policy = policy.replace("connect-src 'none'", "connect-src https://api.github.com/gists/")

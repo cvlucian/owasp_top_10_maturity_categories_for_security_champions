@@ -25,9 +25,6 @@ function avoided(mode,n,received,generated){
 }
 const roundedEstimate=()=>figure(Math.round(chairEstimate(D.ensemble.example).total/100)*100);
 const orgButton=(id,label,style='minor')=>btn('site-'+id,label,'',style);
-function brandedStart(c){
- return '<section class="clientStart"><div class="houseTag">'+esc(c.organisation)+' &nbsp; / &nbsp; '+esc(c.policy)+'</div><h1>'+esc(c.service)+'</h1><p>'+esc(c.rule)+'</p><div class="actions">'+entryButton('chair/'+c.case,'Practise your policy','gold')+entryButton('chair/'+c.case+'/team','Play as a team','glass')+'</div><p class="startDetail">'+esc(cases()[c.case].place)+' · The Empty Chair · 0 AI tokens</p></section>'
-}
 function savingsBand(){
  const local=localChair();
  return `<div class="houseOffer">

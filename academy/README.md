@@ -1,8 +1,18 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="web/brand/SCA-Header-reverse.svg"><img src="web/brand/SCA-Header-primary.svg" width="456" alt="Security Champions Academy"></picture>
 
-**Free practical security training by Lucian Corlan** · The Empty Chair edition 2026.12.5
+**Free practical security training by Lucian Corlan** · The Empty Chair 3.0 · 24 December 2026
 
 [Open the Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) · [Download the teaching handbook](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_Handbook.pdf) · [Get the complete package](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_2026-12.zip)
+
+## Security is everyone’s responsibility. We are all in that chair.
+
+The person who normally makes the call is away. Can you protect a customer and keep the service running? [Choose a scenario](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#scenarios) and take five minutes on your own or fifteen with a team.
+
+[Customise the Academy](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#customise). Pick the lighting, layout, typeface, text size and motion. Set your opening case, role and play mode. Each of the nine roles comes with three suggested lessons. A role change leaves the decisions in an existing case alone.
+
+On the public site, **Pass the chair** gives you a link with those eight choices. [Preview a data science team session](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#look/3/glacier/cinema/normal/display/auto/1/data/team). Use **Done** to accept, or close the panel to cancel. Only **Remember these settings on this device** keeps your choices after you close the tab. Use **Reset defaults**, then **Done**, to remove saved preferences.
+
+Every edition can export and import the same small settings file. Neither a setup link nor a settings file includes names, customer policies, answers or evidence. Anyone with the link can see the role and the other options. Keep the separate case record private.
 
 ## Zero model tokens per exercise
 
@@ -87,7 +97,7 @@ The public site has no central learner register. Only a separately operated, pri
 
 ## Run the examples locally
 
-Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with the five Node commands below.
+Unpack the complete package, open the `academy` directory and use Python 3.11 or later. The Python exercises and tests use the standard library. To run the additional reader checks, use Node.js 20+ with the six Node commands below.
 
 ```sh
 python3 server.py check
@@ -97,6 +107,7 @@ node tests/test-native.mjs
 node tests/test-ensemble.mjs
 node tests/test-organisation.mjs
 node tests/test-agent-training.mjs
+node tests/test-theatre.mjs
 python3 tools/estimate.py --sessions 100
 python3 labs/run.py --solution
 python3 tools/walkthrough.py practice-output

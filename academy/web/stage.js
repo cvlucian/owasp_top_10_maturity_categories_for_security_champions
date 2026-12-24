@@ -9,7 +9,7 @@ const cases=()=>D.ensemble.stories;
 const story=()=>cases()[venue];
 const seats=()=>D.ensemble.roles;
 function newRun(){
- return {role:0,ballots:[],initial:[null,null],decision:[null,null],round:0,evidence:null,
+ return {role:Number(look.perspective),ballots:[],initial:[null,null],decision:[null,null],round:0,evidence:null,
   note:'',transfer:'supplier',pred:null,runs:[],build:'wide',live:true,single:true,scope:true,enabled:true,
   files:[],finding:null,remedy:null,authority:null,started:0,elapsed:0,appeal:false,
   retest:'',reason:'',fund:null,assignment:'',closed:false,machine:'agent'}
@@ -28,59 +28,6 @@ function stageRoute(addr){
  show=part;venue=name;inTeam=mode==='team';tab='Study';view='stage';return true
 }
 function stageURL(){return '#'+show+'/'+venue+(inTeam?'/team':'')}
-function stageNav(){
- const regular=(id,name=id)=>btn('nav',name,id,(tab===id&&!view&&!filter||tab===id&&id!=='Study'&&view!=='stage')?'on':'');
- const focused=view==='stage'?show:'';
- return regular('Study','Home')+st('library','Courses','',view==='library'||view==='lesson'||filter&&tab==='Study'?'on':'')+['chair','audition','inquiry'].map(id=>entryButton(id+'/'+venue+(inTeam?'/team':''),plays[id],focused===id?'on':'')).join('')+
- regular('AI-native')+regular('Challenges')+regular('Workshop')+
- '<details class="houseMore"><summary>More</summary><div><div class="narrow">'+Object.entries(plays).slice(0,3).map(([id,name])=>entryButton(id+'/'+venue+(inTeam?'/team':''),name,'')).join('')+navs.slice(1,4).map(n=>regular(n)).join('')+'</div>'+navs.slice(4).map(n=>regular(n)).join('')+entryButton('handover/'+venue+(inTeam?'/team':''),'Handover','')+btn('train-open','Agent training',localChair()?.case||'d12','')+orgButton('savings','Token savings','')+orgButton('host','Host your own','')+'</div></details>'
-}
-// Row D is a seating diagram. Reuse one chair profile so every redraw keeps exact seat positions.
-function seatPlan(){
- const rows=[[-21,.69,10],[39,.82,9],[106,1,8],[195,1.18,7]];
- const svg=rows.map(([y,k,n],r)=>Array.from({length:n},(_,i)=>{
-  const offset=i-(n-1)/2, dx=248+offset*68*k;
-  const focus=r===2&&i===3;
-  return `<g transform="translate(${dx} ${y+offset*offset*1.45}) rotate(${-offset*2.1}) scale(${k})">
-   <use href="#velvet" fill="${focus?'url(#houseGold)':r===3?'url(#frontRow)':'url(#houseTeal)'}"/>
-   ${focus?'<text y="30" text-anchor="middle" fill="#2b2923" font-family="Georgia,serif" font-weight="bold" font-size="17">D12</text>':''}
-   </g>`
- }).join('')).join('');
- return `<svg viewBox="0 0 496 262" role="img" aria-label="Rows of theatre seats. A shaft of light picks out the empty seat D12." preserveAspectRatio="xMidYMid slice">
- <defs>
- <linearGradient id="houseTeal" x2=".1" y2="1"><stop stop-color="#48918a"/><stop offset=".24" stop-color="#26625f"/><stop offset="1" stop-color="#102f36"/></linearGradient>
- <linearGradient id="frontRow" x2="0" y2="1"><stop stop-color="#165254"/><stop offset=".37" stop-color="#102f36"/><stop offset="1" stop-color="#061d23"/></linearGradient>
- <linearGradient id="houseGold" x2=".2" y2="1"><stop stop-color="#ffecb3"/><stop offset=".56" stop-color="#ffbf52"/><stop offset="1" stop-color="#b76018"/></linearGradient>
- <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#f9eac5" stop-opacity=".03"/><stop offset=".83" stop-color="#fff3b6" stop-opacity=".3"/><stop offset="1" stop-color="#f9ca62" stop-opacity=".05"/></linearGradient>
- <linearGradient id="vignette"><stop stop-color="#0b2d32"/><stop offset=".4" stop-color="#0b2d32" stop-opacity="0"/><stop offset="1" stop-color="#0b2d32" stop-opacity=".18"/></linearGradient>
- <g id="velvet" stroke="#061d23" stroke-width="1.8">
- <path d="M-29 57 L-29 12 Q-29 0 -17 0 H17 Q29 0 29 12 V57Z"/>
- <path d="M-24 39 V13 Q-24 5 -16 5 H16 Q24 5 24 13 V39" fill="none" stroke="#fff9d9" stroke-opacity=".17"/>
- <path d="M-23 47 Q0 41 23 47 L28 67 Q28 74 21 74 H-21 Q-28 74 -28 67Z"/>
- <path d="M-29 49 V67 M29 49 V67" stroke-width="9" stroke-linecap="round"/>
- <path d="M-29 49 V59 M29 49 V59" stroke="#946a3c" stroke-width="4" stroke-linecap="round"/>
- </g></defs>
- <rect width="496" height="262" fill="#071f27"/>${svg}<rect width="496" height="262" fill="url(#vignette)"/>
- <path d="M270 0H332L244 170Q206 187 179 166Z" fill="url(#beam)"/>
- </svg>`
-}
-function stageHome(){
- const r=evenings.get('d12'),local=localChair(),start=local?.case||'d12';
- const lead=local?brandedStart(local):`<section class="marquee"><div class="billing"><p class="houseTag">The Empty Chair &nbsp; / &nbsp; 5 min &nbsp; / &nbsp; 0 AI tokens</p>
- <h1>Would you sell <br>this seat again?</h1>
- <p>It’s 19:58 in the West End. The agent is 99% sure the owner of D12 won’t come. Your Security Champion is on holiday.</p>
- <div class="actions">${entryButton('chair/d12',r&&r.round?'Return to D12':'Play solo','gold')}
- ${entryButton('chair/d12/team','Play as a team · 15 min','glass')}</div></div>
- <div class="auditorium">${seatPlan()}<div class="seatKey"><span>Stalls &nbsp; / &nbsp; Row D</span><strong>D12</strong><span>2 min to curtain</span></div></div></section>`;
- return `<div class="evening">${lead}
- ${savingsBand()}
- <div class="doubleBill">
- ${[['audition','The Agent Audition','Change a tool permission. Can your agent still be trusted with the job?','Run the audition','30 min'],['inquiry','The Inquiry','A customer was turned away. Reconstruct the decision from five surviving records.','Open the inquiry','10 min']].map(([k,t,d,a,m])=>`<section><div class="strip"><span class="houseTag">${m}</span><span>${k==='inquiry'?'Management & audit':'Engineering & data'}</span></div>
- <h2>${t}</h2><p>${d}</p>${entryButton(k+'/'+start,a,'minor')}</section>`).join('')}</div>
- ${trainingLink(start)}
- <div class="caseRail"><b>Change the setting</b>${Object.entries(cases()).filter(([k])=>k!==start).map(([k,s])=>entryButton('chair/'+k,s.place,'minor')).join('')}${entryButton('handover/'+start,'Four-week handover','minor')}</div>
- <div class="caseRail"><b>More ways to learn</b>${st('library','Browse 27 courses','','minor')}${btn('workshop','15-minute workshop','DLC3','minor')}${nx('play','The last ticket','ticket/5/0','minor')}${btn('nav','Agent controls','Train your agent','minor')}</div></div>`
-}
 function stageHead(s,r){
  const labels={chair:inTeam?'15 min · pass one device':'5 min · solo',audition:'30 min · test bench',inquiry:'10 min · review',handover:'Four-week follow-up'};
  return `<div class="venueTop">
@@ -91,7 +38,7 @@ function choose(k,title,items,value,lock=false){
  return `<fieldset class="pick"><legend>${esc(title)}</legend>${items.map(([id,name])=>`<button type="button" data-act="st-${k}" data-id="${id}" aria-pressed="${id===value}" ${lock?'disabled':''}>${esc(name)}</button>`).join('')}</fieldset>`
 }
 function ticket(s){
- return `<div class="admit"><div><span class="houseTag">${s.place}</span><h2>${s.title}</h2><p>${s.brief}</p></div><div><b>${s.time}</b><span>${s.clock}</span></div></div>`
+ return `<div class="admit ${venue}"><div><span class="houseTag">${s.place}</span><h2>${s.title}</h2><p>${s.brief}</p></div><div><b>${s.time}</b><span>${s.clock}</span></div></div>`
 }
 function pair(s,v){
  return v.map((p,i)=>s.items[i][0]+' · '+(p===null?'Undecided':s.verbs[p])).join('   /   ')

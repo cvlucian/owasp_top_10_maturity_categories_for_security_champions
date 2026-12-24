@@ -1,5 +1,12 @@
 # Version history
 
+## Security Champions Academy · The Empty Chair 3.0 · 24 December 2026
+
+- Rebuilt the [website](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) around the empty theatre seat. Four illustrated scenarios support solo decisions and team voting. Each of nine perspectives suggests three courses.
+- Added five lighting choices, Cinema, Compact and Focus layouts, three text sizes, two typefaces and a motion control. The Academy respects reduced motion on the device.
+- Added portable settings and optional device preferences on the hosted site. **Pass the chair** creates a preview link containing only eight selected values. Customer details and training evidence stay outside this link.
+- Bundled local fonts and artwork with the single-file reader and customer edition. The 27 courses, assessment criteria, controls and handbook retain their previous content.
+
 ## Security Champions Academy · Agent training and recall · 23 December 2026
 
 - Added [Did it remember?](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#training) and a [private customer test kit](academy/docs/agent-training.md). Training is assessed through six decisions with independent service observations. A separate test checks recall in another case.

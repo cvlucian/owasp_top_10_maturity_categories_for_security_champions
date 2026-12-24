@@ -1,10 +1,14 @@
 # Who can decide when the Champion is away?
 
-**Security Champions Academy · The Empty Chair · 23 December 2026**
+**Security Champions Academy · The Empty Chair 3.0 · 24 December 2026**
 
 The exercise uses zero model tokens. Replacing our illustrative three-turn AI conversation avoids about 1,400 tokens per session. [Estimate your savings](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#savings), [build a customer edition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) or [host a copy](self-hosting.md) on your own infrastructure.
 
 A theatre is full. The sales assistant thinks a customer will miss the start. A different customer has returned a ticket. Which seat can you sell, and how would you know the original ticket holder can still get in?
+
+**Security is everyone’s responsibility. We are all in that chair.** [Choose a scenario](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#scenarios) with the Solo or Team switch. On the home page, choose **My perspective** to see the three courses for your role. New exercises start from this role. Return to an existing exercise to pick up where you left off in the same tab.
+
+To set up a group, open [Customise](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#customise), choose the case and Team, then select **Copy setup link** under **Pass the chair**. Colleagues can preview the choices, accept them or close the panel. On disconnected devices, use **Export settings** and **Import settings**. One team vote takes place on one shared device. Separate browsers do not pool votes.
 
 Choose an exercise below. Each can stand alone. To run a full session, keep one case across the three exercises, then use a different case for the handover. All cases are fictional. A browser, a single shared device or [printed pages 85–92](../Security_Champions_Academy_Handbook.pdf#page=85) will do. No account, API key, model or timer is required.
 

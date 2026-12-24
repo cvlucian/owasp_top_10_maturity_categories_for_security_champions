@@ -24,6 +24,33 @@ class Download(unittest.TestCase):
             self.assertIn(fingerprint(page.split('<style>')[1].split('</style>')[0]), page)
             self.assertNotIn('Northbank', page)
 
+    def test_theatre_assets(self):
+        from server import application
+        web=ROOT/'web'
+        private=[('/theatre.js','text/javascript'),('/brand/SCA-Owl-reverse.svg','image/svg+xml')]
+        offline=render()
+        self.assertIn('font-src data:;',offline)
+        self.assertNotIn("art/stage.webp",offline)
+        self.assertNotIn("localStorage",offline)
+        self.assertIn('SIL OPEN FONT LICENSE',offline)
+        for path in (web/'art').iterdir():
+            if path.suffix == '.txt':
+                continue
+            mime={'.woff2':'font/woff2','.webp':'image/webp'}[path.suffix]
+            self.assertIn('data:'+mime+';base64,'+base64.b64encode(path.read_bytes()).decode(),offline)
+            private.append(('/art/'+path.name,mime))
+        for path,mime in private:
+            response=[]
+            body=application({'PATH_INFO':path,'REQUEST_METHOD':'GET'},lambda code,h:response.append((code,dict(h))))
+            code,h=response[0]
+            self.assertEqual(code,'200 OK')
+            self.assertEqual(h['Content-Type'].split(';')[0],mime)
+            self.assertEqual(b''.join(body),(web/path[1:]).read_bytes())
+        for path in ('/device.js','/art/unknown.woff2','/art/missing.webp'):
+            response=[]
+            application({'PATH_INFO':path,'REQUEST_METHOD':'GET'},lambda s,h:response.append(s))
+            self.assertEqual(response,['404 Not Found'])
+
     def test_company_profile_never_hosted(self):
         with self.assertRaises(ValueError):
             render(ROOT / 'examples/northbank.json', hosted=True)

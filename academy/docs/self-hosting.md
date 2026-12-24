@@ -4,6 +4,14 @@
 
 [Build your edition](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/#host) · [Download the package](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_2026-12.zip) · [Open the planning sheets](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/Security_Champions_Academy_Handbook.pdf#page=93)
 
+## Personal settings on a customer installation
+
+Version 3.0 includes the same stage, four scenes and personalisation controls in the browser edition, the single-file reader and the managed pilot. A customer case is the default opening scenario. **Customise** can select another practice scenario without changing the underlying customer policy.
+
+For a repeatable session, export `academy-settings.json` and give it to participants alongside the HTML file. Import it in **Customise**. Settings last for that tab on offline and customer builds. A settings file contains eight predefined choices. The organisation profile, exercise results, GitHub identity and evidence are separate. Keep the profile and results inside the organisation.
+
+The public site also supports optional device storage and a link that previews those choices. Closing the preview cancels the changes. Only explicitly choosing to remember the settings replaces a device’s saved look. The artwork, Space Grotesk and DM Sans are bundled locally. Keep the font licences in `web/art` when redistributing the source.
+
 ## Choose the simplest deployment that fits
 
 | Need | What to distribute | Where the results go |
