@@ -32,7 +32,7 @@ Sooner or later a guard reports something that you know and want to keep, for ex
 ```
 {
   "accept": [
-    {"ticket": "97fa9d648e71", "in": "tests", "why": "Made up for a test."},
+    {"ticket": "73c10e9cef6b882fbfe767f063f67df2", "in": "tests", "why": "Made up for a test."},
     {"rule": "moving-image", "in": "examples", "why": "Nobody deploys the examples.", "until": "2027-06-30"}
   ]
 }
@@ -42,8 +42,8 @@ Sooner or later a guard reports something that you know and want to keep, for ex
 python3 securifu.pyz guard vasantasena . --accept accepted.json
 ```
 
-- `ticket` is the last word in the first line of a finding. It means exactly this finding. When the finding changes, it comes back with a new ticket.
-- `rule` is the word before it. It means every finding of this kind in that place, also a new one. Lady Macbeth takes no rule, because every key needs a look of its own.
+- `ticket` stands below each finding. It means exactly this one. When the finding changes, it comes back with a new ticket.
+- `rule` stands behind the place of a finding. It means every finding of this kind there, also a new one. Lady Macbeth takes no rule, because every key needs a look of its own.
 - `in` is a file or a folder, seen from the folder where the list lies. The same key in any other place is a finding again.
 - `until` is the last day on which the entry counts. You may leave it out.
 - A file that a guard could not read has a ticket as well. Its rule is called `not-read`.

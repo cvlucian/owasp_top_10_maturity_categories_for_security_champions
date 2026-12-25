@@ -10,9 +10,12 @@ import hashlib
 import json
 import re
 import secrets
+import unicodedata
 
 from . import credentials, stage
 from .canon import digest
+from .guards.common import BLANK
+from .guards.titania import visible
 from .mail import queue
 from .store import later, new_id, now, parse, stamp
 
@@ -34,7 +37,8 @@ class Refused(Exception):
 def clean(text, limit, what, empty=False):
     if not isinstance(text, str):
         raise Refused(f"{what} is missing.")
-    text = " ".join("".join(c for c in text if c.isprintable()).split())
+    text = " ".join("".join(c for c in visible(text) if c.isprintable() or unicodedata.category(c) == "Cf" and c not in "\u061c\u200b\u200e\u200f").split())  # Names in some scripts, and some emoji, need a sign that joins.
+    text = text if BLANK.sub("", text).strip() else ""
     if not text and not empty:
         raise Refused(f"{what} is missing.")
     if len(text) > limit:

@@ -53,15 +53,19 @@ class Finding:
     fix: str = ""
     cwe: str = ""
     ticket: str = ""
+    spot: str = ""  # The place as it is really called. Never printed.
     detail: str = ""  # What tells it from the same words elsewhere in this file. Never printed.
 
     def place(self):
         return f"{self.where}:{self.line}" if self.line else self.where
 
 
+BLANK = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180d\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")  # Python calls these printable. Nobody sees them.
+
+
 def plain(text, limit=160):
     """Make text safe for a terminal and a log: no control or invisible characters, and not too long."""
-    out = "".join(c if c.isprintable() else f"\\u{{{ord(c):x}}}" for c in str(text)[:20 * limit].replace("\n", " ").replace("\t", " "))
+    out = "".join(c if c.isprintable() and (c in "\ufe0e\ufe0f" or not BLANK.match(c)) else f"\\u{{{ord(c):x}}}" for c in str(text)[:20 * limit].replace("\n", " ").replace("\t", " "))
     out = " ".join(out.split())
     return out if len(out) <= limit else out[: limit - 1] + "…"
 
@@ -72,8 +76,8 @@ def count(number, one, many=""):
 
 
 def ticket(*parts):
-    """A short name for a finding. It stays when the finding moves to another line, and changes when the finding says something else."""
-    return hashlib.sha256("\0".join(parts).encode("utf-8", "replace")).hexdigest()[:12]
+    """A name for a finding. It stays when the finding moves to another line, and changes when the finding says something else. It is so long that nobody can make a harmless and a harmful line with the same name."""
+    return hashlib.sha256("\0".join(parts).encode("utf-8", "backslashreplace")).hexdigest()[:32]
 
 
 class Accepted:
@@ -98,7 +102,10 @@ class Accepted:
 
     def find(self, name, rule, place):
         """The entry that accepts a finding in a place, or None. The second value is the last day of an entry that no longer counts."""
-        here = pathlib.Path(os.path.realpath(place))
+        try:
+            here = pathlib.Path(os.path.realpath(place))
+        except ValueError:  # No file can have this name. It stands inside of another one.
+            return None, ""
         fits = [entry for entry in self.entries if (entry.get("ticket") == name or rule and entry.get("rule") == rule) and here.is_relative_to(entry["in"])]
         entry = max(fits, key=lambda entry: entry["until"] or "9", default=None)
         if entry and entry["until"] and entry["until"] < str(datetime.date.today()):
@@ -112,7 +119,7 @@ class Report:
         self.accepted = None  # A list, once the guard has looked for accepted findings
 
     def add(self, rule, level, text, where="", line=0, fix="", cwe=""):
-        self.findings.append(Finding(rule, level, plain(text, 300), plain(where, 300), line, plain(fix, 300), cwe))
+        self.findings.append(Finding(rule, level, plain(text, 300), plain(where, 300), line, plain(fix, 300), cwe, spot=str(where)))
         return self.findings[-1]
 
     def note(self, text):
@@ -120,31 +127,25 @@ class Report:
 
     def missed(self, where, why):
         """Something that could not be read. The report names it, and the exit code is not 0."""
-        self.unread.append((plain(where, 300), plain(why, 300)))
+        self.unread.append(Finding("not-read", "", plain(why, 300), plain(where, 300), spot=str(where)))
 
     def accept(self, item, entry):
         self.accepted = (self.accepted or []) + [{"rule": item.rule, "level": item.level, "text": item.text, "where": item.where, "line": item.line, "ticket": item.ticket, "why": plain(entry["why"], 300), "until": entry["until"]}]
 
     def sort_out(self, accepted):
         """Give every finding a ticket and put aside what somebody has accepted. A guard that sets a ticket itself has looked at the list already."""
-        findings, unread, twins, self.findings, self.unread, self.accepted = self.findings, self.unread, collections.Counter(), [], [], self.accepted or []
-        for item in findings + [Finding("not-read", "", why, where) for where, why in unread]:
+        items, twins, self.findings, self.unread, self.accepted = self.findings + self.unread, collections.Counter(), [], [], self.accepted or []
+        for item in items:
             if not item.ticket:
-                same = (item.where, item.rule, item.text, item.detail)
+                same = (item.spot, item.rule, item.text, item.detail)
                 item.ticket = ticket(self.guard, *same[1:], *[str(twins[same])] * bool(twins[same]))  # The same words again in one file are a finding of their own.
                 twins[same] += bool(item.level)
-                entry, over = accepted.find(item.ticket, item.rule, item.where)
+                entry, over = accepted.find(item.ticket, item.rule, item.spot)
                 if entry:
                     self.accept(item, entry)
                     continue
-                if over and item.level:
-                    item.text += f" It was accepted until {over}."
-                elif over:
-                    self.note(f"{item.where} was accepted until {over}.")
-            if item.level:
-                self.findings.append(item)
-            else:
-                self.unread.append((item.where, item.text))
+                item.text += f" It was accepted until {over}." if over else ""
+            (self.findings if item.level else self.unread).append(item)
         if self.accepted:
             self.note(f"{count(len(self.accepted), 'finding')} accepted in {shown(accepted.path)}.")
 
@@ -157,21 +158,20 @@ class Report:
 
     def text(self):
         order = sorted(self.findings, key=lambda f: (-LEVELS[f.level], f.where, f.line))
-        tail = lambda *words: "".join(f" · {word}" for word in words if self.accepted is not None)
         lines = [f"{self.name} looked at {count(self.looked, 'item')} and found {len(order) or 'nothing'}." + (f" {count(len(self.unread), 'place')} could not be read." if self.unread else "")]
         for item in order:
-            lines.append(f"\n[{item.level}] {item.place() or self.guard}{tail(item.rule, item.ticket)}\n  {item.text}")
-            if item.fix:
-                lines.append(f"  Do this: {item.fix}")
-        lines += [f"\n[not read] {where}{tail(ticket(self.guard, 'not-read', why, ''))}\n  {why}" for where, why in self.unread[:50]]
+            lines.append(f"\n[{item.level}] {item.place() or self.guard}{f' · {item.rule}' if item.ticket else ''}\n  {item.text}")
+            lines += [f"  Do this: {item.fix}"] * bool(item.fix) + [f"  Ticket: {item.ticket}"] * bool(item.ticket)
+        for item in self.unread[:50]:
+            lines += [f"\n[not read] {item.where}\n  {item.text}"] + [f"  Ticket: {item.ticket}"] * bool(item.ticket)
         lines += [f"\nNote: {note}" for note in self.notes]
         return "\n".join(lines) + "\n"
 
     def json(self):
-        notes = [f"{count(len(self.unread), 'place')} could not be read, so this report says nothing about them: " + ", ".join(f"{where} ({why})" for where, why in self.unread[:5]) + ("." if len(self.unread) < 6 else " and more.")] if self.unread else []
+        notes = [f"{count(len(self.unread), 'place')} could not be read, so this report says nothing about them: " + ", ".join(f"{item.where} ({item.text})" for item in self.unread[:5]) + ("." if len(self.unread) < 6 else " and more.")] if self.unread else []
         tickets = self.accepted is not None
-        return json.dumps({"guard": self.guard, "looked": self.looked, "findings": [{name: value for name, value in dataclasses.asdict(f).items() if name != "detail" and (tickets or name != "ticket")} for f in self.findings],
-                           "notes": self.notes + notes, "unread": [{"where": where, "why": why} | ({"ticket": ticket(self.guard, "not-read", why, "")} if tickets else {}) for where, why in self.unread],
+        return json.dumps({"guard": self.guard, "looked": self.looked, "findings": [{name: value for name, value in dataclasses.asdict(item).items() if name not in ("spot", "detail") and (tickets or name != "ticket")} for item in self.findings],
+                           "notes": self.notes + notes, "unread": [{"where": item.where, "why": item.text} | ({"ticket": item.ticket} if tickets else {}) for item in self.unread],
                            **({"accepted": self.accepted} if tickets else {})}, ensure_ascii=False, indent=2) + "\n"
 
     def sarif(self):
@@ -192,7 +192,7 @@ class Report:
             results.append(result)
         return json.dumps({"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [{
             "tool": {"driver": {"name": f"securifu-{self.guard}", "informationUri": "https://securi.foo/guards", "rules": list(rules.values())}},
-            "invocations": [{"executionSuccessful": not self.unread, "toolExecutionNotifications": [{"level": "error", "message": {"text": f"{where} could not be read: {why}"}} for where, why in self.unread]}],
+            "invocations": [{"executionSuccessful": not self.unread, "toolExecutionNotifications": [{"level": "error", "message": {"text": f"{item.where} could not be read: {item.text}"}} for item in self.unread]}],
             "results": results}]}, ensure_ascii=False, indent=2) + "\n"
 
     def show(self, kind="text"):

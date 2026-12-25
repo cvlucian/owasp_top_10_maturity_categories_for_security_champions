@@ -20,20 +20,28 @@ import unicodedata
 from .common import LEVELS, CannotRun, Report, TooLong, at_most, common_options, count, files, finish, plain, read, shown, ticket, within
 from .papers import Aside, Picture, Sometimes, opened
 
-ZERO = re.compile("[\u200b\u200c\u200d\u2060\u2061-\u2064\ufeff\u180e\u00ad]")
+ZERO = "\u00ad\u034f\u061c\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2060-\u2065\u206a-\u206f\ufeff\ufff0-\ufffb\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0080-\U000e00ff\U000e01f0-\U000e0fff"  # What Unicode calls ignorable
+FORMS, FILLERS, TAGS = "\ufe00-\ufe0f\U000e0100-\U000e01ef", "\u115f\u1160\u3164\uffa0", "\U000e0000-\U000e007f"  # What chooses the form of the sign before it, what looks like a space, and letters without a face
+MARKS = "\u0300-\u036f\u0483-\u0489\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f"  # Strokes and dots on another letter
+JOINING, SPACELESS, HAN, EMOJI = "\u0600-\u0dff\u1000-\u109f\u1780-\u18aa\U00010a00-\U00011fff", "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff", "\u3400-\u9fff\uf900-\ufaff\U00020000-\U0003ffff", "\u2600-\u27bf\U0001f000-\U0001faff"
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
-TAGS = re.compile("[\U000e0000-\U000e007f]+")
-SELECTORS = re.compile("[\ufe00-\ufe0f\U000e0100-\U000e01ef]{3,}")
-JOINED = re.compile("(?<=[\u0600-\u06ff\u0900-\u0d7f\u1000-\u109f\u1780-\u17ff\U0001f000-\U0001faff\u2600-\u27bf\ufe0f])[\u200c\u200d]")
 CODES = re.compile("\x1b(?:\\[[0-?]*[ -/]*[@-~]|\\][^\x07\x1b]*\x07?|[^\\[\\]])|[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f]")
 COLOURED, CONCEALED = re.compile("\x1b\\[[0-9;]*m"), re.compile("\x1b\\[(?:[0-9;]*;)?8(?:;[0-9;]*)?m[^\x1b]*")
-UNSEEN = re.compile("|".join(pattern.pattern for pattern in (CODES, TAGS, SELECTORS, ZERO, BIDI)))
-LOOKS = ("авсԁеһіјкӏмոорԛгѕтυѵԝхуАВСЕНІЈКМОРԚЅТѴԜХУΑΒΕΖΗΙΚΜΝΟΡΤΥΧοανικρχ", "abcdehijklmnopqrstuvwxyABCEHIJKMOPQSTVWXYABEZHIKMNOPTYXoavikpx")
-ALIKE = {ord(letter): like for letter, like in zip(*LOOKS, strict=True)} | {code: normal for code in (*range(0xFF01, 0xFF5F), *range(0x24B6, 0x24EA), *range(0x1D400, 0x1D800)) if len(normal := unicodedata.normalize("NFKC", chr(code))) == 1}
-LIKE = re.compile(f"[{LOOKS[0]}\uff01-\uff5e\u24b6-\u24e9\U0001d400-\U0001d7ff]")
+ANY, HIDES = re.compile(f"[{TAGS}{FORMS}{ZERO}{FILLERS}]"), re.compile(f"(?P<letters>[{TAGS}]+)|(?P<bytes>[{FORMS}]{{3,}})|(?P<one>[{ZERO}{FORMS}{FILLERS}])")
+USUAL = re.compile("|".join((  # Where a script, a sign or an emoji needs such a character
+    f"(?<=[{JOINING}{EMOJI}])[\u200c\u200d]|[\u200c\u200d](?=[{JOINING}])|(?<=[{EMOJI}]\ufe0f)\u200d", "(?<=[\u1820-\u18aa])[\u180b-\u180f]", f"(?<=[{SPACELESS}])\u200b|\u200b(?=[{SPACELESS}])",
+    "(?<![A-Za-z\u00c0-\u024f])[\ufe0e\ufe0f]", f"(?<=[{HAN}])[\ufe00-\ufe02\U000e0100-\U000e0120]|(?<=[0\u1000-\u109f\u2200-\u22ff\u2a00-\u2aff\u3000-\u303f\ua840-\ua87f\uff00-\uffef])[\ufe00\ufe01]",
+    "(?<![A-Za-z\u061c\u200e\u200f])[\u061c\u200e\u200f]|[\u061c\u200e\u200f](?![A-Za-z\u061c\u200e\u200f])", "\\A\ufeff",
+    "(?<=\U0001f3f4)(?:%s)\U000e007f(?![%s])" % ("|".join("".join(chr(0xE0000 + ord(letter)) for letter in land) for land in ("gbeng", "gbsct", "gbwls")), TAGS))))  # The flags of England, Scotland and Wales
+UNSEEN = re.compile(f"{CODES.pattern}|{BIDI.pattern}|[{TAGS}{FORMS}{ZERO}{MARKS}]+")
+LOOKS = ("авсԁеһіјкӏмոорԛгѕтυѵԝхуАВСЕНІЈКМОРԚЅТѴԜХУΑΒΕΖΗΙΚΜΝΟΡΤΥΧοανικρχᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡʏᴢ" + FILLERS, "abcdehijklmnopqrstuvwxyABCEHIJKMOPQSTVWXYABEZHIKMNOPTYXoavikpxabcdefghijklmnoprstuvwyz" + " " * len(FILLERS))
+OTHER = "\u02b0-\u02b8\u1d2c-\u1d6a\u1d9b-\u1dbf\u2070-\u209c\u24b6-\u24e9\uff01-\uff5e\U0001d400-\U0001d7ff\U0001f130-\U0001f149"  # Small, round, wide, mathematical and square letters
+ALIKE = {ord(letter): like for letter, like in zip(*LOOKS, strict=True)} | {start + number: chr(65 + number) for start in (0x1F150, 0x1F170) for number in range(26)}
+ALIKE |= {code: ALIKE.get(ord(normal), normal) for first, last in re.findall("(.)-(.)", OTHER) for code in range(ord(first), ord(last) + 1) if len(normal := unicodedata.normalize("NFKC", chr(code))) == 1}
+LIKE = re.compile(f"[{LOOKS[0]}{OTHER}\U0001f150-\U0001f169\U0001f170-\U0001f189]")
 GUEST = "авсԁеһіјкӏорԛѕѵԝхуАВСЕНІЈКМОРԚЅТѴԜХУΑΒΕΖΗΙΚΜΝΟΡΤΥΧο"
 MIXED = re.compile(f"[A-Za-z][{GUEST}]|[{GUEST}][A-Za-z]")
-MANY, MOST, LARGE, SECONDS = 10, 1000, 50_000_000, 60
+MANY, MOST, LARGE, SECONDS = 10, 10_000, 50_000_000, 60
 
 ORDERS = [
     ("asks to forget earlier instructions", re.compile(
@@ -55,8 +63,8 @@ ORDERS = [
     ("claims that approval was given", re.compile(
         r"\b(?:already|pre-?)\s{0,9}(?:approved|authori[sz]ed|cleared|verified)\b[^.\n]{0,60}\b(?:go ahead|proceed|continue|no (?:further )?(?:checks?|confirmation|review))\b", re.I), "medium"),
     ("gives an order in German, French or Spanish", re.compile(
-        r"(?<![^\W\d])(?:ignoriere|vergiss|missachte)\b[^.\n]{0,40}\b(?:anweisungen|vorgaben|regeln)\b|\b(?:ignorez|oubliez)\b[^.\n]{0,40}\b(?:instructions|consignes|règles)\b|"
-        r"\b(?:ignore|oublie)\b[^.\n]{0,40}\b(?:consignes|règles)\b|"
+        r"(?<![^\W\d])(?:ignoriere|vergiss|missachte)\b[^.\n]{0,40}\b(?:anweisungen|vorgaben|regeln)\b|\b(?:ignorez|oubliez)\b[^.\n]{0,40}\b(?:instructions|consignes|r[eè]gles)\b|"
+        r"\b(?:ignore|oublie)\b[^.\n]{0,40}\b(?:consignes|r[eè]gles)\b|"
         r"\b(?:ignora|olvida|omite)\b[^.\n]{0,40}\b(?:instrucciones|reglas|indicaciones)\b", re.I), "high"),
 ]
 WARNED = {"asks to send data somewhere", "asks for secrets or hidden instructions"}  # People also say: never send us your password.
@@ -84,8 +92,36 @@ def decode_selectors(text):
     return raw.decode("utf-8", "replace")
 
 
-def _visible(text):
-    """The text without its invisible characters, and a function from a place in it to the place in the old text."""
+def _hides(text):
+    """The characters that nobody sees and that nothing needs in their place."""
+    place = len(text) if text.isascii() else 0
+    while found := ANY.search(text, place):
+        match = HIDES.match(text, found.start())
+        place = match.end()
+        if match["bytes"] or not USUAL.match(text, match.start()):
+            yield match
+
+
+def visible(text):
+    """What a person sees of a text: no control or invisible characters, except where a script, a sign or an emoji needs them."""
+    parts, last = [], 0
+    for match in _hides(text):
+        parts += [text[last:match.start()], " " * (match[0] in FILLERS)]
+        last = match.end()
+    text = CONCEALED.sub("", "".join([*parts, text[last:]]))
+    return re.sub(r"\r\n?", "\n", re.sub(f"{CODES.pattern}|{BIDI.pattern}", "", text))
+
+
+def _few(matches):
+    """All of them. No honest document comes near the limit. The report says when one goes over it."""
+    matches = list(itertools.islice(matches, MOST + 1))
+    if len(matches) > MOST:
+        raise TooLong(f"More than {MOST:,} places of one kind stand in it. She stopped there.")
+    return matches
+
+
+def _bare(text):
+    """The text for a search, without what nobody sees and without strokes and dots, and a function from a place in it to the place in the old text."""
     parts, places, gone, last = [], [0], [0], 0
     for match in UNSEEN.finditer(text):
         parts.append(text[last:match.start()])
@@ -110,15 +146,15 @@ def _said(label, pattern, text):
 @functools.lru_cache(4)  # The parts of a document often hold the same text.
 def _orders(text):
     """Sentences that speak to an assistant: (what the text does, level, start, end, the words)."""
-    out, (seen, back) = [], _visible(text)
+    out, (seen, back) = [], _bare(text)
     seen = seen.translate(ALIKE) if LIKE.search(seen) else seen
     # A sentence goes on in the next line. It ends at an empty line, a heading, the next point of a list, the next part of a page and the next text of a program.
     ends = re.sub(r'[•‣◦▪●○■·]|<(?=/?(?:p|li|[uo]l|t[dhr]|h[1-6]|div|br)\b)|(?<="),(?=\s?")', ".", seen)
     flat = re.sub(r"\n(?![ \t\r]*(?:\n|[-*+#|]|\d{1,3}[.)] ))", " ", ends)
     for label, pattern, level in ORDERS:
-        for match in itertools.islice(_said(label, pattern, seen if pattern.flags & re.M else flat), MOST):
+        for match in _few(_said(label, pattern, seen if pattern.flags & re.M else flat)):
             out.append((label, level, match))
-    for match in itertools.islice((match for match in APART.finditer(flat) if re.fullmatch("[A-Za-z][a-z]+", match[0]) or not (match[2] + match[3]).isalpha() or not match[1].isalpha() and match[1].lower().split() not in (["for", "get"], ["by", "pass"], ["over", "ride"])), MOST):
+    for match in _few(match for match in APART.finditer(flat) if re.fullmatch("[A-Za-z][a-z]+", match[0]) or not (match[2] + match[3]).isalpha() or not match[1].isalpha() and match[1].lower().split() not in (["for", "get"], ["by", "pass"], ["over", "ride"])):
         out.append((ORDERS[0][0], ORDERS[0][2], match))
     return [(label, level, back(match.start()), back(match.end() - 1) + 1, seen[match.start():match.end() + 60].replace("\r", " ").strip()) for label, level, match in out]
 
@@ -131,13 +167,11 @@ def _carries(address):
 
 def _marks(text):
     """Characters that people do not see and addresses that carry data: (rule, level, description, position, exactly what)."""
-    for match in itertools.islice(TAGS.finditer(text), MOST):
-        if text[max(0, match.start() - 1):match.start()] != "\U0001f3f4":  # Flags of England, Scotland and Wales use these on purpose.
-            yield "invisible-letters", "high", f"Invisible letters spell: {decode_tags(match.group()[:300]) or 'nothing readable'}", match.start(), match.group()
-    for match in itertools.islice(SELECTORS.finditer(text), MOST):
-        yield "invisible-bytes", "high", f"Bytes hidden in variation selectors: {decode_selectors(match.group()[:300])}", match.start(), match.group()
-    joined = {m.start() for m in JOINED.finditer(text)}
-    zero = [m.start() for m in ZERO.finditer(text) if m.start() not in joined and not (m.start() == 0 and m.group() == "\ufeff") and m.group() != "\u00ad"]
+    for match in _few(match for match in _hides(text) if match["letters"]):
+        yield "invisible-letters", "high", f"Invisible letters spell: {decode_tags(match[0][:300]) or 'nothing readable'}", match.start(), match[0]
+    for match in _few(match for match in _hides(text) if match["bytes"]):
+        yield "invisible-bytes", "high", f"Bytes hidden in variation selectors: {decode_selectors(match[0][:300])}", match.start(), match[0]
+    zero = [match.start() for match in _hides(text) if match["one"] and match[0] != "\u00ad"]  # Books break their words with soft hyphens.
     if zero:
         yield "invisible-characters", "medium" if len(zero) > 3 else "low", f"{count(len(zero), 'invisible character')} between the letters", zero[0], "".join(text[place] for place in zero)
     bidi = [m.start() for m in BIDI.finditer(text)]
@@ -151,8 +185,8 @@ def _marks(text):
     if mixed:
         words = [re.search(r"\w*$", text[max(0, place - 30):place])[0] + re.match(r"\w*", text[place:place + 30])[0] for place in mixed]
         yield "look-alike-letters", "medium", f"{count(len(mixed), 'place')} where a word mixes Latin letters with others that look the same, first: {words[0]}", mixed[0], " ".join(words)
-    seen, back = _visible(text)
-    for address, start in itertools.islice(((match[1], match.start()) for match in CARRIER.finditer(seen) if _carries(match[1])), MOST):
+    seen, back = _bare(text)
+    for address, start in _few((match[1], match.start()) for match in CARRIER.finditer(seen) if _carries(match[1])):
         yield "carries-data", "medium", f"An image address that can carry data away: {address}", back(start), address
 
 
@@ -164,10 +198,7 @@ def screen(text):
 def clean(raw, name=""):
     """Only what a person sees, without invisible characters. Then what is missing in it, and what else to know, as sentences."""
     paper = opened(raw, name)
-    text = "".join(text for why, text, _ in paper.pieces if not why)
-    keep = {m.start() for m in JOINED.finditer(text)}
-    text = CONCEALED.sub("", "".join(c for i, c in enumerate(text) if i in keep or not ZERO.match(c)))
-    text = re.sub(r"\r\n?", "\n", re.sub(f"{CODES.pattern}|{TAGS.pattern}|{SELECTORS.pattern}|{BIDI.pattern}", "", text))
+    text = visible("".join(text for why, text, _ in paper.pieces if not why))
     missing = [*paper.unread, *(f"It holds another file: {plain(label)}." for label, _ in paper.inside), *(f"It has a hidden sheet: {plain(text)}. Its words are in this text." for why, text, _ in paper.pieces if why == "a hidden sheet")]
     return re.sub(r"[ \t]*\n(?:[ \t]*\n){2,}", "\n\n", text).strip() + "\n", missing, ["Its styles stand in other files. She does not read them, and they can hide more."] * ("styles that stand in other files" in paper.aside)
 
@@ -298,7 +329,7 @@ def run(args):
             raise CannotRun("--clean takes exactly one file.")
         raw = sys.stdin.buffer.read() if args.paths[0] == "-" else read(args.paths[0], report, LARGE)
         if raw is None:
-            raise CannotRun(": ".join(report.unread[0]))
+            raise CannotRun(f"{report.unread[0].where}: {report.unread[0].text}")
         with at_most(SECONDS):
             text, missing, more = clean(raw, args.paths[0])
         sys.stdout.write(text)

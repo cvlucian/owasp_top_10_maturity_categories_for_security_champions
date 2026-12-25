@@ -17,7 +17,7 @@ from securifu.canon import digest
 from securifu.company import Company, check_teacher
 from securifu.drafts import empty_chair
 from securifu.growth import Growth
-from securifu.house import Refused, build_card
+from securifu.house import Refused, build_card, clean
 from securifu.keys import Keys, fingerprint
 from securifu.promptbook import PromptBook, check_book
 from securifu.store import NUMBER, Store, moved, stamp
@@ -542,6 +542,16 @@ class TheHouse(Academy):
         for nothing in ([], (), None, "", {}):
             with self.assertRaises(Refused):
                 self.house.licence(agent, nothing)
+
+    def test_a_name_is_something_to_see(self):
+        for name in ("Zoë O’Neil", "ශ්\u200dරී", "علی\u200cرضا", "Ana \u2764\ufe0f", "Lea \U0001f469\u200d\U0001f4bb"):
+            self.assertEqual(clean(name, 80, "The name"), name)
+        for name, kept in ((" Ana \n Li\u200bu ", "Ana Liu"), ("Ana\u202eLiu\u200e", "AnaLiu"), ("Ana\u3164Liu", "Ana Liu"), ("\u200eאנה\u200f", "אנה"), ("Ana\x1b[8mLiu", "Ana"), ("Ana\ufe0f", "Ana")):
+            self.assertEqual(clean(name, 80, "The name"), kept)
+        for name in ("", " \n", "\u3164", "\u200d", "\ufe0f", "\u2800", "\U000e0041", "\u200f"):
+            self.assertEqual(clean(name, 80, "The name", True), "")
+            with self.assertRaisesRegex(Refused, "The name is missing"):
+                clean(name, 80, "The name")
 
     def test_the_build_card_belongs_to_an_exam(self):
         org, person, _ = self.team()

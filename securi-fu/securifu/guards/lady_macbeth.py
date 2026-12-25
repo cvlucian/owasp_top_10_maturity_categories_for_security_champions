@@ -109,7 +109,7 @@ def found_in(pieces, path, number=1):
 
 def ticket(rule, secret):
     """A name for one key, the same wherever it lies. It takes a moment to make, so that trying many words is slow work."""
-    return hashlib.scrypt(secret.encode(), salt=rule.encode(), n=2**13, r=8, p=1).hex()[:12]
+    return hashlib.scrypt(secret.encode(), salt=rule.encode(), n=2**13, r=8, p=1).hex()[:32]
 
 
 def without_keys(path):

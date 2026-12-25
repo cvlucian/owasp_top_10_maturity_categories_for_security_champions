@@ -21,7 +21,7 @@ import subprocess
 import tempfile
 import time
 
-from .common import CannotRun, Report, common_options, count, decoded, end_all, finish, inventory, load, plain, read, save, surroundings, within
+from .common import BLANK, CannotRun, Report, common_options, count, decoded, end_all, finish, inventory, load, plain, read, save, surroundings, within
 from .titania import screen
 
 LOCK = "agent-tools.lock.json"
@@ -167,7 +167,7 @@ def gather(args, report):
         who = (about or {}).get("serverInfo") or {}
         servers[label] = {"name": plain(who.get("name", "")), "version": plain(who.get("version", "")), "says": plain(words_of((about or {}).get("instructions")), 9000), "parts": parts(about or {}), "tools": {}}
         for tool in sorted(tools, key=lambda tool: tool["name"]):
-            if not tool["name"].isprintable():
+            if not tool["name"].isprintable() or BLANK.search(tool["name"]):
                 raise CannotRun(f"The server {plain(label, 60)} hides letters in the name of a tool: {plain(tool['name'])}. Do not use this server.")
             add(servers[label]["tools"], tool["name"], tool_card(tool), f"tools of the server {plain(label, 60)}", "Nobody can say which one the agent takes. Do not use this server.")
     return {"servers": servers, "skills": {label: skill_card(folder) for label, folder in sorted(places.items())}}, raw, places

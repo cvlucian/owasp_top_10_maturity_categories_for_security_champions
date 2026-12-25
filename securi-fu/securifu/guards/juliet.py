@@ -33,7 +33,7 @@ import sys
 import time
 import unicodedata
 
-from .common import CannotRun, at_most, clear, common_options, count, load, moment, plain, save, stamp
+from .common import BLANK, CannotRun, at_most, clear, common_options, count, load, moment, plain, save, stamp
 
 LARGEST, LONGEST, MOST = 10_000_000, 100_000, 5000  # bytes in a call, letters for a pattern, calls in a count
 PATIENCE, WAIT = 10, 5  # Seconds for one answer and for the lock. A client that loses its patience goes on without an answer.
@@ -161,7 +161,7 @@ def one_form(values):
     """7, 7.0, "7", " 07" and "0.7e1" become the same text. None when there is not exactly one number or text."""
     if len(values) != 1 or type(values[0]) not in (int, float, str):
         return None
-    text = "".join(c for c in unicodedata.normalize("NFKC", str(values[0])) if c.isprintable()).strip().casefold()
+    text = "".join(c for c in unicodedata.normalize("NFKC", str(values[0])) if c.isprintable() and not BLANK.match(c)).strip().casefold()
     with contextlib.suppress(decimal.DecimalException):
         exact = decimal.Context(prec=500)
         return str(exact.normalize(exact.add(decimal.Decimal(text), 0)))

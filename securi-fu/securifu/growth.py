@@ -27,7 +27,8 @@ from xml.etree import ElementTree
 from xml.parsers import expat
 
 from .canon import digest, loads
-from .company import BLANK, on_list
+from .company import on_list
+from .guards.common import BLANK
 from .guards.titania import screen
 from .house import Refused
 from .keys import fingerprint

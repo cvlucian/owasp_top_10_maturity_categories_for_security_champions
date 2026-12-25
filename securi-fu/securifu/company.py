@@ -13,6 +13,7 @@ from urllib.parse import unquote, urlsplit
 from . import stage
 from .config import folder
 from .guards import NAMES
+from .guards.common import BLANK
 from .guards.titania import screen
 
 STYLE = [
@@ -25,7 +26,6 @@ STYLE = [
 # Text that has no place in a lesson: links, commands and ready-made attack strings. A headline may name a tool, and it may not hold code.
 CODE = re.compile(r"https?://|/bin/(?:ba)?sh|<script|\bunion\s+select\b|\$\(|\bbase64\s+-d|\bnc\s+-|\.\./\.\./|\beval\(", re.I)
 UNSAFE = re.compile(CODE.pattern + r"|\b(?:curl|wget|chmod)\s|\b(?:powershell|msfvenom|mimikatz)\b", re.I)
-BLANK = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")  # Python calls these printable. Nobody sees them.
 LINK = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/[A-Za-z0-9._~%/?&=+,:;@#-]{0,280}")
 DAY = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
 
