@@ -1,6 +1,12 @@
 # The door: takes care of https and passes everything on to the house. It keeps no log of visitors.
 {
 	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 1m
+		}
+	}
 }
 
 {$HOST} {
@@ -10,6 +16,8 @@
 		-Via
 	}
 	reverse_proxy web:8000 {
+		# Slow visitors wait out here. The house gets a request when all of it is there.
+		request_buffers 300KB
 		# While the house restarts, visitors wait for a moment instead of seeing an error.
 		lb_try_duration 20s
 		transport http {

@@ -113,7 +113,7 @@ class Site:
         self.files = self._files(folder("web"))
         self.pages = pages.Pages(academy, {name: item[2] for name, item in self.files.items()})
         self.cookie = "__Host-chair" if self.config.live else "chair"
-        self._made, self._lock, self._prices = {}, threading.Lock(), None
+        self._made, self._lock, self._prices, self._large = {}, threading.Lock(), None, threading.Semaphore(4)
 
     def prices(self, config, plans):
         """The comparison with Stripe, asked again after ten minutes at most."""
@@ -182,11 +182,12 @@ class Site:
             known = True
             if want != asked:
                 continue
-            ask = Ask(asked, path, dict(parse_qsl(environ.get("QUERY_STRING", "")[:4000], keep_blank_values=True)), headers, self._body(environ, limit), self._peer(environ, headers), self._cookies(headers))
+            ask = Ask(asked, path, dict(parse_qsl(environ.get("QUERY_STRING", "")[:4000], keep_blank_values=True)), headers, b"", self._peer(environ, headers), self._cookies(headers))
             if browser or asked == "GET":
                 ask.session = self.auth.session(ask.cookies.get(self.cookie))
             if browser and asked != "GET" and origin is None:
                 raise Refused("This request has no origin.", 403)
+            ask.body = self._body(environ, limit, ask)
             out = work(self, ask, *found.groups())
             return out if isinstance(out, Reply) else Reply(out)
         if asked == "GET" and path in self.files:
@@ -194,14 +195,25 @@ class Site:
             return Reply(raw, kind, keep=31_536_000 if "v=" in environ.get("QUERY_STRING", "") else 3600, shared=path.startswith(("/art/props/", "/brand/")))
         raise Refused("This method is not used here.", 405) if known else Refused("There is nothing here.", 404)
 
-    def _body(self, environ, limit):
+    def _body(self, environ, limit, ask):
+        """What the caller sent. The proxy in front hands over small requests in one piece. A large one keeps a thread
+        busy until its last byte, so it needs a caller that we know, and only a few come in at the same time."""
         try:
             size = int(environ.get("CONTENT_LENGTH") or 0)
         except ValueError:
             raise Refused("The length is not a number.") from None
         if size > limit:
             raise Refused("This is too large.", 413)
-        return environ["wsgi.input"].read(size) if size > 0 else b""
+        if size <= SMALL:
+            return environ["wsgi.input"].read(size) if size > 0 else b""
+        if not ask.session and not self.caller(ask).org:
+            raise Refused("A large file needs the key of your organisation or of a registered agent.", 401)
+        if not self._large.acquire(blocking=False):
+            raise Refused("Others are sending large files right now. Please try again in a minute.", 503)
+        try:
+            return environ["wsgi.input"].read(size)
+        finally:
+            self._large.release()
 
     def _peer(self, environ, headers):
         """A pseudonym for the address of the caller. We count with it and never store the address."""

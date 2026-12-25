@@ -28,6 +28,7 @@ An academy for security has to live by its own lessons. This page is for people 
 ## Rules that the code keeps
 
 - One place checks host, origin, size, session and content type of each request before any page or API runs.
+- Slow visitors wait at the door. The house gets a request when all of it is there. Large files need a key or a sign-in, and only a few come in at the same time.
 - Pages load nothing from other websites. A strict content security policy forbids scripts and styles in the page itself.
 - The house fetches only from hosts on its lists, over https, without following a redirect to another host, and with a limit on size and time. Addresses that a customer enters for single sign-on may not lead into the internal network.
 - XML, JSON and SARIF from outside are read with limits. A feed with definitions of its own is refused. Nothing from them is executed or stored as a file.
