@@ -141,6 +141,8 @@ class Scim:
 
     def _active(self, org, row, wanted):
         if wanted and not row["active"]:
+            if self.store.one("SELECT email FROM people WHERE id=?", row["person"])["email"] != row["email"]:
+                raise Refused("This person has closed the account or uses another address now. Delete the person and add them again.", 409)
             self.house.add_member(org, "scim", row["email"], row["name"])
         elif not wanted and row["active"]:
             self.house.remove_member(org, "scim", row["person"])

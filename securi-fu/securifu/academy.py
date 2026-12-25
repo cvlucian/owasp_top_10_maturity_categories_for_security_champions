@@ -5,14 +5,14 @@ import functools
 import hashlib
 import json
 
+from . import audit, bell, skills
 from . import author as writing
-from . import bell, credentials, skills
 from .company import Company
 from .growth import Growth
 from .house import House
 from .keys import Keys
 from .mail import queue
-from .promptbook import PromptBook, check_book
+from .promptbook import PromptBook
 from .store import Store, now, stamp
 
 
@@ -23,8 +23,8 @@ class Academy:
         self.store = Store(config.data / "academy.db")
         self.keys = Keys.load(config.data / "keys", config.did, create_trial=not config.live)
         if config.live and self.keys.trial:
-            raise SystemExit("These are trial keys. Make real ones with: securifu keys new")
-        self._sign_again()
+            raise SystemExit("These are trial keys from a local run. Make real ones with: securifu keys change")
+        audit.sign_again(self.store, self.keys, config.site)
         self.book = PromptBook(self.store, self.keys, self.company)
         self.house = House(self.store, self.company, self.book, self.keys, config.site, config.private)
         if config.private:
@@ -34,20 +34,8 @@ class Academy:
         self.author = author
         self.growth = Growth(self.store, self.company, self.book, author, upstream=(config.upstream, config.upstream_key))
         self.growth.take_files()
-
-    def _sign_again(self):
-        """After a change of keys: a new signature for everything that carries a key which is not on our list any more."""
-        last, listed = self.store.one("SELECT signatures FROM book ORDER BY seq DESC LIMIT 1"), {f"{self.keys.did}#{name}" for name in self.keys.multikeys()}
-        if not last or json.loads(last["signatures"])[0]["key"] in listed:
-            return
-        with self.store.tx() as db:
-            for row in db.execute("SELECT seq, entry FROM book").fetchall():
-                db.execute("UPDATE book SET signatures=? WHERE seq=?", (json.dumps(self.keys.sign_book(json.loads(row["entry"]))), row["seq"]))
-            for row in db.execute("SELECT id, doc FROM credentials").fetchall():
-                doc = json.loads(row["doc"])
-                if doc["proof"]["verificationMethod"] not in listed:
-                    db.execute("UPDATE credentials SET doc=? WHERE id=?", (json.dumps(credentials.sign_again(doc, self.keys), ensure_ascii=False), row["id"]))
-            self.store.note(None, "the company", "keys.changed", f"badge-{self.keys.number}")
+        if not self.company.teachers:
+            raise SystemExit("Nobody can teach here. Look for the reason with: securifu company check")
 
     def ask(self, teacher, question):
         """A teacher answers. Without the author model, or when the budget of the day is used up, it answers with the parts of its lesson that fit."""
@@ -65,7 +53,7 @@ class Academy:
         if chair:
             lights = self.house.lights(chair)
             known = {row["teacher"] for row in self.store.all("SELECT DISTINCT teacher FROM plays WHERE chair=? AND passed=1", chair)}
-            fading = [self.company.teachers[name] for name in self.company.teachers if name in known and lights[name] < 2][:2]
+            fading = [doc for name, doc in self.company.teachers.items() if name in known and lights[name] < 2][:2]
         return item, fading
 
     @functools.cached_property
@@ -88,14 +76,16 @@ class Academy:
         return done
 
     def tick(self, study=0):
-        """The daily round: feeds, reflection, reminders by mail, housekeeping, and a look at the ledger and the book."""
-        report = self.growth.tick(study)
+        """The daily round: a look at all records, then feeds, reflection, reminders by mail and housekeeping. When something does not fit, no teacher publishes anything."""
+        wrong = audit.look(self.store, self.keys, self.site)
+        report = {} if wrong else self.growth.tick(study)
         report["reminders"] = self.remind()
         self.store.sweep()
-        broken, problems = self.store.check_ledger(), check_book(self.book.export(self.site))
-        report["wrong"] = [f"The ledger is broken at line {line}." for line in (broken,) if line] + [f"The prompt book does not hold together: {problem}." for problem in problems[:1]]
-        self.store.meta("wrong", " ".join(report["wrong"]))
-        return report
+        self.store.meta("wrong", " ".join(wrong[:3]))
+        self.store.meta("last_tick", stamp())
+        if not wrong:
+            audit.seal(self.store, self.keys)
+        return {**report, "wrong": wrong[:50], "heads": audit.heads(self.store)}
 
     def keep_copy(self, days=7):
         """One copy of the database for each of the last days, next to the data."""
@@ -110,7 +100,7 @@ class Academy:
         today, sent = now().date(), 0
         days = {(today + datetime.timedelta(days=n)).isoformat(): n for n in (7, 1, -1)}
         rows = self.store.all(f"""SELECT a.teacher, a.due, a.reason, p.id AS person, p.email, c.kind, c.name AS agent, o.name AS org FROM assignments a
-            JOIN chairs c ON c.id=a.chair JOIN orgs o ON o.id=a.org JOIN people p ON p.id=COALESCE(c.person, c.keeper)
+            JOIN chairs c ON c.id=a.chair JOIN orgs o ON o.id=a.org JOIN people p ON p.id=COALESCE(c.person, c.keeper) JOIN members m ON m.org=a.org AND m.person=p.id AND m.active=1
             WHERE a.done IS NULL AND c.left IS NULL AND o.state='open' AND p.closed IS NULL AND a.due IN ({','.join('?' * len(days))}) ORDER BY a.due""", *days)
         people = {}
         for row in rows:
@@ -120,7 +110,7 @@ class Academy:
                 continue
             lines = []
             for row in tasks:
-                teacher, left = self.company.teachers[row["teacher"]], days[row["due"]]
+                teacher, left = self.company.known(row["teacher"]), days[row["due"]]
                 when = {7: "due in a week", 1: "due tomorrow", -1: "due since yesterday"}[left]
                 who = f"for {row['agent']}, the agent you keep, " if row["kind"] == "agent" else ""
                 lines.append(f"{teacher['name']}: {teacher['title']} ({who}{when})\n{self.site}/faculty/{teacher['id']}")

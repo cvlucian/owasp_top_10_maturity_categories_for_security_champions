@@ -40,6 +40,13 @@ class Academy(unittest.TestCase):
         self.company, self.store, self.keys, self.book, self.house = (getattr(self.academy, name) for name in ("company", "store", "keys", "book", "house"))
         self.growth = self.academy.growth = Growth(self.store, self.company, self.book, reader=lambda *_: None)
 
+    def again(self):
+        """The same house, opened once more, like after a restart. It reads nothing from outside."""
+        building = Building(self.academy.config)
+        self.addCleanup(building.store.close)
+        building.growth.reader = lambda *_: None
+        return building
+
     def team(self, plan="business", chairs=10):
         """An organisation with one owner. Returns (org, person, chair)."""
         person = self.house.person_by_email("ana@example.com", create=True, name="Ana")["id"]

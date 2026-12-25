@@ -99,6 +99,13 @@ class Billing:
             raise Refused("There is nothing to manage yet.", 409)
         return self._address(self._call("POST", "billing_portal/sessions", {"customer": row["customer"], "return_url": f"{self.academy.site}/app#plan"}))
 
+    def must_be_over(self, org):
+        """Before an organisation closes: its plan must not go on costing money."""
+        if org["subscription"] and self.config.stripe_key:
+            found = self._call("GET", f"subscriptions/{org['subscription']}")
+            if found["status"] in ("active", "trialing", "past_due", "unpaid") and not found.get("cancel_at_period_end") and not found.get("cancel_at"):
+                raise Refused(f"{org['name']} still has a plan that is paid again and again. Cancel it first: Settings, Plan, Cards, chairs and invoices.", 409)
+
     def _address(self, answer):
         url = str(answer.get("url", ""))
         if not re.match(r"https://(checkout|billing)\.stripe\.com/", url):
@@ -139,7 +146,8 @@ class Billing:
         if row["subscription"] and row["subscription"] != number and found["status"] not in ("active", "trialing"):
             return "old"  # An earlier subscription ended after a new one began.
         if found["status"] in ("active", "trialing", "past_due"):
-            until = found.get("current_period_end") or item["current_period_end"]
+            edge = "current_period_start" if found["status"] == "past_due" else "current_period_end"  # Nobody has paid for the period that has begun.
+            until = found.get(edge) or item[edge]
             chairs = item["quantity"] if plan == "business" else self.academy.company.plan(plan)["limits"]["chairs"]
             self.house.set_plan(org, plan, chairs, "stripe", found["customer"], number, _moment(until + GRACE))
             return "active"

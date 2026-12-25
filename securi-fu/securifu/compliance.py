@@ -3,17 +3,17 @@
 import csv
 import datetime
 import io
+import re
 
 from .canon import b64u, digest, jcs
 from .store import now, stamp
 
 
 def coverage(house, org):
-    """For each rule on the map: how many people hold a record for every lesson that we suggest."""
-    year = stamp(now() - datetime.timedelta(days=365))
+    """For each rule on the map: how many people hold a certificate that counts today for every lesson that we suggest."""
     people = house.store.all("SELECT id FROM chairs WHERE org=? AND kind='person' AND left IS NULL", org)
     held = {}
-    for row in house.store.all("SELECT chair, teacher FROM plays WHERE org=? AND kind='exam' AND passed=1 AND finished>?", org, year):
+    for row in house.store.all("SELECT c.chair, c.teacher FROM credentials c JOIN book b ON b.teacher=c.teacher AND b.edition=c.edition WHERE c.org=? AND c.revoked IS NULL AND c.until>? AND b.state<>'withdrawn'", org, stamp()):
         held.setdefault(row["chair"], set()).add(row["teacher"])
     out = []
     for rule in house.company.crosswalk["rules"]:
@@ -35,13 +35,12 @@ def pack(house, org, since=None, until=None):
     tasks = [t for t in house.assignments(org) if t["created"] <= until and (t["done"] is None or t["done"] >= since)]
     exams = house.store.all("SELECT * FROM plays WHERE org=? AND kind='exam' AND finished BETWEEN ? AND ? ORDER BY finished", org, since, until)
     ledger = [line for line in house.store.ledger(org) if since <= line["at"] <= until]
-    faculty = house.company.teachers
     doc = {
         "about": "Training and testing evidence from Securi Fu. It shows records. It is not a certificate of compliance.",
         "organisation": {"id": org, "name": row["name"]}, "from": since, "to": until, "made": stamp(),
         "learners": [{"chair": c["id"], "kind": c["kind"], "name": c["person_name"] or c["name"] or ("" if c["email"] else "Former member"), "email": c["email"],
                       "keeper": c["keeper_name"] or c["keeper_email"], "build": c["build_digest"], "since": c["created"], "left": c["left"]} for c in chairs],
-        "assignments": [{"chair": t["chair"], "teacher": t["teacher"], "lesson": faculty[t["teacher"]]["title"], "reason": t["reason"], "given": t["created"],
+        "assignments": [{"chair": t["chair"], "teacher": t["teacher"], "lesson": house.company.known(t["teacher"])["title"], "reason": t["reason"], "given": t["created"],
                          "due": t["due"], "done": t["done"], "late": t["late"]} for t in tasks],
         "exams": [{"chair": e["chair"], "teacher": e["teacher"], "edition": e["edition"], "content": e["content"], "build": e["build"], "at": e["finished"],
                    "right": e["right_"], "of": 6, "passed": bool(e["passed"])} for e in exams],
@@ -58,7 +57,7 @@ def pack(house, org, since=None, until=None):
 def sheet(evidence):
     """The same evidence as one table, for people who work in spreadsheets."""
     out = io.StringIO()
-    writer = csv.writer(out)
+    writer = csv.writer(out, quoting=csv.QUOTE_ALL)
     names = {learner["chair"]: learner for learner in evidence["pack"]["learners"]}
     writer.writerow(["Name", "Email", "Person or agent", "Keeper", "Teacher", "Lesson", "Reason", "Given", "Due", "Done", "Late"])
     for task in evidence["pack"]["assignments"]:
@@ -69,6 +68,5 @@ def sheet(evidence):
 
 
 def safe(value):
-    """A cell that starts like a formula is written as text, so a name cannot run in someone's spreadsheet."""
-    text = "" if value is None else str(value)
-    return "'" + text if text[:1] in "=+-@\t\r" else text
+    """A cell that starts like a formula is written as text, so a name cannot run in someone's spreadsheet. The same goes for what follows a sign where some spreadsheets split a line."""
+    return re.sub(r"""(^|[;,|\t\r\n"'])(\s*)([=+\-@＝＋－＠])""", r"\1\2'\3", "" if value is None else str(value))

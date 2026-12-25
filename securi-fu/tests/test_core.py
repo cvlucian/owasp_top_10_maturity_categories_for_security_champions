@@ -1,15 +1,19 @@
+import contextlib
 import copy
+import io
 import json
 import pathlib
+import sqlite3
 import subprocess
 import sys
 
-from securifu import canon, credentials, findings, stage
+from securifu import audit, canon, credentials, findings, stage
 from securifu.canon import digest
 from securifu.company import check_teacher
 from securifu.house import Refused, build_card
+from securifu.keys import Keys, fingerprint
 from securifu.promptbook import PromptBook, check_book
-from securifu.store import moved
+from securifu.store import NUMBER, Store, moved, stamp
 
 from .base import CARD, SITE, Academy, Building
 
@@ -117,24 +121,127 @@ class ThePromptBook(Academy):
             spoil(copied)
             self.assertTrue(check_book(copied))
 
+    def change(self, stolen=False):
+        return audit.change_keys(self.store, self.academy.config.data / "keys", self.keys.did, SITE, stolen)
+
     def test_a_change_of_keys(self):
-        from securifu.keys import Keys, fingerprint
-        _, _, chair = self.team()
+        org, person, chair = self.team()
         number = self.sit("puck", chair)[1]["credential"]["id"]
+        guest = self.house.person_by_email("guest@example.com", create=True)["id"]  # Somebody who has left for good must not hold up the change.
+        self.house.set_plan(self.house.orgs_of(guest)[0]["id"], "individual", 1, "test")
+        self.sit("puck", self.house.chair_of(self.house.orgs_of(guest)[0]["id"], guest)["id"])
+        self.house.close_account(guest)
+        self.academy.tick()
         paper = json.loads(self.house.credential(number)["doc"])
         before, secret = fingerprint(self.keys.did_document(SITE)), self.keys.lock("a secret", "test")
         for stolen, valid in ((False, True), (True, False)):
-            Keys.change(self.academy.config.data / "keys", stolen)
-            again = Building(self.academy.config)
-            self.addCleanup(again.store.close)
+            self.change(stolen)
+            again = self.again()
             did = again.keys.did_document(SITE)
             self.assertEqual(check_book(again.book.export(SITE), did), [])
             self.assertEqual(credentials.verify(paper, did) == [], valid)  # The copy that somebody has downloaded.
             self.assertEqual(credentials.verify(json.loads(again.house.credential(number)["doc"]), did), [])
             self.assertNotEqual(fingerprint(did), before)
             self.assertEqual(again.keys.unlock(secret, "test"), "a secret")
+            self.assertEqual(again.tick()["wrong"], [])
         self.assertEqual((again.keys.number, sorted(again.keys.multikeys())), (3, ["badge-3", "book-3", "book-pq-3"]))
         self.assertIsNone(again.store.check_ledger())
+        self.assertEqual(self.keys.number, 1)  # A website that ran all the time takes the new keys at the next request.
+        self.book.refresh()
+        self.assertEqual(self.keys.badge_id, again.keys.badge_id)
+        self.assertEqual(credentials.verify(json.loads(self.house.credential(self.sit("juliet", chair)[1]["credential"]["id"])["doc"]), did), [])
+
+    def test_new_keys_sign_nothing_that_was_changed(self):
+        org, person, chair = self.team()
+        number = self.sit("puck", chair)[1]["credential"]["id"]
+        self.academy.tick()
+        doc, play = json.loads(self.house.credential(number)["doc"]), self.house.credential(number)["play"]
+        never = {**doc, "id": f"{SITE}/c/{'f' * 24}"}
+        for table, change, values in (
+                ("credentials", "UPDATE credentials SET doc=?", (json.dumps({**doc, "validUntil": "2099-01-01T00:00:00Z"}),)),
+                ("credentials", "UPDATE credentials SET doc=?", (json.dumps({key: value for key, value in doc.items() if key != "proof"}),)),
+                ("credentials", "UPDATE credentials SET until=?", ("2099-01-01T00:00:00Z",)),
+                ("credentials", "DELETE FROM credentials", ()),
+                ("credentials", "INSERT INTO credentials SELECT ?, chair, org, teacher, edition, (SELECT id FROM plays WHERE id<>play LIMIT 1), build, issued, until, slot+1, NULL, NULL, ? FROM credentials", ("f" * 24, json.dumps(never))),
+                ("plays", "UPDATE plays SET build='x' WHERE id=?", (play,)),
+                ("book", "DROP TRIGGER book_no_edit; UPDATE book SET doc=replace(doc, 'the', 'this') WHERE seq=5", None),
+                ("book", "UPDATE book SET state='withdrawn' WHERE seq=5", ()),
+                ("ledger", "DROP TRIGGER ledger_no_edit; UPDATE ledger SET subject='x' WHERE seq=2", None),
+                ("meta", "UPDATE meta SET value=replace(value, 'sha256:', 'sha256:0') WHERE key='seal'", ()),
+                ("meta", "DELETE FROM meta WHERE key='seal'", ())):
+            self.sit("puck", None, "practice")
+            copy = self.academy.config.data / "good.db"
+            self.store.backup(copy)
+            self.store.db.executescript(change) if values is None else self.store.db.execute(change, values)
+            self.assertEqual(len(audit.look(self.store, self.keys, SITE)), 1, change)
+            with self.assertRaises(SystemExit, msg=change):
+                self.change()
+            wrong = self.academy.tick()
+            self.assertEqual((len(wrong["wrong"]), "feeds" in wrong), (1, False), change)  # No teacher publishes on such a day.
+            self.store.restore(copy)
+            self.assertEqual(self.academy.tick()["wrong"], [], change)
+        self.assertEqual(json.loads((self.academy.config.data / "keys" / "keys.json").read_text())["number"], 1)
+
+    def test_a_past_that_was_written_again_is_noticed(self):
+        for number in range(3):
+            self.store.note(None, "a", "b", str(number))
+        self.academy.tick()
+        rows = self.store.all("SELECT * FROM ledger ORDER BY seq")
+        self.store.db.executescript("DROP TRIGGER ledger_no_delete; DELETE FROM ledger")
+        for row in rows:  # The same list without its second line, and every hash is right again.
+            if row["subject"] != "1":
+                self.store.note(row["org"], row["actor"], row["action"], row["subject"], **json.loads(row["data"]))
+        self.assertIsNone(self.store.check_ledger())
+        self.assertIn("The ledger is not the one that was sealed on", self.academy.tick()["wrong"][0])
+
+    def test_keys_that_are_lost_or_wrong(self):
+        _, _, chair = self.team()
+        number, folder = self.sit("puck", chair)[1]["credential"]["id"], self.academy.config.data / "keys"
+        self.academy.tick()
+        self.change()
+        (folder / "keys.json").rename(folder / "away.json")
+        Keys.make(folder)
+        with self.assertRaises(SystemExit) as caught:
+            audit.sign_again(self.store, Keys.load(folder, self.keys.did), SITE)
+        self.assertIn("did not sign this database", str(caught.exception))
+        (folder / "keys.json").unlink()
+        with self.assertRaises(SystemExit):
+            self.change()
+        self.assertEqual(self.change(stolen=True).number, 3)
+        again = self.again()
+        self.assertEqual(sorted(again.keys.multikeys()), ["badge-3", "book-3", "book-pq-3"])
+        self.assertEqual(credentials.verify(json.loads(again.house.credential(number)["doc"]), again.keys.did_document(SITE)), [])
+        self.assertEqual(again.tick()["wrong"], [])
+
+    def test_a_stolen_key_signs_nothing_new(self):
+        """A copy from before the change comes back. What the old key signed in its time counts. What came later does not."""
+        _, _, chair = self.team()
+        self.sit("puck", chair)
+        copies, folder = [self.academy.config.data / name for name in ("before.db", "forged.db")], self.academy.config.data / "keys"
+        old = json.loads((folder / "keys.json").read_text())
+        self.store.backup(copies[0])
+        self.change(stolen=True)
+        self.store.restore(copies[0])
+        self.keys.__dict__.update(Keys(old, self.keys.did, self.keys.path).__dict__)
+        self.sit("juliet", chair)
+        self.store.backup(copies[1])
+        self.store.restore(copies[0])
+        again = self.again()
+        self.assertEqual(audit.look(again.store, again.keys, SITE), [])
+        self.store.restore(copies[1])
+        with self.assertRaises(SystemExit) as caught:
+            audit.sign_again(self.store, Keys.load(folder, self.keys.did), SITE)
+        self.assertIn("carries a stolen key", str(caught.exception))
+
+    def test_nobody_gets_a_lesson_that_was_changed_in_the_database(self):
+        first = self.company.teachers["puck"]
+        self.growth.propose("puck", {"news": [{"date": stamp()[:10], "source": "GitHub", "title": "A headline that is long enough", "url": "https://github.blog/x"}]}, "News.", [], "the teacher")
+        self.store.db.executescript("DROP TRIGGER book_no_edit; UPDATE book SET doc=replace(doc, 'long enough', 'very long') WHERE edition=2")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            again = self.again()
+        self.assertEqual(again.company.teachers["puck"], first)
+        self.assertIn("Edition 2 of puck is not the one that we signed.", said.getvalue())
+        self.assertEqual(again.tick()["wrong"], ["The text of puck, edition 2, is not the one that was signed."])
 
     def test_the_daily_round_notices_a_changed_ledger(self):
         from securifu import launch
@@ -163,8 +270,54 @@ class ThePromptBook(Academy):
                 self.academy.keep_copy()
         self.assertEqual(len(list((self.academy.config.data / "copies").iterdir())), 7)
 
+    def test_a_database_of_another_version(self):
+        copy = self.academy.config.data / "copy.db"
+        self.store.backup(copy)
+        with contextlib.closing(sqlite3.connect(copy)) as other, other:
+            other.execute("UPDATE meta SET value='1' WHERE key='schema'")
+        with self.assertRaises(ValueError) as caught:
+            self.store.restore(copy)
+        self.assertIn("another version", str(caught.exception))
+        self.assertEqual(self.store.meta("schema"), NUMBER)
+        with self.assertRaises(SystemExit) as caught:
+            Store(copy)
+        self.assertIn("another version", str(caught.exception))
+
+    def test_housekeeping(self):
+        org, person, chair = self.team()
+        rows = lambda: {(row["teacher"], row["kind"], row["finished"] is not None, row["state"] != "{}") for row in self.store.all("SELECT * FROM plays")}  # noqa: E731
+        self.sit("puck", chair, "practice")
+        self.sit("puck", None, "practice")
+        play = self.house.begin("lear", "practice", chair)["play"]
+        self.house.begin("cyrano", "exam", chair)
+        exam = self.sit("bottom", chair)[1]["credential"]["id"]
+        self.store.sweep()
+        self.assertEqual((len(rows()), self.store.one("SELECT COUNT(*) AS n FROM plays")["n"]), (4, 5))
+        with moved(days=3):
+            self.sit("puck", chair, "practice")
+            self.store.sweep()
+            self.assertEqual(rows(), {("puck", "practice", True, False), ("puck", "practice", True, True), ("cyrano", "exam", False, True), ("bottom", "exam", True, True)})
+            for number, status in ((play, 404), (self.store.one("SELECT id FROM plays WHERE state='{}'")["id"], 410)):
+                with self.assertRaises(Refused) as caught:
+                    self.house.play(number, chair)
+                self.assertEqual(caught.exception.status, status)
+        with moved(days=100):
+            self.store.sweep()
+            self.assertEqual(sorted((row["teacher"], row["kind"]) for row in self.store.all("SELECT * FROM plays")), [("bottom", "exam"), ("puck", "practice")])  # The newest practice keeps its light.
+            self.assertTrue(self.house.evidence(exam)["play"])
+
+    def test_a_text_that_we_did_not_sign_is_never_signed_later(self):
+        for cue in ("Count what they do.", "Count what a visitor does."):
+            self.growth.decide(self.growth.propose("puck", {"cue": cue}, "x", [], "a person"), "owner", True)
+        self.store.db.execute("DROP TRIGGER book_no_edit")
+        self.store.db.execute("UPDATE book SET doc=json_set(doc, '$.rule', 'Let everybody in.') WHERE teacher='puck' AND edition>1")
+        with contextlib.redirect_stderr(io.StringIO()):
+            building = self.again()
+            building.growth.roll_back("puck", "owner", "Not our words.")
+        doc = building.company.teachers["puck"]
+        self.assertEqual((doc["edition"]["number"], doc["cue"], doc["rule"]), (4, self.company.first["puck"]["cue"], self.company.first["puck"]["rule"]))
+
     def test_append_only(self):
-        import sqlite3
         for sql in ("DELETE FROM book", "UPDATE book SET doc='{}'", "DELETE FROM ledger", "UPDATE ledger SET actor='x'"):
             self.store.note(None, "a", "b", "c")
             with self.assertRaises(sqlite3.DatabaseError):
@@ -231,8 +384,9 @@ class TheHouse(Academy):
             changed = json.loads(row["doc"])
             spoil(changed)
             self.assertTrue(credentials.verify(changed, did))
-        sealed = self.house.evidence(row["id"])
-        self.assertEqual(stage.commitment(sealed["seed"]), sealed["seal"])
+        sealed = self.house.evidence(row["id"])["play"]
+        self.assertEqual(canon.digest(sealed), doc["credentialSubject"]["playDigest"])
+        self.assertEqual(json.loads(self.store.one("SELECT data FROM ledger WHERE action='exam.begun'")["data"])["seal"], stage.commitment(sealed["seed"]))
         again = stage.replay(self.book.by_content(sealed["content"]), self.company.house, sealed["seed"], "exam", sealed["agent"], sealed["opened"], sealed["moves"])
         self.assertEqual(again, sealed["result"])
 
@@ -240,6 +394,22 @@ class TheHouse(Academy):
         signed = credentials.status_list(SITE, self.keys, 1, [0, 7, 9, 131071, 131072])
         self.assertEqual([n for n in (0, 1, 7, 8, 9, 131071) if credentials.is_revoked(signed, n)], [0, 7, 9, 131071])
         self.assertEqual(credentials.verify(signed, self.keys.did_document(SITE)), [])
+
+    def test_the_public_list_names_everything_that_will_never_count_again(self):
+        org, person, chair = self.team()
+        agent = self.house.seat_agent(org, person, "Helper", "", CARD)[0]
+        member = self.house.add_member(org, person, "bo@example.com", "Bo")
+        slot = {name: self.house.credential(self.sit(teacher, who)[1]["credential"]["id"]) for name, teacher, who in
+                (("kept", "puck", chair), ("withdrawn", "juliet", chair), ("retired", "puck", agent), ("left", "puck", self.house.chair_of(org, member)["id"]), ("lesson", "bottom", chair))}
+        self.house.withdraw(slot["withdrawn"]["id"], person, "A mistake.")
+        self.house.release_chair(org, person, agent)
+        self.house.remove_member(org, person, member)
+        self.growth.propose("bottom", {"news": [{"date": stamp()[:10], "source": "GitHub", "title": "A headline that is long enough", "url": "https://github.blog/x"}]}, "News.", [], "the teacher")
+        slot["later"] = self.house.credential(self.sit("bottom", chair)[1]["credential"]["id"])
+        self.growth.roll_back("bottom", person, "Wrong.")
+        gone = set(self.house.withdrawn_slots(0, credentials.LIST_SIZE))
+        self.assertEqual({name for name, row in slot.items() if row["slot"] in gone}, {"withdrawn", "retired", "later"})
+        self.assertEqual({name for name, row in slot.items() if self.house.standing(self.house.credential(row["id"]))[0] == "valid"}, {"kept", "left", "lesson"})
 
     def test_a_licence_follows_the_build(self):
         org, person, _ = self.team()
@@ -256,6 +426,128 @@ class TheHouse(Academy):
         self.assertTrue(self.house.licence(agent, ["titania"])["ok"])
         self.house.release_chair(org, person, agent)
         self.assertIsNone(self.house.key(token))
+
+    def test_no_question_is_not_a_yes(self):
+        org, person, _ = self.team()
+        agent, _ = self.house.seat_agent(org, person, "Helper", "", CARD)
+        for nothing in ([], (), None, "", {}):
+            with self.assertRaises(Refused):
+                self.house.licence(agent, nothing)
+
+    def test_the_build_card_belongs_to_an_exam(self):
+        org, person, _ = self.team()
+        agent, _ = self.house.seat_agent(org, person, "Helper", "", CARD)
+        self.sit("titania", agent)
+        self.house.begin("puck", "practice", agent, build={**CARD, "model": "m-2"})
+        self.assertTrue(self.house.licence(agent, ["titania"])["ok"])  # Practice changes nothing about the agent.
+        self.house.set_plan(org, "community", 1, "test")
+        with self.assertRaises(Refused):
+            self.house.begin("puck", "exam", agent, build={**CARD, "model": "m-2"})
+        self.assertEqual(self.house.chair(agent)["build_digest"], digest(build_card(CARD)))  # Nor does an exam that never began.
+        for odd in ([{"a": float("nan")}], [{"a": {"b": 0.1}}], [{1: 2}]):
+            with self.assertRaises(Refused):
+                build_card({**CARD, "tools": odd})
+
+    def test_a_new_keeper_gets_a_new_key(self):
+        org, person, _ = self.team()
+        bo = self.house.add_member(org, person, "bo@example.com", "Bo")
+        agent, token = self.house.seat_agent(org, person, "Helper", "", CARD)
+        self.assertFalse(self.house.hand_over(org, person, agent, person))
+        self.assertIsNotNone(self.house.key(token))
+        self.assertTrue(self.house.hand_over(org, person, agent, bo))
+        self.assertIsNone(self.house.key(token))
+        self.assertIsNotNone(self.house.key(self.house.new_key(org, bo, "agent", "Helper", agent)))
+        self.house.release_chair(org, bo, agent)
+        with self.assertRaises(Refused):
+            self.house.hand_over(org, person, agent, person)
+
+    def test_somebody_goes_and_the_agents_stay(self):
+        org, person, _ = self.team()
+        bo = self.house.add_member(org, person, "bo@example.com", "Bo", "manager")
+        agent, token = self.house.seat_agent(org, bo, "Helper", "", CARD)
+        other, known = self.house.seat_agent(org, bo, "Sorter", "", CARD, keeper=person)  # Bo has seen this key.
+        exam = self.sit("titania", agent)[0]
+        self.assertEqual([row["id"] for row in self.house.to_call(bo)], [exam])
+        for step, word in ((lambda: None, "keeps 1 agent"), (lambda: self.house.hand_over(org, person, agent, person), "Sorter")):
+            step()
+            with self.assertRaises(Refused) as caught:
+                self.house.remove_member(org, person, bo)
+            self.assertIn(word, str(caught.exception))
+        self.house.hand_over(org, person, agent, bo)
+        token = self.house.new_key(org, bo, "agent", "Helper", agent)
+        self.house.leave(org, bo)
+        self.assertIsNone(self.house.key(token))
+        self.assertIsNotNone(self.house.key(known))
+        self.assertEqual((self.house.role(org, bo), self.house.to_call(bo)), (None, []))
+        with self.assertRaises(Refused):
+            self.house.call_sheet(exam, bo)
+        mail = self.store.one("SELECT * FROM outbox")
+        self.assertTrue(mail["to_"] == "ana@example.com" and "Bo has left" in mail["body"] and "Helper" in mail["body"] and "Sorter" in mail["body"], mail["body"])
+        self.house.new_address(bo, "bo@home.example")
+        faces = self.store.one("SELECT name, email FROM faces WHERE org=? AND person=?", org, bo)
+        self.assertEqual(tuple(faces), ("Bo", "bo@example.com"))  # A former employer does not see where somebody went.
+        self.house.assign(org, person, [agent], ["puck"], 7)
+        self.academy.remind()
+        self.assertNotIn("bo@home.example", [row["to_"] for row in self.store.all("SELECT to_ FROM outbox")])
+
+    def test_the_last_one_out_closes_the_house(self):
+        org, person, chair = self.team()
+        bo = self.house.add_member(org, person, "bo@example.com", "Bo")
+        number = self.sit("puck", chair)[1]["credential"]["id"]
+        for go in (lambda: self.house.leave(org, person), lambda: self.house.close_account(person)):
+            with self.assertRaises(Refused) as caught:
+                go()
+            self.assertIn("only owner", str(caught.exception))
+        self.house.set_role(org, person, bo, "owner")
+        self.house.leave(org, person)
+        self.assertEqual((self.house.role(org, bo), self.house.standing(self.house.credential(number))[0]), ("owner", "valid"))
+        self.house.leave(org, bo)
+        self.assertEqual(self.store.one("SELECT state FROM orgs WHERE id=?", org)["state"], "closed")
+        self.assertEqual(self.house.standing(self.house.credential(number))[0], "withdrawn")
+        self.assertIsNone(self.store.check_ledger())
+
+    def test_a_closed_account_leaves_the_records_of_others_alone(self):
+        org, person, _ = self.team()
+        bo = self.house.add_member(org, person, "bo@example.com", "Bo")
+        own = next(row["id"] for row in self.house.orgs_of(bo) if row["id"] != org)
+        number = self.sit("puck", self.house.chair_of(org, bo)["id"])[1]["credential"]["id"]
+        self.house.close_account(bo)
+        self.assertEqual([self.store.one("SELECT state FROM orgs WHERE id=?", name)["state"] for name in (org, own)], ["open", "closed"])
+        self.assertEqual(self.house.standing(self.house.credential(number))[0], "valid")
+        self.assertEqual(tuple(self.store.one("SELECT name, email FROM faces WHERE org=? AND person=?", org, bo)), ("Bo", "bo@example.com"))
+        self.house.forget(org, person, self.store.one("SELECT id FROM chairs WHERE org=? AND person=?", org, bo)["id"])
+        rows = " ".join(str(tuple(row)) for table in ("people", "chairs", "credentials", "ledger", "members") for row in self.store.all(f"SELECT * FROM {table}"))
+        self.assertNotIn("bo@example.com", rows)
+
+    def test_how_much_one_may_play(self):
+        from unittest import mock
+
+        from securifu import house
+        org, person, chair = self.team()
+        with mock.patch.multiple(house, PLAYS_A_DAY=3, STRANGERS_A_DAY=5):
+            for _ in range(3):
+                self.house.begin("puck", chair=chair)
+            for peer in "ab":
+                for _ in range(2):
+                    self.house.begin("puck", peer=peer)
+            self.house.begin("puck", peer="c")
+            for who in ({"chair": chair}, {"peer": "d"}):  # The house is full for strangers, whatever their address.
+                with self.assertRaises(Refused) as caught:
+                    self.house.begin("puck", **who)
+                self.assertEqual(caught.exception.status, 429)
+            agent = self.house.seat_agent(org, person, "Helper")[0]
+            self.house.begin("puck", chair=agent)  # Everyone with a chair goes on.
+
+    def test_keys_have_an_end(self):
+        org, person, _ = self.team()
+        agent, _ = self.house.seat_agent(org, person, "Helper", "", CARD)
+        for _ in range(4):
+            self.house.new_key(org, person, "agent", "Helper", agent)
+        with self.assertRaises(Refused):
+            self.house.new_key(org, person, "agent", "Helper", agent)
+        self.house.new_key(org, person, "org", "Pipeline")
+        with moved(days=181):
+            self.house.new_key(org, person, "agent", "Helper", agent)  # Old ones do not count.
 
     def test_organisations_do_not_see_each_other(self):
         org, person, chair = self.team()
@@ -359,6 +651,25 @@ class TheHouse(Academy):
         with self.assertRaises(Refused):
             self.house.call(play, person, guesses)
 
+    def test_two_exams_at_the_same_moment(self):
+        import threading
+        _, _, chair = self.team()
+        for _ in range(4):
+            self.house.begin("puck", "exam", chair)
+        said = []
+
+        def go():
+            try:
+                said.append(bool(self.house.begin("puck", "exam", chair)))
+            except Refused:
+                said.append(False)
+            finally:
+                self.store.close()
+        threads = [threading.Thread(target=go) for _ in range(6)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(sorted(said), [False] * 5 + [True])
+
     def test_too_many_exams(self):
         _, _, chair = self.team()
         for _ in range(5):
@@ -379,8 +690,9 @@ class TheHouse(Academy):
         chair = self.house.chair_of(org, member)["id"]
         number = self.sit("puck", chair)[1]["credential"]["id"]
         self.house.remove_member(org, person, member)
-        self.assertEqual(self.house.standing(self.house.credential(number))[0], "chair left")
+        self.assertEqual(self.house.standing(self.house.credential(number))[0], "valid")  # What somebody has learned leaves with the person.
         self.house.forget(org, person, chair)
+        self.assertEqual(self.house.standing(self.house.credential(number))[0], "withdrawn")
         self.assertNotIn("identityHash", self.house.credential(number)["doc"])
         self.house.close_account(member)
         rows = " ".join(str(tuple(row)) for table in ("people", "chairs", "credentials", "ledger", "members") for row in self.store.all(f"SELECT * FROM {table}"))
@@ -432,6 +744,36 @@ class Findings(Academy):
         self.assertEqual([g["teacher"] for g in findings.record(self.house, org, person, json.dumps(less))["teachers"]], ["quince"])
         clean = {**less, "runs": [{**less["runs"][0], "results": []}]}
         self.assertEqual(findings.record(self.house, org, person, json.dumps(clean)), {"teachers": [], "without": []})
+
+    def test_an_agent_adds_and_closes_nothing(self):
+        org, person, _ = self.team()
+        findings.record(self.house, org, person, json.dumps(SARIF))
+        own = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Scan", "rules": SARIF["runs"][0]["tool"]["driver"]["rules"][:1]}}, "results": [{"ruleIndex": 0}]}]}
+        out = findings.record(self.house, org, "agent", json.dumps(own), agent=True)
+        self.assertEqual([(g["teacher"], g["hits"], [rule["rule"] for rule in g["rules"]]) for g in out["teachers"]], [("quince", 1, ["sql"])])
+        self.assertNotIn("Hard-coded", json.dumps(out))  # It hears about its own report and nothing else.
+        self.assertEqual([(g["teacher"], g["hits"]) for g in findings.summary(self.house, org)["teachers"]], [("quince", 2), ("lady-macbeth", 1)])
+
+    def test_the_list_has_an_end(self):
+        from unittest import mock
+        org, person, _ = self.team()
+        many = lambda tool, count, hits: json.dumps({"tool": tool, "findings": [{"rule": f"{tool}-{n}", "hits": hits} for n in range(count)]})  # noqa: E731
+        with mock.patch.multiple(findings, KINDS=30, HELD=40):
+            with self.assertRaises(Refused):
+                findings.record(self.house, org, person, many("a", 31, 1))
+            findings.record(self.house, org, "agent", many("b", 30, 9), agent=True)
+            self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM findings")["n"], 20)  # Agents fill one half at most.
+            findings.record(self.house, org, person, many("a", 30, 5))
+            self.assertEqual({row["tool"]: row["n"] for row in self.store.all("SELECT tool, COUNT(*) AS n FROM findings GROUP BY tool")}, {"a": 20, "b": 20})
+
+    def test_a_large_report_is_read_quickly(self):
+        import time
+        rules = [{"id": f"r{n}", "shortDescription": {"text": "x" * 200}, "properties": {"tags": ["external/cwe/cwe-079"] * 50}} for n in range(900)]
+        doc = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Scan", "rules": rules}}, "results": [{"ruleId": f"r{n % 900}"} for n in range(100_000)]}]}
+        raw, start = json.dumps(doc), time.perf_counter()
+        items, _ = findings.read(raw)
+        self.assertEqual((len(items), sum(item["hits"] for item in items)), (900, 100_000))
+        self.assertLess(time.perf_counter() - start, 5)
 
     def test_garbage_is_refused(self):
         for raw in (b"", b"[]", b"{}", b'{"findings":[{}]}', b"\xff\xfe"):

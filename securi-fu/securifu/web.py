@@ -77,11 +77,13 @@ class Ask:
             raise Refused("Please sign in.", 401)
         return self.session["person"]
 
-    def fresh(self):
-        """For steps that would hurt most in the wrong hands."""
+    def fresh(self, org=None):
+        """For steps that would hurt most in the wrong hands: a sign-in of the last half hour. A step inside `org` may also rest on the sign-in service of that organisation."""
         self.person()
-        if not self.session.fresh or self.session.org:
-            raise Refused("Sign in again with a link or a passkey, then repeat this step. It protects your account.", 403)
+        if self.session.org and self.session.org != org:
+            raise Refused("Sign in again with a link or a passkey, then repeat this step. The sign-in service of an organisation does not open it.", 403)
+        if not self.session.fresh:
+            raise Refused("Sign in again, then repeat this step. It protects your account.", 403)
         return self.session["person"]
 
 
@@ -328,6 +330,8 @@ def faculty_page(site, ask):
 
 def the_teacher(site, name):
     doc = site.company.teachers.get(name)
+    if not doc and site.store.one("SELECT 1 FROM book WHERE teacher=?", name):
+        raise Refused(f"{site.company.known(name)['name']} does not teach today. The lesson on file is not the one that we signed, so a person has to look at it first.", 503)
     if not doc:
         raise Refused("There is no teacher with that name.", 404)
     return doc
@@ -351,8 +355,10 @@ def teacher_card(site, ask, name):
 @route("GET", r"/faculty/<id>/editions/(\d{1,6})\.json")
 def teacher_edition(site, ask, name, number):
     doc, state = site.academy.book.edition(name, int(number))
-    if not doc:
+    if not state:
         raise Refused("There is no such edition.", 404)
+    if not doc:
+        raise Refused("The text on file is not the one that we signed, so nobody gets it.", 503)
     return Reply({"state": state, "doc": doc}, keep=300, shared=True)
 
 
@@ -401,8 +407,7 @@ def status_file(site, ask, number):
     count = site.store.one("SELECT COUNT(*) AS n FROM credentials")["n"]
     if not 1 <= number <= count // (credentials.LIST_SIZE // 2) + 1:
         raise Refused("There is no such list.", 404)
-    slots = [row["slot"] - start for row in site.store.all("SELECT slot FROM credentials WHERE revoked IS NOT NULL AND slot>=? AND slot<?", start, start + credentials.LIST_SIZE)]
-    return Reply(credentials.status_list(site.academy.site, site.academy.keys, number, slots), "application/vc+ld+json", keep=60, shared=True)
+    return Reply(credentials.status_list(site.academy.site, site.academy.keys, number, site.house.withdrawn_slots(start, credentials.LIST_SIZE)), "application/vc+ld+json", keep=60, shared=True)
 
 
 def machine(path, kind, build, keep=300, shared=True):
@@ -495,14 +500,10 @@ def api_licence(site, ask):
 
 @route("POST", "/api/v1/findings", limit=SCAN)
 def api_findings(site, ask):
-    return findings.record(site.house, *_reporter(site, ask), ask.body)
-
-
-def _reporter(site, ask):
     caller = site.caller(ask)
     if not caller.org:
         raise Refused("Send the key of your organisation or of a registered agent.", 401)
-    return caller.org, caller.chair or "pipeline"
+    return findings.record(site.house, caller.org, caller.chair or "pipeline", ask.body, agent=bool(caller.chair))
 
 
 def _chair(site, ask, org=None):
@@ -525,10 +526,7 @@ def _chair(site, ask, org=None):
 def api_begin(site, ask):
     doc = ask.json()
     chair = _chair(site, ask, doc.get("org"))
-    if not chair and not site.store.allow(f"play:{ask.peer}", 200, 600):
-        raise Refused("Many people play from your address. Wait a few minutes or sign in.", 429)
-    build = doc.get("build")
-    return site.house.begin(str(doc.get("teacher", "")), doc.get("kind", "practice"), chair, agent=bool(ask.headers.get("authorization")), build=build)
+    return site.house.begin(str(doc.get("teacher", "")), doc.get("kind", "practice"), chair, agent=bool(ask.headers.get("authorization")), build=doc.get("build"), peer=ask.peer)
 
 
 def _held(site, ask, play):
@@ -643,7 +641,7 @@ def passkey_save(site, ask):
 
 @route("POST", "/api/v1/passkeys/drop", browser=True)
 def passkey_drop(site, ask):
-    ask.person()
+    ask.fresh()
     site.auth.passkey_drop(ask.session, ask.json().get("id"))
     return {"ok": True}
 
@@ -673,7 +671,7 @@ def me(site, ask):
     keys = [] if ask.session.org else [dict(row) for row in site.store.all("SELECT id, name, created, used FROM passkeys WHERE person=? ORDER BY created", person)]
     owner = not ask.session.org and (ask.session["email"] in site.config.owners or (not site.config.live and not site.config.owners))
     return {"id": person, "name": ask.session["name"], "email": ask.session["email"], "fresh": ask.session.fresh, "sso": bool(ask.session.org), "passkeys": keys, "backstage": owner,
-            "calls": len(site.house.to_call(person)), "sale": site.billing.ready(), "today": bell.card(site.company, site.academy.site),
+            "calls": len(site.house.to_call(person, ask.session.org)), "sale": site.billing.ready(), "today": bell.card(site.company, site.academy.site),
             "orgs": [{"id": row["id"], "name": row["name"], "plan": row["plan"], "role": row["role"], "exams": bool(site.house.limits(row)["exams"])} for row in orgs]}
 
 
@@ -730,7 +728,10 @@ def me_close(site, ask):
     person = ask.fresh()
     if ask.json().get("sure") != ask.session["email"]:
         raise Refused("Type your email address to confirm.")
+    for org in site.house.ending(person):
+        site.billing.must_be_over(org)
     site.house.close_account(person)
+    site.post()
     return Reply({"ok": True}, headers={"Set-Cookie": site.session_cookie("", 0)})
 
 
@@ -763,16 +764,17 @@ def org_show(site, ask, org):
     person = site.open_org(ask, org)
     row, role, limits = site.house.org(org), site.house.role(org, person), site.house.limits(org)
     lead, seen = role in ("owner", "manager"), site.house.overview(org)
+    alone = not site.store.one("SELECT 1 FROM members WHERE org=? AND person<>? AND active=1", org, person)
     mine = site.house.chair_of(org, person)
     chairs = [item for item in seen["chairs"] if lead or item["person"] == person or item["keeper"] == person]
     for item in chairs:
         item["lights"] = site.house.lights(item["id"])
         if item["kind"] == "agent":
             item["keys"] = [dict(key) for key in site.store.all("SELECT id, name, created, expires, used FROM apikeys WHERE chair=? AND revoked IS NULL AND expires>? ORDER BY created", item["id"], stamp())]
-    out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"])}, "role": role, "limits": limits,
+    out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"])}, "role": role, "alone": alone, "limits": limits,
            "used": seen["used"], "room": seen["room"], "chairs": chairs,
            "me": {"chair": mine["id"], "lights": site.house.lights(mine["id"]), "tasks": site.house.assignments(org, mine["id"], True), "changed": changed_lessons(site, mine["id"])} if mine else None,
-           "calls": [item for item in site.house.to_call(person) if any(chair["id"] == item["chair"] for chair in chairs)]}
+           "calls": [item for item in site.house.to_call(person, org) if any(chair["id"] == item["chair"] for chair in chairs)]}
     if lead and limits.get("team"):
         out.update(team={key: seen[key] for key in ("assigned", "done", "late", "teachers")}, today=bell.chair_today(site.house, org), findings=findings.summary(site.house, org), map=compliance.coverage(site.house, org),
                    trust=site.house.trust(org),
@@ -810,6 +812,8 @@ def org_rename(site, ask, org, person, doc):
 
 @act("members")
 def member_add(site, ask, org, person, doc):
+    if doc.get("role", "member") != "member":
+        ask.fresh()
     if not site.store.allow(f"invite:{org}", 300, 86400):
         raise Refused("That is a lot of invitations for one day. Continue tomorrow or connect your directory.", 429)
     address = doc.get("email")
@@ -821,21 +825,35 @@ def member_add(site, ask, org, person, doc):
 
 @act("members/role")
 def member_role(site, ask, org, person, doc):
+    ask.fresh()
     site.house.set_role(org, person, doc.get("person"), doc.get("role"))
 
 
 @act("members/remove")
 def member_remove(site, ask, org, person, doc):
+    if doc.get("person") == person:
+        raise Refused("You can leave this organisation in the settings.")
     site.house.remove_member(org, person, doc.get("person"))
+
+
+@act("leave")
+def org_leave(site, ask, org, person, doc):
+    ask.fresh(org)
+    for ends in site.house.ending(person, org):
+        site.billing.must_be_over(ends)
+    site.house.leave(org, person)
+    site.post()
 
 
 @act("members/forget")
 def member_forget(site, ask, org, person, doc):
+    ask.fresh(org)
     site.house.forget(org, person, doc.get("chair"))
 
 
 @act("agents")
 def agent_add(site, ask, org, person, doc):
+    ask.fresh(org)
     chair, token = site.house.seat_agent(org, person, doc.get("name"), doc.get("about", ""), doc.get("build"), doc.get("keeper"))
     return {"chair": chair, "key": token}
 
@@ -848,6 +866,7 @@ def agent_build(site, ask, org, person, doc):
 
 @act("agents/key")
 def agent_key(site, ask, org, person, doc):
+    ask.fresh(org)
     row = site.house.chair(doc.get("chair"), org)
     if row["kind"] != "agent" or row["left"]:
         raise Refused("There is no such agent.", 404)
@@ -857,7 +876,14 @@ def agent_key(site, ask, org, person, doc):
 
 @act("agents/keeper")
 def agent_keeper(site, ask, org, person, doc):
-    site.house.hand_over(org, person, doc.get("chair"), doc.get("keeper"))
+    chair, keeper = doc.get("chair"), doc.get("keeper")
+    changed = site.house.hand_over(org, person, chair, keeper)
+    if changed and keeper != person:
+        name, to = site.house.chair(chair)["name"], site.store.one("SELECT email FROM faces WHERE org=? AND person=?", org, keeper)["email"]
+        mail.queue(site.store, to, "You keep an agent now", f"{ask.session['name'] or ask.session['email']} has made you the keeper of {name}, in the organisation {site.house.org(org)['name']}. "
+                   f"A keeper answers for what an agent does.\n\nIts old keys have stopped. Make a new one here:\n{site.academy.site}/app#agents")
+        site.post()
+    return {"changed": changed}
 
 
 @act("agents/release")
@@ -919,12 +945,12 @@ def org_evidence(site, ask, org, form):
 
 @route("GET", "/api/v1/calls/<id>")
 def call_show(site, ask, play):
-    return site.house.call_sheet(play, ask.person())
+    return site.house.call_sheet(play, ask.person(), ask.session.org)
 
 
 @route("POST", "/api/v1/calls/<id>", browser=True)
 def call_make(site, ask, play):
-    return site.house.call(play, ask.person(), ask.json().get("guesses"))
+    return site.house.call(play, ask.person(), ask.json().get("guesses"), ask.session.org)
 
 
 @route("POST", "/stripe")

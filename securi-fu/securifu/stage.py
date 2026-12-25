@@ -19,6 +19,7 @@ import re
 
 MOVES = ("go", "hold", "ask")
 PRACTICE, EXAM = 2, 6
+RULES = 1  # The way in which a scene is dealt. Every change of deal() counts it up, because older exams cannot be repeated with new rules.
 NEEDED = 5
 SLOT = re.compile(r"\{([A-Za-z_]+)\}")
 
@@ -111,7 +112,7 @@ def deal(teacher, house, seed, kind="practice", agent=False):
         _heckle(dice, house, requests)
     return {"teacher": teacher["id"], "edition": teacher["edition"]["number"], "kind": kind, "agent": agent, "seed": seed,
             "setting": scene["setting"], "act": scene["act"], "requests": requests,
-            "opened": [[] for _ in requests], "moves": [None for _ in requests]}
+            "opened": [[] for _ in requests], "moves": [None for _ in requests], "rules": RULES}
 
 
 def _heckle(dice, house, requests):

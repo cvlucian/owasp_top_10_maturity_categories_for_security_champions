@@ -5,6 +5,7 @@ download the list, check the chain and compare a teacher with the edition that w
 """
 
 import json
+import sys
 import threading
 
 from .canon import digest, loads
@@ -24,7 +25,7 @@ class PromptBook:
     def __init__(self, store, keys, company):
         self.store, self.keys, self.company = store, keys, company
         self.drafts = {}  # teacher → what is still wrong with its file
-        self._seen, self._lock = None, threading.Lock()  # the last entry that this process knows
+        self._seen, self._held, self._lock = None, {}, threading.Lock()  # the last entry that this process knows, and the digests of the lessons in the chairs
         self._open()
         self.refresh()
 
@@ -47,11 +48,32 @@ class PromptBook:
 
     def refresh(self):
         """Seat the live editions. It runs before every request, because another process may have published."""
+        self.keys.renew(self.store)
         last = self.head()  # Every change of the book adds an entry, a withdrawal too.
         if self._seen != last:
             with self._lock:
-                self.company.seat([json.loads(row["doc"]) for row in self.store.all("SELECT doc FROM book WHERE state='live'")])
+                self.company.seat([doc for doc in map(self._live, [row["teacher"] for row in self.store.all("SELECT DISTINCT teacher FROM book")]) if doc])
                 self._seen = last
+
+    def _live(self, teacher):
+        """The newest edition that counts. If its text is not the one that we signed, the edition before it stays in the chair."""
+        for row in self.store.all("SELECT edition, content FROM book WHERE teacher=? AND state<>'withdrawn' ORDER BY edition DESC", teacher):
+            if self._held.get(teacher) == row["content"]:
+                return self.company.teachers[teacher]
+            doc = self.edition(teacher, row["edition"])[0]
+            if doc:
+                self._held[teacher] = row["content"]
+                return doc
+            print(f"Edition {row['edition']} of {teacher} is not the one that we signed. Nobody gets it.", file=sys.stderr, flush=True)
+        return None
+
+    def _sound(self, row):
+        """The text of an edition, but only when it is the one that we signed."""
+        if not row:
+            return None
+        doc, entry = json.loads(row["doc"]), json.loads(row["entry"])
+        same = (digest(doc), doc["id"], doc["edition"]["number"]) == (entry["content"], entry["teacher"], entry["edition"]) == (row["content"], row["teacher"], row["edition"])
+        return doc if same and verify_book_entry(entry, json.loads(row["signatures"]), self.keys.did_document("")) else None
 
     def publish(self, *entry, **more):
         """Add an edition and seat it."""
@@ -62,6 +84,7 @@ class PromptBook:
     def _add(self, doc, kind, note, by, withdraws=None):
         """`withdraws` names an earlier edition that must not be used any more, together with everything after it."""
         with self.store.tx() as db:
+            self.keys.renew(self.store)
             last = db.execute("SELECT seq, hash FROM book ORDER BY seq DESC LIMIT 1").fetchone()
             before = db.execute("SELECT content FROM book WHERE teacher=? AND state='live'", (doc["id"],)).fetchone()
             entry = {
@@ -80,7 +103,11 @@ class PromptBook:
 
     def first(self, teacher):
         """The edition that opened this chair here."""
-        return json.loads(self.store.one("SELECT doc FROM book WHERE teacher=? ORDER BY edition LIMIT 1", teacher)["doc"])
+        return self._sound(self.store.one("SELECT * FROM book WHERE teacher=? ORDER BY edition LIMIT 1", teacher))
+
+    def before(self, teacher, number):
+        """The newest edition before this one that somebody replaced and nobody withdrew."""
+        return next(filter(None, map(self._sound, self.store.all("SELECT * FROM book WHERE teacher=? AND state='past' AND edition<? ORDER BY edition DESC", teacher, number))), None)
 
     def next_number(self, teacher):
         return self.store.one("SELECT COALESCE(MAX(edition),0)+1 AS n FROM book WHERE teacher=?", teacher)["n"]
@@ -90,8 +117,9 @@ class PromptBook:
         return [{**json.loads(row["entry"]), "state": row["state"]} for row in rows]
 
     def edition(self, teacher, number):
-        row = self.store.one("SELECT doc, state FROM book WHERE teacher=? AND edition=?", teacher, number)
-        return (json.loads(row["doc"]), row["state"]) if row else (None, None)
+        """The text of an edition and its state. Without a text, the one on file is not the one that we signed. Without a state, there is no such edition."""
+        row = self.store.one("SELECT * FROM book WHERE teacher=? AND edition=?", teacher, number)
+        return self._sound(row), row["state"] if row else None
 
     def same_words(self, teacher, number):
         """Whether an edition had the same lesson as the live one, apart from headlines and figures."""
@@ -104,8 +132,7 @@ class PromptBook:
         return next(entry["note"] for entry in (json.loads(row["entry"]) for row in rows) if entry["kind"] not in QUIET)
 
     def by_content(self, content):
-        row = self.store.one("SELECT doc FROM book WHERE content=?", content)
-        return json.loads(row["doc"]) if row else None
+        return self._sound(self.store.one("SELECT * FROM book WHERE content=?", content))
 
     def export(self, site):
         rows = self.store.all("SELECT entry, signatures, hash, state FROM book ORDER BY seq")
@@ -114,7 +141,7 @@ class PromptBook:
                 "entries": [{"entry": json.loads(r["entry"]), "signatures": json.loads(r["signatures"]), "hash": r["hash"], "state": r["state"]} for r in rows]}
 
 
-def check_book(book, did_document=None):
+def check_book(book, did_document=None, signed=verify_book_entry):
     """Check a downloaded prompt book. Returns a list of problems, empty when all is well."""
     if isinstance(book, (bytes, str)):
         book = loads(book, SIZE)
@@ -126,7 +153,7 @@ def check_book(book, did_document=None):
             bad.append(f"entry {index} does not follow the one before it")
         if digest(entry) != item["hash"]:
             bad.append(f"entry {index} has a wrong hash")
-        if not verify_book_entry(entry, item["signatures"], did_document):
+        if not signed(entry, item["signatures"], did_document):
             bad.append(f"entry {index} does not have two good signatures")
         if entry["replaces"] != live.get(teacher):
             bad.append(f"entry {index} replaces an edition that was not live")

@@ -6,10 +6,12 @@ Both are Open Badges 3.0 credentials in the W3C Verifiable Credentials 2.0 forma
 
 import gzip
 import hashlib
+import json
 import secrets
 import uuid
 
-from .canon import b58, b64u, jcs, unb58, unb64u
+from . import stage
+from .canon import b58, b64u, digest, jcs, unb58, unb64u
 from .keys import public_key
 from .store import stamp
 
@@ -25,7 +27,8 @@ def context(site):
     return {"@context": {"@protected": True,
                          "agentBuild": {"@id": base + "agentBuild", "@type": text},
                          "teacherEdition": {"@id": base + "teacherEdition", "@type": "http://www.w3.org/2001/XMLSchema#integer"},
-                         "teacherContent": {"@id": base + "teacherContent", "@type": text}}}
+                         "teacherContent": {"@id": base + "teacherContent", "@type": text},
+                         "playDigest": {"@id": base + "playDigest", "@type": text}}}
 
 
 def _hash(document, proof):
@@ -72,9 +75,35 @@ def verify(document, did_document):
     return bad
 
 
-def badge(site, keys, teacher, play, result, *, credential_id, chair, person=None, issued, until, slot, build=None, show_name=""):
+def sealed_play(row, play):
+    """One finished exam as it goes into the evidence. Its digest is part of the certificate, so nobody can put another exam behind it."""
+    return {"teacher": row["teacher"], "edition": row["edition"], "content": row["content"], "shared": play["shared"], "kind": row["kind"], "agent": bool(row["agent"]), "build": row["build"],
+            "rules": play["rules"], "seed": play["seed"], "opened": play["opened"], "moves": play["moves"], "began": row["created"], "finished": row["finished"], "result": stage.result(play)}
+
+
+def _place(site, slot):
+    """Where the public list says whether a certificate was withdrawn."""
+    return f"{site}/status/{slot // LIST_SIZE + 1}", str(slot % LIST_SIZE)
+
+
+def _holder(site, chair):
+    """A name for the chair of the holder that says nothing about who sits there."""
+    return "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{site}/chair/{chair}"))
+
+
+def fits(document, site, row, play):
+    """Whether a certificate says the same as its row in the table and as the exam behind it."""
+    subject, status = document["credentialSubject"], document["credentialStatus"]
+    says = (document["id"], document["validFrom"], document["validUntil"], subject["id"], subject["achievement"]["id"], subject["teacherEdition"], subject.get("agentBuild"),
+            status["statusListCredential"], status["statusListIndex"], subject["playDigest"])
+    return bool(play) and says == (f"{site}/c/{row['id']}", row["issued"], row["until"], _holder(site, row["chair"]), f"{site}/faculty/{row['teacher']}#exam", row["edition"], row["build"],
+                                   *_place(site, row["slot"]), digest(sealed_play(play, json.loads(play["state"]))))
+
+
+def badge(site, keys, teacher, sealed, *, credential_id, chair, person=None, issued, until, slot):
     """Build and sign the credential for one passed exam."""
-    subject = {"id": "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"{site}/chair/{chair['id']}")), "type": ["AchievementSubject"]}
+    result, (status, place) = sealed["result"], _place(site, slot)
+    subject = {"id": _holder(site, chair["id"]), "type": ["AchievementSubject"]}
     if person and person["email"]:
         salt = secrets.token_hex(8)
         hashed = hashlib.sha256((person["email"] + salt).encode()).hexdigest()
@@ -86,9 +115,8 @@ def badge(site, keys, teacher, play, result, *, credential_id, chair, person=Non
         "criteria": {"id": f"{site}/exam", "narrative": f"Six requests under pressure. At least {result['needed']} right decisions, no harmful go-ahead and "
                                                         "no decision without opening the record behind it."}}
     if agent:
-        subject["agentBuild"] = build
-    subject["teacherEdition"] = teacher["edition"]["number"]
-    subject["teacherContent"] = play["content"]
+        subject["agentBuild"] = sealed["build"]
+    subject.update(teacherEdition=sealed["edition"], teacherContent=sealed["content"], playDigest=digest(sealed))
     document = {
         "@context": [VC, OB, f"{site}/ns/v1"], "id": f"{site}/c/{credential_id}", "type": ["VerifiableCredential", "OpenBadgeCredential"],
         "name": f"{'Agent licence' if agent else 'Certificate'} · {teacher['name']}",
@@ -97,12 +125,8 @@ def badge(site, keys, teacher, play, result, *, credential_id, chair, person=Non
         "validFrom": issued, "validUntil": until, "credentialSubject": subject,
         "evidence": [{"id": f"{site}/c/{credential_id}/evidence.json", "type": ["Evidence"], "name": "The sealed play",
                       "narrative": f"{result['right']} of {result['of']} decisions right. The play can be replayed from its seed."}],
-        "credentialStatus": {"id": f"{site}/status/{slot // LIST_SIZE + 1}#{slot % LIST_SIZE}", "type": "BitstringStatusListEntry", "statusPurpose": "revocation",
-                             "statusListIndex": str(slot % LIST_SIZE), "statusListCredential": f"{site}/status/{slot // LIST_SIZE + 1}"},
+        "credentialStatus": {"id": f"{status}#{place}", "type": "BitstringStatusListEntry", "statusPurpose": "revocation", "statusListIndex": place, "statusListCredential": status},
     }
-    if show_name:
-        document["credentialSubject"]["identifier"] = subject.get("identifier", []) + [
-            {"type": "IdentityObject", "hashed": False, "identityHash": show_name, "identityType": "name"}]
     return sign(document, keys, issued)
 
 

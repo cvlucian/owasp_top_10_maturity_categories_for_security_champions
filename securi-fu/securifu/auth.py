@@ -59,7 +59,7 @@ class Auth:
         if not self.config.live:
             return link
         queue(self.store, address, "Your way in", f"Open this link to sign in at {self.config.site}. It works once and for {LINK_MINUTES} minutes.\n\n{link}\n\n"
-              "You did not ask for it? Then you can ignore this mail. Nobody gets in without the link.")
+              "You did not ask for it? Then you can ignore this mail. Nobody gets in without the link.", later(minutes=LINK_MINUTES))
         return None
 
     def move(self, session, address):
@@ -76,7 +76,7 @@ class Auth:
         if not self.config.live:
             return link
         queue(self.store, address, "Your new address", f"Open this link in the browser where you are signed in at {self.config.site}. From then on, this is your address there. It works once and for {LINK_MINUTES} minutes.\n\n{link}\n\n"
-              "You did not ask for it? Then you can ignore this mail. Nothing changes without the link.")
+              "You did not ask for it? Then you can ignore this mail. Nothing changes without the link.", later(minutes=LINK_MINUTES))
         return None
 
     def enter(self, token, session=None):
@@ -121,10 +121,10 @@ class Auth:
         return session
 
     def leave(self, token, everywhere=False):
-        row = self.store.one("SELECT person FROM sessions WHERE token=?", hidden(token))
+        row = self.store.one("SELECT person, method FROM sessions WHERE token=?", hidden(token))
         with self.store.tx() as db:
-            if row and everywhere:
-                db.execute("DELETE FROM sessions WHERE person=?", (row["person"],))
+            if row and everywhere:  # The word of an organisation ends only what it has opened.
+                db.execute("DELETE FROM sessions WHERE person=? AND (method=? OR NOT ?)", (row["person"], row["method"], row["method"].startswith("sso:")))
             db.execute("DELETE FROM sessions WHERE token=?", (hidden(token),))
 
     # ---- challenges, for passkeys and for the sign-in services of organisations
@@ -150,14 +150,18 @@ class Auth:
 
     def passkey_new(self, session):
         """What the browser needs to make a passkey for this person."""
-        have = self.store.all("SELECT id FROM passkeys WHERE person=?", session["person"])
-        if len(have) >= 10:
-            raise Refused("Ten passkeys are enough. Remove one first.")
+        have = self._room_for_passkey(session["person"])
         return {"challenge": b64u(self.challenge("passkey-new", {"person": session["person"]}).encode()), "rp": {"id": self._here(), "name": "Securi Fu"},
                 "user": {"id": b64u(session["person"].encode()), "name": session["email"], "displayName": session["name"] or session["email"]},
                 "pubKeyCredParams": [{"type": "public-key", "alg": kind} for kind in KINDS], "timeout": 300_000, "attestation": "none",
                 "authenticatorSelection": {"residentKey": "required", "requireResidentKey": True, "userVerification": "required"},
                 "excludeCredentials": [{"type": "public-key", "id": row["id"]} for row in have]}
+
+    def _room_for_passkey(self, person):
+        have = self.store.all("SELECT id FROM passkeys WHERE person=?", person)
+        if len(have) >= 10:
+            raise Refused("Ten passkeys are enough. Remove one first.")
+        return have
 
     def passkey_save(self, session, answer, name="Passkey"):
         data = self._client(answer, "webauthn.create")
@@ -172,6 +176,7 @@ class Auth:
         if not found["key"]:
             raise Refused("The browser sent no key.")
         with self.store.tx() as db:
+            self._room_for_passkey(session["person"])
             if db.execute("SELECT 1 FROM passkeys WHERE id=?", (found["id"],)).fetchone():
                 raise Refused("This passkey is already here.", 409)
             db.execute("INSERT INTO passkeys(id,person,public,count,name,created) VALUES(?,?,?,?,?,?)",

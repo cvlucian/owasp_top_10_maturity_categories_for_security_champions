@@ -7,8 +7,11 @@ signatures: Ed25519 and ML-DSA-65 (FIPS 204), so the log stays checkable if one 
 
 The keys have a number. A change of keys counts it up. Then the book is signed again as a whole, and
 the old public key for certificates stays on the list, so that older certificates can still be checked.
+For our own checks, the file also remembers every former public key and how far the records went when it
+was replaced.
 """
 
+import functools
 import hmac
 import json
 import os
@@ -26,24 +29,35 @@ PQ_PREFIX = b"\x91\x24"  # multicodec mldsa-65-pub, 0x1211 as a varint
 
 
 class Keys:
-    def __init__(self, badge, book, book_pq, did, trial=False, vault=None, number=1, old=None, former=()):
-        self.badge, self.book, self.book_pq = badge, book, book_pq
-        self.number, self.old, self.badge_id = number, old or {}, f"{did}#badge-{number}"
-        vault = vault or os.urandom(32)
-        self.vault, self.former = AESGCM(vault), [AESGCM(key) for key in former]
+    def __init__(self, doc, did, path):
+        self.path = pathlib.Path(path)
+        self.badge, self.book = (ed25519.Ed25519PrivateKey.from_private_bytes(unb64u(doc[name])) for name in ("badge", "book"))
+        self.book_pq = mldsa.MLDSA65PrivateKey.from_seed_bytes(unb64u(doc["book_pq"]))
+        self.number, self.past, self.trial = doc["number"], doc.get("past", []), bool(doc.get("trial"))
+        self.did, self.badge_id = did, f"{did}#badge-{self.number}"
+        self.own = {  # Our public keys of today, by name.
+            f"badge-{self.number}": "z" + b58(ED_PREFIX + self.badge.public_key().public_bytes_raw()),
+            f"book-{self.number}": "z" + b58(ED_PREFIX + self.book.public_key().public_bytes_raw()),
+            f"book-pq-{self.number}": "z" + b58(PQ_PREFIX + self.book_pq.public_key().public_bytes_raw()),
+        }
+        vault = unb64u(doc["vault"])
+        self.vault, self.former = AESGCM(vault), [AESGCM(unb64u(key)) for key in doc.get("former", [])]
         self.pepper = hmac.new(vault, b"network addresses", "sha256").hexdigest()  # Not in the database, so a copy of it cannot be turned back into addresses.
-        self.did, self.trial = did, trial
 
     # ---- making and loading
 
     @staticmethod
     def make(path, trial=False):
+        target = Keys._folder(path) / "keys.json"
+        Keys._write(target, {**Keys._fresh(), "vault": b64u(os.urandom(32)), "trial": trial, "number": 1, "past": [], "former": []})
+        return target
+
+    @staticmethod
+    def _folder(path):
         path = pathlib.Path(path)
         path.mkdir(parents=True, exist_ok=True)
         os.chmod(path, 0o700)
-        target = path / "keys.json"
-        Keys._write(target, {**Keys._fresh(), "vault": b64u(os.urandom(32)), "trial": trial, "number": 1, "old": {}, "former": []})
-        return target
+        return path
 
     @staticmethod
     def _fresh():
@@ -59,20 +73,30 @@ class Keys:
             os.fsync(handle)
 
     @classmethod
-    def change(cls, path, stolen=False):
-        """Put new signing keys in the place of the old ones. A stolen key comes off the list, and the vault gets a new key as well.
-        At its next start, the academy signs everything again that carries a key which is not on the list."""
-        target = pathlib.Path(path) / "keys.json"
-        now, doc = cls.load(path, "did:web:here"), json.loads(target.read_text())
-        name = f"badge-{now.number}"
-        doc.update(cls._fresh(), number=now.number + 1, old={} if stolen else {**now.old, name: now.multikeys()[name]})
+    def prepare(cls, path, did, heads, stolen=False, lost=0):
+        """New signing keys in a file beside the old one. `heads` says how far the records went with the old keys. A stolen key comes off the
+        list, and the vault gets a new key as well. `lost` is the number of the old keys when their file is gone."""
+        folder = cls._folder(path)
+        doc = {"number": lost, "past": [], "former": []} if lost else json.loads((folder / "keys.json").read_text())
+        doc.setdefault("past", []).append({"number": doc["number"], "keys": {} if lost else cls(doc, did, path).own, "stolen": bool(stolen), **heads})
         if stolen:
-            doc.update(former=[*doc.get("former", []), doc["vault"]], vault=b64u(os.urandom(32)))
-        fresh = target.with_suffix(".new")
-        fresh.unlink(missing_ok=True)
-        cls._write(fresh, doc)
-        os.replace(fresh, target)
-        return target
+            doc.update(former=doc.get("former", []) + ([] if lost else [doc["vault"]]), vault=b64u(os.urandom(32)))
+        doc.update(cls._fresh(), number=doc["number"] + 1, trial=False)
+        (folder / "keys.new").unlink(missing_ok=True)
+        cls._write(folder / "keys.new", doc)
+        return cls(doc, did, path)
+
+    @staticmethod
+    def adopt(path):
+        """Put the prepared keys in the place of the old ones."""
+        folder = pathlib.Path(path)
+        os.replace(folder / "keys.new", folder / "keys.json")
+        handle = os.open(folder, os.O_RDONLY)
+        try:
+            os.fsync(handle)
+        finally:
+            os.close(handle)
+        return folder / "keys.json"
 
     @classmethod
     def load(cls, path, did, create_trial=False):
@@ -84,12 +108,7 @@ class Keys:
         mode = stat.S_IMODE(target.stat().st_mode)
         if mode & 0o077:
             raise SystemExit(f"{target} is readable by others. Run: chmod 600 {target}")
-        doc = json.loads(target.read_text())
-        return cls(
-            ed25519.Ed25519PrivateKey.from_private_bytes(unb64u(doc["badge"])),
-            ed25519.Ed25519PrivateKey.from_private_bytes(unb64u(doc["book"])),
-            mldsa.MLDSA65PrivateKey.from_seed_bytes(unb64u(doc["book_pq"])),
-            did, bool(doc.get("trial")), unb64u(doc["vault"]), doc.get("number", 1), doc.get("old"), [unb64u(key) for key in doc.get("former", [])])
+        return cls(json.loads(target.read_text()), did, path)
 
     # ---- the vault: secrets of customers that we have to use, such as the one for their sign-in service
 
@@ -109,16 +128,17 @@ class Keys:
     # ---- public side
 
     def multikeys(self):
-        return {
-            **self.old,
-            f"badge-{self.number}": "z" + b58(ED_PREFIX + self.badge.public_key().public_bytes_raw()),
-            f"book-{self.number}": "z" + b58(ED_PREFIX + self.book.public_key().public_bytes_raw()),
-            f"book-pq-{self.number}": "z" + b58(PQ_PREFIX + self.book_pq.public_key().public_bytes_raw()),
-        }
+        """The keys that count for others: ours of today, and former ones for certificates. A stolen key takes all before it along."""
+        former = {}
+        for item in self.past:
+            name = f"badge-{item['number']}"
+            former = {} if item["stolen"] else {**former, name: item["keys"][name]}
+        return {**former, **self.own}
 
-    def did_document(self, site):
-        methods = [{"id": f"{self.did}#{name}", "type": "Multikey", "controller": self.did, "publicKeyMultibase": value}
-                   for name, value in self.multikeys().items()]
+    def did_document(self, site, all_former=False):
+        """Who we are and which keys count. With `all_former` also the keys that do not count any more, for our own checks only."""
+        known = {**{name: value for item in self.past if all_former for name, value in item["keys"].items()}, **self.multikeys()}
+        methods = [{"id": f"{self.did}#{name}", "type": "Multikey", "controller": self.did, "publicKeyMultibase": value} for name, value in known.items()]
         return {
             "@context": ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/multikey/v1"],
             "id": self.did,
@@ -132,6 +152,14 @@ class Keys:
                 "kid": self.badge_id, "use": "sig", "alg": "EdDSA"}
 
     # ---- signing
+
+    def renew(self, store):
+        """Somebody may have changed the keys while this program runs. Then the new ones are loaded. Call it before signing, inside the transaction."""
+        if store.meta("keys") not in (None, str(self.number)):
+            fresh = Keys.load(self.path, self.did)
+            if store.meta("keys") != str(fresh.number):
+                raise RuntimeError("The keys in keys.json do not belong to this database. Start the program again to see why.")
+            self.__dict__.update(fresh.__dict__)
 
     def sign_book(self, entry):
         raw = jcs(entry)
@@ -147,6 +175,7 @@ class Keys:
         return protected, b64u(signature)
 
 
+@functools.lru_cache(64)
 def public_key(multikey):
     """Turn a did:web multikey back into a public key object."""
     if not multikey.startswith("z"):

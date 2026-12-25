@@ -311,11 +311,11 @@ class Growth:
         """Offer what is new in the files of the teachers. An upgrade of the software arrives this way too."""
         with self.store.tx():
             for name, doc in self.company.first.items():
-                if name in self.book.drafts:
+                if name not in self.company.teachers:  # An empty chair has nothing to compare.
                     continue
                 seen, trail = self.store.meta(f"file:{name}"), json.loads(self.store.meta(f"other:{name}") or '{"words": []}')["words"]
                 old = json.loads(seen) if seen else self.book.first(name)
-                if digest(old) == digest(doc):
+                if not old or digest(old) == digest(doc):
                     continue
                 problems = self.company.problems(doc)
                 if not problems and digest(words(doc)) not in trail:  # What the other academy has had already comes from there.
@@ -361,6 +361,8 @@ class Growth:
         """One teacher: find the edition over there that has our words, and offer what was changed after it."""
         seen = json.loads(self.store.meta(f"other:{teacher}") or "null")
         old, trail, made = seen["doc"] if seen else self.book.first(teacher), [entry["words"] for entry in entries], 0
+        if not old:
+            raise ValueError("our first edition is not the one that we signed.")
         new, mine = old, digest(words(old))
         if trail[-1] != mine:
             new = loads(self.reader(f"{site}/faculty/{teacher}/editions/{int(entries[-1]['edition'])}.json", None, None, 2_000_000)[0], 2_000_000)["doc"]
@@ -398,6 +400,8 @@ class Growth:
     def _rebase(self, row, live, doc):
         """The teacher has a newer edition than the one this was written for. Put the proposal on top, unless both change the same words."""
         base, mine = self.book.by_content(row["base"]), json.loads(row["changed"])
+        if not base:
+            return None
         theirs = [path for path in differences(base, live) if path not in IGNORED]
         if any(f"{a}.".startswith(f"{b}.") or f"{b}.".startswith(f"{a}.") for a in mine for b in theirs):
             return None
@@ -443,20 +447,20 @@ class Growth:
         """Withdraw an edition with everything after it, and bring back the one before it as a new edition. Without a number, the live edition goes."""
         with self.store.tx() as db:
             self.book.refresh()
-            last = self.company.teachers[teacher]["edition"]["number"]
+            live = db.execute("SELECT edition FROM book WHERE teacher=? AND state='live'", (teacher,)).fetchone()
+            last = live["edition"] if live else 0
             first = last if edition is None else edition
             if not db.execute("SELECT 1 FROM book WHERE teacher=? AND edition=? AND state<>'withdrawn'", (teacher, first)).fetchone():
                 raise Refused("Choose an edition of this teacher that is not withdrawn yet.")
-            row = db.execute("SELECT doc FROM book WHERE teacher=? AND state='past' AND edition<? ORDER BY edition DESC LIMIT 1", (teacher, first)).fetchone()
-            if not row:
+            doc, said = self.book.before(teacher, first), f"Edition {last} was withdrawn." if first == last else f"Editions {first} to {last} were withdrawn."
+            if not doc:
                 raise Refused("There is no earlier edition.")
-            doc, said = json.loads(row["doc"]), f"Edition {last} was withdrawn." if first == last else f"Editions {first} to {last} were withdrawn."
             doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": f"{said} {_plain(reason, 200)}"}
             entry = self.book.publish(doc, "rollback", doc["edition"]["note"], "a person", withdraws=first)
             self.set_level(teacher, 0, person, "after a rollback")
             db.execute("UPDATE proposals SET state='stale', decided=? WHERE teacher=? AND state='waiting'", (stamp(), teacher))
             hit = [dict(item) for item in db.execute("""SELECT k.id, p.email, CASE c.kind WHEN 'agent' THEN c.name END AS agent FROM credentials k JOIN chairs c ON c.id=k.chair
-                JOIN people p ON p.id=COALESCE(c.person, c.keeper) WHERE k.teacher=? AND k.edition BETWEEN ? AND ? AND k.revoked IS NULL AND k.until>? AND c.left IS NULL AND p.closed IS NULL
+                JOIN people p ON p.id=COALESCE(c.person, c.keeper) JOIN members m ON m.org=k.org AND m.person=p.id AND m.active=1 WHERE k.teacher=? AND k.edition BETWEEN ? AND ? AND k.revoked IS NULL AND k.until>? AND c.left IS NULL AND p.closed IS NULL
                 ORDER BY k.issued""", (teacher, first, last, stamp()))]
             self.store.note(None, person, "teacher.rolled_back", teacher, withdrawn=[first, last], credentials=len(hit))
             self.write(teacher, "rollback", doc["edition"]["note"])
@@ -486,7 +490,6 @@ class Growth:
             for key in keys:
                 row = self.store.one("SELECT state FROM proposals WHERE id=?", key)
                 report.setdefault(row["state"], []).append(teacher)
-        self.store.meta("last_tick", stamp())
         return report
 
     def wanted(self):

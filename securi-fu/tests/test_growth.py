@@ -72,11 +72,17 @@ class TheLoop(Academy):
             self.assertEqual(self.store.one("SELECT state FROM proposals WHERE id=?", key)["state"], "failed")
 
     def test_misses_teach_the_teacher(self):
-        for _ in range(110):
-            self.sit("puck", None, "practice", wrong={1, 2})
+        for _ in range(41):
+            self.sit("puck", None, "practice", wrong={1, 2})  # Nobody knows who these players are, so their mistakes do not count.
+        org, person, chair = self.team(chairs=130)
+        for _ in range(3):
+            self.sit("puck", chair, "practice", wrong={1, 2})  # One voice in a month.
+        self.assertEqual(self.store.one("SELECT SUM(seen) AS n FROM misses")["n"], 2)
+        for number in range(110):
+            self.sit("puck", self.house.seat_agent(org, person, f"Agent {number}")[0], "practice", wrong={1, 2})
         self.growth.tick()
         missed = self.company.teachers["puck"].get("missed")
-        self.assertTrue(missed and missed["share"] >= 90 and missed["of"] >= 40)
+        self.assertTrue(missed and missed["share"] >= 90 and missed["of"] >= 40, missed)
 
     def test_rollback_flags_certificates_and_takes_freedom_away(self):
         growth = self.with_feed(rss(GOOD))
@@ -264,8 +270,8 @@ class FromOutside(Academy):
     def test_a_house_with_other_first_words_follows_from_now_on(self):
         other = self.other()
         self.change(other, "puck", {"cue": "Count what they do."}, "a")
-        self.store.db.execute("DROP TRIGGER book_no_edit")
-        self.store.db.execute("UPDATE book SET doc=? WHERE teacher='puck'", (json.dumps(self.edited(goal="An own goal.")),))
+        first = self.book.first
+        self.book.first = lambda name: self.edited(goal="An own goal.") if name == "puck" else first(name)
         self.assertEqual((self.growth.follow(), self.trouble()), (0, None))
         self.change(other, "puck", {"cue": "Count twice."}, "b")
         self.assertEqual((self.growth.follow(), self.waiting()), (1, [("puck", ["cue"], "b")]))
@@ -336,8 +342,8 @@ class ManyProcesses(Academy):
             def __exit__(self, *_):
                 pass
 
-            def send_message(line, message):
-                sent.append(message["To"])
+            def send_message(line, message, to_addrs):
+                sent.extend(to_addrs)
                 mail.send(twin.store, config)  # The other process looks at the same moment.
         config, twin = Config(site=SITE, smtp_host="mail.example", mail_from="house@securi.foo"), self.twin()
         with mock.patch("smtplib.SMTP_SSL", Line):
@@ -346,11 +352,17 @@ class ManyProcesses(Academy):
             self.assertEqual((mail.send(self.store, config), sorted(sent)), (2, ["ana@example.com", "bo@example.com"]))
             down[0] = True
             mail.queue(self.store, "cy@example.com", "Three", "x")
-            self.assertEqual(mail.send(self.store, config), 0)
+            mail.queue(self.store, "di@example.com", "A link that ends", "x", stamp(now() + datetime.timedelta(minutes=20)))
+            for hours in range(8):
+                with moved(hours=hours):
+                    self.assertEqual(mail.send(self.store, config), 0)
+            self.assertEqual([row["tries"] for row in self.store.all("SELECT tries FROM outbox WHERE sent IS NULL")], [0, 0])  # A server that is away costs no mail its tries.
             down[0] = False
-            self.assertEqual(mail.send(self.store, config), 0)  # Not before its time.
-            with moved(minutes=2):
+            with moved(hours=7):
+                self.assertEqual(mail.send(self.store, config), 0)  # Not before its time.
+            with moved(hours=7, minutes=2):
                 self.assertEqual((mail.send(self.store, config), sent[-1]), (1, "cy@example.com"))
+            self.assertNotIn("di@example.com", sent)
 
     def test_the_live_lessons_can_be_saved_as_files(self):
         import os
@@ -383,16 +395,29 @@ class ManyProcesses(Academy):
             def login(self, *_):
                 raise smtplib.SMTPAuthenticationError(535, b"no")
 
-            def send_message(self, message):
+            def rset(self):
+                if gone:
+                    raise smtplib.SMTPServerDisconnected("gone")
+
+            def send_message(self, message, to_addrs):
                 if message["Subject"] == "Bad":
                     raise smtplib.SMTPDataError(554, b"refused")
-        config, log = Config(site=SITE, smtp_host="mail.example", mail_from="house@securi.foo"), io.StringIO()
+                if message["Subject"] == "Strange":
+                    raise ValueError(f"cannot write {to_addrs}")
+                if gone:
+                    raise smtplib.SMTPServerDisconnected("gone")
+        config, log, gone = Config(site=SITE, smtp_host="mail.example", mail_from="house@securi.foo"), io.StringIO(), []
         with mock.patch("smtplib.SMTP_SSL", Line), contextlib.redirect_stderr(log):
-            for subject in ("Bad", "Good"):
+            for subject in ("Bad", "Strange", "Good"):
                 mail.queue(self.store, f"{subject}@example.com", subject, "x")
             self.assertEqual(mail.send(self.store, config), 1)
-            self.assertEqual(self.store.one("SELECT error FROM outbox WHERE sent IS NULL")["error"], "SMTPDataError 554")
+            self.assertEqual([tuple(row) for row in self.store.all("SELECT error, tries FROM outbox WHERE sent IS NULL ORDER BY error")], [("SMTPDataError 554", 1), ("ValueError", 1)])
             self.assertNotIn("@", log.getvalue())
+            gone.append(True)  # The line breaks in the middle. Only the mail that was on its way loses a try.
+            for subject in ("One", "Two"):
+                mail.queue(self.store, f"{subject}@example.com", subject, "x")
+            self.assertEqual(mail.send(self.store, config), 0)
+            self.assertEqual(sorted(row["tries"] for row in self.store.all("SELECT tries FROM outbox WHERE subject IN ('One','Two')")), [0, 1])
             self.assertEqual(mail.knock(config), "")
             closed = dataclasses.replace(config, smtp_user="house", smtp_password="wrong")
             self.assertTrue(any("does not let us in" in text and "535" in text and "wrong" not in text for _, text in launch.check(closed)))

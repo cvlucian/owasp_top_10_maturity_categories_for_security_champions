@@ -6,24 +6,27 @@ import email.utils
 import smtplib
 import ssl
 import sys
+import time
 
 from .store import later, new_id, stamp
 
 
-def queue(store, to, subject, body):
-    """Put one mail into the outbox. Plain text only, so there is nothing to track and nothing to hide."""
+MOST, HOLD = 100, 5  # Mails in one go, and the minutes in which nobody else takes the same ones.
+
+
+def queue(store, to, subject, body, until=None):
+    """Put one mail into the outbox. Plain text only, so there is nothing to track and nothing to hide. After `until` it is not sent any more."""
     key = new_id("ma")
     with store.tx() as db:
-        db.execute("INSERT INTO outbox(id,to_,subject,body,created) VALUES(?,?,?,?,?)", (key, to, " ".join(subject.split())[:150], body, stamp()))
+        db.execute("INSERT INTO outbox(id,to_,subject,body,created,until) VALUES(?,?,?,?,?,?)", (key, to, " ".join(subject.split())[:150], body, stamp(), until))
     return key
 
 
 def _take(store):
-    """The mails whose time has come. Taking them moves their next try ahead: 1, 5, 25 minutes, 2 hours, 10 hours. So no other process sends them too."""
+    """The mails whose time has come, new ones first."""
     with store.tx() as db:
-        rows = db.execute("SELECT * FROM outbox WHERE sent IS NULL AND tries<5 AND next<=? ORDER BY created LIMIT 200", (stamp(),)).fetchall()
-        for row in rows:
-            db.execute("UPDATE outbox SET tries=tries+1, next=? WHERE id=?", (later(minutes=5 ** row["tries"]), row["id"]))
+        rows = db.execute("SELECT * FROM outbox WHERE sent IS NULL AND tries<5 AND next<=? AND (until IS NULL OR until>?) ORDER BY tries, created LIMIT ?", (stamp(), stamp(), MOST)).fetchall()
+        db.executemany("UPDATE outbox SET next=? WHERE id=?", [(later(minutes=HOLD), row["id"]) for row in rows])
     return rows
 
 
@@ -59,27 +62,32 @@ def _letter(row, config):
 
 
 def send(store, config):
-    """Send what is waiting. The text is deleted once it is sent. The log says when it fails, but never to whom."""
-    rows, done = _take(store) if config.smtp_host else [], 0
+    """Send what is waiting. The text is deleted once it is sent. The log says when it fails, but never to whom.
+
+    A mail that fails is tried again after 1, 5, 25 minutes, 2 hours and 10 hours, and holds up no other mail. When the server cannot be used at all, no mail loses a try."""
+    rows, done, begun = _take(store) if config.smtp_host else [], 0, time.monotonic()
     if not rows:
         return 0
     try:
         with _line(config) as line:
-            for row in rows:
+            while rows and time.monotonic() - begun < HOLD * 30:
+                row, problem = rows.pop(0), None
                 try:
-                    line.send_message(_letter(row, config))
-                    result, done = (stamp(), None, "", row["id"]), done + 1
-                except smtplib.SMTPRecipientsRefused:
-                    result = (None, "refused", row["body"], row["id"])
-                except smtplib.SMTPResponseException as problem:  # The server refuses this one. The others can still go.
-                    result = (None, f"{type(problem).__name__} {problem.smtp_code}", row["body"], row["id"])
-                if result[1]:
-                    print(f"One mail was not taken: {result[1]}", file=sys.stderr, flush=True)
+                    line.send_message(_letter(row, config), to_addrs=[row["to_"]])
+                    done += 1
+                except Exception as found:  # noqa: BLE001  Whatever is wrong with one mail, the others still go.
+                    problem = found
                 with store.tx() as db:
-                    db.execute("UPDATE outbox SET sent=?, error=?, body=? WHERE id=?", result)
-    except (OSError, smtplib.SMTPException) as problem:
+                    if problem is None:
+                        db.execute("UPDATE outbox SET sent=?, error=NULL, body='' WHERE id=?", (stamp(), row["id"]))
+                    else:
+                        name = f"{type(problem).__name__} {getattr(problem, 'smtp_code', '')}".strip()
+                        print(f"One mail was not taken: {name}", file=sys.stderr, flush=True)
+                        db.execute("UPDATE outbox SET tries=tries+1, next=?, error=? WHERE id=?", (later(minutes=5 ** row["tries"]), name, row["id"]))
+                if problem is not None:
+                    line.rset()  # Clears what a broken mail left behind. A line that is gone ends here.
+    except OSError as problem:  # Also every error of smtplib.
         print(f"The mail server cannot be used: {type(problem).__name__}. See: securifu check", file=sys.stderr, flush=True)
-        with store.tx() as db:
-            for row in rows:
-                db.execute("UPDATE outbox SET error=? WHERE id=? AND sent IS NULL", (type(problem).__name__, row["id"]))
+    with store.tx() as db:
+        db.executemany("UPDATE outbox SET next=? WHERE id=?", [(later(minutes=1), row["id"]) for row in rows])
     return done

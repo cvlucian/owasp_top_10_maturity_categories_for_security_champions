@@ -42,7 +42,7 @@ def lower(text):
 
 def names(items):
     items = list(items)
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+    return ", ".join(items[:-1]) + " and " + items[-1] if len(items) > 1 else "".join(items) or "nobody"
 
 
 def first(text):
@@ -146,9 +146,13 @@ class Pages:
 </html>
 """
 
+    def link(self, name, label, before=""):
+        """A link to a teacher. Nobody links to a chair that is empty today."""
+        return f'{before}<a href="/faculty/{name}">{e(label)}</a>' if name in self.company.teachers else ""
+
     def mini(self, lit, label, kind=""):
         """A small seating plan: which of the 36 seats are lit."""
-        seats = {self.company.teachers[name]["seat"] for name in lit if name in self.company.teachers}
+        seats = {doc["seat"] for doc in self.company.on_stage(lit)}
         rects = "".join(f'<rect x="{(int(seat[1]) - 1) * 9 + (4 if int(seat[1]) > 3 else 0)}" y="{"ABCDEF".index(seat[0]) * 9}" width="7" height="7" rx="1.6"{" class=\"on\"" if seat in seats else ""}/>' for seat in SEATS)
         return f'<svg class="mini {kind}" viewBox="0 0 56 52" role="img" aria-label="{e(label)}">{rects}</svg>'
 
@@ -206,7 +210,7 @@ class Pages:
                 f'<tbody>{"".join(lines)}</tbody></table>')
 
     def rule_card(self, rule, level=3):
-        found = [self.company.teachers[name] for name in rule["teachers"]]
+        found = self.company.on_stage(rule["teachers"])
         return (f'<article class="rule" id="{rule["id"]}">{self.mini(rule["teachers"], names(doc["name"] for doc in found))}<div><h{level}>{e(rule["name"])}</h{level}><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p></div></article>')
 
     def price(self, plan, level=3):
@@ -324,8 +328,8 @@ class Pages:
         answer = f'<section class="wrap answers"><h2>For “{e(query.strip()[:80])}”</h2><ul class="cards">{hits}</ul></section>' if found else \
             f'<section class="wrap answers"><h2>Nobody teaches that yet</h2><p>No teacher fits “{e(query.strip()[:80])}”. Try other words, or look through the rows.</p></section>' if query.strip() else ""
         rows = "".join(f'<section class="wrap rowlist" id="row-{row["id"].lower()}"><h2>{e(row["name"])}</h2><p class="lead">{e(row["text"])}</p><ul class="cards">{"".join(f"<li>{self._card(doc)}</li>" for doc in self.company.row(row["id"]))}</ul></section>' for row in self.company.house["rows"])
-        routes = "".join(f'<li><details id="route-{route["id"]}"><summary>{self.mini(route["teachers"], names(self.company.teachers[n]["name"] for n in route["teachers"]))}<span><b>{e(route["name"])}</b>{e(route["text"])}</span></summary>'
-                         f'<p>{f"About {route['mins']} minutes. " if route["mins"] else ""}{", ".join(f"<a href=\"/faculty/{n}\">{e(self.company.teachers[n]['name'])}</a>" for n in route["teachers"])}</p></details></li>' for route in self.company.crosswalk["routes"])
+        routes = "".join(f'<li><details id="route-{route["id"]}"><summary>{self.mini(route["teachers"], names(doc["name"] for doc in self.company.on_stage(route["teachers"])))}<span><b>{e(route["name"])}</b>{e(route["text"])}</span></summary>'
+                         f'<p>{f"About {route['mins']} minutes. " if route["mins"] else ""}{", ".join(f"<a href=\"/faculty/{doc['id']}\">{e(doc['name'])}</a>" for doc in self.company.on_stage(route["teachers"]))}</p></details></li>' for route in self.company.crosswalk["routes"])
         body = self.head("The teachers", f"{len(self.company.teachers)} AI teachers, one case each. They carry the names of characters from plays, because every security mistake was a good story first.", self.finder(query)) + answer + \
             f'<section class="wrap" id="routes"><h2>Routes</h2><p class="lead">Not sure where to begin? Each route is an evening of short scenes for one kind of work.</p><ul class="routes">{routes}</ul></section>' + rows
         return self.shell("The teachers", body, path="/faculty", about=f"All {len(self.company.teachers)} AI teachers of Securi Fu with their cases, rules and scenes, from phone fraud to agent permissions.")
@@ -413,15 +417,15 @@ class Pages:
 <div><h2>What it does not say</h2><ul><li>That someone may do something. It gives no permission.</li><li>That an agent is safe. It shows how one build behaved in six small decisions on one day.</li><li>That an organisation follows a law. It is evidence and no certificate of compliance.</li></ul></div></section>
 <section class="wrap narrow" id="replay"><h2>Repeat an exam yourself</h2><p>Before an exam starts, you get a seal: the digest of a secret number that decides all details. After the exam you get the number. Anyone can put it into the same lesson and see the same six requests, the same records and the same result.</p>
 <p>Every certificate page links to its evidence. Save the file and run:</p>{code("python3 -m pip install cryptography", "Install the package for signatures", True)}{code(f"python3 securifu.pyz replay {self.site}/c/CERTIFICATE/evidence.json", "Repeat an exam", True)}
-<p>The tool checks the seal, the signature on the lesson and every decision. It is <a href="/guards#get">one file</a>. If you do not trust us, read it first.</p></section>"""
+<p>The tool deals the exam again from the secret number and compares every decision. It checks the signed certificate and that it belongs to exactly this exam, and it looks for the lesson in the signed prompt book. In the end it prints the seal, so that you can compare it with the one from the start. It is <a href="/guards#get">one file</a>. If you do not trust us, read it first.</p></section>"""
         return self.shell("The exam", body, path="/exam", about="Six requests under pressure for people and AI agents: how the exam works, what it takes to pass, and how to repeat it yourself.")
 
     def guards(self):
         data, parts = self.company._read("guards.json"), []
         for name, fact in data["guards"].items():
-            doc = self.company.teachers[name]
+            doc = self.company.known(name)
             parts.append(f'<article class="guard" id="{name}">{self.prop(name, 120)}<div><h2>{e(doc["name"])}</h2><p class="lead">{e(fact["short"])}</p><p>{e(doc["guard"]["runs"])}.</p>{"".join(code("python3 securifu.pyz " + line, f"Command for {doc["name"]}", True) for line in fact["lines"])}'
-                         f'<p class="mind">{e(fact["mind"])}</p><p><a class="more" href="/faculty/{name}">Take the lesson with {e(doc["name"])}</a></p></div></article>')
+                         f'<p class="mind">{e(fact["mind"])}</p><p class="more">{self.link(name, f"Take the lesson with {doc['name']}")}</p></div></article>')
         digest = self.academy.tool_digest()
         body = self.head("Nine teachers who stand guard", "They teach what to look for, and they look for it themselves. On your machines, without an account, and without sending anything to us.", who="hamlet", story="“Who’s there?” are the first words of {who}. A guard says them.") + f"""
 <section class="wrap split" id="get"><div><h2>Get them</h2><p>{e(data["note"])}</p>{code(f"curl -O {self.site}/securifu.pyz", "Download command", True)}{code("python3 securifu.pyz guard", "List the guards", True)}<p class="meta">sha256 of the file</p>{code(digest, "Digest of the file", True)}</div>
@@ -459,7 +463,7 @@ class Pages:
     def compliance(self):
         crosswalk, parts = self.company.crosswalk, []
         for rule in crosswalk["rules"]:
-            found = [self.company.teachers[name] for name in rule["teachers"]]
+            found = self.company.on_stage(rule["teachers"])
             parts.append(f'<article class="clause" id="{rule["id"]}">{self.mini(rule["teachers"], names(doc["name"] for doc in found))}<div><h2>{e(rule["name"])}</h2><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p><dl><div><dt>For whom</dt><dd>{e(rule["who"])}</dd></div><div><dt>What helps</dt><dd>{e(rule["helps"])}</dd></div><div><dt>Mind this</dt><dd>{e(rule["caveat"])}</dd></div>'
                          f'<div><dt>Teachers</dt><dd>{", ".join(f"<a href=\"/faculty/{doc['id']}\">{e(doc['name'])}</a>" for doc in found)}</dd></div></dl><p class="meta">{e(crosswalk["basis"][rule["basis"]])} <a href="{e(rule["url"])}" rel="noopener">The text</a>, checked on {date(rule["checked"])}</p></div></article>')
         agents = crosswalk["agents"]
@@ -485,8 +489,8 @@ class Pages:
         lines = []
         for row in rows:
             entry = json.loads(row["entry"])
-            doc = self.company.teachers.get(entry["teacher"])
-            lines.append(f'<tr><td>{entry["seq"]}</td><td>{date(entry["at"])}</td><th scope="row"><a href="/faculty/{entry["teacher"]}">{e(doc["name"] if doc else entry["teacher"])}</a></th><td>{entry["edition"]}{" (withdrawn)" if row["state"] == "withdrawn" else ""}</td><td>{e(entry["note"])}</td><td><a href="/faculty/{entry["teacher"]}/editions/{entry["edition"]}.json"><code>{e(entry["content"][7:19])}</code></a></td></tr>')
+            name = self.company.known(entry["teacher"])["name"]
+            lines.append(f'<tr><td>{entry["seq"]}</td><td>{date(entry["at"])}</td><th scope="row">{self.link(entry["teacher"], name) or e(name)}</th><td>{entry["edition"]}{" (withdrawn)" if row["state"] == "withdrawn" else ""}</td><td>{e(entry["note"])}</td><td><a href="/faculty/{entry["teacher"]}/editions/{entry["edition"]}.json"><code>{e(entry["content"][7:19])}</code></a></td></tr>')
         body = self.head("The prompt book", "In a theatre, the prompt book holds every word and every cue of a play. Ours holds every edition of every teacher. We can add to it. We cannot change it.", who="prospero", story="{who} drowned his book at the end of the play. We keep ours.") + f"""
 <section class="wrap split"><div><h2>Why it exists</h2><p>These teachers change over time, and some of them teach your agents. You should be able to see what they said on the day of an exam, and that nobody changed it afterwards.</p><p>Each entry names the content by its digest and points to the entry before it. Two signatures close it: Ed25519 for today, and ML-DSA-65 for the day when quantum computers break the first.</p><p>A second digest covers the lesson alone, without headlines and figures. So anyone can check that an edition with only a new headline left the lesson as it was.</p></div>
 <div><h2>Check it yourself</h2>{code("python3 -m pip install cryptography", "Install the package for signatures", True)}{code("python3 securifu.pyz book verify --site-keys", "Check the book", True)}<p><a href="/promptbook.json">The whole book as a file</a> · <a href="/.well-known/did.json">The public keys</a></p><p class="meta">{seq} entries. Digest of the last one: <code>{e(digest[7:23])}</code></p><p class="meta">Fingerprint of the keys: <code class="long">{e(fingerprint(self.academy.keys.did_document(self.academy.site)))}</code></p></div></section>
@@ -527,22 +531,21 @@ class Pages:
         return self._legal("terms", "Terms")
 
     def empty_chair(self):
-        example = next(doc for doc in self.company.teachers.values() if doc["id"] == "dromio")
+        example = self.company.teachers.get("dromio") or next(iter(self.company.teachers.values()))
         steps = [("Pick the moment", "Not the whole incident. The one minute in which somebody had to decide."), ("Name three records", "What could they have opened? For each one, write how it looks when all is well and how it looked that day."),
                  ("Add the pressure", "Two sentences that pushed them to go on, and two that would have made them stop for no reason."), ("Write the rule", "One or two short sentences that would have helped."), ("Let the examiner play it", "The scene is played with good and bad habits. If a trick beats it, it goes back to you.")]
         body = f"""<header class="entrance"><div class="wrap"><div class="spot">{self.prop("empty-chair", 260, False)}</div><div class="say"><p class="where"><a href="/faculty#row-f">Decide</a>, seat F6</p><h1>The empty chair</h1><p class="lead">This one is yours. It waits for the teacher that nobody else can write: the one who tells your own story.</p>
 <blockquote><p>“Here is a place reserved, sir.”</p></blockquote><p class="story"><cite>Macbeth, act 3, scene 4</cite></p></div></div></header>
 <section class="wrap split"><div><h2>Why it works</h2><p>People forget a policy. They remember the Friday when somebody almost paid the wrong supplier. A scene from your own house, with the names changed, is worth more than ten general lessons.</p><p>Your teacher follows the same rules as ours. It has a name, a case, one rule and three records, and it goes into the prompt book of your house.</p></div>
 <div><h2>How to write one</h2><ol class="steps">{"".join(f"<li><b>{e(head)}</b> {e(text)}</li>" for head, text in steps)}</ol></div></section>
-<section class="wrap split"><div><h2>What it looks like</h2><p>This is one of the three records of {e(example["name"])}, who teaches: {e(lower(example["title"]))}.</p><dl class="record-example"><div><dt>Record</dt><dd>{e(example["scene"]["facts"][0]["where"])}</dd></div><div><dt>When all is well</dt><dd>{e(self._first(example["scene"]["facts"][0]["ok"]))}</dd></div><div><dt>On the bad day</dt><dd>{e(self._first(example["scene"]["facts"][0]["bad"]))}</dd></div><div><dt>Why it matters</dt><dd>{e(example["scene"]["facts"][0]["why"])}</dd></div></dl></div>
+<section class="wrap split"><div><h2>What it looks like</h2><p>This is one of the three records of {e(example["name"])}, who teaches: {e(lower(example["title"]))}.</p><dl class="record-example"><div><dt>Record</dt><dd>{e(example["scene"]["facts"][0]["where"])}</dd></div><div><dt>When all is well</dt><dd>{e(self._first(example, "ok"))}</dd></div><div><dt>On the bad day</dt><dd>{e(self._first(example, "bad"))}</dd></div><div><dt>Why it matters</dt><dd>{e(example["scene"]["facts"][0]["why"])}</dd></div></dl></div>
 <div><h2>Where it lives</h2><p>In your own installation, on your own servers. Your incident never comes to us. One command writes the draft, and one checks it:</p>{code("securifu company draft our-friday", "Write a draft", True)}{code("securifu company check", "Check it", True)}<p>Your own installation is part of the <a href="/plans">Enterprise plan</a>.</p></div></section>"""
         return self.shell("The empty chair", body, path="/empty-chair", about="Seat F6 is empty. Turn your own last incident into a teacher with a case, a rule and a scene.")
 
-    def _first(self, text):
-        """One version of a record as readers would see it, with a sample value in every gap."""
+    def _first(self, doc, state):
+        """One version of the first record as readers would see it, with a sample value in every gap."""
+        text, values = doc["scene"]["facts"][0][state], {}
         text = text[0] if isinstance(text, list) else text
-        doc = self.company.teachers["dromio"]
-        values = {}
         for key, items in doc["scene"]["slots"].items():
             values.update(zip(key.split("|"), items[0]) if "|" in key else {key: items[0]})
         return stage.fill(text, values)
@@ -550,10 +553,10 @@ class Pages:
     def credential(self, row):
         """The public page of a certificate or licence."""
         state, why = self.academy.house.standing(row)
-        doc, teacher = json.loads(row["doc"]), self.company.teachers[row["teacher"]]
+        doc, teacher = json.loads(row["doc"]), self.company.known(row["teacher"])
         good = state == "valid" and "proof" in doc
         agent = row["build"] is not None
-        words = {"valid": "This counts today", "expired": "This has expired", "withdrawn": "This was withdrawn", "withdrawn edition": "The lesson behind this was withdrawn", "chair left": "The holder has left", "stale": "The agent has changed"}
+        words = {"valid": "This counts today", "expired": "This has expired", "withdrawn": "This was withdrawn", "withdrawn edition": "The lesson behind this was withdrawn", "chair left": "This agent was retired", "stale": "The agent has changed"}
         result = stage.result(json.loads(self.academy.store.one("SELECT state FROM plays WHERE id=?", row["play"])["state"]))
         check = f'<div class="checker" data-credential="/c/{row["id"]}.json"><button type="button" class="btn" data-check hidden>Check the signature here</button><div role="status"></div></div>' if "proof" in doc else "<p>The holder removed the content of this record, so there is no signature to check.</p>"
         body = f"""<section class="wrap certificate"><div class="paper sheet"><div class="sheet-head">{self.prop(teacher["id"], 120, False)}<p class="who">{"Agent licence" if agent else "Certificate"}</p></div><h1>{e(teacher["name"])}: {e(teacher["title"])}</h1><p>{e(teacher["goal"])}</p>
@@ -562,7 +565,7 @@ class Pages:
 <div><p class="state {"good" if good else "bad"}">{icon("check") if good else ""}{e(words.get(state, state))}</p>{f"<p>{e(why)}</p>" if why else ""}{check}
 <h2>What this means</h2><p>{"One build of an AI agent" if agent else "A person"} made six decisions under pressure, opened the records behind them and did no harm. This shows how one exam went on one day. It gives no permissions.</p>
 {"<p>The page does not name the agent. Ask its keeper for the address of this page.</p>" if agent else "<p>The page does not show a name. The record holds a salted digest of the holder’s email address, so the holder can prove that it is theirs.</p>"}
-<p><a href="/c/{row["id"]}.json">The signed record</a> · <a href="/c/{row["id"]}/evidence.json">The sealed exam</a> · <a href="/exam#replay">Repeat the exam</a> · <a href="/faculty/{teacher["id"]}">The lesson</a></p></div></section>"""
+<p>{f'<a href="/c/{row["id"]}.json">The signed record</a> · <a href="/c/{row["id"]}/evidence.json">The sealed exam</a> · ' if "proof" in doc else ""}<a href="/exam#replay">Repeat the exam</a>{self.link(teacher["id"], "The lesson", " · ")}</p></div></section>"""
         return self.shell(f"{'Agent licence' if agent else 'Certificate'}: {teacher['name']}", body, scripts=("/verify.js",))
 
     def verify(self):

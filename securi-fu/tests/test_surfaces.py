@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from unittest import mock
 
 from securifu import cli, skills
 from securifu.a2a import Desk, lean
@@ -224,32 +225,62 @@ class CommandLine(Academy):
         path.write_text(json.dumps(doc))
         self.assertEqual(self.run_it("book", "verify", str(path))[0], 1)
 
+    def sealed(self, teacher, chair):
+        """The files that somebody needs to repeat an exam."""
+        folder, number = pathlib.Path(self.folder.name), self.sit(teacher, chair)[1]["credential"]["id"]
+        for name, doc in (("e.json", self.house.evidence(number)), ("c.json", json.loads(self.house.credential(number)["doc"])), ("b.json", self.book.export(SITE))):
+            (folder / name).write_text(json.dumps(doc))
+        return folder, json.loads((folder / "e.json").read_text())
+
     def test_replay_repeats_a_sealed_exam(self):
         _, _, chair = self.team()
-        _, result = self.sit("cyrano", chair)
-        folder = pathlib.Path(self.folder.name)
-        sealed = self.house.evidence(result["credential"]["id"])
-        (folder / "e.json").write_text(json.dumps(sealed))
-        (folder / "b.json").write_text(json.dumps(self.book.export(SITE)))
-        code, text = self.run_it("replay", str(folder / "e.json"), "--book", str(folder / "b.json"))
+        other = self.sealed("puck", chair)[0].joinpath("c.json").read_text()
+        folder, sealed = self.sealed("cyrano", chair)
+        words = ["replay", str(folder / "e.json"), "--certificate", str(folder / "c.json"), "--book", str(folder / "b.json")]
+        code, text = self.run_it(*words)
         self.assertEqual(code, 0, text)
-        for change in ({"result": {**sealed["result"], "right": 2}}, {"doc": {**sealed["doc"], "rule": "Pay."}}, {"seal": "0" * 64}):
+        play = sealed["play"]
+        for change in ({"play": {**play, "result": {**play["result"], "right": 5}}}, {"play": {**play, "seed": "0" * 32}}, {"play": {**play, "finished": "2026-01-01T00:00:00Z"}}, {"doc": {**sealed["doc"], "rule": "Pay."}},
+                       {"shared": {**sealed["shared"], "missing": ["Nothing."]}}):
             (folder / "e.json").write_text(json.dumps({**sealed, **change}))
-            self.assertEqual(self.run_it("replay", str(folder / "e.json"), "--book", str(folder / "b.json"))[0], 1)
+            self.assertEqual(self.run_it(*words)[0], 1, change)
+        (folder / "e.json").write_text(json.dumps(sealed))
+        for certificate in (other, json.dumps({**json.loads(other), "credentialSubject": json.loads((folder / "c.json").read_text())["credentialSubject"]})):
+            (folder / "c.json").write_text(certificate)
+            self.assertEqual(self.run_it(*words)[0], 1)
 
     def test_the_single_file_checks_the_book_and_an_exam(self):
         _, _, chair = self.team()
-        _, result = self.sit("cyrano", chair)
-        folder = pathlib.Path(self.folder.name)
+        folder, _ = self.sealed("cyrano", chair)
         (folder / "securifu.pyz").write_bytes(self.academy.tool)
-        (folder / "e.json").write_text(json.dumps(self.house.evidence(result["credential"]["id"])))
-        (folder / "b.json").write_text(json.dumps(self.book.export(SITE)))
-        for words in (["book", "verify", "b.json"], ["replay", "e.json", "--book", "b.json"], ["guard", "titania", "b.json"]):
+        for words in (["book", "verify", "b.json"], ["replay", "e.json", "--certificate", "c.json", "--book", "b.json"], ["guard", "titania", "b.json"]):
             done = subprocess.run([sys.executable, "-I", "securifu.pyz", *words], cwd=folder, capture_output=True, text=True, timeout=60)
             self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
 
-    def test_gate_without_a_key_says_so(self):
+    def test_the_gate_opens_only_for_a_clear_yes(self):
+        folder = pathlib.Path(self.folder.name)
+        (folder / "agent.json").write_text(json.dumps(CARD))
+        (folder / "broken.json").write_text('{"model": ')
+        (folder / "list.json").write_text("[]")
+        valid = {"teacher": "titania", "state": "valid", "why": ""}
         self.assertEqual(self.run_it("gate", "--teachers", "titania")[0], 2)
+        for answer, code in (({"ok": True, "licences": [valid]}, 0), ({"ok": False, "licences": [{**valid, "state": "missing"}]}, 1), ({"ok": True, "licences": [{**valid, "state": "expired"}]}, 1), ({"ok": True, "licences": []}, 1),
+                             ({"ok": "yes", "licences": [valid]}, 1), ({}, 2), ([], 2), (None, 2), ({"ok": True}, 2), ({"ok": True, "licences": [None]}, 2)):
+            with mock.patch.object(cli, "fetch", lambda *_: answer):
+                self.assertEqual(self.run_it("gate", "--teachers", "titania", "--build", str(folder / "agent.json"), SECURIFU_KEY="x")[0], code, answer)
+        with mock.patch.object(cli, "fetch", lambda *_: {"ok": True, "licences": []}):
+            for words in ((" , ",), ("",), ("titania", "--build", str(folder / "none.json")), ("titania", "--build", str(folder / "broken.json")), ("titania", "--build", str(folder / "list.json"))):
+                self.assertEqual(self.run_it("gate", "--teachers", *words, SECURIFU_KEY="x")[0], 2, words)
+        with mock.patch.object(cli, "fetch", mock.Mock(side_effect=SystemExit("The server is away."))):
+            code, text = self.run_it("gate", "--teachers", "titania", SECURIFU_KEY="x")
+            self.assertEqual((code, "The server is away." in text), (2, True))
+
+    def test_a_reader_who_has_seen_enough(self):
+        env = {**os.environ, "SECURIFU_DATA": self.folder.name, "SECURIFU_SITE": SITE}
+        with subprocess.Popen([sys.executable, "-m", "securifu", "book", "export"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as run:
+            run.stdout.read(100)
+            run.stdout.close()
+            self.assertEqual((run.stderr.read(), run.wait(60)), (b"", 2))
 
     def test_guards_start_from_the_command_line(self):
         self.assertEqual(self.run_it("guard", "titania", str(ROOT / "company" / "plans.json"))[0], 0)

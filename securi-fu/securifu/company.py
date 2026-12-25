@@ -220,8 +220,16 @@ class Company:
         return None
 
     def seat(self, docs):
-        """Seat published editions. Other threads see the old faculty or the new one, and nothing in between."""
-        self.teachers = dict(sorted({**self.teachers, **{doc["id"]: doc for doc in docs}}.items(), key=lambda item: item[1]["seat"]))
+        """Seat published editions. All other chairs are empty. Other threads see the old faculty or the new one, and nothing in between."""
+        self.teachers = {doc["id"]: doc for doc in sorted(docs, key=lambda doc: doc["seat"])}
+
+    def known(self, name):
+        """A teacher for display, even when the chair is empty today."""
+        return self.teachers.get(name) or self.first.get(name) or {"id": name, "seat": "", "name": name, "title": "not on stage today", "goal": "", "guard": None}
+
+    def on_stage(self, names):
+        """Those of these teachers who teach today."""
+        return [self.teachers[name] for name in names if name in self.teachers]
 
     def problems(self, doc):
         """What stands between this file and the stage."""

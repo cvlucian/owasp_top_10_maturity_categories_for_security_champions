@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS people(
   id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, closed TEXT);
 CREATE TABLE IF NOT EXISTS members(
   org TEXT NOT NULL REFERENCES orgs(id), person TEXT NOT NULL REFERENCES people(id), role TEXT NOT NULL CHECK(role IN('owner','manager','member')),
-  created TEXT NOT NULL, external TEXT, active INTEGER NOT NULL DEFAULT 1, name TEXT NOT NULL DEFAULT '', PRIMARY KEY(org, person)) WITHOUT ROWID;
-CREATE VIEW IF NOT EXISTS faces AS SELECT m.org, m.person, m.role, m.created, m.external, m.active, COALESCE(NULLIF(m.name,''), p.name) AS name, p.email
+  created TEXT NOT NULL, external TEXT, active INTEGER NOT NULL DEFAULT 1, name TEXT NOT NULL DEFAULT '', email TEXT, PRIMARY KEY(org, person)) WITHOUT ROWID;
+CREATE VIEW IF NOT EXISTS faces AS SELECT m.org, m.person, m.role, m.created, m.external, m.active, COALESCE(NULLIF(m.name,''), p.name) AS name, COALESCE(m.email, p.email) AS email
   FROM members m JOIN people p ON p.id=m.person;
 CREATE TABLE IF NOT EXISTS chairs(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), kind TEXT NOT NULL CHECK(kind IN('person','agent')),
@@ -84,10 +84,11 @@ CREATE TABLE IF NOT EXISTS findings(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), tool TEXT NOT NULL, rule TEXT NOT NULL, cwe TEXT NOT NULL, title TEXT NOT NULL, teacher TEXT,
   hits INTEGER NOT NULL, first TEXT NOT NULL, last TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'open', UNIQUE(org, tool, rule));
 CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL,
-  tries INTEGER NOT NULL DEFAULT 0, next TEXT NOT NULL DEFAULT '', sent TEXT, error TEXT);
+  until TEXT, tries INTEGER NOT NULL DEFAULT 0, next TEXT NOT NULL DEFAULT '', sent TEXT, error TEXT);
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
+NUMBER = "2"  # Counts up when the tables change.
 ZERO = "sha256:" + "0" * 64
 
 
@@ -135,9 +136,10 @@ class Store:
         self._shared = None
         if self.path == ":memory:":
             self._shared, self._lock = self._open(), threading.RLock()
+        if self.one("SELECT 1 FROM sqlite_master WHERE name='meta'") and self.meta("schema") != NUMBER:
+            raise SystemExit(f"The database {self.path} was made by another version of Securi Fu. Use that version, or start with a new folder.")
         self.db.executescript(SCHEMA)
-        self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema','1')")
-        self.db.commit()
+        self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema',?)", (NUMBER,))
 
     def _open(self):
         db = sqlite3.connect(self.path, timeout=15, isolation_level=None, check_same_thread=self.path != ":memory:")
@@ -213,9 +215,13 @@ class Store:
     def check_ledger(self):
         """Recompute the whole chain. Returns the number of the first broken line, or None."""
         prev, expected = ZERO, 1
-        for line in self.ledger():
-            claimed = line.pop("hash")
-            if line["seq"] != expected or line["prev"] != prev or digest(line) != claimed:
+        for row in self.db.execute("SELECT * FROM ledger ORDER BY seq"):
+            try:
+                line = {**dict(row), "data": json.loads(row["data"])}
+                claimed = line.pop("hash")
+                if line["seq"] != expected or line["prev"] != prev or digest(line) != claimed:
+                    return expected
+            except ValueError:  # What cannot be read did not come from us.
                 return expected
             prev, expected = claimed, expected + 1
         return None
@@ -228,6 +234,8 @@ class Store:
         with self.tx() as db:
             row = db.execute("SELECT count, until FROM hits WHERE bucket=?", (bucket,)).fetchone()
             if not row or row["until"] <= clock:
+                if not secrets.randbelow(500):  # Now and then, so that many strange addresses cannot fill the disk before the daily round.
+                    db.execute("DELETE FROM hits WHERE until<?", (clock,))
                 db.execute("INSERT INTO hits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=1, until=excluded.until", (bucket, clock + seconds))
                 return True
             if row["count"] >= count:
@@ -236,15 +244,24 @@ class Store:
             return True
 
     def sweep(self):
-        """Remove what is no longer needed: used links, old sessions and unfinished practice."""
-        clock, old, stale = stamp(), stamp(now() - datetime.timedelta(days=2)), stamp(now() - datetime.timedelta(days=14))
+        """Remove what is no longer needed: used links, old sessions, unfinished plays and most of old practice. Exams that are over stay."""
+        clock, ago = stamp(), lambda days: stamp(now() - datetime.timedelta(days=days))
         with self.tx() as db:
             db.execute("DELETE FROM hits WHERE until<?", (now().timestamp(),))
             db.execute("DELETE FROM logins WHERE expires<?", (clock,))
             db.execute("DELETE FROM sessions WHERE expires<?", (clock,))
             db.execute("DELETE FROM challenges WHERE expires<?", (clock,))
-            db.execute("DELETE FROM plays WHERE chair IS NULL AND created<?", (old,))
-            db.execute("DELETE FROM outbox WHERE sent<? OR created<?", (old, stale))
+            db.execute("DELETE FROM plays WHERE created<? AND (chair IS NULL OR finished IS NULL AND kind<>'exam')", (ago(2),))
+            db.execute("DELETE FROM plays WHERE created<? AND finished IS NULL", (ago(14),))
+            db.execute("UPDATE plays SET state='{}' WHERE created<? AND kind<>'exam' AND state<>'{}'", (ago(2),))  # Of practice, only the teacher, the day and the result stay.
+            db.execute("""DELETE FROM plays WHERE created<? AND kind<>'exam' AND id NOT IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY chair, teacher, passed ORDER BY finished DESC) AS place
+                FROM plays WHERE kind<>'exam') WHERE place=1)""", (ago(90),))
+            db.execute("DELETE FROM outbox WHERE sent<? OR created<?", (ago(2), ago(14)))
+            db.execute("UPDATE findings SET state='gone' WHERE state='open' AND last<?", (ago(90),))  # Nobody has reported them for a season.
+            db.execute("DELETE FROM findings WHERE last<?", (ago(365),))
+            db.execute("DELETE FROM news WHERE published<?", (ago(120)[:10],))
+            db.execute("DELETE FROM events WHERE seen<?", (ago(60),))
+            db.execute("UPDATE proposals SET doc='{}' WHERE state<>'waiting' AND COALESCE(decided, created)<?", (ago(180),))  # Who decided what and why stays. The words are in the book.
 
     def backup(self, target):
         """A consistent copy while the server runs."""
@@ -256,8 +273,11 @@ class Store:
         """Put a copy in the place of the database, while the server runs. A damaged copy, or a file of another kind, changes nothing."""
         try:
             with contextlib.closing(sqlite3.connect(pathlib.Path(source).resolve(strict=True).as_uri() + "?mode=ro&immutable=1", uri=True)) as copy:
-                if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or not copy.execute("SELECT value FROM meta WHERE key='schema'").fetchone():
+                made = copy.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+                if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or not made:
                     raise sqlite3.DatabaseError("the copy is damaged")
+                if made[0] != NUMBER:
+                    raise sqlite3.DatabaseError("the copy was made by another version")
                 copy.backup(self.db)
         except (OSError, sqlite3.Error) as problem:
             raise ValueError(f"{source} cannot be used: {problem}") from None

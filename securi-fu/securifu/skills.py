@@ -179,7 +179,7 @@ def index(academy):
 
 def tool():
     """securifu.pyz: the guards and the commands that check us, in one file. It holds no part of the server and no data."""
-    names = ["__init__.py", "cli.py", "canon.py", "stage.py", "keys.py", "promptbook.py", "store.py"] + sorted(f"guards/{path.name}" for path in (HERE / "guards").glob("*.py"))
+    names = ["__init__.py", "cli.py", "canon.py", "stage.py", "keys.py", "promptbook.py", "credentials.py", "store.py"] + sorted(f"guards/{path.name}" for path in (HERE / "guards").glob("*.py"))
     files = {f"securifu/{name}": (HERE / name).read_text("utf-8") for name in names}
     files["__main__.py"] = "import sys\n\nfrom securifu.cli import main\n\nsys.exit(main())\n"
     raw = io.BytesIO(b"#!/usr/bin/env python3\n")

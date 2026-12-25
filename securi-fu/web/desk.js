@@ -6,11 +6,14 @@
   const section = (title, ...kids) => h("section", { class: "part" }, title ? h("h2", {}, title) : null, kids);
   const field = (label, input, hint) => h("label", {}, h("span", {}, label), input, hint ? h("small", {}, hint) : null);
 
-  /** Say what went wrong. Steps that need a fresh sign-in get a button for it. */
+  /** Steps that need a fresh sign-in say so in their first words. */
+  const old = (problem) => problem.message.startsWith("Sign in again");
+
+  /** Say what went wrong, with a button for a fresh sign-in if that is what it takes. */
   function complain(place, problem) {
     place.className = "status bad";
     place.replaceChildren(problem.message);
-    if (problem.message.startsWith("Sign in again")) place.append(" ", h("button", { type: "button", class: "btn quiet", onclick: () => { memory.write("next", location.pathname + location.hash); location.assign("/app?again"); } }, "Sign in again"));
+    if (old(problem)) place.append(" ", h("button", { type: "button", class: "btn quiet", onclick: () => { memory.write("next", location.pathname + location.hash); location.assign("/app?again"); } }, "Sign in again"));
   }
 
   /** A form that says what went wrong next to its own button. */
@@ -53,5 +56,5 @@
     return h("div", { class: "code" }, pre, button);
   }
 
-  window.Desk = { complain, form, press, sure, field, section, code, plural };
+  window.Desk = { old, complain, form, press, sure, field, section, code, plural };
 }

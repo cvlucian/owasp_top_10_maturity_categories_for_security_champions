@@ -23,4 +23,4 @@ runs:
         GATE_BUILD: ${{ inputs.build }}
         GATE_SITE: ${{ inputs.site }}
         PYTHONPATH: ${{ github.action_path }}/..
-      run: python3 -m securifu gate --teachers "$GATE_TEACHERS" --site "$GATE_SITE" ${GATE_BUILD:+--build "$GATE_BUILD"}
+      run: python3 -P -m securifu gate --teachers "$GATE_TEACHERS" --site "$GATE_SITE" ${GATE_BUILD:+--build "$GATE_BUILD"}

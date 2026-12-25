@@ -36,7 +36,7 @@ def check(config, growth=None, prices=compare, post=knock):
     if not keys.exists():
         stop(True, f"There are no signing keys in {keys.parent}. Create them with: securifu keys new")
     else:
-        stop(json.loads(keys.read_text()).get("trial"), "The signing keys are trial keys. Move them away and create real ones with: securifu keys new")
+        stop(json.loads(keys.read_text()).get("trial"), "The signing keys are trial keys from a local run. Make real ones with: securifu keys change")
         stop(stat.S_IMODE(keys.stat().st_mode) & 0o077, f"{keys} can be read by others. Run: chmod 600 {keys}")
     stop(not config.smtp_host or "@" not in config.mail_from, "No mail server is set. Without SECURIFU_SMTP_HOST and SECURIFU_MAIL_FROM nobody can sign in.")
     refusal = post(config) if config.smtp_host else ""

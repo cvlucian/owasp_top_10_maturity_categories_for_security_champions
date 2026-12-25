@@ -10,6 +10,17 @@ from urllib.parse import urlsplit
 from .house import Refused
 
 
+GATEWAY, UNICAST = ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("2000::/3")
+
+
+def public(address):
+    """Whether an address belongs to the public internet. Some IPv6 addresses stand for an IPv4 one behind a gateway. Then that one counts."""
+    found = ipaddress.ip_address(address.split("%")[0])
+    if found.version == 6 and (found.ipv4_mapped or found in GATEWAY):
+        found = ipaddress.ip_address(found.packed[-4:])
+    return found.is_global and not found.is_multicast and (found.version == 4 or found in UNICAST)
+
+
 class _Pinned(http.client.HTTPSConnection):
     """Connects to the address that was checked, and still checks the certificate for the name."""
 
@@ -43,7 +54,7 @@ def ask(url, data=None, headers=None, inside=False, limit=1_000_000):
     port = parts.port or (443 if parts.scheme == "https" else 80)
     try:
         found = {item[4][0] for item in socket.getaddrinfo(parts.hostname, port, type=socket.SOCK_STREAM)}
-        if not found or (not inside and not all(ipaddress.ip_address(address.split("%")[0]).is_global for address in found)):
+        if not found or (not inside and not all(public(address) for address in found)):
             raise Refused(f"{parts.hostname} does not lead to a public address.")
         line = _Pinned(parts.hostname, port, sorted(found)[0]) if parts.scheme == "https" else http.client.HTTPConnection(parts.hostname, port, timeout=10)
         try:

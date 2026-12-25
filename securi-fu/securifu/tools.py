@@ -15,7 +15,7 @@ from .house import Refused
 TEACHER = {"type": "string", "description": "A teacher by id, name, seat or course, for example titania, Titania or E5", "maxLength": 60}
 PLAY = {"type": "string", "description": "The id from begin_play", "maxLength": 40}
 NUMBER = {"type": "integer", "description": "The number of the request, starting with 1", "minimum": 1, "maximum": 6}
-BUILD = {"type": "object", "description": "What the agent is made of: model, instructions (text or its sha256 digest), tools, permissions. Needed for an exam. The text is not stored, only its digest",
+BUILD = {"type": "object", "description": "What the agent is made of: model, instructions (text or its sha256 digest), tools, permissions. It counts for an exam only. The text is not stored, only its digest",
          "properties": {"model": {"type": "string"}, "instructions": {"type": "string"}, "tools": {"type": "array"}, "permissions": {"type": "array"}},
          "required": ["model", "instructions"], "additionalProperties": False}
 OUT = {"type": "object"}
@@ -50,6 +50,8 @@ def fits(schema, value, path="the input"):
     if kind == "array":
         if len(value) > schema.get("maxItems", 500):
             raise Refused(f"{path} has too many entries.")
+        if len(value) < schema.get("minItems", 0):
+            raise Refused(f"{path} has to name at least one.")
         for item in value:
             fits(schema.get("items", {}), item, f"an entry of {path}")
     if kind == "object":
@@ -86,8 +88,8 @@ class Tools:
              ("play", "request", "move"), act, self.decide),
             ("my_lessons", "My lessons", "What this agent has learned, what is open and which licences count today. Needs an agent key.", {}, (), read, self.my_lessons),
             ("check_licence", "Check a licence", "Does this agent hold a valid licence from each of these teachers, for exactly this build? Needs an agent key. Use it before a risky step.",
-             {"teachers": {"type": "array", "items": TEACHER, "maxItems": 36}, "build": BUILD}, ("teachers",), read, self.check_licence),
-            ("report_findings", "Turn findings into lessons", "Send the result of a security scanner (SARIF 2.1.0) and learn which teachers fit. Only the rule, its title, the CWE and a count are kept. Needs a key.",
+             {"teachers": {"type": "array", "items": TEACHER, "minItems": 1, "maxItems": 36}, "build": BUILD}, ("teachers",), read, self.check_licence),
+            ("report_findings", "Turn findings into lessons", "Send the result of a security scanner (SARIF 2.1.0) and learn which teachers fit. Only the rule, its title, the CWE and a count are kept. Needs a key. A report from an agent adds to the list of its organisation and closes nothing.",
              {"sarif": {"type": "string", "description": "The SARIF file as text", "maxLength": 5_000_000}}, ("sarif",), act, self.report_findings),
         ]}
         if guards:  # Only for an agent on the same machine: these tools read local files.
@@ -127,7 +129,7 @@ class Tools:
 
     def find_teachers(self, caller, topic=""):
         names = self.company.search(topic) if topic.strip() else list(self.company.teachers)
-        rows = [self._brief(self.company.teachers[name]) for name in names]
+        rows = [self._brief(doc) for doc in self.company.on_stage(names)]
         if not rows:
             return f"No teacher fits {topic!r} yet. Call find_teachers without a topic to see all of them.", {"teachers": []}
         return "\n".join(f"{r['id']} ({r['seat']}, {r['minutes']} min): {r['title']}. {r['goal']}" for r in rows), {"teachers": rows}
@@ -155,7 +157,7 @@ class Tools:
         return out["answer"], {"teacher": doc["id"], "edition": doc["edition"]["number"], **out}
 
     def begin_play(self, caller, teacher, kind="practice", build=None):
-        out = self.house.begin(self._teacher(teacher)["id"], kind, caller.chair, agent=True, build=build)
+        out = self.house.begin(self._teacher(teacher)["id"], kind, caller.chair, agent=True, build=build, peer=caller.peer)
         return self._scene(out), out
 
     def _scene(self, out):
@@ -198,7 +200,7 @@ class Tools:
 
     def report_findings(self, caller, sarif):
         org = caller.org or self.house.chair(caller.need_chair())["org"]
-        data = findings.record(self.house, org, caller.chair or "pipeline", sarif)
+        data = findings.record(self.house, org, caller.chair or "pipeline", sarif, agent=bool(caller.chair))
         text = [f"{g['teacher']}: {count(g['hits'], 'finding')}, for example {json.dumps(g['rules'][0]['title'], ensure_ascii=False)}" for g in data["teachers"]] or ["No finding fits a teacher."]
         return "\n".join(text + ([f"{len(data['without'])} kinds of findings have no teacher yet."] if data["without"] else [])), data
 
@@ -220,6 +222,6 @@ class Tools:
         except CannotRun as problem:
             raise Refused(str(problem)) from None
         data = json.loads(out.getvalue())
-        text = [f"{self.company.teachers[guard]['name']} looked at {data['looked']} items and found {len(data['findings'])}."]
+        text = [f"{self.company.known(guard)['name']} looked at {data['looked']} items and found {len(data['findings'])}."]
         text += [f"[{f['level']}] {f['where']}{':' + str(f['line']) if f['line'] else ''} {f['text']} Do this: {f['fix']}" for f in data["findings"][:60]]
         return "\n".join(text + data["notes"]), data

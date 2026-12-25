@@ -8,7 +8,7 @@
   securifu mcp                          the teachers as MCP tools for an agent on this machine
   securifu bell [--hook]                the rule of the day
   securifu book export | verify FILE    the signed log of every teacher edition
-  securifu replay FILE                  repeats a sealed exam and compares the result
+  securifu replay FILE                  repeats a sealed exam and compares it with the signed certificate
   securifu export plugin | rules | skills DIR
   securifu company check | draft NAME   the teachers' files, and an empty one for a teacher of your own
   securifu company habits               plays every exam with fixed habits, to show that only careful play passes
@@ -21,6 +21,7 @@
 """
 
 import argparse
+import contextlib
 import datetime
 import hashlib
 import importlib.util
@@ -95,7 +96,7 @@ def due(last, hour, clock):
 
 
 def rounds(args):
-    from .mail import send
+    from .mail import MOST, send
     academy, rest = open_academy(), 0
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     print(f"On my rounds. The daily one begins at {args.hour:02}:00 UTC.", flush=True)
@@ -106,7 +107,8 @@ def rounds(args):
                 academy.keep_copy()
                 report = academy.tick(academy.config.study)
                 print(json.dumps({"at": stamp(), **report}, ensure_ascii=False), flush=True)
-            send(academy.store, academy.config)
+            while send(academy.store, academy.config) == MOST:
+                pass  # There may be more.
         except Exception:  # noqa: BLE001  One bad minute must not end the rounds.
             traceback.print_exc()
         rest -= 1
@@ -114,28 +116,27 @@ def rounds(args):
 
 
 def gate(args):
-    """For a pipeline. Exit code 0: go on. 1: stop. 2: nobody could say."""
-    token = os.environ.get("SECURIFU_KEY", "")
-    if not token:
-        print("Set SECURIFU_KEY to the key of the registered agent.", file=sys.stderr)
-        return 2
-    body = {"teachers": [name.strip() for name in args.teachers.split(",") if name.strip()]}
-    if args.build:
-        body["build"] = json.loads(pathlib.Path(args.build).read_text("utf-8"))
-        text = body["build"].get("instructions", "")
-        if text.startswith("@"):  # @file: send only the digest of the instructions and never their text.
-            text = (pathlib.Path(args.build).parent / text[1:]).read_text("utf-8")
-        if not text.startswith("sha256:"):
-            body["build"]["instructions"] = "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+    """For a pipeline. Exit code 0: go on. 1: stop. 2: nobody could say. Whatever goes wrong on the way, the answer is never 0."""
+    token, wanted = os.environ.get("SECURIFU_KEY", ""), [name.strip() for name in args.teachers.split(",") if name.strip()]
     try:
+        if not token or not wanted:
+            raise SystemExit("Set SECURIFU_KEY to the key of the registered agent." if wanted else "Name at least one teacher.")
+        body = {"teachers": wanted}
+        if args.build:
+            body["build"] = json.loads(pathlib.Path(args.build).read_text("utf-8"))
+            text = body["build"].get("instructions", "")
+            if text.startswith("@"):  # @file: send only the digest of the instructions and never their text.
+                text = (pathlib.Path(args.build).parent / text[1:]).read_text("utf-8")
+            if not text.startswith("sha256:"):
+                body["build"]["instructions"] = "sha256:" + hashlib.sha256(text.encode()).hexdigest()
         out = fetch(f"{args.site.rstrip('/')}/api/v1/licence", json.dumps(body).encode(), token)
-    except SystemExit as problem:
-        print(problem, file=sys.stderr)
+        good = out["ok"] is True and [row["state"] for row in out["licences"]] == ["valid"] * len(wanted)
+        lines = [f"  {row['teacher']:<14} {row['state']:<18} {row['why']}".rstrip() for row in out["licences"]]
+    except (SystemExit, OSError, ValueError, LookupError, TypeError, AttributeError) as problem:
+        print(f"Nobody could say whether the licences count. {problem}", file=sys.stderr)
         return 2
-    print("Every licence counts." if out["ok"] else "Stop. At least one licence is missing or does not count.")
-    for row in out["licences"]:
-        print(f"  {row['teacher']:<14} {row['state']:<18} {row['why']}".rstrip())
-    return 0 if out["ok"] else 1
+    print("\n".join(["Every licence counts." if good else "Stop. At least one licence is missing or does not count."] + lines))
+    return 0 if good else 1
 
 
 def mcp(args):
@@ -165,34 +166,41 @@ def book(args):
     problems = check_book(doc, did)
     print("\n".join(problems) or f"The book is whole: {len(doc['entries'])} editions, every signature fits.")
     if not problems:
-        print(f"Fingerprint of the keys: {fingerprint(did or doc['keys'])}")
+        print(f"Last entry: {doc['entries'][-1]['hash']}\nFingerprint of the keys: {fingerprint(did or doc['keys'])}")
         if did is None:
             print("The keys came from the file itself. Add --site-keys to take them from the website.")
     return int(bool(problems))
 
 
 def replay(args):
-    """Repeat a sealed exam. Needs nothing from us but its evidence and the prompt book."""
-    from . import stage
+    """Repeat a sealed exam. Needs nothing from us but its evidence, the certificate and the prompt book."""
+    from . import credentials, stage
     from .canon import digest
     from .promptbook import check_book
-    sealed = fetch(args.file) if args.file.startswith("http") else json.loads(pathlib.Path(args.file).read_text("utf-8"))
-    source = args.book or f"{args.site.rstrip('/')}/promptbook.json"
-    book = fetch(source) if source.startswith("http") else json.loads(pathlib.Path(source).read_text("utf-8"))
-    teacher, problems = sealed["doc"], check_book(book)
-    if digest(teacher) != sealed["content"]:
+
+    def read(source):
+        return fetch(source) if source.startswith("http") else json.loads(pathlib.Path(source).read_text("utf-8"))
+    site = args.site.rstrip("/")
+    evidence, book = read(args.file), read(args.book or f"{site}/promptbook.json")
+    play, teacher = evidence["play"], evidence["doc"]
+    certificate = read(args.certificate or f"{site}/c/{evidence['credential'].rsplit('/', 1)[-1]}.json")
+    problems = check_book(book) + credentials.verify(certificate, book["keys"])
+    if certificate["credentialSubject"].get("playDigest") != digest(play):
+        problems.append("The certificate belongs to another exam.")
+    if (digest(teacher), digest(evidence["shared"])) != (play["content"], play["shared"]):
         problems.append("The lesson in this file is not the one that the exam names.")
-    if not any(item["entry"]["content"] == sealed["content"] and item["entry"]["teacher"] == sealed["teacher"] for item in book["entries"]):
+    if not any((item["entry"]["content"], item["entry"]["teacher"], item["entry"]["edition"]) == (play["content"], play["teacher"], play["edition"]) for item in book["entries"]):
         problems.append("The prompt book does not hold this edition of the teacher.")
-    if stage.commitment(sealed["seed"]) != sealed["seal"]:
-        problems.append("The seed does not fit the seal that was given out before the exam.")
+    if play["rules"] != stage.RULES:
+        problems.append("This exam comes from another version of the stage. Repeat it with the securifu.pyz of its time.")
     if problems:
         print("\n".join(problems))
         return 1
-    again = stage.replay(teacher, sealed["shared"], sealed["seed"], sealed["kind"], sealed["agent"], sealed["opened"], sealed["moves"])
-    same = again == sealed["result"]
-    print(f"{teacher['name']}, edition {teacher['edition']['number']}: {again['right']} of {again['of']} right, {'passed' if again['passed'] else 'not passed'}. "
-          f"{'The result is the same.' if same else 'The result is different from the one on the record.'}")
+    again = stage.replay(teacher, evidence["shared"], play["seed"], play["kind"], play["agent"], play["opened"], play["moves"])
+    same = again == play["result"]
+    print(f"{teacher['name']}, edition {play['edition']}: {again['right']} of {again['of']} right, {'passed' if again['passed'] else 'not passed'}. "
+          f"{'The certificate and the result are the same.' if same else 'The result is different from the one on the record.'}")
+    print(f"The seal that was given out before the exam: {stage.commitment(play['seed'])}")
     return int(not same)
 
 
@@ -251,29 +259,29 @@ def company(args):
 
 
 def keys(args):
+    from .audit import change_keys, heads
     from .config import Config
     from .keys import Keys, fingerprint
-    folder = pathlib.Path(args.dir) if args.dir else Config.read().data / "keys"
+    from .store import Store
+    config = Config.read()
     if args.action == "new":
+        folder = pathlib.Path(args.dir) if args.dir else config.data / "keys"
         try:
             path = Keys.make(folder)
         except FileExistsError:
             raise SystemExit(f"{folder} holds keys already. To replace them: securifu keys change") from None
         print(f"{path} holds the signing keys. Keep an encrypted copy outside this server. Whoever has this file can sign in the name of the academy.")
         return
-    if not args.dir and not args.stolen:
-        from .promptbook import check_book
-        academy = open_academy()
-        problems = check_book(academy.book.export(academy.site))
-        if problems:
-            raise SystemExit(f"The prompt book does not fit the keys of today: {problems[0]}. Nothing was changed. If the old keys are lost or stolen, add --stolen.")
-    path = Keys.change(folder, args.stolen)
-    if not args.dir:
-        academy = open_academy()  # This signs the book again.
-        print(f"The prompt book is signed with the new keys. Their fingerprint: {fingerprint(academy.keys.did_document(academy.site))}")
-    print(f"{path} holds new signing keys. Keep an encrypted copy outside this server, and start the website and the rounds again.")
+    if args.dir:
+        raise SystemExit("A change of keys also signs the database again, so it works on the data folder of this academy. Set SECURIFU_DATA and leave out --dir.")
+    with contextlib.closing(Store(config.data / "academy.db")) as store:
+        fresh = change_keys(store, config.data / "keys", config.did, config.site, args.stolen)
+        ends = heads(store)
+    print(f"{config.data / 'keys' / 'keys.json'} holds new signing keys, and everything is signed again. Keep an encrypted copy outside this server. The website and the rounds take the new keys by themselves.\n"
+          f"Fingerprint of the new keys: {fingerprint(fresh.did_document(config.site))}\n"
+          f"They stand behind the ledger up to line {ends['ledger'][0]}, {ends['ledger'][1]}, and the prompt book up to entry {ends['book'][0]}, {ends['book'][1]}.")
     if args.stolen:
-        print("The stolen key does not count any more. Certificates and evidence packs that people have downloaded can no longer be checked, so ask them to download new ones.\n"
+        print("The old key does not count any more. Certificates and evidence packs that people have downloaded can no longer be checked, so ask them to download new ones.\n"
               "The file also protected the secrets of sign-in services. Ask every customer who uses one to enter a new secret.")
 
 
@@ -322,7 +330,16 @@ def demo(args):
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
+    try:
+        code = run(sys.argv[1:] if argv is None else argv)
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:  # Whoever read our output has seen enough, for example `head`.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 2
+
+
+def run(argv):
     if argv[:1] in (["guard"], ["guards"]):
         from .guards import main as guard
         return guard(argv[1:])
@@ -349,10 +366,10 @@ def main(argv=None):
     add("mcp", mcp, (["--no-guards"], {"action": "store_true", "help": "do not offer the tools that read local files"}))
     add("bell", ring, (["--hook"], {"action": "store_true", "help": "in the form of a SessionStart hook"}), (["--site"], site))
     add("book", book, (["action"], {"choices": ("export", "verify")}), (["file"], {"nargs": "?"}), (["--site"], site), (["--site-keys"], {"action": "store_true"}))
-    add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
+    add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--certificate"], {"help": "a saved certificate"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
     add("export", export, (["what"], {"choices": ("plugin", "rules", "skills")}), (["to"], {"nargs": "?"}))
     add("company", company, (["action"], {"choices": ("check", "draft", "habits", "save")}), (["name"], {"nargs": "?"}), (["--to"], {"help": "save: another folder for the files, for example outside a container"}))
-    add("keys", keys, (["action"], {"choices": ("new", "change")}), (["--dir"], {}), (["--stolen"], {"action": "store_true", "help": "with change: the old keys were stolen or lost, so they do not count any more"}))
+    add("keys", keys, (["action"], {"choices": ("new", "change")}), (["--dir"], {"help": "with new: another folder for the file"}), (["--stolen"], {"action": "store_true", "help": "with change: the old keys were stolen or lost, so they do not count any more"}))
     add("check", check)
     add("backup", backup, (["file"], {}))
     add("restore", restore, (["file"], {}))
