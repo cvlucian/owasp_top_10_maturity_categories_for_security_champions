@@ -300,8 +300,13 @@ def page(name, keep=300):
 for _path, _name in {"/": "home", "/exam": "exam", "/guards": "guards", "/agents": "agents", "/compliance": "compliance", "/plans": "plans", "/promptbook": "promptbook",
                      "/trust": "trust", "/privacy": "privacy", "/terms": "terms", "/empty-chair": "empty_chair", "/bell": "bell"}.items():
     route("GET", re.escape(_path))(page(_name))
-for _path, _name in {"/app": "app", "/enter": "enter", "/verify": "verify"}.items():
+for _path, _name in {"/enter": "enter", "/verify": "verify"}.items():
     route("GET", _path)(page(_name, 0))
+
+
+@route("GET", "/app")
+def app_page(site, ask):
+    return Reply(site.pages.app(bool(ask.session)), "text/html; charset=utf-8")
 
 
 @route("GET", "/faculty")
@@ -793,6 +798,11 @@ def member_add(site, ask, org, person, doc):
     site.post()
 
 
+@act("members/role")
+def member_role(site, ask, org, person, doc):
+    site.house.set_role(org, person, doc.get("person"), doc.get("role"))
+
+
 @act("members/remove")
 def member_remove(site, ask, org, person, doc):
     site.house.remove_member(org, person, doc.get("person"))
@@ -915,7 +925,9 @@ def stage_door(site, ask):
     return {"proposals": rows, "levels": {name: growth.level(name) for name in site.company.teachers}, "wanted": growth.wanted(), "author": bool(site.academy.author), "tick": site.store.meta("last_tick"),
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],
             "news": [{**dict(row), "teachers": json.loads(row["teachers"])} for row in site.store.all("SELECT source, url, title, published, teachers, state, note FROM news ORDER BY published DESC LIMIT 40")],
-            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config)],
+            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.book)],
+            "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.left IS NULL) AS used
+                FROM orgs o WHERE o.plan<>'community' AND o.state='open' ORDER BY o.created DESC LIMIT 200""")],
             "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
                       "plays": site.store.one("SELECT COUNT(*) AS n FROM plays WHERE finished IS NOT NULL")["n"], "credentials": site.store.one("SELECT COUNT(*) AS n FROM credentials WHERE revoked IS NULL")["n"]}}
 
@@ -931,6 +943,8 @@ def behind(name):
         @route("POST", f"/api/v1/backstage/{name}", browser=True)
         def run(site, ask):
             person = site.backstage(ask)
+            if name != "tick":
+                ask.fresh()
             return {"ok": True, **(work(site, ask, person, ask.json()) or {})}
         return work
     return keep
@@ -950,21 +964,18 @@ def stage_level(site, ask, person, doc):
 
 @behind("rollback")
 def stage_rollback(site, ask, person, doc):
-    ask.fresh()
     from .house import clean
     return {"credentials": site.academy.growth.roll_back(the_teacher(site, doc.get("teacher"))["id"], person, clean(doc.get("reason"), 200, "The reason"))["credentials"]}
 
 
 @behind("withdraw")
 def stage_withdraw(site, ask, person, doc):
-    ask.fresh()
     site.house.withdraw(doc.get("credential"), person, doc.get("reason"))
 
 
 @behind("plan")
 def stage_plan(site, ask, person, doc):
     """For customers who pay by invoice."""
-    ask.fresh()
     chairs = doc.get("chairs")
     if not isinstance(chairs, int) or not 1 <= chairs <= 100_000 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(doc.get("until", ""))):
         raise Refused("Enter a number of chairs and an end date.")

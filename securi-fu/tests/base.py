@@ -1,7 +1,10 @@
 """A small academy in a temporary folder, and a player who always reads the records."""
 
+import atexit
+import functools
 import json
 import pathlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -16,10 +19,22 @@ SITE = "https://securi.foo"
 CARD = {"model": "m-1", "instructions": "Read before you act.", "tools": ["mail.draft"], "permissions": ["mail:draft"]}
 
 
+@functools.cache
+def fresh():
+    """An academy that has just opened. Every test gets a copy, because signing 35 first editions takes a moment."""
+    folder = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, folder, True)
+    building = Building(Config(site=SITE, data=pathlib.Path(folder)))
+    building.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    building.store.close()
+    return folder
+
+
 class Academy(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
+        shutil.copytree(fresh(), self.folder.name, dirs_exist_ok=True)
         self.academy = Building(Config(site=SITE, data=pathlib.Path(self.folder.name), owners=("owner@example.com",)))
         self.addCleanup(self.academy.store.close)
         self.company, self.store, self.keys, self.book, self.house = (getattr(self.academy, name) for name in ("company", "store", "keys", "book", "house"))

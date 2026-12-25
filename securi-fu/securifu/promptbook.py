@@ -7,6 +7,7 @@ download the list, check the chain and compare a teacher with the edition that w
 import json
 
 from .canon import digest, loads
+from .company import check_teacher
 from .keys import verify_book_entry
 from .store import ZERO, stamp
 
@@ -14,14 +15,29 @@ from .store import ZERO, stamp
 class PromptBook:
     def __init__(self, store, keys, company):
         self.store, self.keys, self.company = store, keys, company
-        self._open_first_editions()
+        self.drafts = {}  # teacher → what is still wrong with its file
+        self._open_files()
         self.refresh()
 
-    def _open_first_editions(self):
-        known = {row["teacher"] for row in self.store.all("SELECT DISTINCT teacher FROM book")}
-        for doc in self.company.first.values():
-            if doc["id"] not in known:
-                self.publish(doc, "first", doc["edition"]["note"], "the company")
+    def _open_files(self):
+        """Publish what is new in the files: teachers that are not in the book yet, and editions with a higher number. A file with problems stays outside."""
+        with self.store.tx() as db:
+            known = {row["teacher"]: row["last"] for row in db.execute("SELECT teacher, MAX(edition) AS last FROM book GROUP BY teacher")}
+            for name, doc in self.company.first.items():
+                last = known.get(name, 0)
+                if last and doc.get("edition", {}).get("number", 0) <= last:
+                    continue
+                self.drafts[name] = check_teacher(doc, self.company.sources, self.company.hosts())
+                if not self.drafts[name]:
+                    del self.drafts[name]
+                    self.publish(doc, "file" if last else "first", doc["edition"]["note"], "the company")
+                elif not last:
+                    self.company.teachers.pop(name)
+
+    def unpublished(self):
+        """Teachers whose file holds words that are in no edition of the book, with the number that would publish them."""
+        return {name: self.next_number(name) for name, doc in self.company.first.items()
+                if name not in self.drafts and not self.store.one("SELECT 1 FROM book WHERE content=?", digest(doc))}
 
     def refresh(self):
         """Seat the live editions. Cheap enough to call before a request when another process may have published."""

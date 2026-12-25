@@ -221,7 +221,10 @@ def backup(args):
 
 def demo(args):
     from .demo import fill
-    print(json.dumps(fill(open_academy()), ensure_ascii=False, indent=2))
+    academy = open_academy()
+    out = fill(academy)
+    print(f"{out['house']} has {out['people']} people, {out['agents']} agents and {out['certificates']} certificates now. All of them are invented.")
+    print(f"Run: securifu serve\nThen open {academy.site}/app and ask for a link as {out['address']}. A local installation shows the link on the page.")
 
 
 def main(argv=None):

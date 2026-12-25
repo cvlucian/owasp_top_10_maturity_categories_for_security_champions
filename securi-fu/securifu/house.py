@@ -68,8 +68,8 @@ def build_card(card):
 
 
 class House:
-    def __init__(self, store, company, book, keys, site):
-        self.store, self.company, self.book, self.keys, self.site = store, company, book, keys, site
+    def __init__(self, store, company, book, keys, site, private=False):
+        self.store, self.company, self.book, self.keys, self.site, self.private = store, company, book, keys, site, private
         # What every scene shares. An old exam has to be dealt with the texts of its time, so each version is kept.
         self.shared = {key: company.house[key] for key in ("missing", "heckles")}
         self.shared_name = digest(self.shared)
@@ -87,8 +87,19 @@ class House:
             person = new_id("pe")
             db.execute("INSERT INTO people(id,email,name,created) VALUES(?,?,?,?)", (person, address, clean(name, 80, "The name", True), stamp()))
             self.store.note(None, person, "person.joined", person)
-        self.create_org(person, "My chair", "community")
+        if not self.private:
+            self.create_org(person, "My chair", "community")
         return self.store.one("SELECT * FROM people WHERE id=?", person)
+
+    def open_private(self, owners):
+        """In an installation for one organisation, the owners get its only house, with everything in it."""
+        for address in owners:
+            person = self.person_by_email(address, create=True)["id"]
+            org = self.store.one("SELECT id FROM orgs WHERE state='open' ORDER BY created LIMIT 1")
+            if not org:
+                self.create_org(person, "Our house", "enterprise")
+            elif not self.store.one("SELECT 1 FROM members WHERE org=? AND person=?", org["id"], person):
+                self.add_member(org["id"], "the installation", address, role="owner")
 
     def create_org(self, person, name, plan="community", chairs=None):
         if not self.company.plan(plan):
@@ -145,11 +156,12 @@ class House:
             db.execute("UPDATE orgs SET name=? WHERE id=?", (clean(name, 80, "The name"), org))
 
     def add_member(self, org, actor, address, name="", role="member", external=None):
-        if actor != "scim":
+        machine = actor in ("scim", "the installation")
+        if not machine:
             self.need(org, actor, "owner", "manager")
         if role not in ("owner", "manager", "member"):
             raise Refused("Choose owner, manager or member.")
-        if role != "member" and actor != "scim":
+        if role != "member" and not machine:
             self.need(org, actor, "owner")
         if not self.limits(org).get("team"):
             raise Refused("Teams start with the Business plan.", 402)
@@ -167,6 +179,19 @@ class House:
             self._seat_person(org, person["id"], actor)
             self.store.note(org, actor, "member.added", person["id"], role=role)
         return person["id"]
+
+    def set_role(self, org, actor, person, role):
+        self.need(org, actor, "owner")
+        if role not in ("owner", "manager", "member"):
+            raise Refused("Choose owner, manager or member.")
+        with self.store.tx() as db:
+            row = db.execute("SELECT role FROM members WHERE org=? AND person=? AND active=1", (org, person)).fetchone()
+            if not row:
+                raise Refused("This person is not on the list.", 404)
+            if row["role"] == "owner" and role != "owner" and db.execute("SELECT COUNT(*) FROM members WHERE org=? AND role='owner' AND active=1", (org,)).fetchone()[0] < 2:
+                raise Refused("An organisation needs an owner. Name another owner first.", 409)
+            db.execute("UPDATE members SET role=? WHERE org=? AND person=?", (role, org, person))
+            self.store.note(org, actor, "member.role", person, before=row["role"], after=role)
 
     def remove_member(self, org, actor, person):
         if actor != "scim":
@@ -524,26 +549,31 @@ class House:
                     teacher = self.company.teacher(name)
                     if not teacher:
                         raise Refused("There is no teacher with that name.", 404)
-                    if db.execute("SELECT 1 FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (chair, teacher["id"])).fetchone():
+                    old = db.execute("SELECT id, opens FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (chair, teacher["id"])).fetchone()
+                    if old and old["opens"] <= stamp()[:10]:
                         continue
-                    db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?)",
-                               (new_id("as"), org, chair, teacher["id"], clean(reason, 200, "The reason", True), later(days=days)[:10], repeat_days, actor, stamp()))
+                    why, due = clean(reason, 200, "The reason", True), later(days=days)[:10]
+                    if old:  # The yearly lesson is asleep. It is wanted now.
+                        db.execute("UPDATE assignments SET opens=?, due=?, reason=?, by=? WHERE id=?", (stamp()[:10], due, why, actor, old["id"]))
+                    else:
+                        db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, stamp()))
                     made += 1
             self.store.note(org, actor, "assigned", org, count=made, teachers=[self.company.teacher(t)["id"] for t in teachers[:40]])
         return made
 
     def _settle(self, db, row):
-        """A passed exam closes the assignment. A yearly one opens again with a new date."""
+        """A passed exam closes the assignment. A yearly one sleeps and opens again a month before its new date."""
         for item in db.execute("SELECT * FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (row["chair"], row["teacher"])).fetchall():
             db.execute("UPDATE assignments SET done=?, play=? WHERE id=?", (stamp(), row["id"], item["id"]))
             if item["repeat_days"]:
-                db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?)",
-                           (new_id("as"), item["org"], item["chair"], item["teacher"], item["reason"], later(days=item["repeat_days"])[:10],
-                            item["repeat_days"], item["by"], stamp()))
+                db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                           (new_id("as"), item["org"], item["chair"], item["teacher"], item["reason"], later(days=item["repeat_days"] - 30)[:10],
+                            later(days=item["repeat_days"])[:10], item["repeat_days"], item["by"], stamp()))
 
     def assignments(self, org, chair=None, open_only=False):
-        rows = self.store.all("SELECT * FROM assignments WHERE org=? AND (? IS NULL OR chair=?) AND (?=0 OR done IS NULL) ORDER BY done IS NOT NULL, due", org, chair, chair, int(open_only))
         today = stamp()[:10]
+        rows = self.store.all("SELECT * FROM assignments WHERE org=? AND opens<=? AND (? IS NULL OR chair=?) AND (?=0 OR done IS NULL) ORDER BY done IS NOT NULL, due", org, today, chair, chair, int(open_only))
         return [{**dict(row), "late": row["done"] is None and row["due"] < today} for row in rows]
 
     # ---- the lights
@@ -564,7 +594,7 @@ class House:
         """What a manager sees first: who is on time, who is late and which lessons are fading."""
         rows = self.store.all("""SELECT c.*, p.name AS person_name, p.email, k.name AS keeper_name, k.email AS keeper_email, m.role FROM chairs c
             LEFT JOIN people p ON p.id=c.person LEFT JOIN people k ON k.id=c.keeper LEFT JOIN members m ON m.org=c.org AND m.person=c.person
-            WHERE c.org=? AND c.left IS NULL ORDER BY c.kind DESC, c.created""", org)
+            WHERE c.org=? AND c.left IS NULL ORDER BY c.kind DESC, COALESCE(NULLIF(p.name, ''), NULLIF(c.name, ''), p.email) COLLATE NOCASE""", org)
         tasks, today, chairs = self.assignments(org), stamp()[:10], []
         recent = stamp(now() - datetime.timedelta(days=90))
         for row in rows:

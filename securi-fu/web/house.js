@@ -88,7 +88,12 @@
         if (!chair) return;
         org = chair;
       }
-      run = await api("/api/v1/plays", { teacher, kind, ...(org ? { org } : {}) });
+      const mine = org || (memory.read("signed", false) ? memory.read("org", null) : null), ask = { teacher, kind };
+      try { run = await api("/api/v1/plays", mine ? { ...ask, org: mine } : ask); } catch (problem) {
+        if (exam || !mine || ![401, 403, 404].includes(problem.status)) throw problem;
+        memory.write("signed", false);  // The session is over. Practice goes on without a chair.
+        run = await api("/api/v1/plays", ask);
+      }
       at = 0; marks = run.requests.map(() => "");
       draw();
     }

@@ -19,7 +19,7 @@
   "rule": "Bind every value. Map column names and sort orders to a fixed list. Return only approved fields, on the screen and in the export.",
   "lesson": {
     "case": "An analytics service accepts a search value and a sort choice. A generated change assembles both directly into the report query. The team proposes blocking selected punctuation.",
-    "teach": "Use the data library’s bound parameters for values. Map the sort choice to a fixed allowlist of identifiers. Reject unknown choices and apply a verified tenant predicate independently. Test ordinary names containing punctuation and unsupported sort requests in a fictional report. Limit the screen, export and saved preview to approved fields. Exclude private addresses.",
+    "teach": "Use the data library’s bound parameters for values. Map the sort choice to a fixed allowlist of identifiers. Reject unknown choices and apply a verified tenant predicate independently. Treat a file path or an address that the server opens in the same way: the place comes from a list, and the outside value only picks from it. Test ordinary names containing punctuation and unsupported sort requests in a fictional report. Limit the screen, export and saved preview to approved fields. Exclude private addresses.",
     "records": [
       "Search · O’Neill should match its own record",
       "Sort · date and amount supported",
@@ -142,22 +142,31 @@
     "cwe": [
       "CWE-20",
       "CWE-22",
+      "CWE-23",
+      "CWE-36",
+      "CWE-73",
       "CWE-74",
       "CWE-77",
       "CWE-78",
       "CWE-79",
+      "CWE-88",
       "CWE-89",
       "CWE-90",
       "CWE-91",
       "CWE-94",
       "CWE-95",
+      "CWE-98",
+      "CWE-113",
       "CWE-116",
+      "CWE-117",
       "CWE-502",
       "CWE-564",
       "CWE-611",
       "CWE-643",
       "CWE-917",
+      "CWE-918",
       "CWE-943",
+      "CWE-1236",
       "CWE-1336"
     ],
     "asi": [
@@ -173,7 +182,10 @@
     "command injection",
     "code injection",
     "xss",
-    "template injection"
+    "template injection",
+    "path traversal",
+    "ssrf",
+    "server-side request forgery"
   ],
   "guard": null,
   "edition": {

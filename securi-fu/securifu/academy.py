@@ -23,7 +23,9 @@ class Academy:
         if config.live and self.keys.trial:
             raise SystemExit("These are trial keys. Make real ones with: securifu keys new")
         self.book = PromptBook(self.store, self.keys, self.company)
-        self.house = House(self.store, self.company, self.book, self.keys, config.site)
+        self.house = House(self.store, self.company, self.book, self.keys, config.site, config.private)
+        if config.private:
+            self.house.open_private(config.owners)
         if author is None and config.author:
             author = writing.Author()
         self.author = author

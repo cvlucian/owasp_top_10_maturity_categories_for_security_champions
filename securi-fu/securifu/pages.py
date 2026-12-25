@@ -84,8 +84,13 @@ class Pages:
     def asset(self, path):
         return f"{path}?v={self.digests[path]}" if path in self.digests else path
 
+    def drawing(self, name):
+        """The object of a teacher. A teacher of your own sits on the empty chair."""
+        path = f"/art/props/{name}.svg"
+        return self.asset(path if path in self.digests else "/art/props/empty-chair.svg")
+
     def prop(self, name, size=96, lazy=True, alt=""):
-        return f'<img class="prop" src="{self.asset(f"/art/props/{name}.svg")}" alt="{e(alt)}" width="{size}" height="{size}"{" loading=\"lazy\"" if lazy else ""} decoding="async">'
+        return f'<img class="prop" src="{self.drawing(name)}" alt="{e(alt)}" width="{size}" height="{size}"{" loading=\"lazy\"" if lazy else ""} decoding="async">'
 
     def shell(self, title, body, *, about="", path=None, scripts=(), head="", kind=""):
         """The frame around every page."""
@@ -105,7 +110,7 @@ class Pages:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full)}</title>
-<meta name="description" content="{e(about or 'Short security scenes for people and for AI agents, with 35 teachers who keep learning.')}">
+<meta name="description" content="{e(about or f"Short security scenes for people and for AI agents, with {len(self.company.teachers)} teachers who keep learning.")}">
 {url}
 <meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(about or 'Short security scenes for people and for AI agents.')}"><meta property="og:type" content="website">
 <meta property="og:image" content="{e(site)}/brand/card.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0a0b10">
@@ -148,7 +153,7 @@ class Pages:
             for doc in self.company.row(row["id"]):
                 seats.append(f'<li><a class="seat" href="/faculty/{doc["id"]}" data-id="{doc["id"]}" data-title="{e(doc["title"])}" data-cue="{e(doc["cue"])}" data-play="{e(doc["play"]["title"])}" data-mins="{doc["mins"]}"'
                              f'{" data-guard" if doc["guard"] else ""}{" data-found" if doc["id"] in chosen else ""}>{self.prop(doc["id"])}<span>{e(doc["name"])}</span></a></li>')
-            if row["id"] == "F":
+            if row["id"] == "F" and len(seats) < 6:
                 seats.append(f'<li><a class="seat last" href="/empty-chair" data-id="empty-chair" data-title="This one is yours" data-cue="A teacher made from your own last incident.">{self.prop("empty-chair")}<span>Your seat</span></a></li>')
             rows.append(f'<li class="row"><p><b>{e(row["name"])}</b><span>{e(row["text"])}</span></p><ul>{"".join(seats)}</ul></li>')
         return f'<nav class="plan{" searching" if chosen else ""}" aria-label="Seating plan with all teachers" data-plan><div class="stage-edge" aria-hidden="true"></div><ol>{"".join(rows)}</ol></nav>'
@@ -310,7 +315,7 @@ class Pages:
                          f'<p>{f"About {route['mins']} minutes. " if route["mins"] else ""}{", ".join(f"<a href=\"/faculty/{n}\">{e(self.company.teachers[n]['name'])}</a>" for n in route["teachers"])}</p></details></li>' for route in self.company.crosswalk["routes"])
         body = self.head("The teachers", f"{len(self.company.teachers)} AI teachers, one case each. They carry the names of characters from plays, because every security mistake was a good story first.", self.finder(query)) + answer + \
             f'<section class="wrap" id="routes"><h2>Routes</h2><p class="lead">Not sure where to begin? Each route is an evening of short scenes for one kind of work.</p><ul class="routes">{routes}</ul></section>' + rows
-        return self.shell("The teachers", body, path="/faculty", about="All 35 AI teachers of Securi Fu with their cases, rules and scenes, from phone fraud to agent permissions.")
+        return self.shell("The teachers", body, path="/faculty", about=f"All {len(self.company.teachers)} AI teachers of Securi Fu with their cases, rules and scenes, from phone fraud to agent permissions.")
 
     def _card(self, doc):
         guard = '<span class="tag">Also stands guard</span>' if doc["guard"] else ""
@@ -553,21 +558,23 @@ class Pages:
 <div><h2>By file</h2><form class="stack" data-verify><label for="record">The signed record, as JSON</label><textarea id="record" name="record" rows="8" spellcheck="false" maxlength="200000"></textarea><button class="btn" type="submit">Check the signature</button><div role="status"></div></form><p class="meta">The check runs in your browser. The record is not sent to us.</p></div></section>"""
         return self.shell("Check a certificate", body, path="/verify", scripts=("/verify.js",), about="Check a Securi Fu certificate or agent licence in your browser.")
 
-    def app(self):
+    def app(self, signed_in=False):
         rows = {row["id"]: row["name"] for row in self.company.house["rows"]}
-        data = {"rows": rows, "teachers": [{"id": doc["id"], "seat": doc["seat"], "name": doc["name"], "title": doc["title"], "mins": doc["mins"], "prop": self.asset(f"/art/props/{doc['id']}.svg")} for doc in self.company.teachers.values()],
+        data = {"rows": rows, "teachers": [{"id": doc["id"], "seat": doc["seat"], "name": doc["name"], "title": doc["title"], "mins": doc["mins"], "prop": self.drawing(doc["id"])} for doc in self.company.teachers.values()],
                 "routes": [{key: route[key] for key in ("id", "name", "text", "mins", "teachers")} for route in self.company.crosswalk["routes"]], "plans": [{key: plan.get(key) for key in ("id", "name", "price", "year", "per", "billed", "line", "limits")} for plan in self.company.plans["plans"]],
-                "approved": self.on_sale(), "note": self.company.plans["note"], "basis": self.company.crosswalk["note"], "chair": self.asset("/art/props/empty-chair.svg"), "site": self.site}
-        body = f'<div class="wrap app" id="app" data-house="{e(json.dumps(data, ensure_ascii=False))}"><p class="loading">Opening the door</p><noscript><p>Your house needs JavaScript. The <a href="/faculty">lessons</a> do not.</p></noscript></div>'
-        return self.shell("My house", body, scripts=("/app.js",), kind="house-page")
+                "approved": self.on_sale(), "note": self.company.plans["note"], "basis": self.company.crosswalk["note"], "chair": self.asset("/art/props/empty-chair.svg"), "site": self.site, "private": self.academy.config.private}
+        body = f'<div class="wrap app" id="app"{" data-signed" if signed_in else ""} data-house="{e(json.dumps(data, ensure_ascii=False))}"><p class="loading">Opening the door</p><noscript><p>Your house needs JavaScript. The <a href="/faculty">lessons</a> do not.</p></noscript></div>'
+        return self.shell("My house", body, scripts=("/desk.js", "/app.js"), kind="house-page")
 
     def enter(self):
         body = f'<section class="wrap narrow door" data-enter><h1>Come in</h1><p>Your link is ready. It works once.</p><p><button type="button" class="btn big" hidden>Sign in</button></p><p role="status"></p><noscript><p>Signing in needs JavaScript.</p></noscript></section>'
-        return self.shell("Come in", body, scripts=("/app.js",))
+        return self.shell("Come in", body, scripts=("/desk.js", "/app.js"))
 
     def backstage(self, signed_in):
-        inside = '<div id="backstage"><p class="loading">Opening the stage door</p></div>' if signed_in else '<h1>Backstage</h1><p>This door is for the people who run the house. <a href="/app">Sign in first</a></p>'
-        return self.shell("Backstage", f'<div class="wrap app">{inside}</div>', scripts=("/backstage.js",) if signed_in else (), kind="house-page")
+        data = {"teachers": [{"id": doc["id"], "name": doc["name"], "title": doc["title"], "prop": self.drawing(doc["id"])} for doc in self.company.teachers.values()], "chair": self.drawing("empty-chair"),
+                "plans": [{"id": plan["id"], "name": plan["name"]} for plan in self.company.plans["plans"]], "feeds": {feed["id"]: feed["name"] for feed in self.company.feeds}}
+        inside = f'<div id="backstage" data-house="{e(json.dumps(data, ensure_ascii=False))}"><p class="loading">Opening the stage door</p></div>' if signed_in else '<h1>Backstage</h1><p>This door is for the people who run the house. <a href="/app">Sign in first</a></p>'
+        return self.shell("Backstage", f'<div class="wrap app">{inside}</div>', scripts=("/desk.js", "/backstage.js") if signed_in else (), kind="house-page")
 
     def approval_type(self):
         fields = [("by", "Who approves, as the signer wrote it"), ("what", "What exactly is approved"), ("author", "Who made the change, as the signer wrote it"), ("revision", "The commit that was checked out"), ("at", "When it was signed"), ("until", "When the approval ends")]

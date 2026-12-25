@@ -8,7 +8,8 @@ from securifu import canon, credentials, findings, stage
 from securifu.canon import digest
 from securifu.company import check_teacher
 from securifu.house import Refused, build_card
-from securifu.promptbook import check_book
+from securifu.promptbook import PromptBook, check_book
+from securifu.store import moved
 
 from .base import CARD, SITE, Academy
 
@@ -124,6 +125,55 @@ class ThePromptBook(Academy):
         self.assertIsNone(self.store.check_ledger())
 
 
+class TheEmptyChair(Academy):
+    def draft(self):
+        from securifu.drafts import empty_chair
+        return empty_chair(self.company, "our-friday")
+
+    def finish(self, value):
+        """Write something into every field that still waits."""
+        if isinstance(value, dict):
+            return {key: self.finish(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [self.finish(item) for item in value]
+        return value.strip("[]").replace("’s", "")[:28] + (" {person} and {number}" if "{person}" in value else " {number}" if "{number}" in value else "") if isinstance(value, str) and value.startswith("[") else value
+
+    def test_a_draft_waits_for_words_and_takes_the_last_seat(self):
+        doc = self.draft()
+        self.assertEqual(doc["seat"], "F6")
+        problems = check_teacher(doc, self.company.sources, self.company.hosts())
+        self.assertTrue(problems and all(problem.endswith("still waits for your words") for problem in problems), problems)
+
+    def test_only_a_finished_file_enters_the_book(self):
+        doc = self.draft()
+        self.company.first["our-friday"] = self.company.teachers["our-friday"] = doc
+        book = PromptBook(self.store, self.keys, self.company)
+        self.assertNotIn("our-friday", self.company.teachers)
+        self.assertIn("our-friday", book.drafts)
+        done = self.finish(doc)
+        done["lesson"]["questions"] = [{**q, "options": ["One", "Two", "Three"]} for q in done["lesson"]["questions"]]
+        done["scene"]["act"] = "Go on"
+        self.assertEqual(check_teacher(done, self.company.sources, self.company.hosts()), [])
+        self.company.first["our-friday"] = self.company.teachers["our-friday"] = done
+        book = PromptBook(self.store, self.keys, self.company)
+        self.assertEqual((book.drafts, len(self.company.teachers), book.edition("our-friday", 1)[1]), ({}, 36, "live"))
+        play, result = self.sit("our-friday", kind="practice")
+        self.assertEqual(result["right"], result["of"])
+
+    def test_a_file_with_a_higher_number_is_a_new_edition(self):
+        doc = copy.deepcopy(self.company.first["cyrano"])
+        doc["cue"] = "Call back on the number you already have."
+        self.company.first["cyrano"] = doc
+        book = PromptBook(self.store, self.keys, self.company)
+        self.assertEqual(book.unpublished(), {"cyrano": 2})
+        self.assertNotEqual(self.company.teachers["cyrano"]["cue"], doc["cue"])
+        doc["edition"] = {**doc["edition"], "number": 2, "note": "A shorter cue."}
+        book = PromptBook(self.store, self.keys, self.company)
+        self.assertEqual((book.unpublished(), self.company.teachers["cyrano"]["cue"]), ({}, doc["cue"]))
+        self.assertEqual([entry["kind"] for entry in book.editions("cyrano")], ["file", "first"])
+        self.assertEqual(check_book(book.export(SITE)), [])
+
+
 class TheHouse(Academy):
     def test_practice_is_free_and_exams_are_not(self):
         self.sit("puck", None, "practice")
@@ -212,9 +262,54 @@ class TheHouse(Academy):
         self.assertFalse(self.sit("puck", chair, careless=True)[1]["passed"])
         self.assertEqual(len(self.house.assignments(org, chair, True)), 2)
         self.sit("puck", chair)
-        mine = [t for t in self.house.assignments(org, chair) if t["teacher"] == "puck"]
-        self.assertEqual(sorted(bool(t["done"]) for t in mine), [False, True])
+        def puck():
+            return [(bool(t["done"]), t["late"]) for t in self.house.assignments(org, chair) if t["teacher"] == "puck"]
+        self.assertEqual(puck(), [(True, False)])  # The next one sleeps.
         self.assertEqual(self.house.lights(chair)["puck"], 3)
+        with moved(days=340):
+            self.assertEqual(puck(), [(False, False), (True, False)])
+        with moved(days=367):
+            self.assertEqual(puck(), [(False, True), (True, False)])
+            self.assertEqual(self.house.lights(chair)["puck"], 0)
+        self.assertEqual(self.house.assign(org, person, [chair], ["puck"], 7, "After an incident"), 1)  # A manager can wake it.
+        self.assertEqual([t["reason"] for t in self.house.assignments(org, chair, True) if t["teacher"] == "puck"], ["After an incident"])
+        self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM assignments WHERE chair=? AND teacher='puck'", chair)["n"], 2)
+
+    def test_roles_change_and_an_owner_remains(self):
+        org, person, _ = self.team()
+        bo = self.house.add_member(org, person, "bo@example.com")
+        with self.assertRaises(Refused):
+            self.house.set_role(org, bo, bo, "owner")
+        with self.assertRaises(Refused):
+            self.house.set_role(org, person, person, "member")
+        self.house.set_role(org, person, bo, "owner")
+        self.house.set_role(org, bo, person, "member")
+        self.assertEqual((self.house.role(org, person), self.house.role(org, bo)), ("member", "owner"))
+        self.assertEqual([line["data"] for line in self.store.ledger(org) if line["action"] == "member.role"],
+                         [{"before": "member", "after": "owner"}, {"before": "owner", "after": "member"}])
+
+    def test_a_private_installation_has_one_house(self):
+        self.house.private = True
+        self.house.open_private(["zoe@example.com", "ben@example.com"])
+        self.house.open_private(["zoe@example.com", "ben@example.com"])
+        rows = self.store.all("SELECT * FROM orgs")
+        self.assertEqual([(row["name"], row["plan"]) for row in rows], [("Our house", "enterprise")])
+        self.assertEqual({self.house.role(rows[0]["id"], self.house.person_by_email(name)["id"]) for name in ("zoe@example.com", "ben@example.com")}, {"owner"})
+        self.assertTrue(self.house.limits(rows[0]["id"])["sso"])
+
+    def test_the_demo_team_is_consistent(self):
+        from securifu.demo import fill
+        out = fill(self.academy)
+        self.assertEqual((out["people"], out["agents"]), (8, 3))
+        org = self.store.one("SELECT id FROM orgs WHERE name=?", out["house"])["id"]
+        seen = self.house.overview(org)
+        self.assertGreater(seen["late"], 0)
+        self.assertLess(seen["done"], seen["assigned"])
+        states = {c["state"] for chair in seen["chairs"] for c in chair["credentials"]}
+        self.assertEqual(states, {"valid", "stale"})
+        self.assertIsNone(self.store.check_ledger())
+        with self.assertRaises(SystemExit):
+            fill(self.academy)
 
     def test_call_it_measures_trust(self):
         org, person, _ = self.team()
@@ -301,6 +396,8 @@ class Findings(Academy):
         less = json.loads(json.dumps(SARIF))
         less["runs"][0]["results"] = less["runs"][0]["results"][:1]
         self.assertEqual([g["teacher"] for g in findings.record(self.house, org, person, json.dumps(less))["teachers"]], ["quince"])
+        clean = {**less, "runs": [{**less["runs"][0], "results": []}]}
+        self.assertEqual(findings.record(self.house, org, person, json.dumps(clean)), {"teachers": [], "without": []})
 
     def test_garbage_is_refused(self):
         for raw in (b"", b"[]", b"{}", b'{"findings":[{}]}', b"\xff\xfe"):

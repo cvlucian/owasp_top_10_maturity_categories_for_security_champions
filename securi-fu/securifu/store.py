@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS chairs(
   build TEXT, build_digest TEXT, created TEXT NOT NULL, left TEXT, UNIQUE(org, person));
 CREATE TABLE IF NOT EXISTS assignments(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), chair TEXT NOT NULL REFERENCES chairs(id), teacher TEXT NOT NULL,
-  reason TEXT NOT NULL DEFAULT '', due TEXT NOT NULL, repeat_days INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL, done TEXT, play TEXT);
+  reason TEXT NOT NULL DEFAULT '', opens TEXT NOT NULL, due TEXT NOT NULL, repeat_days INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL, done TEXT, play TEXT);
 CREATE INDEX IF NOT EXISTS assignments_open ON assignments(org, done, due);
 CREATE TABLE IF NOT EXISTS plays(
   id TEXT PRIMARY KEY, chair TEXT REFERENCES chairs(id), org TEXT REFERENCES orgs(id), teacher TEXT NOT NULL, edition INTEGER NOT NULL,
@@ -88,8 +88,22 @@ CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHO
 ZERO = "sha256:" + "0" * 64
 
 
+_ahead = datetime.timedelta()
+
+
 def now():
-    return datetime.datetime.now(datetime.timezone.utc)
+    return datetime.datetime.now(datetime.timezone.utc) + _ahead
+
+
+@contextlib.contextmanager
+def moved(**delta):
+    """Let the clock show another time. For the demo team and for tests."""
+    global _ahead
+    before, _ahead = _ahead, datetime.timedelta(**delta)
+    try:
+        yield
+    finally:
+        _ahead = before
 
 
 def stamp(moment=None):

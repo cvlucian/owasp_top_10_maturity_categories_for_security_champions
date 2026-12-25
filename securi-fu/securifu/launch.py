@@ -11,7 +11,8 @@ import stat
 from .company import Company
 
 
-def check(config):
+def check(config, book=None):
+    """`book` is the prompt book of the running academy. With it, the check also sees files that were never published."""
     found = []
 
     def stop(bad, text):
@@ -34,24 +35,29 @@ def check(config):
         stop(stat.S_IMODE(keys.stat().st_mode) & 0o077, f"{keys} can be read by others. Run: chmod 600 {keys}")
     stop(not config.smtp_host or "@" not in config.mail_from, "No mail server is set. Without SECURIFU_SMTP_HOST and SECURIFU_MAIL_FROM nobody can sign in.")
     stop(not config.owners, "SECURIFU_OWNERS is empty. Nobody could go backstage and answer a teacher.")
-    names = {"number": "company number", "office": "registered office", "contact": "contact address"}
-    for key, text in names.items():
-        stop(not seller[key], f"The {text} of {seller['name']} is missing in company/plans.json. The law asks for it on the website.")
-    look(not seller["vat"], "No VAT number is set. Leave it empty only if the company is not registered for VAT.")
-    for page in ("privacy", "terms"):
-        text = (company.home / "legal" / f"{page}.md").read_text("utf-8")
-        stop("Draft" in text.split("\n", 3)[2] if text.count("\n") > 2 else True, f"company/legal/{page}.md is still marked as a draft. Have it checked, then remove the line.")
-    if plans["approved"]:
+    if not config.private:  # A customer's own installation sells nothing.
+        names = {"number": "company number", "office": "registered office", "contact": "contact address"}
+        for key, text in names.items():
+            stop(not seller[key], f"The {text} of {seller['name']} is missing in company/plans.json. The law asks for it on the website.")
+        look(not seller["vat"], "No VAT number is set. Leave it empty only if the company is not registered for VAT.")
+        for page in ("privacy", "terms"):
+            text = (company.home / "legal" / f"{page}.md").read_text("utf-8")
+            stop("Draft" in text.split("\n", 3)[2] if text.count("\n") > 2 else True, f"company/legal/{page}.md is still marked as a draft. Have it checked, then remove the line.")
+        look(not plans["approved"], "The prices are not approved, so nothing is on sale. Set approved to true in company/plans.json when you have decided.")
+    if plans["approved"] and not config.private:
         stop(not re.match(r"(sk|rk)_live_", config.stripe_key), "The prices are approved and there is no live key for Stripe.")
         stop(not config.stripe_hook.startswith("whsec_"), "The prices are approved and there is no signing secret for messages from Stripe.")
         stop(set(config.prices) != {"individual", "individual_year", "business"}, "Set the Stripe price ids: SECURIFU_PRICE_INDIVIDUAL, SECURIFU_PRICE_INDIVIDUAL_YEAR and SECURIFU_PRICE_BUSINESS.")
-    else:
-        look(True, "The prices are not approved, so nothing is on sale. Set approved to true in company/plans.json when you have decided.")
     feeds = json.loads((company.home / "feeds.json").read_text("utf-8"))["feeds"]
     unread = [feed["id"] for feed in feeds if not feed.get("read")]
     look(unread, f"These feeds were never read from here: {', '.join(unread)}. The first daily round shows whether their addresses are right.")
     problems = company.check()
-    stop(problems, f"The teachers' files have {len(problems)} problems. See: securifu company check")
+    drafts = sorted({problem.split(":")[0] for problem in problems if problem.endswith("still waits for your words")})
+    look(drafts, f"These teachers are not finished, so their seats stay empty: {', '.join(drafts)}. See: securifu company check")
+    others = [problem for problem in problems if problem.split(":")[0] not in drafts]
+    stop(others, f"The teachers' files have {len(others)} problems. See: securifu company check")
+    for name, number in (book.unpublished() if book else {}).items():
+        look(True, f"The file of {name} holds words that were never published. Give it edition number {number} and start again to publish it.")
     look(not config.author, "SECURIFU_AUTHOR is off. Teachers still follow the news and notice what players miss. Only the deeper drafts and free answers need the author model.")
     look(config.data.exists() and shutil.disk_usage(config.data).free < 2_000_000_000, "Less than 2 GB are free where the data live.")
     return found

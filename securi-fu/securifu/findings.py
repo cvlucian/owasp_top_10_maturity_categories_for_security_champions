@@ -42,9 +42,10 @@ def _rule_of(result, parts):
 
 def from_sarif(doc):
     """Read SARIF 2.1.0. Suppressed results and results that are already fixed do not count."""
-    out = {}
+    out, tools = {}, set()
     for run in doc.get("runs") or []:
         parts, tool = _rules(run)
+        tools.add(str(tool)[:60])
         for result in run.get("results") or []:
             if result.get("suppressions") or result.get("baselineState") == "absent" or result.get("kind", "fail") != "fail":
                 continue
@@ -58,11 +59,11 @@ def from_sarif(doc):
             title = (rule.get("shortDescription") or {}).get("text") or rule.get("name") or name
             item = out.setdefault((str(tool)[:60], name), {"tool": str(tool)[:60], "rule": name, "cwe": numbers, "title": str(title)[:160], "hits": 0})
             item["hits"] += 1
-    return list(out.values())
+    return list(out.values()), tools
 
 
 def read(raw):
-    """Accept SARIF or a plain list: {"tool": "...", "findings": [{"rule", "title", "cwe": [], "hits"}]}."""
+    """Accept SARIF or a plain list: {"tool": "...", "findings": [{"rule", "title", "cwe": [], "hits"}]}. Returns the findings and the names of the tools."""
     try:
         doc = loads(raw, 30_000_000) if isinstance(raw, (bytes, str)) else raw
     except ValueError as problem:
@@ -70,15 +71,15 @@ def read(raw):
     if isinstance(doc, dict) and isinstance(doc.get("runs"), list):
         return from_sarif(doc)
     if isinstance(doc, dict) and isinstance(doc.get("findings"), list):
-        out = []
+        out, tool = [], clean(str(doc.get("tool") or "scanner"), 60, "The tool")
         for item in doc["findings"][:5000]:
             if not isinstance(item, dict) or not item.get("rule"):
                 raise Refused("Every finding needs a rule.")
             hits = item.get("hits", 1)
-            out.append({"tool": clean(str(doc.get("tool") or "scanner"), 60, "The tool"), "rule": clean(str(item["rule"]), 120, "The rule"),
+            out.append({"tool": tool, "rule": clean(str(item["rule"]), 120, "The rule"),
                         "cwe": _cwes(*(item.get("cwe") if isinstance(item.get("cwe"), list) else [item.get("cwe")])),
                         "title": clean(str(item.get("title") or item["rule"])[:160], 160, "The title"), "hits": hits if isinstance(hits, int) and 0 < hits < 10**7 else 1})
-        return out
+        return out, {tool}
     raise Refused("Send SARIF 2.1.0 or a list called findings.")
 
 
@@ -94,15 +95,15 @@ def record(house, org, actor, raw):
     """Store the findings of one report and return what it means for training."""
     if not house.limits(org).get("team"):
         raise Refused("Findings become lessons from the Business plan on.", 402)
-    items = teachers_for(house.company, read(raw))
+    items, tools = read(raw)
+    teachers_for(house.company, items)
     with house.store.tx() as db:
         for item in items:
             db.execute("""INSERT INTO findings(id,org,tool,rule,cwe,title,teacher,hits,first,last) VALUES(?,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT(org,tool,rule) DO UPDATE SET hits=excluded.hits, last=excluded.last, cwe=excluded.cwe, title=excluded.title,
                 teacher=excluded.teacher, state='open'""",
                        (new_id("fi"), org, item["tool"], item["rule"], " ".join(item["cwe"]), item["title"], item["teacher"], item["hits"], stamp(), stamp()))
-        tools = {item["tool"] for item in items}
-        for tool in tools:
+        for tool in tools:  # A report without findings closes what was open.
             rules = [item["rule"] for item in items if item["tool"] == tool]
             marks = ",".join("?" * len(rules))
             db.execute(f"UPDATE findings SET state='gone', last=? WHERE org=? AND tool=? AND state='open' AND rule NOT IN ({marks})", (stamp(), org, tool, *rules))

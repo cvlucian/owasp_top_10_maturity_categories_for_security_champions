@@ -25,6 +25,7 @@ STYLE = [
     (re.compile("—"), "uses an em dash"),
     (re.compile(r"\w'\w|\w'\s"), "uses a straight apostrophe"),
     (re.compile(r"!"), "uses an exclamation mark"),
+    (re.compile(r"^\["), "still waits for your words"),
     (re.compile(r"\b(?:leverage|seamless|robust|cutting-edge|delve|unlock)\b", re.I), "uses a worn-out word"),
 ]
 # Text that has no place in a lesson: links, commands and ready-made attack strings.
@@ -199,13 +200,16 @@ class Company:
         self.crosswalk = self._read("crosswalk.json")
         self.plans = self._read("plans.json")
         self.feeds = self._read("feeds.json")["feeds"]
-        found = [json.loads(path.read_text("utf-8")) for path in sorted((self.home / "teachers").glob("*.json"))]
+        found = [self._read(f"teachers/{path.name}") for path in sorted((self.home / "teachers").glob("*.json"))]
         self.first = {doc["id"]: doc for doc in sorted(found, key=lambda d: d["seat"])}
         self._bags = {}
         self.teachers = dict(self.first)
 
     def _read(self, name):
-        return json.loads((self.home / name).read_text("utf-8"))
+        try:
+            return json.loads((self.home / name).read_text("utf-8"))
+        except ValueError as problem:
+            raise SystemExit(f"{self.home / name} is not valid JSON: {problem}") from None
 
     def teacher(self, name):
         """Find a teacher by id, seat, course code or name."""
