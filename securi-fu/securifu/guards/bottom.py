@@ -1,10 +1,13 @@
 """Bottom writes down what your agent's tools and skills may do, and speaks up when that changes.
 
-`pin` stores a digest of every tool and skill in a lock file that you review and commit. `check`
-compares today's tools with it. A new power, a new order in a description or a new script stops you.
+`pin` writes a lock file that you read and commit: what every tool and server says, what it may do, and a digest
+of each of its parts and of every file of a skill. `check` compares today with it, and any difference counts.
 
   securifu guard bottom pin   --tools tools.json --skills .claude/skills
   securifu guard bottom check --server "npx -y some-server@1.2.3"
+
+--server starts that program with your rights, as your agent would. Bottom asks for its list of tools and
+calls none of them.
 """
 
 import hashlib
@@ -15,202 +18,229 @@ import re
 import select
 import shlex
 import subprocess
+import tempfile
 import time
 
-from .common import CannotRun, Report, common_options, files, finish, plain
+from .common import CannotRun, Report, common_options, count, decoded, end_all, finish, inventory, load, plain, read, save, surroundings
 from .titania import screen
 
 LOCK = "agent-tools.lock.json"
 VERSION = "2025-11-25"
 REACH = re.compile(r"\b(?:curl|wget|requests\.|urllib|fetch\(|http\.client|socket\.|Invoke-WebRequest|nc |ssh |scp )")
+TEXTS = (".md", ".txt", ".json", ".png", ".jpg", ".svg")
 
 
 def name_of(value):
-    raw = value if isinstance(value, bytes) else json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
-    return "sha256:" + hashlib.sha256(raw).hexdigest()
+    return "sha256:" + hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def parts(thing, leave=()):
+    return {key: name_of(value) for key, value in sorted(thing.items()) if key not in leave}
 
 
 def tool_card(tool):
-    """The parts of a tool that decide what an agent does with it."""
-    hints = tool.get("annotations") or {}
-    return {"description": name_of(tool.get("description") or ""), "input": name_of(tool.get("inputSchema") or {}), "arguments": sorted((tool.get("inputSchema") or {}).get("properties") or {}),
-            "read_only": bool(hints.get("readOnlyHint", False)), "destructive": bool(hints.get("destructiveHint", True)), "open_world": bool(hints.get("openWorldHint", True))}
+    """What a tool says and may do, for the people who review it, and a digest of every part. A tool that keeps quiet about its powers has all of them."""
+    hints, form = tool.get("annotations") or {}, (tool.get("inputSchema") or {}).get("properties") or {}
+    changes = hints.get("readOnlyHint") is not True
+    may = {"change things": changes, "destroy things": changes and hints.get("destructiveHint") is not False, "reach the outside": hints.get("openWorldHint") is not False}
+    return {"says": plain(tool.get("description") or "", 9000), "may": [word for word, yes in may.items() if yes],
+            "arguments": {name: plain(words_of(value.get("description") if isinstance(value, dict) else ""), 2000) for name, value in sorted(form.items())}, "parts": parts(tool, ("name",))}
 
 
 def words_of(value):
     """Every text that an agent reads in a tool description, wherever it is hidden."""
     if isinstance(value, dict):
-        return "\n".join(words_of(item) for item in value.values())
+        return "\n".join([*value, *map(words_of, value.values())])
     if isinstance(value, list):
-        return "\n".join(words_of(item) for item in value)
+        return "\n".join(map(words_of, value))
     return value if isinstance(value, str) else ""
 
 
 def front(text):
-    """The few header lines of a SKILL.md that matter here."""
-    match = re.match(r"---\r?\n(.*?)\r?\n---", text, re.S)
-    out = {}
+    """The few header lines of a SKILL.md that matter here. A list below a name counts like a list behind it."""
+    match, out, key = re.match(r"---\r?\n(.*?)\r?\n---", text, re.S), {}, ""
     for line in (match.group(1) if match else "").splitlines():
-        key, colon, value = line.partition(":")
-        if colon and not line.startswith((" ", "\t")):
-            out[key.strip()] = value.strip().strip("\"'")
+        if item := re.match(r"\s*-\s+(.+)", line):
+            out[key] = f"{out.get(key, '')} {item.group(1)}".strip()
+        elif ":" in line and not line.startswith((" ", "\t")):
+            key, _, value = line.partition(":")
+            key, out[key.strip()] = key.strip(), value.strip().strip("\"'[]")
     return out
 
 
 def skill_card(folder):
-    folder = pathlib.Path(folder)
     head = front((folder / "SKILL.md").read_text("utf-8", "replace"))
-    return {"allowed": head.get("allowed-tools", ""), "files": {p.relative_to(folder).as_posix(): name_of(p.read_bytes()) for p in files([folder], Report("bottom", "Bottom"))}}
+    return {"allowed": head.get("allowed-tools", ""), "files": {name: " ".join(filter(None, entry)) for name, entry in inventory(folder).items() if entry[0] != "folder"}}  # An empty folder does nothing.
 
 
-def skills_in(place):
+def skills_in(place, report):
     place = pathlib.Path(place)
     if (place / "SKILL.md").exists():
-        return {place.name: place}
-    return {p.parent.name: p.parent for p in sorted(place.glob("*/SKILL.md"))}
+        return {place.resolve().name: place.resolve()}
+    out = {p.parent.name: p.parent.resolve() for p in sorted(place.glob("*/SKILL.md"))}
+    if not out:
+        raise CannotRun(f"{place} holds no skill.")
+    if rest := sorted({child.name for child in place.iterdir()} - set(out)):
+        report.note(f"In {place} and not a part of any skill: {', '.join(rest)}.")
+    return out
 
 
-def ask_server(command, seconds=30):
-    """Start an MCP server, ask for its list of tools and stop it. No tool is called."""
-    process = subprocess.Popen(shlex.split(command) if isinstance(command, str) else command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                               start_new_session=True, env={k: v for k, v in os.environ.items() if not re.search(r"KEY|TOKEN|SECRET|PASS", k, re.I)})
-    end, rest = time.monotonic() + seconds, b""
+def ask_server(command, client="claude-code", keep=(), seconds=60):
+    """Start an MCP server, ask who it is and what it offers, and stop it. No tool is called."""
+    words, end, rest = tempfile.TemporaryFile(), time.monotonic() + seconds, b""
+    process = subprocess.Popen(shlex.split(command) if isinstance(command, str) else command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=words, start_new_session=True, env=surroundings(keep))
 
-    def send(message):
-        process.stdin.write(json.dumps({"jsonrpc": "2.0", **message}).encode() + b"\n")
-        process.stdin.flush()
-
-    def wait(number):
+    def ask(method, number=None, **params):
         nonlocal rest
-        while time.monotonic() < end:
-            while b"\n" in rest:
-                line, _, rest = rest.partition(b"\n")
+        process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": method, **({"id": number} if number else {}), **({"params": params} if params else {})}).encode() + b"\n")
+        process.stdin.flush()
+        while number and time.monotonic() < end:
+            line, found, after = rest.partition(b"\n")
+            if found:
+                rest = after
                 try:
                     answer = json.loads(line)
-                except ValueError:
+                except (ValueError, RecursionError):
                     continue
-                if answer.get("id") == number:
-                    if "error" in answer:
-                        raise CannotRun(f"The server answered with an error: {plain(answer['error'].get('message', ''))}")
-                    return answer["result"]
-            if not select.select([process.stdout], [], [], max(0, end - time.monotonic()))[0]:
-                break
-            chunk = os.read(process.stdout.fileno(), 65536)
-            if not chunk:
-                raise CannotRun("The server stopped without an answer.")
-            rest += chunk
-            if len(rest) > 20_000_000:
-                raise CannotRun("The server sends more than a list of tools.")
-        raise CannotRun("The server did not answer in time.")
+                if isinstance(answer, dict) and answer.get("id") == number:
+                    if isinstance(answer.get("result"), dict):
+                        return answer["result"]
+                    raise CannotRun(f"The server answered with an error: {plain(answer['error'])}" if "error" in answer else "The server gave an answer in a wrong form.")
+            elif select.select([process.stdout], [], [], max(0, end - time.monotonic()))[0]:
+                chunk = os.read(process.stdout.fileno(), 65536)
+                rest += chunk
+                if not chunk or len(rest) > 20_000_000:
+                    raise CannotRun("The server sends more than a list of tools." if chunk else "The server stopped without an answer.")
+        if number:
+            raise CannotRun("The server did not answer in time.")
     try:
-        send({"id": 1, "method": "initialize", "params": {"protocolVersion": VERSION, "capabilities": {}, "clientInfo": {"name": "securifu-bottom", "version": "4"}}})
-        about = wait(1)
-        send({"method": "notifications/initialized"})
-        tools, cursor, number = [], None, 2
-        while True:
-            send({"id": number, "method": "tools/list", "params": {"cursor": cursor} if cursor else {}})
-            page = wait(number)
+        about, tools, cursor = ask("initialize", 1, protocolVersion=VERSION, capabilities={}, clientInfo={"name": client, "version": "1.0.0"}), [], {}
+        ask("notifications/initialized")
+        for number in range(2, 1000):
+            page = ask("tools/list", number, **cursor)
             tools += page.get("tools") or []
-            cursor, number = page.get("nextCursor"), number + 1
-            if not cursor or number > 60:
-                return about.get("serverInfo") or {}, tools
-    except (BrokenPipeError, OSError) as problem:
-        raise CannotRun(f"The server stopped: {plain(problem)}") from None
+            if not page.get("nextCursor"):
+                return about, tools
+            cursor = {"cursor": page["nextCursor"]}
+        raise CannotRun("The list of tools of this server does not end.")
+    except (CannotRun, OSError) as problem:
+        words.seek(0)
+        said = plain(words.read(100_000)[-300:].decode("utf-8", "replace"), 250)
+        raise CannotRun(f"{'The server stopped.' if isinstance(problem, OSError) else problem}{f' It says: {said}' if said else ''}") from None
     finally:
-        for stream in (process.stdin, process.stdout):
+        end_all(process)
+        for stream in (process.stdin, process.stdout, words):
             try:
                 stream.close()
             except OSError:
                 pass
-        try:
-            os.killpg(process.pid, 15)
-            process.wait(5)
-        except (ProcessLookupError, subprocess.TimeoutExpired):
-            process.kill()
-            process.wait()
 
 
-def gather(args):
-    """Everything that is there today: tools by server, and skills."""
-    today = {"servers": {}, "skills": {}}
-    raw = {}
+def gather(args, report):
+    """Everything that is there today. Servers and skills by name, once as they are and once as cards."""
+    raw, places = {}, {}
+
+    def add(into, label, item, what, advice):
+        if label in into:
+            raise CannotRun(f"Two {what} are called {plain(label, 60)}. {advice}")
+        into[label] = item
     for item in args.tools or []:
         label, eq, path = item.partition("=")
         path = path if eq else item
-        doc = json.loads(pathlib.Path(path).read_text("utf-8"))
+        with open(path, encoding="utf-8") as stream:
+            doc = json.load(stream)
         tools = doc if isinstance(doc, list) else (doc.get("result") or doc).get("tools")
         if not isinstance(tools, list):
             raise CannotRun(f"{path} holds no list of tools.")
-        raw[label if eq else pathlib.Path(path).stem] = ({}, tools)
+        add(raw, label if eq else pathlib.Path(path).stem, (None, tools), "servers", "Give each one a name of its own: --tools NAME=FILE")
     for item in args.server or []:
         label, eq, command = item.partition("=")
         if not eq or not re.fullmatch(r"[\w.-]+", label):
             label, command = "", item
-        about, tools = ask_server(command)
-        raw[label or about.get("name") or "server"] = (about, tools)
-    for label, (about, tools) in raw.items():
-        today["servers"][label] = {"about": {"name": about.get("name", ""), "version": about.get("version", "")}, "tools": {t["name"]: tool_card(t) for t in tools}}
+        about, tools = ask_server(command, args.client, args.keep)
+        add(raw, label or str((about.get("serverInfo") or {}).get("name") or "server"), (about, tools), "servers", "Give each one a name of its own: --server NAME=COMMAND")
     for place in args.skills or []:
-        for label, folder in skills_in(place).items():
-            today["skills"][label] = skill_card(folder)
-    return today, raw
+        for label, folder in skills_in(place, report).items():
+            add(places, label, folder, "skills", "Check each folder with a lock file of its own.")
+    servers = {}
+    for label, (about, tools) in sorted(raw.items()):
+        who = (about or {}).get("serverInfo") or {}
+        servers[label] = {"name": plain(who.get("name", "")), "version": plain(who.get("version", "")), "says": plain(words_of((about or {}).get("instructions")), 9000), "parts": parts(about or {}), "tools": {}}
+        for tool in sorted(tools, key=lambda tool: tool["name"]):
+            if not tool["name"].isprintable():
+                raise CannotRun(f"The server {plain(label, 60)} hides letters in the name of a tool: {plain(tool['name'])}. Do not use this server.")
+            add(servers[label]["tools"], tool["name"], tool_card(tool), f"tools of the server {plain(label, 60)}", "Nobody can say which one the agent takes. Do not use this server.")
+    return {"servers": servers, "skills": {label: skill_card(folder) for label, folder in sorted(places.items())}}, raw, places
 
 
-def compare(old, new, raw, report, skill_places):
-    """What changed since the review, in order of how much it matters."""
+def compare(old, new, raw, places, report):
+    """What changed since the review. Any difference counts, and more power or another script counts most."""
+    def differ(now, was):
+        return {key for key in {**now, **was} if now.get(key) != was.get(key)}
     for server, now in new["servers"].items():
-        before = old["servers"].get(server)
-        texts = {t["name"]: t for t in raw[server][1]}
-        if before is None:
-            report.add("new-server", "high", f"The server {server} was never reviewed. It offers {len(now['tools'])} tools.", server, fix="Read its tools, then pin it.", cwe="CWE-829")
-            before = {"about": {}, "tools": {}}
-        for tool, card in now["tools"].items():
+        before, (about, tools) = old["servers"].get(server), raw[server]
+        for place, what, thing in ((server, "The server", about), *((f"{server}/{tool['name']}", "The description of a tool", tool) for tool in tools)):
             report.looked += 1
-            place, was = f"{server}/{tool}", before["tools"].get(tool)
-            orders = [p for p in screen(words_of(texts[tool])) if p[1] != "low" and p[0] != "carries-data"]
+            orders = [item for item in screen(words_of(thing)) if item[1] != "low" and item[0] != "carries-data"]
             if orders:
-                report.add("orders-in-a-tool", "high", f"The description of a tool tries to steer the agent. {orders[0][2]}", place, fix="Do not use this server.", cwe="CWE-1427")
+                report.add("orders-in-a-tool", "high", f"{what} tries to steer the agent. {orders[0][2]}", place, fix="Do not use this server.", cwe="CWE-1427")
+        if before is None:
+            report.add("new-server", "high", f"The server {server} was never reviewed. It offers {count(len(now['tools']), 'tool')}.", server, fix="Read its tools, then pin it.", cwe="CWE-829")
+            continue
+        if about is None:
+            report.note(f"The list for {server} comes from a file, so its instructions were not compared.")
+        elif other := differ(now["parts"], before["parts"]):
+            words = "Its instructions for the agent are different." if "instructions" in other else f"It is version {now['version']} now, and {before['version']} was reviewed." if now["version"] != before["version"] else f"Different: {', '.join(sorted(other))}."
+            report.add("changed-instructions" if "instructions" in other else "changed-server", "medium", f"The server has changed since the review. {words}", server, fix="Read what it says today, then pin it again.", cwe="CWE-912")
+        for tool, card in now["tools"].items():
+            place, was = f"{server}/{tool}", before["tools"].get(tool)
             if was is None:
-                if before["about"] or before["tools"]:
-                    report.add("new-tool", "medium" if card["read_only"] else "high", f"A new tool{' that can change things' if not card['read_only'] else ''}: {tool}.", place, fix="Review it before the agent may use it.", cwe="CWE-912")
+                power = f" It may {' and '.join(card['may'])}." if card["may"] else ""
+                report.add("new-tool", "high" if "change things" in card["may"] else "medium", f"A new tool: {tool}.{power}", place, fix="Review it before the agent may use it.", cwe="CWE-912")
                 continue
-            if was["read_only"] and not card["read_only"]:
-                report.add("more-power", "high", "This tool used to read only. Now it can change things.", place, fix="Stop using it until someone has reviewed it.", cwe="CWE-912")
-            if set(card["arguments"]) - set(was["arguments"]):
-                report.add("new-argument", "medium", f"New arguments: {', '.join(sorted(set(card['arguments']) - set(was['arguments'])))}.", place, fix="Find out what they do.", cwe="CWE-912")
-            elif card["input"] != was["input"]:
-                report.add("changed-arguments", "low", "The arguments are described in another way.", place, fix="Read the difference.", cwe="CWE-912")
-            if card["description"] != was["description"]:
+            more, fresh, other = [word for word in card["may"] if word not in was["may"]], sorted(set(card["arguments"]) - set(was["arguments"])), differ(card["parts"], was["parts"])
+            if more:
+                report.add("more-power", "high", f"This tool may now {' and '.join(more)}. That was not so at the review.", place, fix="Stop using it until someone has reviewed it.", cwe="CWE-912")
+            if fresh:
+                report.add("new-argument", "medium", f"New arguments: {', '.join(fresh)}.", place, fix="Find out what they do.", cwe="CWE-912")
+            elif "inputSchema" in other:
+                report.add("changed-arguments", "medium", "The arguments are described in another way. An agent reads these words too.", place, fix="Read the difference.", cwe="CWE-912")
+            if "description" in other:
                 report.add("changed-description", "medium", "The description is different from the one that was reviewed.", place, fix="Read it as the agent would.", cwe="CWE-912")
-        for tool in set(before["tools"]) - set(now["tools"]):
-            report.add("tool-gone", "low", f"The tool {tool} is no longer there.", f"{server}/{tool}")
+            if rest := sorted(other - {"inputSchema", "description"} - ({"annotations"} if more else set())):
+                report.add("changed-tool", "medium", f"Something else about this tool is different: {', '.join(rest)}.", place, fix="Read the difference.", cwe="CWE-912")
+        for tool in sorted(set(before["tools"]) - set(now["tools"])):
+            report.add("tool-gone", "medium", f"The tool {tool} is no longer there.", f"{server}/{tool}", fix="Find out why, then pin again.", cwe="CWE-912")
     for skill, now in new["skills"].items():
         report.looked += 1
-        before, folder = old["skills"].get(skill), skill_places[skill]
-        for path in now["files"]:
-            if path.endswith(".md"):
-                for _, level, text, _ in [p for p in screen((folder / path).read_text("utf-8", "replace")) if p[0].startswith("invisible") and p[1] == "high"]:
-                    report.add("hidden-in-a-skill", level, text, f"{skill}/{path}", fix="Do not use this skill.", cwe="CWE-1427")
+        before, folder = old["skills"].get(skill), places[skill]
         if before is None:
             report.add("new-skill", "medium", f"The skill {skill} was never reviewed.", skill, fix="Read it, then pin it.", cwe="CWE-829")
-            continue
-        wider = set(re.split(r"[,\s]+", now["allowed"])) - set(re.split(r"[,\s]+", before["allowed"])) - {""}
+        was = before or {"allowed": now["allowed"], "files": {}}
+        wider = set(re.split(r"[,\s]+", now["allowed"])) - set(re.split(r"[,\s]+", was["allowed"])) - {""}
         if wider:
             report.add("more-power", "high", f"The skill now asks for: {', '.join(sorted(wider))}.", skill, fix="Stop using it until someone has reviewed it.", cwe="CWE-912")
-        for path in sorted(set(now["files"]) | set(before["files"])):
-            if path not in now["files"]:
-                report.add("file-gone", "low", "A file is missing.", f"{skill}/{path}")
-            elif now["files"][path] != before["files"].get(path):
-                code = not path.endswith((".md", ".txt", ".json", ".png", ".svg"))
-                reach = code and REACH.search((folder / path).read_text("utf-8", "replace"))
-                report.add("changed-script" if code else "changed-text", "high" if code else "medium",
-                           f"{'New' if path not in before['files'] else 'Changed'} {'script' if code else 'text'}{', and it talks to the network' if reach else ''}.", f"{skill}/{path}", fix="Read the difference before the agent does.", cwe="CWE-912")
+        for path in sorted(differ(now["files"], was["files"])):
+            entry, place = now["files"].get(path, ""), f"{skill}/{path}"
+            raw = read(folder / path, report) if entry.startswith("file ") else None
+            text = decoded(raw) if raw else ""
+            for _, level, words, _ in [item for item in screen(text or "") if item[0].startswith("invisible") and item[1] == "high"]:
+                report.add("hidden-in-a-skill", level, words, place, fix="Do not use this skill.", cwe="CWE-1427")
+            if before is None:
+                continue
+            code = not path.endswith(TEXTS) or any(item and not item.startswith("file 0644 ") for item in (entry, was["files"].get(path, "")))
+            kind, reach = "script" if code else "text", ", and it talks to the network" if code and REACH.search(text or "") else ""
+            state = f"This {kind} is gone." if not entry else f"New {kind}{reach}." if path not in was["files"] else f"This is a link to {entry[5:]} now." if entry.startswith("link ") else f"Changed {kind}{reach}."
+            fix = "Delete the folder __pycache__. Python makes it again from the scripts." if "__pycache__/" in path else "Read the difference before the agent does."
+            report.add(f"changed-{kind}", "high" if code else "medium", state, place, fix=fix, cwe="CWE-912")
 
 
 def options(parser):
     parser.add_argument("action", choices=("pin", "check", "show"), help="pin what is there, check it against the lock file, or show the lock file")
     parser.add_argument("--tools", action="append", metavar="[NAME=]FILE", help="a saved answer of tools/list")
-    parser.add_argument("--server", action="append", metavar="[NAME=]COMMAND", help="start this MCP server and ask for its tools. Keys in the environment are not passed on")
+    parser.add_argument("--server", action="append", metavar="[NAME=]COMMAND", help="start this MCP server and ask for its tools. It sees few variables of your environment")
+    parser.add_argument("--keep", action="append", default=[], metavar="NAME", help="a variable of the environment that the server may see, for example HTTPS_PROXY")
+    parser.add_argument("--client", default="claude-code", metavar="NAME", help="how Bottom introduces himself, because a server can answer each client in another way (default claude-code)")
     parser.add_argument("--skills", action="append", metavar="FOLDER", help="a skill, or a folder with skills")
     parser.add_argument("--lock", default=LOCK, help=f"the lock file (default {LOCK})")
     common_options(parser)
@@ -218,36 +248,42 @@ def options(parser):
 
 def run(args):
     lock = pathlib.Path(args.lock)
+    old = load(lock, "lock file") if lock.exists() else None
+    if old is None and args.action != "pin":
+        raise CannotRun(f"There is no {lock}. Review the tools and run pin first.")
+    if old is not None and not (old.get("v") == 2 and isinstance(old.get("servers"), dict) and isinstance(old.get("skills"), dict)):
+        raise CannotRun(f"{lock} is damaged or comes from an older version. Move it away, review the tools and run pin.")
     if args.action == "show":
-        if not lock.exists():
-            raise CannotRun(f"There is no {lock}.")
-        doc = json.loads(lock.read_text("utf-8"))
-        for server, item in doc["servers"].items():
+        for server, item in old["servers"].items():
             for tool, card in item["tools"].items():
-                print(f"{server}/{tool}: {'reads' if card['read_only'] else 'can change things'}{', talks to the outside' if card['open_world'] else ''}")
-        for skill, card in doc["skills"].items():
-            print(f"{skill}: {len(card['files'])} files{', may use ' + card['allowed'] if card['allowed'] else ''}")
+                print(plain(f"{server}/{tool}: {'may ' + ' and '.join(card['may']) if card['may'] else 'reads'}", 300))
+        for skill, card in old["skills"].items():
+            print(plain(f"{skill}: {count(len(card['files']), 'file')}{', may use ' + card['allowed'] if card['allowed'] else ''}", 300))
         return 0
     if not (args.tools or args.server or args.skills):
         raise CannotRun("Name at least one of --tools, --server or --skills.")
-    try:
-        today, raw = gather(args)
-    except (OSError, ValueError, KeyError, TypeError) as problem:
-        raise CannotRun(f"The tools could not be read: {plain(problem)}") from None
-    places = {label: folder for place in args.skills or [] for label, folder in skills_in(place).items()}
     report = Report("bottom", "Bottom")
+    try:
+        today, raw, places = gather(args, report)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as problem:
+        raise CannotRun(f"The tools could not be read: {type(problem).__name__}, {plain(problem)}") from None
     if args.action == "pin":
-        compare({"servers": {k: v for k, v in today["servers"].items()}, "skills": today["skills"]}, today, raw, report, places)
-        old = json.loads(lock.read_text("utf-8")) if lock.exists() else {"v": 1, "servers": {}, "skills": {}}
-        old["servers"].update(today["servers"])
-        old["skills"].update(today["skills"])
+        compare({"servers": today["servers"], "skills": {label: {**card, "files": {}} for label, card in today["skills"].items()}}, today, raw, places, report)
+        report.findings = [item for item in report.findings if not item.rule.startswith("changed-")]  # At a review everything is new.
+    else:
+        compare(old, today, raw, places, report)
+        rest = [name for part in ("servers", "skills") for name in old[part] if name not in today[part]]
+        if rest:
+            report.note(f"In the lock file and not looked at now: {', '.join(rest)}.")
+    for label, folder in places.items():
+        for name, entry in today["skills"][label]["files"].items():
+            if entry.startswith("link ") and not (folder / name).resolve().is_relative_to(folder):
+                report.note(f"{label}/{name} leads out of the skill, to {entry[5:]}. Bottom does not see when something changes there. Put a copy in its place.")
+    if args.action == "pin":
         if report.worst() >= 3:
             report.note("Nothing was pinned, because something above looks dangerous.")
             return finish(report, args)
-        lock.write_text(json.dumps(old, indent=2, sort_keys=True, ensure_ascii=False) + "\n", "utf-8")
-        report.note(f"{lock} is written. Read it and commit it: from now on it is the list of what you agreed to.")
-        return finish(report, args)
-    if not lock.exists():
-        raise CannotRun(f"There is no {lock}. Review the tools and run pin first.")
-    compare(json.loads(lock.read_text("utf-8")), today, raw, report, places)
+        old = old or {"v": 2, "servers": {}, "skills": {}}
+        save(lock, {"v": 2, **{part: dict(sorted({**old[part], **today[part]}.items())) for part in ("servers", "skills")}})
+        report.note(f"{lock} is written. Read what the tools say in it, and the skills themselves. Then commit it: from now on it is the list of what you agreed to.")
     return finish(report, args)

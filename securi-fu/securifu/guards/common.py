@@ -168,6 +168,40 @@ def decoded(raw):
     return raw.decode("utf-8-sig", "replace")
 
 
+def digest(path):
+    out = hashlib.sha256()
+    with open(path, "rb") as stream:
+        while part := stream.read(1 << 20):
+            out.update(part)
+    return out.hexdigest()
+
+
+def inventory(start, leave=(), report=None):
+    """Everything below a folder, or one file: (type, mode, digest or target) by name. Nothing is skipped, and no link is followed.
+    What cannot be read ends the work, or becomes a line in the report and None in the list."""
+    out, todo = {}, [(os.path.abspath(start), "")]
+    while todo:
+        path, name = todo.pop()
+        if path in leave:
+            continue
+        try:
+            name.encode()
+            mode = os.lstat(path).st_mode
+            kind = "link" if stat.S_ISLNK(mode) else "file" if stat.S_ISREG(mode) else "folder" if stat.S_ISDIR(mode) else "pipe or device"
+            # Of the mode, only what a copy keeps and what matters: whether it can be started, the special bits, and whether everybody may write.
+            bits = (0o755 if kind == "folder" or mode & 0o100 else 0o644) | (mode & (0o1002 if kind == "folder" else 0o7002) if os.name == "posix" else 0)
+            out[name] = (kind, f"{bits:04o}" if kind in ("file", "folder") else "", os.readlink(path) if kind == "link" else digest(path) if kind == "file" else "")
+            if kind == "folder":
+                todo += [(os.path.join(path, child), f"{name}/{child}" if name else child) for child in os.listdir(path)]
+        except (OSError, UnicodeError) as problem:
+            why = getattr(problem, "strerror", "") or "Its name is not valid UTF-8."
+            if not report:
+                raise CannotRun(f"{plain(shown(path))} could not be read: {why}") from None
+            report.missed(shown(path), why)
+            out[name] = None
+    return dict(sorted(out.items()))
+
+
 def shown(path):
     """A path relative to the current folder when it lies there."""
     try:

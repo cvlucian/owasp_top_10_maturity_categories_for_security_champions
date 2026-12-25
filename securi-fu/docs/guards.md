@@ -120,6 +120,8 @@ A shell knows many spellings for the same command, so a pattern for forbidden co
 python3 securifu.pyz guard bottom check --skills .claude/skills --server "npx -y some-server@1.2.3"
 ```
 
+The lock file shows what every tool says and what it may do. Read these words when you pin, because Bottom himself knows only some forms of hidden orders. After that, any difference counts.
+
 **Titania** before a document goes to an assistant, and **Vasantasena** once a week over each repository.
 
 ## What they cannot do
@@ -134,7 +136,7 @@ Read this part before you rely on a guard.
 - **Hamlet**: watching files needs Linux. Leave the decoys out of backups and virus scans, or they ring every night. Tell one or two people where they are.
 - **Titania**: a screen like this helps and never catches everything. Limit what the assistant may do as well.
 - **Lady Macbeth**: she knows many forms of keys and not all. A password that looks like a normal word stays hidden from her, and so does a key inside an archive or a picture. Folders such as `node_modules` are left out and named in a note, until you name them yourself. `--history` reads every commit that a branch, a tag or the stash still leads to. Submodules, and commits that nothing leads to any more, are not among them.
-- **Bottom**: he compares descriptions and scripts. He does not prove that a tool does what it says.
+- **Bottom**: he compares what a server says about its tools, and every file of a skill. He does not prove that a tool does what it says, and he does not ask for prompts and resources. A server can answer him in another way than your agent. `--server` starts the server with your rights, so do that where there is little to lose, or give him a saved list with `--tools`.
 - **Vasantasena**: with `--age` she asks npm and PyPI for dates, so the names of your direct dependencies leave your machine. Without it she stays offline.
 
 No guard replaces your firewall, your endpoint protection or the people who look at the alarms.

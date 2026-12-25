@@ -55,7 +55,7 @@
         "guard bottom pin --skills .claude/skills",
         "guard bottom check --skills .claude/skills"
       ],
-      "mind": "He compares descriptions and scripts. He does not prove that a tool does what it says."
+      "mind": "He compares what tools say and the files of a skill. He does not prove that a tool does what it says. With --server he starts the server with your rights."
     },
     "juliet": {
       "short": "Asks at every tool call of an agent: is this still allowed?",
