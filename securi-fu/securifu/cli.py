@@ -232,9 +232,10 @@ def company(args):
             print(f"{row['habit']:<18}{row['right']:>12.1f}{row['harm']:>14} of {row['of']}{row['passed']:>8} of {row['of']}")
         return 0
     if args.action == "save":
-        academy = open_academy()
+        academy, folder = open_academy(), pathlib.Path(args.to) if args.to else found.home / "teachers"
+        folder.mkdir(parents=True, exist_ok=True)
         for name, doc in academy.company.teachers.items():
-            path = found.home / "teachers" / f"{name}.json"
+            path = folder / f"{name}.json"
             if name not in found.first or words(found.first[name]) != words(doc):
                 path.write_text(json.dumps({**words(doc), "edition": {**doc["edition"], "note": academy.book.last_note(name)}}, ensure_ascii=False, indent=2) + "\n", "utf-8")
                 print(f"{path}: edition {doc['edition']['number']}")
@@ -325,10 +326,13 @@ def main(argv=None):
     if argv[:1] in (["guard"], ["guards"]):
         from .guards import main as guard
         return guard(argv[1:])
-    if pathlib.Path(__file__).parents[1].is_file() and argv[:1] and argv[0] not in ("gate", "replay", "book", "--version", "-h", "--help"):
-        print("This file holds the guards and the commands gate, replay and book verify.", file=sys.stderr)
-        return 2
-    parser = argparse.ArgumentParser(prog="securifu", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    text = __doc__
+    if pathlib.Path(__file__).parents[1].is_file():  # We run from securifu.pyz, which holds only a part of the academy.
+        text = __doc__.split("\n\n")[0] + "\n\n" + "\n".join(line for line in __doc__.split("\n") if line.split()[1:2] in (["guard"], ["gate"], ["book"], ["replay"])).replace("export | verify FILE", "verify FILE         ")
+        if argv[:1] and argv[0] not in ("gate", "replay", "book", "--version", "-h", "--help") or argv[:2] == ["book", "export"]:
+            print("This file holds the guards and the commands gate, replay and book verify.", file=sys.stderr)
+            return 2
+    parser = argparse.ArgumentParser(prog="securifu", description=text, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", action="version", version=f"securifu {__version__}")
     parts = parser.add_subparsers(dest="command", metavar="")
     site = {"default": os.environ.get("SECURIFU_SITE", "https://securi.foo"), "help": "the academy to talk to"}
@@ -347,7 +351,7 @@ def main(argv=None):
     add("book", book, (["action"], {"choices": ("export", "verify")}), (["file"], {"nargs": "?"}), (["--site"], site), (["--site-keys"], {"action": "store_true"}))
     add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
     add("export", export, (["what"], {"choices": ("plugin", "rules", "skills")}), (["to"], {"nargs": "?"}))
-    add("company", company, (["action"], {"choices": ("check", "draft", "habits", "save")}), (["name"], {"nargs": "?"}))
+    add("company", company, (["action"], {"choices": ("check", "draft", "habits", "save")}), (["name"], {"nargs": "?"}), (["--to"], {"help": "save: another folder for the files, for example outside a container"}))
     add("keys", keys, (["action"], {"choices": ("new", "change")}), (["--dir"], {}), (["--stolen"], {"action": "store_true", "help": "with change: the old keys were stolen or lost, so they do not count any more"}))
     add("check", check)
     add("backup", backup, (["file"], {}))

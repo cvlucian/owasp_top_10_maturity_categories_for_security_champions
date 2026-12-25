@@ -829,6 +829,40 @@ class Pages(Web):
             except (SystemExit, argparse.ArgumentError) as problem:
                 self.fail(f"{line}: {problem}")
 
+    def test_the_guides(self):
+        """Links lead somewhere, the examples fit the program, and the style is the one of the house."""
+        import argparse
+        import importlib
+        from unittest import mock
+
+        from securifu import cli
+        root, seen, real = pathlib.Path(cli.__file__).parent.parent, 0, argparse.ArgumentParser.parse_args
+
+        def only_read(parser, given):
+            real(parser, given)
+            raise SystemExit(0)
+        for path in (root / "README.md", *(root / "docs").glob("*.md")):
+            text = path.read_text("utf-8")
+            plain = re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)
+            self.assertNotRegex(plain, r"—|\w'\w|(?<!\()!(?!\[)", path.name)
+            for link in re.findall(r"\]\((?!https?:)([^)#\s]*)(?:#([^)\s]+))?\)", plain):
+                target = (path.parent / link[0]).resolve() if link[0] else path
+                self.assertTrue(target.exists(), f"{path.name} links to {link[0]}")
+                if link[1]:
+                    heads = [re.sub(r"[^\w -]", "", head.lower()).strip().replace(" ", "-") for head in re.findall(r"^#+ (.+)$", target.read_text("utf-8"), re.M)]
+                    self.assertIn(link[1], heads, path.name)
+            for line in re.findall(r"^(?:python3 -m securifu|python3 securifu\.pyz|docker compose run --rm web|docker compose exec web python -m securifu) ([^#\n]+)", text, re.M):
+                words, seen = shlex.split(line), seen + 1
+                if words[0] == "guard" and words[1] != "NAME":
+                    parser = argparse.ArgumentParser(exit_on_error=False)
+                    importlib.import_module("securifu.guards." + words[1].replace("-", "_")).options(parser)
+                    parser.parse_args(words[2:])
+                elif words[0] != "guard":
+                    with mock.patch.object(argparse.ArgumentParser, "parse_args", only_read), self.assertRaises(SystemExit) as end:
+                        cli.main(words)
+                    self.assertEqual(end.exception.code, 0, line)
+        self.assertGreater(seen, 12)
+
     def test_the_launch_list(self):
         found = dict((text, level) for level, text in launch.check(self.academy.config, self.growth))
         self.assertTrue(any("company number" in text for text in found))

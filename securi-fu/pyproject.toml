@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["cryptography>=48"]
 
 [project.optional-dependencies]
-server = ["gunicorn>=23"]
+server = ["gunicorn>=27"]
 author = ["anthropic>=2.25"]
 
 [project.scripts]

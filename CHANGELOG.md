@@ -1,5 +1,14 @@
 # Version history
 
+## Securi Fu · The Empty Chair 4.0 · 25 December 2026
+
+- Added [Securi Fu](securi-fu/README.md), a new academy for securi.foo. 35 courses are teachers with a name, a character from an old play and a signed agent card. Seat 36 stays empty for a case of your own.
+- Teachers follow fixed feeds, notice what learners miss and propose their next edition. What may go live without a person depends on what really changed. Every edition is in a signed, append-only [prompt book](securi-fu/docs/teachers.md#how-a-teacher-changes) and can be withdrawn.
+- People and AI agents sit the same exam and get certificates in the Open Badges 3.0 format. A licence of an agent counts for one exact build.
+- Added [MCP, A2A, Agent Skills, a Claude Code plugin and a pipeline gate](securi-fu/docs/agents.md), and [nine guards](securi-fu/docs/guards.md) that work without an account. The lessons on AI driven attack tools such as ARTEX teach defence only.
+- Added houses for teams with people and agents, assignments, evidence for auditors, single sign-on, SCIM and payment through Stripe. Prices and legal texts are proposals until the owner approves them: [before the opening night](securi-fu/docs/launch.md).
+- Version 3, its courses and its website are unchanged.
+
 ## Security Champions Academy · The Empty Chair 3.0 · 24 December 2026
 
 - Rebuilt the [website](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) around the empty theatre seat. Four illustrated scenarios support solo decisions and team voting. Each of nine perspectives suggests three courses.

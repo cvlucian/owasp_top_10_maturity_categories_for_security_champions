@@ -352,6 +352,20 @@ class ManyProcesses(Academy):
             with moved(minutes=2):
                 self.assertEqual((mail.send(self.store, config), sent[-1]), (1, "cy@example.com"))
 
+    def test_the_live_lessons_can_be_saved_as_files(self):
+        import os
+        import subprocess
+        import sys
+
+        from securifu import company
+        self.growth.decide(self.growth.propose("puck", {"cue": "Count what they do."}, "Shorter", [], "a person"), "owner", True)
+        folder, root = self.academy.config.data / "lessons", pathlib.Path(company.__file__).parent.parent
+        done = subprocess.run([sys.executable, "-m", "securifu", "company", "save", "--to", str(folder)], cwd=root, capture_output=True, text=True, timeout=60,
+                              env={**os.environ, "SECURIFU_DATA": str(self.academy.config.data), "SECURIFU_SITE": SITE})
+        self.assertEqual((done.returncode, done.stderr, [path.name for path in folder.iterdir()]), (0, "", ["puck.json"]))
+        saved = json.loads((folder / "puck.json").read_text("utf-8"))
+        self.assertEqual((saved["cue"], saved["edition"]["number"], saved["edition"]["note"], self.company.problems(saved)), ("Count what they do.", 2, "Shorter", []))
+
     def test_one_bad_mail_does_not_hold_up_the_others(self):
         import contextlib
         import io

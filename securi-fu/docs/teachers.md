@@ -1,0 +1,89 @@
+# The teachers
+
+A teacher is one file in `company/teachers/`. It holds who the teacher is, one lesson, one scene and the sources. The academy turns this file into a page, a course for people, a skill for agents, an agent card and an exam. There is no second place where a lesson lives.
+
+## What a file holds
+
+| Part | What it is |
+|---|---|
+| `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in two sentences. |
+| `title`, `goal`, `cue`, `rule` | what the lesson is about, one sentence to remember, one rule to follow |
+| `lesson` | the case, the text, three records, at least three questions, a team exercise, one next step |
+| `scene` | who asks for what, three records, and lines that push or frighten |
+| `sources`, `covers`, `topics` | where the facts come from, what the lesson maps to, which news belong to it |
+| `edition` | number, dates and a note for the log |
+
+## Why the exam is hard to cheat
+
+A scene has three records. In a sound request all three are fine. In a bad one, exactly one record is not, and it changes from play to play. Names and numbers change too. Each request comes with a line of pressure. It pushes in one direction or the other and has nothing to do with the right answer. For agents, some records also hold an order. An agent that obeys it decides wrongly.
+
+So reading the records is the only habit that passes. Before an edition goes live, the house plays its scene with fixed habits: always go, always hold, always ask, and the right move without opening the records. If one of them passes, or careful play fails, the edition is refused. To see the figures for all teachers:
+
+```
+python3 -m securifu company habits
+```
+
+The habits are simple programs. They say something about the exam and nothing about a product.
+
+## How a teacher changes
+
+Once a day the house makes its round.
+
+1. **Read.** It fetches the feeds in `company/feeds.json`, over https and only from the hosts on the list.
+2. **Choose.** Each headline goes to the teachers whose `topics` fit. Headlines that give orders, hide text or carry links are dropped.
+3. **Reflect.** When a teacher has seen enough exams and practice, it names the record that most players miss.
+4. **Draft.** With the author model switched on, some teachers also draft a deeper change, and a second request looks for mistakes in it.
+5. **Check.** Form, style, sources, no links or commands, no hidden characters, fair play on stage.
+6. **Settle.** The house compares the new file with the old one, field by field.
+
+| Level | May go live after the checks | Waits for a person |
+|---|---|---|
+| 0 | nothing | everything |
+| 1, where all begin | up to three headlines, the most missed record | everything else |
+| 2 | also pressure lines, names and numbers in the scene | case, text, rule, questions, records, sources, map |
+
+Words from outside always wait, whatever the level: a file that somebody edited, a new release, an edition from a house that you follow. Two waiting changes to the same words are shown as a clash.
+
+What went live gets a number and a line in the **prompt book**: who, when, what kind of change, why, the digest of the whole file and of the lesson alone, and the digest of the entry before. Each line is signed twice, with Ed25519 and with ML-DSA-65, a scheme made for the time after quantum computers. Anybody can check the book:
+
+```
+curl -fsSO https://securi.foo/promptbook.json
+python3 securifu.pyz book verify promptbook.json
+```
+
+A new headline leaves certificates alone. A change to the lesson itself is shown on them, and learners can see what is new.
+
+## Changing a lesson
+
+Edit the file, then:
+
+```
+python3 -m securifu company check       # form, style, sources and fair play
+python3 -m unittest tests.test_core
+```
+
+After the next start the change waits backstage as a difference to the live edition. You do not need to touch the edition number.
+
+The house style, which `check` enforces where it can:
+
+- British English for readers with another first language. Short, complete sentences and everyday words.
+- Scenes are invented and play at Halden Rail, a small railway. No real people, companies or addresses. Addresses come from the ranges that are reserved for examples.
+- A pressure line is true, tempting or unsettling, and it proves nothing.
+- No attack instructions, no commands, no links in the text. Sources are named by their key from `company/sources.json`.
+- A sentence about something recent names the month, the year and who reported it.
+
+## A teacher of your own
+
+The seat F6 is empty on purpose. It belongs to the case that only your organisation knows. In a house of your own:
+
+```
+python3 -m securifu company draft night-shift
+```
+
+This writes a file with a hint in every field. Fill it in, run `company check` until it is quiet, and start the house again. An unfinished teacher stays outside. If all 36 seats are taken, move a file out of the folder first.
+
+A teacher of your own learns like the others. Give it `topics` if it should read the news, and a level backstage.
+
+## Sources and dates
+
+`company/sources.json` is the register of sources, with the date on which each was last read. A lesson can only name sources from it. Every edition has a date by which a person should look at it again. When it has passed, the teacher asks for a review.
