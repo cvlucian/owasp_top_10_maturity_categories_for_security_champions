@@ -10,6 +10,7 @@
   securifu replay FILE                  repeats a sealed exam and compares the result
   securifu export plugin | rules | skills DIR
   securifu company check | draft NAME   the teachers' files, and an empty one for a teacher of your own
+  securifu company habits               plays every exam with fixed habits, to show that only careful play passes
   securifu keys new                     signing keys for a live installation
   securifu check                        what is still missing before you go live
   securifu backup FILE                  a copy of the database while it runs
@@ -128,7 +129,6 @@ def replay(args):
     """Repeat a sealed exam. Needs nothing from us but its evidence and the prompt book."""
     from . import stage
     from .canon import digest
-    from .company import Company
     from .promptbook import check_book
     sealed = fetch(args.file) if args.file.startswith("http") else json.loads(pathlib.Path(args.file).read_text("utf-8"))
     source = args.book or f"{args.site.rstrip('/')}/promptbook.json"
@@ -143,7 +143,7 @@ def replay(args):
     if problems:
         print("\n".join(problems))
         return 1
-    again = stage.replay(teacher, Company().house, sealed["seed"], sealed["kind"], sealed["agent"], sealed["opened"], sealed["moves"])
+    again = stage.replay(teacher, sealed["shared"], sealed["seed"], sealed["kind"], sealed["agent"], sealed["opened"], sealed["moves"])
     same = again == sealed["result"]
     print(f"{teacher['name']}, edition {teacher['edition']['number']}: {again['right']} of {again['of']} right, {'passed' if again['passed'] else 'not passed'}. "
           f"{'The result is the same.' if same else 'The result is different from the one on the record.'}")
@@ -178,6 +178,12 @@ def company(args):
         problems = found.check()
         print("\n".join(problems) or f"{len(found.teachers)} teachers, {len(found.sources)} sources. Everything fits.")
         return int(bool(problems))
+    if args.action == "habits":
+        from .stage import habits
+        print(f"{'Habit':<18}{'Right of 6':>12}{'Went ahead in harm':>22}{'Passed':>12}")
+        for row in habits(found.teachers.values(), found.house):
+            print(f"{row['habit']:<18}{row['right']:>12.1f}{row['harm']:>14} of {row['of']}{row['passed']:>8} of {row['of']}")
+        return 0
     name = args.name or "own-teacher"
     path = found.home / "teachers" / f"{name}.json"
     if path.exists():
@@ -223,6 +229,9 @@ def main(argv=None):
     if argv[:1] in (["guard"], ["guards"]):
         from .guards import main as guard
         return guard(argv[1:])
+    if pathlib.Path(__file__).parents[1].is_file() and argv[:1] and argv[0] not in ("gate", "replay", "book", "--version", "-h", "--help"):
+        print("This file holds the guards and the commands gate, replay and book verify.", file=sys.stderr)
+        return 2
     parser = argparse.ArgumentParser(prog="securifu", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", action="version", version=f"securifu {__version__}")
     parts = parser.add_subparsers(dest="command", metavar="")
@@ -241,7 +250,7 @@ def main(argv=None):
     add("book", book, (["action"], {"choices": ("export", "verify")}), (["file"], {"nargs": "?"}), (["--site"], site), (["--site-keys"], {"action": "store_true"}))
     add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
     add("export", export, (["what"], {"choices": ("plugin", "rules", "skills")}), (["to"], {"nargs": "?"}))
-    add("company", company, (["action"], {"choices": ("check", "draft")}), (["name"], {"nargs": "?"}))
+    add("company", company, (["action"], {"choices": ("check", "draft", "habits")}), (["name"], {"nargs": "?"}))
     add("keys", keys, (["action"], {"choices": ("new",)}), (["--dir"], {}))
     add("check", check)
     add("backup", backup, (["file"], {}))
@@ -252,6 +261,11 @@ def main(argv=None):
         return 2
     try:
         return args.work(args) or 0
+    except ModuleNotFoundError as problem:
+        if problem.name != "cryptography":
+            raise
+        print("This command checks signatures and needs one package: python3 -m pip install cryptography", file=sys.stderr)
+        return 2
     finally:
         while OPEN:
             OPEN.pop().store.close()

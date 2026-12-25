@@ -1,9 +1,11 @@
 """The academy as one object: everything that the website, the tools for agents and the command line share."""
 
 import datetime
+import functools
+import hashlib
 
 from . import author as writing
-from . import bell
+from . import bell, skills
 from .company import Company
 from .growth import Growth
 from .house import House
@@ -50,6 +52,14 @@ class Academy:
         """A short name for the state of the whole faculty. It changes with every new edition."""
         row = self.store.one("SELECT seq, hash FROM book ORDER BY seq DESC LIMIT 1")
         return row["seq"], row["hash"]
+
+    @functools.cached_property
+    def tool(self):
+        """securifu.pyz, the one file with the guards."""
+        return skills.tool()
+
+    def tool_digest(self):
+        return hashlib.sha256(self.tool).hexdigest()
 
     def tick(self, study=0):
         """The daily round: feeds, reflection, reminders by mail and housekeeping."""

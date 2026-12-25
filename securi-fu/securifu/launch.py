@@ -1,0 +1,57 @@
+"""What is still missing before the academy may open to the public.
+
+"stop" items have to be solved. "look" items are for a person to weigh.
+"""
+
+import json
+import re
+import shutil
+import stat
+
+from .company import Company
+
+
+def check(config):
+    found = []
+
+    def stop(bad, text):
+        if bad:
+            found.append(("stop", text))
+
+    def look(bad, text):
+        if bad:
+            found.append(("look", text))
+    company = Company(config.company)
+    seller, plans = company.plans["seller"], company.plans
+    stop(not config.live, "SECURIFU_MODE is local. A public site needs SECURIFU_MODE=live.")
+    stop(not config.site.startswith("https://"), "SECURIFU_SITE has to be an https address.")
+    look(company.house["site"] != config.host, f"The house calls itself {company.house['site']} and SECURIFU_SITE says {config.host}.")
+    keys = config.data / "keys" / "keys.json"
+    if not keys.exists():
+        stop(True, f"There are no signing keys in {keys.parent}. Create them with: securifu keys new")
+    else:
+        stop(json.loads(keys.read_text()).get("trial"), "The signing keys are trial keys. Move them away and create real ones with: securifu keys new")
+        stop(stat.S_IMODE(keys.stat().st_mode) & 0o077, f"{keys} can be read by others. Run: chmod 600 {keys}")
+    stop(not config.smtp_host or "@" not in config.mail_from, "No mail server is set. Without SECURIFU_SMTP_HOST and SECURIFU_MAIL_FROM nobody can sign in.")
+    stop(not config.owners, "SECURIFU_OWNERS is empty. Nobody could go backstage and answer a teacher.")
+    names = {"number": "company number", "office": "registered office", "contact": "contact address"}
+    for key, text in names.items():
+        stop(not seller[key], f"The {text} of {seller['name']} is missing in company/plans.json. The law asks for it on the website.")
+    look(not seller["vat"], "No VAT number is set. Leave it empty only if the company is not registered for VAT.")
+    for page in ("privacy", "terms"):
+        text = (company.home / "legal" / f"{page}.md").read_text("utf-8")
+        stop("Draft" in text.split("\n", 3)[2] if text.count("\n") > 2 else True, f"company/legal/{page}.md is still marked as a draft. Have it checked, then remove the line.")
+    if plans["approved"]:
+        stop(not re.match(r"(sk|rk)_live_", config.stripe_key), "The prices are approved and there is no live key for Stripe.")
+        stop(not config.stripe_hook.startswith("whsec_"), "The prices are approved and there is no signing secret for messages from Stripe.")
+        stop(set(config.prices) != {"individual", "individual_year", "business"}, "Set the Stripe price ids: SECURIFU_PRICE_INDIVIDUAL, SECURIFU_PRICE_INDIVIDUAL_YEAR and SECURIFU_PRICE_BUSINESS.")
+    else:
+        look(True, "The prices are not approved, so nothing is on sale. Set approved to true in company/plans.json when you have decided.")
+    feeds = json.loads((company.home / "feeds.json").read_text("utf-8"))["feeds"]
+    unread = [feed["id"] for feed in feeds if not feed.get("read")]
+    look(unread, f"These feeds were never read from here: {', '.join(unread)}. The first daily round shows whether their addresses are right.")
+    problems = company.check()
+    stop(problems, f"The teachers' files have {len(problems)} problems. See: securifu company check")
+    look(not config.author, "SECURIFU_AUTHOR is off. Teachers still follow the news and notice what players miss. Only the deeper drafts and free answers need the author model.")
+    look(config.data.exists() and shutil.disk_usage(config.data).free < 2_000_000_000, "Less than 2 GB are free where the data live.")
+    return found

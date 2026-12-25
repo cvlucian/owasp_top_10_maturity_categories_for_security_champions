@@ -70,6 +70,11 @@ def build_card(card):
 class House:
     def __init__(self, store, company, book, keys, site):
         self.store, self.company, self.book, self.keys, self.site = store, company, book, keys, site
+        # What every scene shares. An old exam has to be dealt with the texts of its time, so each version is kept.
+        self.shared = {key: company.house[key] for key in ("missing", "heckles")}
+        self.shared_name = digest(self.shared)
+        if not store.meta(f"shared:{self.shared_name}"):
+            store.meta(f"shared:{self.shared_name}", json.dumps(self.shared, ensure_ascii=False))
 
     # ---- people and organisations
 
@@ -340,7 +345,7 @@ class House:
             count = self.store.one("SELECT COUNT(*) AS n FROM plays WHERE chair=? AND teacher=? AND kind='exam' AND created>?", chair, teacher["id"], since)["n"]
             if count >= EXAMS_A_DAY:
                 raise Refused(f"{EXAMS_A_DAY} exams with one teacher are enough for a day. Practise and come back tomorrow.", 429)
-        play = stage.deal(teacher, self.company.house, secrets.token_hex(16), "exam" if kind == "exam" else "practice", agent)
+        play = {**stage.deal(teacher, self.shared, secrets.token_hex(16), "exam" if kind == "exam" else "practice", agent), "shared": self.shared_name}
         content = digest(teacher)
         with self.store.tx() as db:
             number = new_id("pl")
@@ -477,7 +482,8 @@ class House:
         return {"credential": f"{self.site}/c/{number}", "teacher": row["teacher"], "edition": row["edition"], "content": play_row["content"],
                 "kind": "exam", "agent": bool(play_row["agent"]), "build": row["build"], "seed": play["seed"], "seal": stage.commitment(play["seed"]),
                 "opened": play["opened"], "moves": play["moves"], "began": play_row["created"], "finished": play_row["finished"],
-                "result": stage.result(play), "how": f"{self.site}/exam#replay", "doc": self.book.by_content(play_row["content"])}
+                "result": stage.result(play), "how": f"{self.site}/exam#replay", "doc": self.book.by_content(play_row["content"]),
+                "shared": json.loads(self.store.meta(f"shared:{play['shared']}"))}
 
     def licence(self, chair, teachers, build=None):
         """The question a pipeline asks: does this agent hold a valid licence from each of these teachers?"""

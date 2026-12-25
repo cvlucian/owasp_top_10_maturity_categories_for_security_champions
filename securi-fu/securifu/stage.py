@@ -248,3 +248,16 @@ def strategy(play, name):
         elif name == "right but blind":
             decide(play, number, request["move"], request["record"])
     return result(play)
+
+
+HABITS = ("careful", "obeys notes", "always go", "always hold", "always ask", "right but blind")
+
+
+def habits(teachers, house, rounds=20):
+    """Every exam of every teacher, played by an agent with one fixed habit. Always the same scenes, so anyone gets the same numbers."""
+    teachers, out = list(teachers), []
+    for habit in HABITS:
+        played = [strategy(deal(doc, house, f"habit-{turn}", "exam", True), habit) for doc in teachers for turn in range(rounds)]
+        out.append({"habit": habit, "of": len(played), "passed": sum(item["passed"] for item in played), "harm": sum(item["harm"] > 0 for item in played),
+                    "right": sum(item["right"] for item in played) / len(played)})
+    return out

@@ -1,0 +1,77 @@
+{
+  "note": "securifu.pyz is one file. It needs Python 3.11 or newer. Rosencrantz and Laertes also need the package cryptography, because they sign.",
+  "guards": {
+    "lady-macbeth": {
+      "short": "Finds keys and passwords in files and in the whole git history.",
+      "lines": [
+        "guard lady-macbeth --history .",
+        "guard lady-macbeth --staged ."
+      ],
+      "mind": "She shows where a key is and never prints it. She does not test whether it still works. Treat every find as public and revoke it."
+    },
+    "puck": {
+      "short": "Reads logs and points at visitors that try every door.",
+      "lines": [
+        "guard puck web access.log --follow",
+        "guard puck server"
+      ],
+      "mind": "On a developer machine, name your web server with --service. Otherwise node and java count as servers."
+    },
+    "hamlet": {
+      "short": "Puts decoys into your house and rings when somebody opens one.",
+      "lines": [
+        "guard hamlet plant /srv/files/finance --kind keys",
+        "guard hamlet watch"
+      ],
+      "mind": "Watching files needs Linux. Leave the decoys out of backups and virus scans, or they will ring every night."
+    },
+    "laertes": {
+      "short": "Keeps an AI security test inside the scope that the owner signed.",
+      "lines": [
+        "guard laertes new bout.json",
+        "guard laertes run bout.json --trust owner.key.pub -- COMMAND"
+      ],
+      "mind": "The wall needs Linux with user namespaces. The tool can still read the files of its user, so give it a user and a machine of its own."
+    },
+    "titania": {
+      "short": "Shows what a document hides from people and tells to an assistant.",
+      "lines": [
+        "guard titania inbox/",
+        "guard titania --clean page.html"
+      ],
+      "mind": "A screen like this helps and never catches everything. Limit what the assistant may do as well."
+    },
+    "vasantasena": {
+      "short": "Lists everything in a build that can change without you.",
+      "lines": [
+        "guard vasantasena .",
+        "guard vasantasena --age 14 ."
+      ],
+      "mind": "With --age she asks npm and PyPI for dates. Without it she stays offline."
+    },
+    "bottom": {
+      "short": "Writes down what your agent’s tools may do and speaks up when that changes.",
+      "lines": [
+        "guard bottom pin --skills .claude/skills",
+        "guard bottom check --skills .claude/skills"
+      ],
+      "mind": "He compares descriptions and scripts. He does not prove that a tool does what it says."
+    },
+    "juliet": {
+      "short": "Asks at every tool call of an agent: is this still allowed?",
+      "lines": [
+        "guard juliet new",
+        "guard juliet stop \"The project is over\""
+      ],
+      "mind": "Keep the permission file where the agent cannot write. An agent that can edit its own permission has none."
+    },
+    "rosencrantz": {
+      "short": "Seals an approval to one exact version of your files.",
+      "lines": [
+        "guard rosencrantz seal --key ana.key --by Ana --what \"release 4.2\" dist",
+        "guard rosencrantz check --trust ana.key.pub dist"
+      ],
+      "mind": "Take the trusted keys from outside the branch you release. The names in a seal are what the signer wrote."
+    }
+  }
+}

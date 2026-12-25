@@ -78,7 +78,7 @@ text = f"Security reminder for today, from {item['name']} at Securi Fu: {item['r
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}))
 '''
 GUARD = '''\
-"""Starts a guard: guard.py NAME …  Needs Python 3.11 or newer and nothing else."""
+"""Starts a guard: guard.py NAME …  Needs Python 3.11 or newer. The two guards that sign also need the package cryptography."""
 import pathlib
 import sys
 
@@ -133,7 +133,7 @@ def plugin(academy):
 What the plugin does:
 
 - **One skill, security-rules.** Your agent finds the rule for a risky step and the three records to check first. It works offline.
-- **Nine agents that stand guard.** For example, Lady Macbeth looks for keys in files and history, and Titania shows hidden orders in documents. They run on your machine, read and report. They need Python 3.11 or newer.
+- **Nine agents that stand guard.** For example, Lady Macbeth looks for keys in files and history, and Titania shows hidden orders in documents. They run on your machine, read and report. They need Python 3.11 or newer. Rosencrantz and Laertes sign and also need the package cryptography.
 - **One reminder at the start of a session.** A local script reads one rule from a local file.
 - **One MCP server, {academy.site}/mcp.** It offers the lessons, practice and exams. It is contacted only when your agent uses its tools. Lessons and practice need no key.
 
@@ -175,3 +175,18 @@ def index(academy):
              f"- [Prompt book]({site}/promptbook.json): every edition of every teacher, signed", "", "## Lessons", ""]
     lines += [f"- [{doc['name']}: {doc['title']}]({site}/faculty/{doc['id']}/SKILL.md): {doc['goal']}" for doc in academy.company.teachers.values()]
     return "\n".join(lines) + "\n"
+
+
+def tool():
+    """securifu.pyz: the guards and the commands that check us, in one file. It holds no part of the server and no data."""
+    names = ["__init__.py", "cli.py", "canon.py", "stage.py", "keys.py", "promptbook.py", "store.py"] + sorted(f"guards/{path.name}" for path in (HERE / "guards").glob("*.py"))
+    files = {f"securifu/{name}": (HERE / name).read_text("utf-8") for name in names}
+    files["__main__.py"] = "import sys\n\nfrom securifu.cli import main\n\nsys.exit(main())\n"
+    raw = io.BytesIO(b"#!/usr/bin/env python3\n")
+    raw.seek(0, io.SEEK_END)
+    with zipfile.ZipFile(raw, "a", zipfile.ZIP_DEFLATED) as pack:
+        for name in sorted(files):
+            item = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            item.external_attr, item.compress_type = 0o644 << 16, zipfile.ZIP_DEFLATED
+            pack.writestr(item, files[name])
+    return raw.getvalue()

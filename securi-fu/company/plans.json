@@ -82,9 +82,9 @@
         "Everything in Business",
         "Single sign-on with OpenID Connect",
         "People added and removed through SCIM",
-        "The empty chair: a teacher made from your own incidents",
-        "Run it on your own servers",
-        "Your own rules for how teachers may change"
+        "Your own installation on your own servers",
+        "There: the empty chair, a teacher made from your own incidents",
+        "There: your own rules for how teachers may change"
       ],
       "limits": {
         "chairs": 100000,

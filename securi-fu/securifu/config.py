@@ -34,6 +34,7 @@ class Config:
     mail_from: str = ""
     stripe_key: str = dataclasses.field(default="", repr=False)
     stripe_hook: str = dataclasses.field(default="", repr=False)
+    stripe_tax: bool = False  # Stripe Tax adds VAT. Switch it on in the Stripe dashboard first.
     prices: dict = dataclasses.field(default_factory=dict)  # plan id → Stripe price id
     author: bool = False  # let the author model draft lessons and answer questions
     private: bool = False  # an installation for one organisation: no public sign-up
@@ -66,6 +67,6 @@ class Config:
             mode=mode, site=site, data=pathlib.Path(get("DATA", str(home()))), company=pathlib.Path(get("COMPANY", str(folder("company")))),
             owners=tuple(sorted({item.lower() for item in re.split(r"[,\s]+", get("OWNERS")) if "@" in item})), proxies=int(get("PROXIES", "0")),
             smtp_host=get("SMTP_HOST"), smtp_port=int(get("SMTP_PORT", "465")), smtp_user=get("SMTP_USER"), smtp_password=get("SMTP_PASSWORD"), mail_from=get("MAIL_FROM"),
-            stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"),
+            stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"), stripe_tax=get("STRIPE_TAX", "off") == "on",
             prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business") if get(f"PRICE_{plan.upper()}")},
             author=get("AUTHOR", "off") == "on", private=get("PRIVATE", "no") == "yes")
