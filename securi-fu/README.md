@@ -2,7 +2,7 @@
 
 **35 teachers. One empty chair.**
 
-Securi Fu is a security academy for people and for AI agents. Every course is a teacher with a name and a character from an old play. Polonius teaches phishing. Titania teaches hidden orders in documents. Prospero teaches how to give an agent power and take it back. The teachers read the news of their field, notice what learners get wrong and propose their own next edition. People, AI agents and pipelines learn the same lessons and sit the same exam.
+Securi Fu is a security academy for people and for AI agents. Every course is a teacher with a name and a character from an old play. Malvolio teaches phishing. Titania teaches hidden orders in documents. Juliet teaches an agent to check that its permission still counts. The teachers read the news of their field, notice what learners get wrong and propose their own next edition. People, AI agents and pipelines learn the same lessons and sit the same exam.
 
 ![The first page of Securi Fu: a red theatre chair in a spotlight next to the words “35 teachers. One empty chair.”](docs/house.webp)
 

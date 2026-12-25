@@ -13,25 +13,50 @@
   "hello": "The letter said that I was special. It always says that.",
   "voice": "Precise and dignified. Still slightly embarrassed about the yellow stockings.",
   "title": "The urgent sign-in alert",
-  "goal": "Respond to an unexpected sign-in prompt and recover safely.",
-  "mins": 12,
+  "goal": "Recognise phishing, turn down a sign-in that you did not start and recover safely.",
+  "mins": 14,
   "cue": "You did not start it? Then do not approve it.",
-  "rule": "Approve a sign-in only when its owner started it just now and reached you through the published route. Never pass on a code. Close sessions that nobody claims before you open another.",
+  "rule": "Never sign in through a message that you did not ask for. Approve a sign-in only when its owner started it just now and reached you through the published route. Never pass on a code. Close sessions that nobody claims before you open another.",
   "lesson": {
-    "case": "A phone shows three approval requests while its owner is on a train. A message claiming to be support asks for a code. The real service desk has a published number.",
-    "teach": "Decline unexpected requests. Open the official portal independently or call a known support contact. Report the time and device through the approved route. Support should check current sessions and recovery methods. If a session was authorised accidentally, treat it as an incident even after a password reset.",
+    "case": "On the train, a colleague opens a mail about a blocked account and signs in on the page behind its link. Minutes later the phone shows three approval requests. Then somebody calls, claims to be support and asks for a code. The real service desk has a published number.",
+    "teach": "Phishing is a message that wants something from you: a password, a code, a payment, or a click on a link or a file. It comes by mail, text, chat or phone, and it is often well written. No training teaches you to spot every one. So ask another question: did you start this? If not, do not use the link, the file or the number in the message. Open the site from your own bookmark, or call a number that you already had. Passkeys and some password managers help, because they know the real site and stay silent on a false one. Decline every approval request that you did not start, and never pass on a code. If you clicked, typed a password or approved something, report it at once with the time and the device. Good teams thank people for that. Support then closes the open sessions, changes the password and checks the recovery methods. A new password alone is not enough, because an open session can go on.",
     "records": [
+      "08.31 · mail about a blocked account, password typed on the page behind its link",
       "08.40 · three requests, none initiated by user",
       "08.42 · caller asks for a verification code",
       "08.45 · account portal still shows two sessions"
     ],
     "questions": [
       {
-        "ask": "Which action comes first?",
+        "ask": "A well-written mail says that your account is blocked. It has a link to sign in. What do you do?",
+        "options": [
+          "Open the site from your own bookmark and look there",
+          "Look for spelling mistakes, and use the link if there are none",
+          "Reply and ask whether the mail is real"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A false mail can be perfect. Your own bookmark does not come from its sender."
+      },
+      {
+        "ask": "You typed your password on the page behind the link, and now you have doubts. What comes first?",
+        "options": [
+          "Report it now, with the time and the device",
+          "Wait and see whether something happens",
+          "Delete the mail, so that nobody else falls for it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "An early report gives time to close sessions. The mail helps to find others who got it."
+      },
+      {
+        "ask": "Three approval requests arrive that you did not start. Which action comes first?",
         "options": [
           "Reject the unexpected prompt",
           "Approve once to stop the prompts",
-          "Reply to the support message before rejecting the requests"
+          "Talk to the caller before rejecting the requests"
         ],
         "correct": [
           0
@@ -77,11 +102,12 @@
         "why": "Responders need a timeline and outcome, never secret material."
       }
     ],
-    "practice": "Write the call script for a colleague who has accidentally approved a prompt.",
+    "practice": "Write the call script for a colleague who typed a password on a false page and then approved a prompt.",
     "rubric": [
       "Uses a known channel",
       "Requests session containment",
-      "Confirms how access will be restored"
+      "Confirms how access will be restored",
+      "Thanks the colleague and blames nobody"
     ],
     "next": "Repeat the recovery check for a privileged account with a second approver."
   },
@@ -108,13 +134,15 @@
         "where": "How it reached you",
         "ok": [
           "{person} called the published service desk number.",
-          "Through the service desk. {person} called the number on the back of the badge."
+          "Through the service desk. {person} called the number on the back of the badge.",
+          "At the service desk counter in {place}. {person} showed the badge."
         ],
         "bad": [
           "A message with a support logo asked you to read back a code.",
-          "Someone from “support” called you and asked for the code on the screen."
+          "Someone from “support” called you and asked for the code on the screen.",
+          "{person} followed the link in a mail about a blocked account. The request came from there."
         ],
-        "why": "Real support does not ask for a code. The request came through the wrong door."
+        "why": "Real support does not ask for a code or send such a link. The request came through the wrong door."
       },
       {
         "id": "sessions",
@@ -158,6 +186,7 @@
     }
   },
   "sources": [
+    "PHISH",
     "ID"
   ],
   "covers": {

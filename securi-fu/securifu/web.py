@@ -359,6 +359,7 @@ def teacher_skill(site, ask, name):
 
 
 @route("GET", "/faculty/<id>/agent-card.json")
+@route("GET", "/a2a/<id>/.well-known/agent-card.json")  # Here a client looks that knows only the A2A address of a teacher.
 def teacher_card(site, ask, name):
     return Reply(site.made(f"card:{name}", lambda: site.desk.card(the_teacher(site, name))), keep=300, shared=True)
 

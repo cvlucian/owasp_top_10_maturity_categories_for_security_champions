@@ -96,7 +96,7 @@
       "says": "Financial entities run security awareness programmes and digital operational resilience training as compulsory modules for all employees and senior management.",
       "who": "All employees and senior management of financial entities, and suppliers where appropriate",
       "helps": "Compulsory assignments with dates, and different routes for staff, engineers and managers.",
-      "caveat": "The level of the training has to match the person's function.",
+      "caveat": "The level of the training has to match the person’s function.",
       "url": "https://www.digital-operational-resilience-act.com/Article_13.html",
       "teachers": [
         "cyrano",
@@ -116,16 +116,16 @@
       "where": "Worldwide, payment cards",
       "clause": "Requirement 12.6",
       "basis": "summary",
-      "says": "Awareness training when someone joins and at least once every 12 months. It covers phishing and social engineering.",
+      "says": "Awareness training when someone joins and at least once every 12 months. It covers phishing, social engineering and the acceptable use of devices and programs.",
       "who": "Personnel with a role in the security of card data",
-      "helps": "Cyrano and Tartuffe cover social engineering. Assignments repeat every year and show who is late.",
-      "caveat": "The standard also asks you to review the programme every 12 months.",
+      "helps": "Malvolio covers phishing. Cyrano and Tartuffe cover social engineering. Assignments repeat every year and show who is late.",
+      "caveat": "The rules for the use of devices and programs are your own, so add that part. The standard also asks you to review the programme every 12 months.",
       "url": "https://www.pcisecuritystandards.org/document_library/",
       "teachers": [
+        "malvolio",
         "cyrano",
         "tartuffe",
-        "polonius",
-        "malvolio"
+        "polonius"
       ],
       "checked": "2026-12-25"
     },
@@ -160,7 +160,7 @@
       "basis": "summary",
       "says": "A security awareness and training programme for all members of the workforce, including management.",
       "who": "The whole workforce of covered entities and business associates",
-      "helps": "Regular reminders, dated training records and lessons on sign-in and social engineering.",
+      "helps": "Regular reminders, dated training records and lessons on phishing, sign-in and social engineering.",
       "caveat": "An update of the rule has been proposed and is not final.",
       "url": "https://www.law.cornell.edu/cfr/text/45/164.308",
       "teachers": [
@@ -187,6 +187,7 @@
       "teachers": [
         "cyrano",
         "tartuffe",
+        "malvolio",
         "polonius",
         "titania"
       ],
@@ -224,7 +225,7 @@
       "says": "People whose work affects the performance of AI are competent and know the AI policy.",
       "who": "People who build, run or oversee AI systems",
       "helps": "The Agents row for people, and exam records for the agents they look after.",
-      "caveat": "The record of an agent is evidence of testing. It is not evidence of a person's competence.",
+      "caveat": "The record of an agent is evidence of testing. It is not evidence of a person’s competence.",
       "url": "https://www.iso.org/standard/42001",
       "teachers": [
         "juliet",

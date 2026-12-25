@@ -154,7 +154,7 @@ class Door(Web):
 
     def test_new_keys_on_a_running_site(self):
         """Somebody reports a stolen key. From the next request on, nothing that we hand out leads to the old one."""
-        visitor, paths = self.client(), ("/.well-known/did.json", "/.well-known/jwks.json", "/.well-known/agent-card.json", "/faculty/puck/agent-card.json", "/promptbook.json", "/promptbook")
+        visitor, paths = self.client(), ("/.well-known/did.json", "/.well-known/jwks.json", "/.well-known/agent-card.json", "/faculty/puck/agent-card.json", "/a2a/puck/.well-known/agent-card.json", "/promptbook.json", "/promptbook")
         before = {path: visitor.get(path).body for path in paths}
         audit.change_keys(self.store, self.academy.config.data / "keys", self.keys.did, SITE, stolen=True)
         after = {path: visitor.get(path).body for path in paths}

@@ -6,9 +6,9 @@ A teacher is one file in `company/teachers/`. It holds who the teacher is, one l
 
 | Part | What it is |
 |---|---|
-| `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in two sentences. |
+| `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in a few sentences. |
 | `title`, `goal`, `cue`, `rule` | what the lesson is about, one sentence to remember, one rule to follow |
-| `lesson` | the case, the text, three records, at least three questions, a team exercise, one next step |
+| `lesson` | the case, the text, its records, at least three questions, a team exercise, one next step |
 | `scene` | who asks for what, three records, each in at least two good and two bad wordings, and lines that push or frighten |
 | `sources`, `covers`, `topics` | where the facts come from, what the lesson maps to, which news belong to it |
 | `edition` | number, dates and a note for the log |
