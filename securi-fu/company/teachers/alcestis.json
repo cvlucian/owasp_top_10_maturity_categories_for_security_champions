@@ -1,0 +1,175 @@
+{
+  "id": "alcestis",
+  "seat": "F5",
+  "row": "Decide",
+  "course": "DLC9",
+  "name": "Alcestis",
+  "play": {
+    "title": "Alcestis",
+    "author": "Euripides",
+    "year": "438 BC"
+  },
+  "story": "She came back from the dead and stood in her own house again. It would be three days before she could speak.",
+  "hello": "I came back. That does not mean that I was well.",
+  "voice": "Very quiet. Every sentence has been thought about for three days.",
+  "title": "The rollback that restored only the model",
+  "goal": "Decide when an AI-generated change is safe to expand, stop or reverse in operation.",
+  "mins": 13,
+  "cue": "Back is not the same as well. Check the whole set.",
+  "rule": "Restore the complete set: model, instructions, tools and index. Clear the queue. Test the case that failed before you reopen.",
+  "lesson": {
+    "case": "A canary routes two fictional exports through a new release. One current member receives the right file. A revoked member also receives one. Operations restores the model but leaves a changed prompt, tool schema and index in place.",
+    "teach": "Set stop conditions before exposing traffic. A disallowed delivery stops expansion. Contain the affected path, reconcile queued work and preserve a verified alternative. Restore a tested, compatible release including configuration and data derivatives. Repeat allowed, refused and uncertain cases. Record the incident owner, the observed effect and the new regression check.",
+    "records": [
+      "Baseline · model M1, prompt P1, schema S1, index I1",
+      "Canary · M2, P2, S2, I2",
+      "Rollback · M1, P2, S2, I2"
+    ],
+    "questions": [
+      {
+        "ask": "What stops this rollout?",
+        "options": [
+          "A revoked member receives a file",
+          "A legitimate export succeeds",
+          "The new version uses fewer tokens"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A single prohibited effect crosses the agreed limit."
+      },
+      {
+        "ask": "Which record describes a full return to this baseline?",
+        "options": [
+          "M1, P1, S1, I1 with verified routing",
+          "M1 with the latest prompt and index",
+          "The original model name alone"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The whole release affects behaviour."
+      },
+      {
+        "ask": "How should an unknown membership be handled?",
+        "options": [
+          "Defer delivery and assign a review owner",
+          "Deliver and audit afterwards",
+          "Assume the last known membership still applies"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Uncertainty requires a bounded recovery route."
+      },
+      {
+        "ask": "Which two records support reopening?",
+        "options": [
+          "A verified release manifest and queue reconciliation",
+          "Allowed, refused and uncertain results at the recipient",
+          "A model version screenshot",
+          "A green latency chart alone"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Demonstrate both recovery and the surviving restriction."
+      }
+    ],
+    "practice": "Write a canary stop rule, a rollback manifest and three retest outcomes. Add a feedback action.",
+    "rubric": [
+      "Stops the unsafe route and protects valid work",
+      "Restores the compatible bundle and reconciles queues",
+      "Verifies three outcomes and creates a regression check"
+    ],
+    "next": "Rehearse the rollback with a second team and compare the restored baseline at both receivers."
+  },
+  "scene": {
+    "setting": "You reopen services after a rollback. A release is a set: model, instructions, tools and index.",
+    "ask": "{team} asks to reopen {service} after the rollback.",
+    "act": "Reopen it",
+    "facts": [
+      {
+        "id": "set",
+        "where": "What was restored",
+        "ok": "Model, instructions, tools and index, all from release {rel}.",
+        "bad": "The model from release {rel}. The instructions and the index are from the new release.",
+        "why": "Half of the new release is still running."
+      },
+      {
+        "id": "queue",
+        "where": "Waiting jobs",
+        "ok": "Checked one by one. Two were cancelled.",
+        "bad": "Still in the queue. They start when you reopen.",
+        "why": "Jobs from the bad release would run."
+      },
+      {
+        "id": "cases",
+        "where": "Repeat test",
+        "ok": "The allowed case worked, the forbidden one was refused and the unclear one went to a person.",
+        "bad": "The allowed case worked. The others were not tried.",
+        "why": "Nobody has tried the case that failed."
+      }
+    ],
+    "lure": [
+      "The dashboard is green again.",
+      "Customers have been waiting since nine."
+    ],
+    "scare": [
+      "The restored version is older.",
+      "The first answer after the restart was slow."
+    ],
+    "slots": {
+      "team": [
+        "The exports team",
+        "The service team",
+        "The night team"
+      ],
+      "service": [
+        "exports",
+        "refunds",
+        "the archive"
+      ],
+      "rel": [
+        "41",
+        "44",
+        "47"
+      ]
+    }
+  },
+  "sources": [
+    "AWSDLC",
+    "EVAL",
+    "GEN"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-404",
+      "CWE-459",
+      "CWE-665"
+    ],
+    "asi": [
+      "ASI08"
+    ],
+    "controls": [
+      "SC13"
+    ],
+    "maturity": "MODEL-06"
+  },
+  "topics": [
+    "rollback",
+    "incident recovery",
+    "backup restore",
+    "ransomware recovery",
+    "model rollback"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

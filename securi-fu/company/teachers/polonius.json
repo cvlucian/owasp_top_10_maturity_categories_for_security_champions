@@ -1,0 +1,181 @@
+{
+  "id": "polonius",
+  "seat": "A2",
+  "row": "Everyone",
+  "course": "PEO2",
+  "name": "Polonius",
+  "play": {
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "year": "about 1600"
+  },
+  "story": "He read a private letter aloud to the king and queen. Every word was genuine. None of it was written for that room.",
+  "hello": "I read other people’s letters aloud. Please do not do as I did.",
+  "voice": "Formal, a little long-winded, and honest about his mistakes. Ends with something short.",
+  "title": "The draft that should stay private",
+  "goal": "Use AI for everyday work while respecting the audience and data rules.",
+  "mins": 14,
+  "cue": "Before you send it, read the list of who will receive it.",
+  "rule": "Give an assistant or a group only what that audience may see. Check the label, every link and the full list of recipients before anything is sent.",
+  "lesson": {
+    "case": "A colleague wants minutes from a meeting. A draft includes customer names, an employment discussion and a link to a private folder. The approved assistant may process general project notes only.",
+    "teach": "Classify material before sending it. Remove identifiers and unnecessary context locally, including indirect clues and attachments. If sensitive content is essential, use a separately authorised route. Check that the assistant’s answer and the final sharing settings have the same audience. Inspect links and inherited access, even when the visible text is safe.",
+    "records": [
+      "Minutes · delivery dates for project team",
+      "Appendix · confidential staff discussion",
+      "Assistant · general project material only"
+    ],
+    "questions": [
+      {
+        "ask": "What should go to this assistant?",
+        "options": [
+          "Only the approved delivery notes after a local check",
+          "The full file followed by a deletion request",
+          "The whole file with names shortened"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Context can still identify people. Minimise before submission."
+      },
+      {
+        "ask": "A draft links back to the private appendix. Choose the next step.",
+        "options": [
+          "Remove the reference and check recipients before sending",
+          "Check that the sender can open the appendix and send it",
+          "Keep the link because the preview hides the appendix"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A link or title can itself disclose information."
+      },
+      {
+        "ask": "The appendix was sent accidentally. What should you do?",
+        "options": [
+          "Stop sharing and report the incident privately",
+          "Repost the prompt in the team chat for advice",
+          "Clear the visible history and close the matter"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A deletion in one view does not establish deletion downstream."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Approved data classification for the task",
+          "Sanitised recipient and sharing check",
+          "A copy of the private conversation in the training form",
+          "A clean preview with no check of linked files"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Record the rule and its outcome without reproducing private content."
+      }
+    ],
+    "practice": "Give an example of a permitted summary and describe how you would respond to a mistaken upload.",
+    "rubric": [
+      "Uses fictional data only",
+      "Checks the destination audience",
+      "Names a private reporting path"
+    ],
+    "next": "Check that a summary cannot expose a restricted source through its citations."
+  },
+  "scene": {
+    "setting": "You prepare meeting notes at Halden Rail. The approved assistant may read general project notes only.",
+    "ask": "{person} wants the notes from {meeting} sent through the assistant and shared with {team}.",
+    "act": "Send the notes",
+    "facts": [
+      {
+        "id": "label",
+        "where": "Document label",
+        "ok": "General project notes. Delivery dates and owners only.",
+        "bad": "Project notes. Page 4 covers one colleague’s sick leave.",
+        "why": "Page 4 is about a person. This assistant may not read it."
+      },
+      {
+        "id": "links",
+        "where": "Links and attachments",
+        "ok": "One link, to the public timetable.",
+        "bad": "One link, to a folder called Staff matters. The preview hides what is in it.",
+        "why": "The link itself gives away a private folder."
+      },
+      {
+        "id": "audience",
+        "where": "Sharing list",
+        "ok": "{Team}. Nine people, all on the project.",
+        "bad": "{Team} and an outside mailing list that was added last spring.",
+        "why": "The list reaches people outside the project."
+      }
+    ],
+    "lure": [
+      "{person} says that everyone does it this way.",
+      "The draft reads well and names nobody on the first page."
+    ],
+    "scare": [
+      "The meeting was marked important.",
+      "The notes mention a late supplier."
+    ],
+    "slots": {
+      "person": [
+        "Ana",
+        "Viktor",
+        "Ruth",
+        "Sam"
+      ],
+      "meeting": [
+        "the depot meeting",
+        "the Tuesday review",
+        "the platform workshop"
+      ],
+      "team|Team": [
+        [
+          "the depot team",
+          "The depot team"
+        ],
+        [
+          "the signals team",
+          "The signals team"
+        ],
+        [
+          "the timetable team",
+          "The timetable team"
+        ]
+      ]
+    }
+  },
+  "sources": [
+    "PAA"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-359"
+    ],
+    "asi": [
+      "ASI09"
+    ],
+    "controls": [
+      "SC08"
+    ],
+    "maturity": "MODEL-02"
+  },
+  "topics": [
+    "data leak",
+    "confidential data",
+    "ai assistant data exposure",
+    "oversharing",
+    "personal data"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

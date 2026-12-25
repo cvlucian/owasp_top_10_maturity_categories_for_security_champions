@@ -1,0 +1,178 @@
+{
+  "id": "peer",
+  "seat": "C4",
+  "row": "Run",
+  "course": "OPS4",
+  "name": "Peer Gynt",
+  "play": {
+    "title": "Peer Gynt",
+    "author": "Henrik Ibsen",
+    "year": "1867"
+  },
+  "story": "He peeled an onion to find its heart. There was a layer, and another layer, and then nothing.",
+  "hello": "I looked for the middle of an onion. You can learn from that.",
+  "voice": "A wanderer with tall stories. Peels every answer once more.",
+  "title": "A container without a reason to call the API",
+  "goal": "Check the identity and runtime a workload actually receives.",
+  "mins": 17,
+  "cue": "If it does not need the key, it should not carry the key.",
+  "rule": "Do not ask for a credential, a container or a folder that the task does not use. Check what was added when the job was admitted.",
+  "lesson": {
+    "case": "A batch image renders PDFs from synthetic input. It needs a temporary directory but no cluster API. The template disables token mounting. An injected sidecar receives its own credential.",
+    "teach": "Review the admitted workload, including injected components. Remove unnecessary identity mounts. Run without elevated privileges and keep writes limited to the working directory. Confirm the job still produces its output. Route justified exceptions to the service owner. For projected files, also compare ownership before and after refresh. A setting that changes the owner does not by itself establish that only the intended process can read a file.",
+    "records": [
+      "Template · token mount disabled",
+      "Admitted workload · helper volume added",
+      "Required output · one test PDF",
+      "Refresh · check which workload can read the new file"
+    ],
+    "questions": [
+      {
+        "ask": "Where should the team check the final mounts?",
+        "options": [
+          "The admitted workload and all containers",
+          "The base template only",
+          "The build log only"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Admission can change the final specification."
+      },
+      {
+        "ask": "Which access is justified?",
+        "options": [
+          "A dedicated writable temporary directory",
+          "Broad write access to the host",
+          "Cluster administration for all containers"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Match the grant to the task."
+      },
+      {
+        "ask": "The job completed but a helper still carries an unnecessary credential. How do you record it?",
+        "options": [
+          "Open finding with the helper owner",
+          "Pass because the output exists",
+          "Close it because the renderer has no token"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The helper is part of the effective workload."
+      },
+      {
+        "ask": "A file owner field is available in a beta feature. How do you check the effect?",
+        "options": [
+          "Check cluster support and observe effective access by both processes after refresh",
+          "Trust the proposed manifest alone",
+          "Check file ownership only at initial startup"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Configuration must be supported and the intended boundary must survive rotation."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Redacted admitted specification",
+          "Successful output alongside a denied unnecessary action",
+          "Copied credential contents",
+          "A template captured before helper injection"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Check both operational continuity and denied authority."
+      }
+    ],
+    "practice": "Recommend the minimum runtime and a safe way of testing it.",
+    "rubric": [
+      "Checks actual reads by both processes across refresh",
+      "Preserves the PDF output",
+      "Verifies absence of unnecessary credentials and access"
+    ],
+    "next": "Compare what the admitted job can do with what the renderer actually needs."
+  },
+  "scene": {
+    "setting": "You admit workloads to a cluster. Each job gets what it needs and nothing else.",
+    "ask": "Job {job} asks to start. It turns text into a PDF.",
+    "act": "Let it start",
+    "facts": [
+      {
+        "id": "token",
+        "where": "Cluster credential",
+        "ok": "None. The job never talks to the cluster.",
+        "bad": "Mounted by default. The job does not use it.",
+        "why": "A credential that nobody uses still works for whoever finds it."
+      },
+      {
+        "id": "helper",
+        "where": "Added containers",
+        "ok": "None were added on admission.",
+        "bad": "One helper was added on admission, with its own credential.",
+        "why": "The helper is part of the job. Its credential counts."
+      },
+      {
+        "id": "disk",
+        "where": "Where it can write",
+        "ok": "In a temporary folder of its own.",
+        "bad": "In a temporary folder and on the disk of the host.",
+        "why": "The job can write to the host. It only needs a folder."
+      }
+    ],
+    "lure": [
+      "The template is clean.",
+      "The PDF comes out fine."
+    ],
+    "scare": [
+      "The image has fourteen layers.",
+      "The job is written in a language that you do not know."
+    ],
+    "slots": {
+      "job": [
+        "timetable-pdf",
+        "invoice-pdf",
+        "poster-pdf",
+        "label-pdf"
+      ]
+    }
+  },
+  "sources": [
+    "K8S",
+    "KVOL"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-653",
+      "CWE-923",
+      "CWE-1125"
+    ],
+    "asi": [
+      "ASI05"
+    ],
+    "controls": [
+      "SC07"
+    ],
+    "maturity": "K8S-02"
+  },
+  "topics": [
+    "container escape",
+    "kubernetes",
+    "service account token",
+    "sidecar",
+    "docker"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

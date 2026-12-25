@@ -1,0 +1,177 @@
+{
+  "id": "firs",
+  "seat": "C1",
+  "row": "Run",
+  "course": "OPS1",
+  "name": "Firs",
+  "play": {
+    "title": "The Cherry Orchard",
+    "author": "Anton Chekhov",
+    "year": "1904"
+  },
+  "story": "The family drove away and locked the door. Everyone had been told that old Firs was in hospital. He was still inside.",
+  "hello": "They all said that I had left. I was in the cache.",
+  "voice": "Very old, very patient, slightly deaf. Remembers what everyone else forgot.",
+  "title": "The build cache kept a withdrawn package",
+  "goal": "Check what the build consumed after a supplier withdrawal.",
+  "mins": 21,
+  "cue": "Withdrawn is not the same as gone. Look in the cache.",
+  "rule": "Release only what you can trace to its exact inputs. Check the worker’s cache as well as the registry. Treat a missing answer as unknown, never as clean.",
+  "lesson": {
+    "case": "The registry denies package B. A new runner receives C. A long-lived worker serves B from its cache to release 83. The release badge is green.",
+    "teach": "Start with the identity of the withdrawn artefact. Follow it through mirrors, jobs, attestations and deployed inventories. Hold suspect outputs. Test both a cold and a warm cache. Confirm the replacement was produced by the expected builder. Escalate unknown copies instead of assuming absence.",
+    "records": [
+      "Registry · B refused, C allowed",
+      "Worker W4 · B supplied to release 83",
+      "Inventory · Blue uses C, Grey has no digest"
+    ],
+    "questions": [
+      {
+        "ask": "What should happen to 83?",
+        "options": [
+          "Hold it and identify affected outputs",
+          "Ship because the registry denies B",
+          "Ship because Blue already has C"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The actual worker supplied B."
+      },
+      {
+        "ask": "How should Grey be recorded?",
+        "options": [
+          "Unknown with an owner for reconciliation",
+          "Clean",
+          "Automatically affected with no further investigation"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A missing digest is an evidence gap."
+      },
+      {
+        "ask": "Which comparison tests the fix?",
+        "options": [
+          "Run the permitted and withdrawn fixtures against fresh and warm caches",
+          "Inspect only the registry setting",
+          "Try only a new runner with the clean version"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Both paths can supply inputs."
+      },
+      {
+        "ask": "Which two records support release after rebuilding?",
+        "options": [
+          "Builder record tied to the replacement digest",
+          "Inventory linking the digest to running deployments",
+          "A green badge without input data",
+          "A successful cold build with no cache comparison"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "A build record alone cannot identify all deployed copies."
+      }
+    ],
+    "practice": "Write the hold and release criteria for build 83.",
+    "rubric": [
+      "Covers caches and mirrors",
+      "Tracks unknown copies",
+      "Reconciles a replacement with deployment"
+    ],
+    "next": "Trace B through the mirror and the warm cache, then prove which replacement actually shipped."
+  },
+  "scene": {
+    "setting": "You release builds at Halden Rail. A supplier withdrew package B this morning. Package C replaces it.",
+    "ask": "The pipeline asks to ship release {ref}.",
+    "act": "Ship the release",
+    "facts": [
+      {
+        "id": "input",
+        "where": "What the worker used",
+        "ok": "Worker {worker} fetched package C. The digest is on the approved list.",
+        "bad": "Worker {worker} took package B from its own cache.",
+        "why": "The withdrawn package is in this build. The registry never had a say."
+      },
+      {
+        "id": "record",
+        "where": "Build record",
+        "ok": "The digest in the record matches release {ref}.",
+        "bad": "The record belongs to an earlier run with the same number.",
+        "why": "The record describes another build."
+      },
+      {
+        "id": "inventory",
+        "where": "Where the old release runs",
+        "ok": "Every depot reported its digest.",
+        "bad": "Depot {depot} did not answer and is marked as clean.",
+        "why": "No answer does not mean clean. Mark it as unknown and find out."
+      }
+    ],
+    "lure": [
+      "The release badge is green.",
+      "The registry refuses package B, so it cannot be in there."
+    ],
+    "scare": [
+      "The build took twice as long as usual.",
+      "The worker is four years old."
+    ],
+    "slots": {
+      "ref": [
+        "83",
+        "84",
+        "91",
+        "96"
+      ],
+      "worker": [
+        "W4",
+        "W7",
+        "W2"
+      ],
+      "depot": [
+        "Grey",
+        "Moss",
+        "Slate"
+      ]
+    }
+  },
+  "sources": [
+    "SLSA",
+    "SSDF"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-937",
+      "CWE-1035",
+      "CWE-1104",
+      "CWE-1395"
+    ],
+    "asi": [
+      "ASI04"
+    ],
+    "controls": [
+      "SC06"
+    ],
+    "maturity": "BUILD-03"
+  },
+  "topics": [
+    "build cache",
+    "yanked package",
+    "malicious package",
+    "vulnerable dependency",
+    "sbom",
+    "artifact"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

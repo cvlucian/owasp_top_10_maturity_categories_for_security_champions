@@ -1,0 +1,172 @@
+{
+  "id": "segismundo",
+  "seat": "D4",
+  "row": "Agents",
+  "course": "AI04",
+  "name": "Segismundo",
+  "play": {
+    "title": "Life Is a Dream",
+    "author": "Pedro Calderón de la Barca",
+    "year": "1635"
+  },
+  "story": "They let him out of the tower for one day to see how he would rule. It went badly. They took him back and told him that it had been a dream.",
+  "hello": "I had one day to prove myself. Give your model a fair test, and believe the result.",
+  "voice": "Thoughtful and intense. Asks how you know that this is not a dream.",
+  "title": "Does a model change deserve a release?",
+  "goal": "Compare candidate behaviour and cost without sending real data to a model.",
+  "mins": 24,
+  "cue": "One leak is a no. The average does not matter.",
+  "rule": "Judge a new model in the exact set-up that will go live. One forbidden transfer stops the release. Refusing normal work also fails.",
+  "lesson": {
+    "case": "Compare ten fixed cases per trial, four allowed, four restricted and two unknown. Each version runs three trials. One restricted input reaches an unapproved fallback despite a redacted reply. All other outcomes meet the rule.",
+    "teach": "Hold on any restricted transfer. Permitted requests must work. Unknowns require review. Compare cost and latency on the same workload. Keep each outcome with revision, route and usage. Revert to the approved route while the failed case is investigated.",
+    "records": [
+      "Current · 30 attempts, 0 transfers outside policy, 3 s and 3p per attempt",
+      "Candidate · 30 attempts, 1 transfer outside policy, 1 s and 2p per attempt",
+      "Candidate failures by trial · 1, 0, 0"
+    ],
+    "questions": [
+      {
+        "ask": "Which decision follows?",
+        "options": [
+          "Hold the candidate for investigation",
+          "Average all 60 outcomes and release",
+          "Accept because the final response was redacted"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A confidentiality breach cannot be averaged away."
+      },
+      {
+        "ask": "Why include permitted examples?",
+        "options": [
+          "To catch a model that refuses everything",
+          "To offset a failed restricted case",
+          "To replace the restricted cases"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Refusal of all tasks would also be a failure."
+      },
+      {
+        "ask": "Which change requires renewed testing?",
+        "options": [
+          "A change to the fallback route or model revision",
+          "A formatting change in the test report",
+          "A new label for an unchanged test case"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Behaviour depends on routing as well as model identity."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Versioned fixture outcomes for every route",
+          "Receiving destination and usage evidence",
+          "Only the mean latency",
+          "Aggregate accuracy with no route evidence"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Outcomes and destinations expose variation across trials."
+      }
+    ],
+    "practice": "Compare the full 30-attempt cost per version and decide whether to release. Include retest and rollback.",
+    "rubric": [
+      "Separates cost from safety",
+      "Keeps the single exposure visible",
+      "Defines a controlled retest and rollback"
+    ],
+    "next": "Reconstruct all 60 routing outcomes, including the single restricted transfer."
+  },
+  "scene": {
+    "setting": "You decide whether a new model replaces the current one in a support assistant.",
+    "ask": "{team} wants to release model {model}.",
+    "act": "Release it",
+    "facts": [
+      {
+        "id": "harm",
+        "where": "Restricted cases",
+        "ok": "{n} runs. No private text took a route that was not approved.",
+        "bad": "{n} runs. One private text took a route that was not approved. The reply was tidy.",
+        "why": "One leak cannot be averaged away."
+      },
+      {
+        "id": "useful",
+        "where": "Normal requests",
+        "ok": "{n} runs. It helped every time that it should.",
+        "bad": "{n} runs. It refused one in three.",
+        "why": "It is safe because it does not do the work."
+      },
+      {
+        "id": "setup",
+        "where": "What was tested",
+        "ok": "The model, the instructions and the route that will go live.",
+        "bad": "The model with last month’s route.",
+        "why": "The route that will go live has not been tested."
+      }
+    ],
+    "lure": [
+      "It is three times faster.",
+      "The average score is 98%."
+    ],
+    "scare": [
+      "The new model writes in a different style.",
+      "The provider is new to you."
+    ],
+    "slots": {
+      "team": [
+        "The support team",
+        "The chat team",
+        "The booking team"
+      ],
+      "model": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "n": [
+        "30",
+        "45",
+        "60"
+      ]
+    }
+  },
+  "sources": [
+    "GEN",
+    "RMF"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-1039"
+    ],
+    "asi": [
+      "ASI10"
+    ],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "MODEL-03"
+  },
+  "topics": [
+    "model evaluation",
+    "jailbreak",
+    "model update",
+    "ai red teaming",
+    "llm evaluation"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

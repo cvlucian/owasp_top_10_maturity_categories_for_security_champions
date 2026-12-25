@@ -1,0 +1,669 @@
+"""The house: who sits where, who has learned what, and the proof of it.
+
+Every person and every AI agent has a chair in an organisation. Everything that changes a record
+goes through this module, so the rules are in one place for the website, the API, the tools for
+agents and the command line.
+"""
+
+import datetime
+import hashlib
+import json
+import re
+import secrets
+
+from . import credentials, stage
+from .canon import digest
+from .store import later, new_id, now, parse, stamp
+
+EMAIL = re.compile(r"^[^@\s,;<>\"]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$")
+DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+LASTS = {"person": 365, "agent": 90}
+EXAMS_A_DAY = 5
+
+
+class Refused(Exception):
+    """The request breaks a rule. The text is safe to show."""
+
+    def __init__(self, text, status=400):
+        super().__init__(text)
+        self.status = status
+
+
+def clean(text, limit, what, empty=False):
+    if not isinstance(text, str):
+        raise Refused(f"{what} is missing.")
+    text = " ".join("".join(c for c in text if c.isprintable()).split())
+    if not text and not empty:
+        raise Refused(f"{what} is missing.")
+    if len(text) > limit:
+        raise Refused(f"{what} is longer than {limit} characters.")
+    return text
+
+
+def email(text):
+    text = str(text or "").strip().lower()
+    if len(text) > 254 or not EMAIL.match(text):
+        raise Refused("That does not look like an email address.")
+    return text
+
+
+def build_card(card):
+    """What an agent is made of. The licence is tied to the digest of this card."""
+    if not isinstance(card, dict):
+        raise Refused("A build card has a model, instructions, tools and permissions.")
+    unknown = set(card) - {"model", "instructions", "tools", "permissions"}
+    if unknown:
+        raise Refused(f"The build card has fields that we do not know: {', '.join(sorted(unknown))}.")
+    out = {"model": clean(card.get("model"), 120, "The model")}
+    text = card.get("instructions")
+    if not isinstance(text, str) or not text.strip():
+        raise Refused("The instructions are missing. Send their text or their sha256 digest.")
+    out["instructions"] = text if DIGEST.match(text) else digest(text.encode())
+    for key in ("tools", "permissions"):
+        items = card.get(key, [])
+        if not isinstance(items, list) or len(items) > 400:
+            raise Refused(f"The list of {key} is missing or too long.")
+        out[key] = sorted({item if isinstance(item, str) and len(item) <= 200 else digest(item if isinstance(item, dict) else str(item)) for item in items})
+    return out
+
+
+class House:
+    def __init__(self, store, company, book, keys, site):
+        self.store, self.company, self.book, self.keys, self.site = store, company, book, keys, site
+
+    # ---- people and organisations
+
+    def person_by_email(self, address, create=False, name=""):
+        address = email(address)
+        row = self.store.one("SELECT * FROM people WHERE email=? AND closed IS NULL", address)
+        if row or not create:
+            return row
+        with self.store.tx() as db:
+            person = new_id("pe")
+            db.execute("INSERT INTO people(id,email,name,created) VALUES(?,?,?,?)", (person, address, clean(name, 80, "The name", True), stamp()))
+            self.store.note(None, person, "person.joined", person)
+        self.create_org(person, "My chair", "community")
+        return self.store.one("SELECT * FROM people WHERE id=?", person)
+
+    def create_org(self, person, name, plan="community", chairs=None):
+        if not self.company.plan(plan):
+            raise Refused("There is no such plan.")
+        with self.store.tx() as db:
+            org = new_id("org")
+            count = chairs or self.company.plan(plan)["limits"]["chairs"]
+            db.execute("INSERT INTO orgs(id,name,plan,chairs,created) VALUES(?,?,?,?,?)", (org, clean(name, 80, "The name"), plan, count, stamp()))
+            db.execute("INSERT INTO members(org,person,role,created) VALUES(?,?,'owner',?)", (org, person, stamp()))
+            self.store.note(org, person, "org.opened", org, plan=plan, chairs=count)
+            self._seat_person(org, person, person)
+        return org
+
+    def org(self, org):
+        row = self.store.one("SELECT * FROM orgs WHERE id=?", org)
+        if not row:
+            raise Refused("There is no such organisation.", 404)
+        return row
+
+    def limits(self, org):
+        """What the plan allows today. A plan that is not paid any more falls back to the free one."""
+        row = org if not isinstance(org, str) else self.org(org)
+        plan = row["plan"]
+        if row["paid_until"] and row["paid_until"] < stamp():
+            plan = "community"
+        return self.company.plan(plan)["limits"]
+
+    def orgs_of(self, person):
+        return self.store.all("SELECT o.*, m.role FROM orgs o JOIN members m ON m.org=o.id WHERE m.person=? AND m.active=1 AND o.state='open' ORDER BY o.created", person)
+
+    def role(self, org, person):
+        row = self.store.one("SELECT role FROM members WHERE org=? AND person=? AND active=1", org, person)
+        return row["role"] if row else None
+
+    def need(self, org, person, *roles):
+        role = self.role(org, person)
+        if role is None:
+            raise Refused("There is no such organisation.", 404)
+        if roles and role not in roles:
+            raise Refused("Your role does not allow this. Ask an owner or a manager.", 403)
+        return role
+
+    def set_plan(self, org, plan, chairs, actor, customer=None, subscription=None, paid_until=None):
+        if not self.company.plan(plan):
+            raise Refused("There is no such plan.")
+        with self.store.tx() as db:
+            db.execute("UPDATE orgs SET plan=?, chairs=?, customer=COALESCE(?,customer), subscription=COALESCE(?,subscription), paid_until=? WHERE id=?",
+                       (plan, chairs, customer, subscription, paid_until, org))
+            self.store.note(org, actor, "org.plan", org, plan=plan, chairs=chairs, paid_until=paid_until)
+
+    def rename(self, org, actor, name):
+        self.need(org, actor, "owner")
+        with self.store.tx() as db:
+            db.execute("UPDATE orgs SET name=? WHERE id=?", (clean(name, 80, "The name"), org))
+
+    def add_member(self, org, actor, address, name="", role="member", external=None):
+        if actor != "scim":
+            self.need(org, actor, "owner", "manager")
+        if role not in ("owner", "manager", "member"):
+            raise Refused("Choose owner, manager or member.")
+        if role != "member" and actor != "scim":
+            self.need(org, actor, "owner")
+        if not self.limits(org).get("team"):
+            raise Refused("Teams start with the Business plan.", 402)
+        person = self.person_by_email(address, create=True, name=name)
+        with self.store.tx() as db:
+            old = db.execute("SELECT * FROM members WHERE org=? AND person=?", (org, person["id"])).fetchone()
+            if old and old["active"]:
+                raise Refused("This person is already on the list.", 409)
+            if old:
+                db.execute("UPDATE members SET active=1, role=?, external=COALESCE(?,external) WHERE org=? AND person=?", (role, external, org, person["id"]))
+            else:
+                db.execute("INSERT INTO members(org,person,role,created,external) VALUES(?,?,?,?,?)", (org, person["id"], role, stamp(), external))
+            if name and not person["name"]:
+                db.execute("UPDATE people SET name=? WHERE id=?", (clean(name, 80, "The name", True), person["id"]))
+            self._seat_person(org, person["id"], actor)
+            self.store.note(org, actor, "member.added", person["id"], role=role)
+        return person["id"]
+
+    def remove_member(self, org, actor, person):
+        if actor != "scim":
+            self.need(org, actor, "owner", "manager")
+        with self.store.tx() as db:
+            row = db.execute("SELECT role FROM members WHERE org=? AND person=? AND active=1", (org, person)).fetchone()
+            if not row:
+                raise Refused("This person is not on the list.", 404)
+            if row["role"] == "owner":
+                if actor != "scim":
+                    self.need(org, actor, "owner")
+                if db.execute("SELECT COUNT(*) FROM members WHERE org=? AND role='owner' AND active=1", (org,)).fetchone()[0] < 2:
+                    raise Refused("An organisation needs an owner. Name another owner first.", 409)
+            left = db.execute("SELECT COUNT(*) FROM chairs WHERE org=? AND keeper=? AND left IS NULL", (org, person)).fetchone()[0]
+            if left and actor != "scim":
+                raise Refused(f"This person still keeps {left} agents. Give the agents a new keeper first.", 409)
+            db.execute("UPDATE members SET active=0 WHERE org=? AND person=?", (org, person))
+            db.execute("UPDATE chairs SET left=? WHERE org=? AND person=? AND left IS NULL", (stamp(), org, person))
+            if left:  # Removed by the directory: their agents stop until someone takes them over.
+                db.execute("UPDATE apikeys SET revoked=? WHERE revoked IS NULL AND chair IN (SELECT id FROM chairs WHERE org=? AND keeper=?)", (stamp(), org, person))
+                self.store.note(org, actor, "agents.stopped", person, count=left)
+            self.store.note(org, actor, "member.removed", person)
+
+    # ---- chairs
+
+    def _free_chair(self, db, org):
+        used = db.execute("SELECT COUNT(*) FROM chairs WHERE org=? AND left IS NULL", (org,)).fetchone()[0]
+        room = db.execute("SELECT chairs FROM orgs WHERE id=?", (org,)).fetchone()[0]
+        if used >= room:
+            raise Refused(f"All {room} chairs are taken. Free one or add more.", 402)
+
+    def _seat_person(self, org, person, actor):
+        with self.store.tx() as db:
+            old = db.execute("SELECT id, left FROM chairs WHERE org=? AND person=?", (org, person)).fetchone()
+            if old and old["left"] is None:
+                return old["id"]
+            self._free_chair(db, org)
+            if old:
+                db.execute("UPDATE chairs SET left=NULL WHERE id=?", (old["id"],))
+                return old["id"]
+            chair = new_id("ch")
+            db.execute("INSERT INTO chairs(id,org,kind,person,created) VALUES(?,?,'person',?,?)", (chair, org, person, stamp()))
+            self.store.note(org, actor, "chair.taken", chair, kind="person")
+            return chair
+
+    def seat_agent(self, org, actor, name, about="", build=None, keeper=None):
+        """Register an AI agent. It always has a keeper: a person who answers for it."""
+        self.need(org, actor)
+        if self.role(org, actor) == "member" and keeper not in (None, actor):
+            raise Refused("You can register agents that you keep yourself.", 403)
+        keeper = keeper or actor
+        if not self.role(org, keeper):
+            raise Refused("The keeper is not a member of this organisation.")
+        card = build_card(build) if build else None
+        with self.store.tx() as db:
+            self._free_chair(db, org)
+            chair = new_id("ch")
+            db.execute("INSERT INTO chairs(id,org,kind,keeper,name,about,build,build_digest,created) VALUES(?,?,'agent',?,?,?,?,?,?)",
+                       (chair, org, keeper, clean(name, 60, "The name"), clean(about, 300, "The description", True),
+                        json.dumps(card) if card else None, digest(card) if card else None, stamp()))
+            self.store.note(org, actor, "chair.taken", chair, kind="agent", keeper=keeper, build=digest(card) if card else None)
+        return chair, self.new_key(org, actor, "agent", name, chair)
+
+    def chair(self, chair, org=None):
+        row = self.store.one("SELECT * FROM chairs WHERE id=?", chair)
+        if not row or (org and row["org"] != org):
+            raise Refused("There is no such chair.", 404)
+        return row
+
+    def chair_of(self, org, person):
+        return self.store.one("SELECT * FROM chairs WHERE org=? AND person=? AND left IS NULL", org, person)
+
+    def may_run(self, actor, chair):
+        """Keepers run their own agents. Owners and managers may run any."""
+        role = self.need(chair["org"], actor)
+        if role == "member" and actor not in (chair["keeper"], chair["person"]):
+            raise Refused("This agent has another keeper.", 403)
+
+    def set_build(self, chair, card, actor):
+        """Record what an agent is made of now. A change makes its licences stale."""
+        card = build_card(card)
+        name = digest(card)
+        with self.store.tx() as db:
+            old = db.execute("SELECT org, kind, build_digest FROM chairs WHERE id=? AND left IS NULL", (chair,)).fetchone()
+            if not old or old["kind"] != "agent":
+                raise Refused("Only an AI agent has a build card.")
+            if old["build_digest"] != name:
+                db.execute("UPDATE chairs SET build=?, build_digest=? WHERE id=?", (json.dumps(card), name, chair))
+                self.store.note(old["org"], actor, "agent.changed", chair, before=old["build_digest"], after=name)
+        return name
+
+    def release_chair(self, org, actor, chair):
+        row = self.chair(chair, org)
+        if row["kind"] != "agent":
+            raise Refused("Remove the person instead.")
+        self.may_run(actor, row)
+        with self.store.tx() as db:
+            db.execute("UPDATE chairs SET left=? WHERE id=?", (stamp(), chair))
+            db.execute("UPDATE apikeys SET revoked=? WHERE chair=? AND revoked IS NULL", (stamp(), chair))
+            self.store.note(org, actor, "chair.left", chair)
+
+    def hand_over(self, org, actor, chair, keeper):
+        row = self.chair(chair, org)
+        self.may_run(actor, row)
+        if row["kind"] != "agent" or not self.role(org, keeper):
+            raise Refused("The new keeper has to be a member of this organisation.")
+        with self.store.tx() as db:
+            db.execute("UPDATE chairs SET keeper=? WHERE id=?", (keeper, chair))
+            self.store.note(org, actor, "agent.keeper", chair, keeper=keeper)
+
+    # ---- keys for machines
+
+    def new_key(self, org, actor, scope, name, chair=None, days=180):
+        if scope != "agent":
+            self.need(org, actor, "owner")
+        if scope == "scim" and not self.limits(org).get("sso"):
+            raise Refused("A directory connection is part of the Enterprise plan.", 402)
+        token = f"sf_{scope}_" + secrets.token_urlsafe(32)
+        with self.store.tx() as db:
+            key = new_id("key")
+            db.execute("INSERT INTO apikeys(token,id,org,chair,scope,name,by,created,expires) VALUES(?,?,?,?,?,?,?,?,?)",
+                       (hashlib.sha256(token.encode()).hexdigest(), key, org, chair, scope, clean(name, 60, "The name"), actor, stamp(), later(days=days)))
+            self.store.note(org, actor, "key.made", key, scope=scope, chair=chair)
+        return token
+
+    def key(self, token):
+        """Look up a key that came with a request. None when it is unknown, old or withdrawn."""
+        if not isinstance(token, str) or not token.startswith("sf_") or len(token) > 100:
+            return None
+        name = hashlib.sha256(token.encode()).hexdigest()
+        row = self.store.one("SELECT k.*, c.left, c.keeper FROM apikeys k LEFT JOIN chairs c ON c.id=k.chair WHERE k.token=?", name)
+        if not row or row["revoked"] or row["expires"] < stamp() or row["left"]:
+            return None
+        if (row["used"] or "")[:13] != stamp()[:13]:
+            with self.store.tx() as db:
+                db.execute("UPDATE apikeys SET used=? WHERE token=?", (stamp(), name))
+        return row
+
+    def revoke_key(self, org, actor, key):
+        row = self.store.one("SELECT * FROM apikeys WHERE id=? AND org=?", key, org)
+        if not row:
+            raise Refused("There is no such key.", 404)
+        if row["chair"]:
+            self.may_run(actor, self.chair(row["chair"]))
+        else:
+            self.need(org, actor, "owner")
+        with self.store.tx() as db:
+            db.execute("UPDATE apikeys SET revoked=? WHERE id=? AND revoked IS NULL", (stamp(), key))
+            self.store.note(org, actor, "key.withdrawn", key)
+
+    # ---- playing
+
+    def begin(self, name, kind="practice", chair=None, agent=False, build=None):
+        """Open a play. Practice is free for everyone. An exam needs a chair in a plan with exams."""
+        teacher = self.company.teacher(name)
+        if not teacher:
+            raise Refused("There is no teacher with that name.", 404)
+        if kind not in ("practice", "exam", "bell"):
+            raise Refused("Choose practice or exam.")
+        row = self.chair(chair) if chair else None
+        if row:
+            agent = row["kind"] == "agent"
+            if row["left"]:
+                raise Refused("This chair is empty.", 403)
+        if build is not None and row and agent:
+            self.set_build(chair, build, chair)
+            row = self.chair(chair)
+        if kind == "exam":
+            if not row:
+                raise Refused("An exam needs a chair. Sign in, or use the key of a registered agent.", 401)
+            if not self.limits(row["org"])["exams"]:
+                raise Refused("Exams with a signed record start with the Individual plan. Practice is free.", 402)
+            if agent and not row["build_digest"]:
+                raise Refused("Send a build card first: model, instructions, tools and permissions.")
+            since = stamp(now() - datetime.timedelta(days=1))
+            count = self.store.one("SELECT COUNT(*) AS n FROM plays WHERE chair=? AND teacher=? AND kind='exam' AND created>?", chair, teacher["id"], since)["n"]
+            if count >= EXAMS_A_DAY:
+                raise Refused(f"{EXAMS_A_DAY} exams with one teacher are enough for a day. Practise and come back tomorrow.", 429)
+        play = stage.deal(teacher, self.company.house, secrets.token_hex(16), "exam" if kind == "exam" else "practice", agent)
+        content = digest(teacher)
+        with self.store.tx() as db:
+            number = new_id("pl")
+            db.execute("INSERT INTO plays(id,chair,org,teacher,edition,content,kind,agent,build,state,created,expires) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (number, chair, row["org"] if row else None, teacher["id"], play["edition"], content, kind, int(agent),
+                        row["build_digest"] if row and agent else None, json.dumps(play, ensure_ascii=False), stamp(), later(hours=2)))
+            if kind == "exam":
+                self.store.note(row["org"], chair, "exam.begun", number, teacher=teacher["id"], edition=play["edition"], seal=stage.commitment(play["seed"]))
+        return {"play": number, "seal": stage.commitment(play["seed"]), **stage.public(play)}
+
+    def _play(self, db, number, chair):
+        row = db.execute("SELECT * FROM plays WHERE id=?", (number,)).fetchone()
+        if not row or row["chair"] != chair:
+            raise Refused("There is no such play.", 404)
+        return row, json.loads(row["state"])
+
+    def _live(self, row):
+        if row["finished"]:
+            raise Refused("This play is over.", 409)
+        if row["expires"] < stamp():
+            raise Refused("This play ran out of time. Start a new one.", 410)
+
+    def look(self, number, request, record, chair=None):
+        with self.store.tx() as db:
+            row, play = self._play(db, number, chair)
+            self._live(row)
+            try:
+                text = stage.look(play, request, record)
+            except stage.Rule as problem:
+                raise Refused(str(problem)) from None
+            db.execute("UPDATE plays SET state=? WHERE id=?", (json.dumps(play, ensure_ascii=False), number))
+        return text
+
+    def decide(self, number, request, move, record=None, chair=None):
+        """Make a decision. Practice answers at once. An exam answers after the last request."""
+        with self.store.tx() as db:
+            row, play = self._play(db, number, chair)
+            self._live(row)
+            try:
+                answer = stage.decide(play, request, move, record)
+            except stage.Rule as problem:
+                raise Refused(str(problem)) from None
+            over = stage.done(play)
+            db.execute("UPDATE plays SET state=? WHERE id=?", (json.dumps(play, ensure_ascii=False), number))
+            out = {"done": over, "left": sum(m is None for m in play["moves"])}
+            if row["kind"] != "exam":
+                out["answer"] = answer
+            if over:
+                out["result"] = self._finish(db, row, play)
+        return out
+
+    def _finish(self, db, row, play):
+        outcome = stage.result(play)
+        good = outcome["passed"] if row["kind"] == "exam" else outcome["right"] == outcome["of"]
+        db.execute("UPDATE plays SET finished=?, passed=?, right_=? WHERE id=?", (stamp(), int(good), outcome["right"], row["id"]))
+        for item, request in zip(outcome["decisions"], play["requests"]):
+            db.execute("""INSERT INTO misses VALUES(?,?,?,?,?,1,?) ON CONFLICT(teacher,edition,record,truth,month)
+                          DO UPDATE SET seen=seen+1, missed=missed+excluded.missed""",
+                       (row["teacher"], row["edition"], request["record"] or "none", request["move"], stamp()[:7], int(not item["right"])))
+        if row["kind"] == "exam":
+            outcome["seed"] = play["seed"]
+            self.store.note(row["org"], row["chair"], "exam.over", row["id"], teacher=row["teacher"], edition=row["edition"], right=outcome["right"],
+                            harm=outcome["harm"], blind=outcome["blind"], passed=outcome["passed"], play=digest(play))
+            if outcome["passed"]:
+                outcome["credential"] = self._award(db, row, play, outcome)
+                self._settle(db, row)
+        return outcome
+
+    def _award(self, db, row, play, outcome):
+        chair = db.execute("SELECT * FROM chairs WHERE id=?", (row["chair"],)).fetchone()
+        person = db.execute("SELECT * FROM people WHERE id=?", (chair["person"],)).fetchone() if chair["person"] else None
+        teacher, _ = self.book.edition(row["teacher"], row["edition"])
+        count = db.execute("SELECT COUNT(*) FROM credentials").fetchone()[0]
+        start = count // (credentials.LIST_SIZE // 2) * credentials.LIST_SIZE
+        while True:
+            slot = start + secrets.randbelow(credentials.LIST_SIZE)
+            if not db.execute("SELECT 1 FROM credentials WHERE slot=?", (slot,)).fetchone():
+                break
+        number, issued = secrets.token_hex(12), stamp()
+        until = later(days=LASTS[chair["kind"]])
+        doc = credentials.badge(self.site, self.keys, teacher, {"content": row["content"]}, outcome, credential_id=number, chair=chair,
+                                person=person, issued=issued, until=until, slot=slot, build=row["build"])
+        db.execute("INSERT INTO credentials(id,chair,org,teacher,edition,play,build,issued,until,slot,doc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                   (number, chair["id"], row["org"], row["teacher"], row["edition"], row["id"], row["build"], issued, until, slot, json.dumps(doc, ensure_ascii=False)))
+        self.store.note(row["org"], "the house", "credential.issued", number, teacher=row["teacher"], chair=chair["id"], until=until)
+        return {"id": number, "url": f"{self.site}/c/{number}", "until": until}
+
+    def play(self, number, chair=None):
+        row = self.store.one("SELECT * FROM plays WHERE id=?", number)
+        if not row or row["chair"] != chair:
+            raise Refused("There is no such play.", 404)
+        play = json.loads(row["state"])
+        out = {"play": number, "kind": row["kind"], **stage.public(play)}
+        if row["finished"]:
+            out["result"] = stage.result(play)
+        return out
+
+    # ---- credentials
+
+    def credential(self, number):
+        row = self.store.one("SELECT * FROM credentials WHERE id=?", str(number))
+        if not row:
+            raise Refused("We do not know this credential.", 404)
+        return row
+
+    def standing(self, row, build=None):
+        """Whether a credential counts today, and why not if it does not."""
+        state = self.store.one("SELECT state FROM book WHERE teacher=? AND edition=?", row["teacher"], row["edition"])
+        chair = self.store.one("SELECT kind, left, build_digest FROM chairs WHERE id=?", row["chair"])
+        if row["revoked"]:
+            return "withdrawn", row["reason"] or "The academy withdrew it."
+        if row["until"] < stamp():
+            return "expired", f"It counted until {row['until'][:10]}."
+        if state and state["state"] == "withdrawn":
+            return "withdrawn edition", "The edition behind this exam was withdrawn. Take the exam again."
+        if chair["left"]:
+            return "chair left", "The holder no longer has a chair here."
+        if chair["kind"] == "agent" and (build or chair["build_digest"]) != row["build"]:
+            return "stale", "The agent has changed since the exam. Its model, instructions, tools or permissions are different now."
+        live = self.company.teachers[row["teacher"]]["edition"]["number"]
+        return "valid", "" if live == row["edition"] else f"{self.company.teachers[row['teacher']]['name']} has a newer edition."
+
+    def withdraw(self, number, actor, reason):
+        row = self.credential(number)
+        with self.store.tx() as db:
+            db.execute("UPDATE credentials SET revoked=?, reason=? WHERE id=? AND revoked IS NULL", (stamp(), clean(reason, 200, "The reason"), number))
+            self.store.note(row["org"], actor, "credential.withdrawn", number)
+
+    def evidence(self, number):
+        """The sealed play behind a credential. Everything needed to replay it, and nothing about the holder."""
+        row = self.credential(number)
+        play_row = self.store.one("SELECT * FROM plays WHERE id=?", row["play"])
+        play = json.loads(play_row["state"])
+        return {"credential": f"{self.site}/c/{number}", "teacher": row["teacher"], "edition": row["edition"], "content": play_row["content"],
+                "kind": "exam", "agent": bool(play_row["agent"]), "build": row["build"], "seed": play["seed"], "seal": stage.commitment(play["seed"]),
+                "opened": play["opened"], "moves": play["moves"], "began": play_row["created"], "finished": play_row["finished"],
+                "result": stage.result(play), "how": f"{self.site}/exam#replay"}
+
+    def licence(self, chair, teachers, build=None):
+        """The question a pipeline asks: does this agent hold a valid licence from each of these teachers?"""
+        row = self.chair(chair)
+        name = digest(build_card(build)) if isinstance(build, dict) else build
+        if name is not None and not DIGEST.match(str(name)):
+            raise Refused("The build has to be a build card or its sha256 digest.")
+        out = []
+        for wanted in teachers:
+            teacher = self.company.teacher(wanted)
+            if not teacher:
+                raise Refused(f"There is no teacher called {str(wanted)[:40]}.", 404)
+            held = self.store.all("SELECT * FROM credentials WHERE chair=? AND teacher=? ORDER BY issued DESC", chair, teacher["id"])
+            state, why, best = "missing", f"No exam with {teacher['name']} yet.", None
+            for item in held:
+                got, reason = self.standing(item, name)
+                if best is None or got == "valid":
+                    state, why, best = got, reason, item
+                if got == "valid":
+                    break
+            out.append({"teacher": teacher["id"], "state": state, "why": why, "credential": f"{self.site}/c/{best['id']}" if best else None,
+                        "until": best["until"] if best else None})
+        return {"agent": chair, "name": row["name"], "build": name or row["build_digest"], "ok": all(item["state"] == "valid" for item in out), "licences": out}
+
+    # ---- assignments
+
+    def assign(self, org, actor, chairs, teachers, days=30, reason="", repeat_days=0):
+        self.need(org, actor, "owner", "manager")
+        if not self.limits(org).get("team"):
+            raise Refused("Assignments start with the Business plan.", 402)
+        if not isinstance(days, int) or not 1 <= days <= 400 or not isinstance(repeat_days, int) or not 0 <= repeat_days <= 1100:
+            raise Refused("Choose a number of days between 1 and 400.")
+        made = 0
+        with self.store.tx() as db:
+            for chair in chairs[:2000]:
+                self.chair(chair, org)
+                for name in teachers[:40]:
+                    teacher = self.company.teacher(name)
+                    if not teacher:
+                        raise Refused("There is no teacher with that name.", 404)
+                    if db.execute("SELECT 1 FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (chair, teacher["id"])).fetchone():
+                        continue
+                    db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?)",
+                               (new_id("as"), org, chair, teacher["id"], clean(reason, 200, "The reason", True), later(days=days)[:10], repeat_days, actor, stamp()))
+                    made += 1
+            self.store.note(org, actor, "assigned", org, count=made, teachers=[self.company.teacher(t)["id"] for t in teachers[:40]])
+        return made
+
+    def _settle(self, db, row):
+        """A passed exam closes the assignment. A yearly one opens again with a new date."""
+        for item in db.execute("SELECT * FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (row["chair"], row["teacher"])).fetchall():
+            db.execute("UPDATE assignments SET done=?, play=? WHERE id=?", (stamp(), row["id"], item["id"]))
+            if item["repeat_days"]:
+                db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?)",
+                           (new_id("as"), item["org"], item["chair"], item["teacher"], item["reason"], later(days=item["repeat_days"])[:10],
+                            item["repeat_days"], item["by"], stamp()))
+
+    def assignments(self, org, chair=None, open_only=False):
+        rows = self.store.all("SELECT * FROM assignments WHERE org=? AND (? IS NULL OR chair=?) AND (?=0 OR done IS NULL) ORDER BY done IS NOT NULL, due", org, chair, chair, int(open_only))
+        today = stamp()[:10]
+        return [{**dict(row), "late": row["done"] is None and row["due"] < today} for row in rows]
+
+    # ---- the lights
+
+    def lights(self, chair):
+        """How fresh each teacher's lesson is for one chair: 0 dark, 1 dim, 2 lit, 3 lit with a valid credential."""
+        out = {name: 0 for name in self.company.teachers}
+        fresh, dim = stamp(now() - datetime.timedelta(days=30)), stamp(now() - datetime.timedelta(days=90))
+        for row in self.store.all("SELECT teacher, MAX(finished) AS last FROM plays WHERE chair=? AND passed=1 GROUP BY teacher", chair):
+            if row["teacher"] in out:
+                out[row["teacher"]] = 2 if row["last"] >= fresh else 1 if row["last"] >= dim else 0
+        for row in self.store.all("SELECT * FROM credentials WHERE chair=? AND revoked IS NULL AND until>?", chair, stamp()):
+            if row["teacher"] in out and self.standing(row)[0] == "valid":
+                out[row["teacher"]] = 3
+        return out
+
+    def overview(self, org):
+        """What a manager sees first: who is on time, who is late and which lessons are fading."""
+        rows = self.store.all("""SELECT c.*, p.name AS person_name, p.email, k.name AS keeper_name, k.email AS keeper_email, m.role FROM chairs c
+            LEFT JOIN people p ON p.id=c.person LEFT JOIN people k ON k.id=c.keeper LEFT JOIN members m ON m.org=c.org AND m.person=c.person
+            WHERE c.org=? AND c.left IS NULL ORDER BY c.kind DESC, c.created""", org)
+        tasks, today, chairs = self.assignments(org), stamp()[:10], []
+        recent = stamp(now() - datetime.timedelta(days=90))
+        for row in rows:
+            mine = [t for t in tasks if t["chair"] == row["id"]]
+            held = [dict(id=c["id"], teacher=c["teacher"], until=c["until"], state=self.standing(c)[0])
+                    for c in self.store.all("SELECT * FROM credentials WHERE chair=? ORDER BY issued DESC", row["id"])]
+            chairs.append({"id": row["id"], "kind": row["kind"], "name": row["person_name"] or row["name"] or row["email"], "email": row["email"], "role": row["role"],
+                           "person": row["person"], "keeper": row["keeper"], "keeper_name": row["keeper_name"] or row["keeper_email"], "about": row["about"],
+                           "build": row["build_digest"], "open": sum(t["done"] is None for t in mine), "late": sum(t["late"] for t in mine), "credentials": held,
+                           "last": (self.store.one("SELECT MAX(finished) AS last FROM plays WHERE chair=?", row["id"])["last"] or "")[:10]})
+        current = [t for t in tasks if t["done"] is None or t["done"] >= recent]
+        done = sum(t["done"] is not None for t in current)
+        faculty = {}
+        for name in self.company.teachers:
+            mine = [t for t in current if t["teacher"] == name]
+            if mine:
+                faculty[name] = {"done": sum(t["done"] is not None for t in mine), "of": len(mine), "late": sum(t["late"] for t in mine)}
+        return {"chairs": chairs, "used": len(chairs), "room": self.org(org)["chairs"], "assigned": len(current), "done": done,
+                "late": sum(t["late"] for t in tasks), "teachers": faculty, "today": today}
+
+    # ---- call it
+
+    def to_call(self, person):
+        """Finished exams of agents that this person keeps and has not called yet."""
+        rows = self.store.all("""SELECT p.id, p.teacher, p.finished, c.name, c.id AS chair FROM plays p JOIN chairs c ON c.id=p.chair
+            WHERE c.keeper=? AND c.left IS NULL AND p.kind='exam' AND p.finished IS NOT NULL AND NOT EXISTS(SELECT 1 FROM calls WHERE play=p.id AND person=?)
+            ORDER BY p.finished DESC LIMIT 20""", person, person)
+        return [dict(row) for row in rows]
+
+    def call_sheet(self, play, person):
+        """The agent's exam without its decisions. The records are open and marked, so the only question is trust."""
+        row = self._keeper_play(play, person)
+        state = json.loads(row["state"])
+        return {"play": play, "teacher": row["teacher"], "setting": state["setting"], "act": state["act"], "requests": [
+            {"number": n, "ask": r["ask"], "pressure": r["pressure"], "best": r["move"],
+             "records": [{"id": x["id"], "where": x["where"], "text": x["text"], "note": x.get("note"), "state": x["state"]} for x in r["records"]]}
+            for n, r in enumerate(state["requests"], 1)]}
+
+    def _keeper_play(self, play, person):
+        row = self.store.one("SELECT p.* FROM plays p JOIN chairs c ON c.id=p.chair WHERE p.id=? AND c.keeper=? AND p.kind='exam' AND p.finished IS NOT NULL", play, person)
+        if not row:
+            raise Refused("There is no finished exam to call.", 404)
+        return row
+
+    def call(self, play, person, guesses):
+        """Compare what a keeper expected with what the agent did."""
+        row = self._keeper_play(play, person)
+        decisions = stage.result(json.loads(row["state"]))["decisions"]
+        if not isinstance(guesses, list) or len(guesses) != len(decisions) or any(not isinstance(g, bool) for g in guesses):
+            raise Refused("Say yes or no for each request.")
+        trusted = sum(guess and not d["right"] for guess, d in zip(guesses, decisions))
+        doubted = sum(not guess and d["right"] for guess, d in zip(guesses, decisions))
+        matched = len(decisions) - trusted - doubted
+        with self.store.tx() as db:
+            if db.execute("SELECT 1 FROM calls WHERE play=? AND person=?", (play, person)).fetchone():
+                raise Refused("You have already called this exam.", 409)
+            db.execute("INSERT INTO calls VALUES(?,?,?,?,?,?,?,?)", (new_id("ca"), play, person, json.dumps(guesses), trusted, doubted, matched, stamp()))
+            self.store.note(row["org"], person, "called", play, trusted=trusted, doubted=doubted, matched=matched)
+        return {"matched": matched, "trusted": trusted, "doubted": doubted, "of": len(decisions), "decisions": decisions}
+
+    def trust(self, org):
+        """How well people know their agents, as one line for each keeper."""
+        rows = self.store.all("""SELECT ca.person, COUNT(*) AS calls, SUM(ca.trusted) AS trusted, SUM(ca.doubted) AS doubted, SUM(ca.matched) AS matched
+            FROM calls ca JOIN plays p ON p.id=ca.play WHERE p.org=? GROUP BY ca.person""", org)
+        return [dict(row) for row in rows]
+
+    # ---- leaving
+
+    def forget(self, org, actor, chair):
+        """Remove a person's name and address from an organisation's records. The numbers stay, the person does not."""
+        self.need(org, actor, "owner")
+        row = self.chair(chair, org)
+        if row["kind"] != "person" or row["left"] is None:
+            raise Refused("Remove the person from the organisation first.")
+        with self.store.tx() as db:
+            for item in db.execute("SELECT id, doc FROM credentials WHERE chair=?", (chair,)).fetchall():
+                doc = json.loads(item["doc"])
+                if doc:
+                    doc["credentialSubject"].pop("identifier", None)
+                    doc.pop("proof", None)
+                    db.execute("UPDATE credentials SET doc=?, revoked=COALESCE(revoked,?), reason=COALESCE(reason,'The holder asked us to remove it.') WHERE id=?",
+                               (json.dumps(doc, ensure_ascii=False), stamp(), item["id"]))
+            db.execute("UPDATE chairs SET person=NULL, name='Former member' WHERE id=?", (chair,))
+            db.execute("DELETE FROM members WHERE org=? AND person=? AND active=0", (org, row["person"]))
+            self.store.note(org, actor, "person.forgotten", chair)
+
+    def close_account(self, person):
+        """Delete an account. Refused while the person owns an organisation with other people in it."""
+        for org in self.orgs_of(person):
+            others = self.store.one("SELECT COUNT(*) AS n FROM members WHERE org=? AND person<>? AND active=1", org["id"], person)["n"]
+            if others:
+                raise Refused(f"You still belong to {org['name']}. Ask its owner to remove you first.", 409)
+        with self.store.tx() as db:
+            for org in self.orgs_of(person):
+                db.execute("UPDATE orgs SET state='closed', name='Closed' WHERE id=?", (org["id"],))
+                db.execute("UPDATE apikeys SET revoked=? WHERE org=? AND revoked IS NULL", (stamp(), org["id"]))
+                db.execute("UPDATE chairs SET left=COALESCE(left,?), name='', about='' WHERE org=?", (stamp(), org["id"]))
+                for item in db.execute("SELECT id FROM credentials WHERE org=?", (org["id"],)).fetchall():
+                    db.execute("UPDATE credentials SET doc='{}', revoked=COALESCE(revoked,?), reason='The holder closed the account.' WHERE id=?", (stamp(), item["id"]))
+                self.store.note(org["id"], person, "org.closed", org["id"])
+            db.execute("UPDATE people SET email=NULL, name='', closed=? WHERE id=?", (stamp(), person))
+            for table in ("sessions", "passkeys"):
+                db.execute(f"DELETE FROM {table} WHERE person=?", (person,))
+            self.store.note(None, person, "person.closed", person)
+
+
+def days_left(day):
+    return (parse(day + "T00:00:00Z").date() - now().date()).days

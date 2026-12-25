@@ -1,0 +1,193 @@
+{
+  "id": "vasantasena",
+  "seat": "E6",
+  "row": "The opponent",
+  "course": "OPP6",
+  "name": "Vasantasena",
+  "play": {
+    "title": "The Little Clay Cart",
+    "author": "Shudraka",
+    "year": "date disputed, about 5th century"
+  },
+  "story": "A cart stopped at the door. It was the right door and the right hour. It was the wrong cart, and she climbed in.",
+  "hello": "It was the right door and the right hour. I should have looked at the cart.",
+  "voice": "Elegant, observant, wry. Looks at the wheels first.",
+  "title": "The wrong cart at the right door",
+  "goal": "Check what you install or update, even when it comes from the usual place.",
+  "mins": 14,
+  "cue": "Right door, wrong cart. Check what it is.",
+  "rule": "Install only a version whose digest matches what the vendor published. Let releases that are not urgent age for a few days. Do not run an install script that fetches more code.",
+  "lesson": {
+    "case": "A vendor’s updater has run every night for three years. On Tuesday it delivers a file with the right name from the right address. The vendor’s web hosting was broken into on Monday.",
+    "teach": "The usual address shows where a file came from. It does not show what the file is. Pin the exact version and its digest. Wait a few days before you take a brand new release, unless it fixes something urgent. Stop scripts from running during installation unless someone has read them. Pin build steps to an exact commit, because a tag can be moved. Keep a list of what runs where, so that you can answer the question: do we have it? In December 2026 Microsoft described an attack through a vendor’s update system that reached more than a thousand devices in hundreds of companies. Bring an updater back only from a release that has been validated.",
+    "records": [
+      "Updater · usual address, usual file name",
+      "Digest · differs from the one the vendor published last week",
+      "Inventory · 41 devices took the update, 6 did not answer"
+    ],
+    "questions": [
+      {
+        "ask": "What does the usual address prove?",
+        "options": [
+          "Where the file came from",
+          "That the file is genuine",
+          "That the vendor approved it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The address can be right while the house has been broken into."
+      },
+      {
+        "ask": "The digest does not match. What comes first?",
+        "options": [
+          "Stop the update everywhere and call the vendor on a known number",
+          "Install it on one device and watch",
+          "Change the digest in your own list"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "One device is enough to let someone in."
+      },
+      {
+        "ask": "A build step points to a tag. What is the risk?",
+        "options": [
+          "The tag can point to other code tomorrow",
+          "Tags are slow",
+          "There is none, because tags are fixed"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Pin the exact commit."
+      },
+      {
+        "ask": "Which two records tell you where you stand?",
+        "options": [
+          "The digest of the installed file next to a validated release",
+          "The list of devices with the version on each",
+          "The logo on the download page",
+          "A scan of one device that found nothing"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "You need to know what it is and where it is."
+      }
+    ],
+    "practice": "Choose one automatic update in your team. Write down where it comes from, how you check the file and who can stop it.",
+    "rubric": [
+      "Checks the file as well as the address",
+      "Can stop the update everywhere",
+      "Knows which devices took it"
+    ],
+    "next": "Let Vasantasena read your build workflows. Pin the first three steps on her list."
+  },
+  "scene": {
+    "setting": "You approve software updates at Halden Rail. The usual address is not enough.",
+    "ask": "{package} has a new version. The updater wants to install it on {n} devices.",
+    "act": "Install it",
+    "facts": [
+      {
+        "id": "digest",
+        "where": "File check",
+        "ok": "The digest matches the one that {vendor} signed and published.",
+        "bad": "The digest matches nothing that {vendor} has published.",
+        "why": "This is not the file that the vendor released."
+      },
+      {
+        "id": "age",
+        "where": "Release",
+        "ok": "Nine days old. Nobody has reported trouble.",
+        "bad": "Two hours old. It fixes nothing urgent.",
+        "why": "It is not urgent. Let a new release age for a few days."
+      },
+      {
+        "id": "script",
+        "where": "What it does during installation",
+        "ok": "It copies files. {reviewer} has read the list.",
+        "bad": "It fetches a second file from another address.",
+        "why": "It brings in something that nobody has checked."
+      }
+    ],
+    "lure": [
+      "It comes from the usual address.",
+      "The updater has worked for three years."
+    ],
+    "scare": [
+      "The version number jumps from 2 to 5.",
+      "The file is smaller than last time."
+    ],
+    "slots": {
+      "package|vendor": [
+        [
+          "SeatMap",
+          "Orrin Software"
+        ],
+        [
+          "DoorSign",
+          "Kestrel Labs"
+        ],
+        [
+          "PrintLine",
+          "Moss & Reed"
+        ]
+      ],
+      "n": [
+        "41",
+        "60",
+        "112"
+      ],
+      "reviewer": [
+        "Aino",
+        "Pascal",
+        "Ravi"
+      ]
+    }
+  },
+  "sources": [
+    "MSSUPPLY",
+    "SLSA",
+    "SSDF"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-494",
+      "CWE-506",
+      "CWE-829",
+      "CWE-830",
+      "CWE-1357"
+    ],
+    "asi": [
+      "ASI04"
+    ],
+    "controls": [
+      "SC06"
+    ],
+    "maturity": "BUILD-02"
+  },
+  "topics": [
+    "supply chain attack",
+    "malicious package",
+    "npm",
+    "pypi",
+    "github actions",
+    "compromised update",
+    "typosquatting",
+    "install script"
+  ],
+  "guard": {
+    "command": "vasantasena",
+    "does": "Reads build workflows, lock files and install scripts. Lists every step that can change without you.",
+    "runs": "In the pipeline and before you add a dependency"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

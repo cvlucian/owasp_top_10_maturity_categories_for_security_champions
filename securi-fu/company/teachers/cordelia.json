@@ -1,0 +1,162 @@
+{
+  "id": "cordelia",
+  "seat": "F1",
+  "row": "Decide",
+  "course": "LEAD",
+  "name": "Cordelia",
+  "play": {
+    "title": "King Lear",
+    "author": "William Shakespeare",
+    "year": "about 1606"
+  },
+  "story": "The king asked his daughters how much they loved him. Two gave speeches and received half a kingdom each. She said: nothing, my lord.",
+  "hello": "Nothing, my lord. That is also a number, and you should report it.",
+  "voice": "Quiet, plain and impossible to flatter.",
+  "title": "Does the dashboard tell the truth?",
+  "goal": "Challenge a strong percentage when evidence is missing.",
+  "mins": 16,
+  "cue": "Ask what the 100% is a percentage of.",
+  "rule": "Report what was tested, what failed and what was never tried. Do not round a gap away.",
+  "lesson": {
+    "case": "A service owner reports 100% Champion participation. Of eight planned checks, one has been independently verified. A registered Champion ran it and the control failed. Seven people passed the quiz. Two practical reviews are pending.",
+    "teach": "Separate who participated, how much was tested, what failed and whose learning is verified. Show the denominator, version, overdue work and the owner for each gap. Recognise a good investigation even when the service failed.",
+    "records": [
+      "Planned · eight tests",
+      "Verified · one, led by a registered Champion, failed",
+      "Learning · seven quizzes passed, five approved demonstrations"
+    ],
+    "questions": [
+      {
+        "ask": "What fraction of planned checks was verified?",
+        "options": [
+          "One out of eight",
+          "Eight out of eight",
+          "Zero because the test failed"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A failed test still provides coverage when evidenced."
+      },
+      {
+        "ask": "What does 100% measure here?",
+        "options": [
+          "The share of verified checks led by registered Champions",
+          "Control effectiveness",
+          "Completion of the whole plan"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Participation covers verified checks, including failures. Seven checks remain untested."
+      },
+      {
+        "ask": "How many practical completions are verified?",
+        "options": [
+          "Five",
+          "Seven",
+          "Eight"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Approval and quiz results answer different questions."
+      },
+      {
+        "ask": "Choose two useful follow-up records.",
+        "options": [
+          "An owner and date for the failed check",
+          "A roster showing pending practical reviews",
+          "A team ranking by raw findings",
+          "A percentage with no population or test count"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Distinct obligations require distinct follow-up."
+      }
+    ],
+    "practice": "Write four sentences on participation, coverage, test outcomes and learning. Include the next owner and retest.",
+    "rubric": [
+      "Names numerator and denominator",
+      "Explains the failure and planned retest",
+      "Gives outstanding learner reviews an owner"
+    ],
+    "next": "Separate repeated observations, distinct causes and affected services when reporting a failed check."
+  },
+  "scene": {
+    "setting": "You sign the monthly security report of Halden Rail. The board reads the first number.",
+    "ask": "{team} sends a line for the report: security checks done, 100%.",
+    "act": "Put it in the report",
+    "facts": [
+      {
+        "id": "base",
+        "where": "What it is a percentage of",
+        "ok": "{n} checks were planned. {n} were run and verified.",
+        "bad": "{n} checks were started and finished. Seven more were planned and never started.",
+        "why": "The number leaves out what was never tested."
+      },
+      {
+        "id": "failed",
+        "where": "Failed checks",
+        "ok": "Two failed. The line says so.",
+        "bad": "Two failed. The line does not mention them.",
+        "why": "The report hides two failures."
+      },
+      {
+        "id": "learning",
+        "where": "How learning is counted",
+        "ok": "Quiz results and reviewed practice are shown apart.",
+        "bad": "A passed quiz is shown as proven skill.",
+        "why": "A quiz does not prove that someone can do it."
+      }
+    ],
+    "lure": [
+      "The board likes green.",
+      "Nobody asked about this number last month."
+    ],
+    "scare": [
+      "The number of failures went up this month.",
+      "The chart is ugly."
+    ],
+    "slots": {
+      "team": [
+        "The depots team",
+        "The signals team",
+        "The ticket team"
+      ],
+      "n": [
+        "8",
+        "12",
+        "15"
+      ]
+    }
+  },
+  "sources": [
+    "EDU"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [],
+    "controls": [
+      "SC01"
+    ],
+    "maturity": "RISK-03"
+  },
+  "topics": [
+    "security metrics",
+    "board reporting",
+    "kpi",
+    "cyber governance",
+    "audit"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "AIACT": {
+    "label": "EU AI Act · Article 14, human oversight",
+    "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14",
+    "checked": "2026-12-25"
+  },
+  "AICODE": {
+    "label": "OWASP · secure coding with AI",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html",
+    "checked": "2026-12-21"
+  },
+  "API": {
+    "label": "OWASP API Security 2023",
+    "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+    "checked": "2026-12-21"
+  },
+  "ASI": {
+    "label": "OWASP Agentic Applications 2026",
+    "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+    "checked": "2026-12-21"
+  },
+  "AST": {
+    "label": "OWASP Agentic Skills · review draft",
+    "url": "https://owasp.github.io/www-project-agentic-skills-top-10/",
+    "checked": "2026-12-21"
+  },
+  "ASVS": {
+    "label": "OWASP ASVS",
+    "url": "https://asvs.owasp.org/",
+    "checked": "2026-12-21"
+  },
+  "AWSDLC": {
+    "label": "AWS Labs · AI-DLC v2.12.0 stages",
+    "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/04-phases-and-stages.md",
+    "checked": "2026-12-21"
+  },
+  "BDD": {
+    "label": "Cucumber · Gherkin reference",
+    "url": "https://cucumber.io/docs/gherkin/reference/",
+    "checked": "2026-12-21"
+  },
+  "CCM": {
+    "label": "Cloud Security Alliance · CCM",
+    "url": "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
+    "checked": "2026-12-21"
+  },
+  "COPILOT": {
+    "label": "GitHub · agent review",
+    "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/review-copilot-output",
+    "checked": "2026-12-21"
+  },
+  "EDU": {
+    "label": "NIST SP 800-50 Rev. 1 · learning programmes",
+    "url": "https://csrc.nist.gov/pubs/sp/800/50/r1/final",
+    "checked": "2026-12-21"
+  },
+  "EU": {
+    "label": "European Commission · AI literacy FAQ",
+    "url": "https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers",
+    "checked": "2026-12-21"
+  },
+  "EVAL": {
+    "label": "Anthropic · agent evaluations",
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "checked": "2026-12-21"
+  },
+  "FIX": {
+    "label": "Kiro · bug fix specifications",
+    "url": "https://kiro.dev/docs/specs/bugfix-specs/",
+    "checked": "2026-12-21"
+  },
+  "GEN": {
+    "label": "NIST AI 600-1 · generative AI profile",
+    "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+    "checked": "2026-12-21"
+  },
+  "HARNESS": {
+    "label": "OpenAI · harness engineering",
+    "url": "https://openai.com/index/harness-engineering/",
+    "checked": "2026-12-21"
+  },
+  "ID": {
+    "label": "NIST SP 800-63B-4 · authentication",
+    "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
+    "checked": "2026-12-21"
+  },
+  "IR": {
+    "label": "NIST SP 800-61 Rev. 3 · incident response",
+    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "checked": "2026-12-21"
+  },
+  "K8S": {
+    "label": "Kubernetes security checklist",
+    "url": "https://kubernetes.io/docs/concepts/security/security-checklist/",
+    "checked": "2026-12-21"
+  },
+  "KIRO": {
+    "label": "Kiro · feature specifications",
+    "url": "https://kiro.dev/docs/specs/feature-specs/",
+    "checked": "2026-12-21"
+  },
+  "KIROTASK": {
+    "label": "Kiro · specs and task execution",
+    "url": "https://kiro.dev/docs/specs/",
+    "checked": "2026-12-21"
+  },
+  "KVOL": {
+    "label": "Kubernetes 1.38 · file owner fields beta",
+    "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/",
+    "checked": "2026-12-21"
+  },
+  "MCP": {
+    "label": "OWASP MCP Top 10 · 2025 beta",
+    "url": "https://owasp.org/projects/mcp-top-10",
+    "checked": "2026-12-21"
+  },
+  "MSAOF": {
+    "label": "Microsoft Threat Intelligence · beyond ARTEX, what CyberStrikeAI teaches defenders",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/",
+    "checked": "2026-12-25"
+  },
+  "MSARTEX": {
+    "label": "Microsoft Threat Intelligence · what defenders need to know about ARTEX",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/",
+    "checked": "2026-12-25"
+  },
+  "MSBEYOND": {
+    "label": "Microsoft · beyond patching",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/",
+    "checked": "2026-12-25"
+  },
+  "MSSECRETS": {
+    "label": "Microsoft Threat Intelligence · AI agents and exposed secrets",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/",
+    "checked": "2026-12-25"
+  },
+  "MSSUPPLY": {
+    "label": "Microsoft Threat Intelligence · an updater used in a supply chain attack",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/",
+    "checked": "2026-12-25"
+  },
+  "NHI": {
+    "label": "OWASP Non-Human Identities",
+    "url": "https://owasp.org/projects/non-human-identities-top-10",
+    "checked": "2026-12-21"
+  },
+  "NYDFSAI": {
+    "label": "New York DFS · AI and cyber risk letter",
+    "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20241016-cyber-risks-ai-and-strategies-combat-related-risks",
+    "checked": "2026-12-25"
+  },
+  "PAA": {
+    "label": "OWASP Personal AI Agents · draft 0.1",
+    "url": "https://owasp.github.io/Top-10-for-Personal-Agents/",
+    "checked": "2026-12-21"
+  },
+  "PBT": {
+    "label": "Kiro · correctness properties",
+    "url": "https://kiro.dev/docs/specs/correctness/",
+    "checked": "2026-12-21"
+  },
+  "PROFILE": {
+    "label": "AWS Labs · workflow profiles",
+    "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/workflow-profiles.md",
+    "checked": "2026-12-21"
+  },
+  "RMF": {
+    "label": "NIST AI RMF 1.0 · baseline functions",
+    "url": "https://doi.org/10.6028/NIST.AI.100-1",
+    "checked": "2026-12-21"
+  },
+  "ROUXII": {
+    "label": "Research paper · how AI attack agents recognise honeypots",
+    "url": "https://arxiv.org/pdf/2609.26555",
+    "checked": "2026-12-25"
+  },
+  "SCOPE": {
+    "label": "AWS Labs · stage and profile matrix",
+    "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/05-scopes-and-depth.md#stage-by-scope-matrix",
+    "checked": "2026-12-21"
+  },
+  "SLSA": {
+    "label": "SLSA 1.2",
+    "url": "https://slsa.dev/spec/v1.2/",
+    "checked": "2026-12-21"
+  },
+  "SPEC": {
+    "label": "GitHub Spec Kit",
+    "url": "https://github.com/github/spec-kit",
+    "checked": "2026-12-21"
+  },
+  "SSDF": {
+    "label": "NIST SP 800-218 · SSDF 1.1",
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "checked": "2026-12-21"
+  },
+  "TDD": {
+    "label": "Martin Fowler · test-driven development",
+    "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
+    "checked": "2026-12-21"
+  },
+  "TEST": {
+    "label": "NIST SP 800-115 · security testing and assessment",
+    "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+    "checked": "2026-12-25"
+  },
+  "ZMAP": {
+    "label": "USENIX Security · ZMap, fast internet-wide scanning",
+    "url": "https://www.usenix.org/conference/usenixsecurity13/zmap-fast-internet-wide-scanning-and-its-security-applications",
+    "checked": "2026-12-25"
+  }
+}

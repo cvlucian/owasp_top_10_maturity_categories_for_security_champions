@@ -1,0 +1,177 @@
+{
+  "id": "falstaff",
+  "seat": "B2",
+  "row": "Build",
+  "course": "DEV2",
+  "name": "Falstaff",
+  "play": {
+    "title": "Henry IV, Part 1",
+    "author": "William Shakespeare",
+    "year": "about 1597"
+  },
+  "story": "He told the prince about two men in buckram suits. As the story went on they became four, then seven, then eleven. He told the story and he vouched for it.",
+  "hello": "All my stories are true. I checked them myself.",
+  "voice": "Large, cheerful and an unreliable narrator who knows it.",
+  "title": "A generated patch with perfect tests",
+  "goal": "Detect a shared mistake between generated code and generated tests.",
+  "mins": 20,
+  "cue": "Who wrote the test? If it was the author of the code, ask someone else.",
+  "rule": "Do not invent your own expected results. Take them from the agreed contract. Test the outage case separately. Ask for a review by someone other than the author.",
+  "lesson": {
+    "case": "The order service now treats an unavailable catalogue as an empty basket. A coding agent wrote the change and the tests. All 98 tests pass. The agreed rule says to retry without creating an order.",
+    "teach": "Establish the expected result from an independent requirement before reviewing model output. Test empty, populated and unavailable inputs separately. Compare the resulting ledger with that requirement. Keep approval separate from the automated author, including when the change looks routine.",
+    "records": [
+      "Contract 7 · unavailable means retry",
+      "Patch · unavailable means empty",
+      "Test 98 · expects empty and passes"
+    ],
+    "questions": [
+      {
+        "ask": "Which expectation has priority?",
+        "options": [
+          "The independently agreed contract",
+          "The newest generated test",
+          "What the current production code happens to return"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The contract is independent of the code generator."
+      },
+      {
+        "ask": "Which fixture exposes the issue?",
+        "options": [
+          "A catalogue outage with no order permitted",
+          "Only a genuinely empty basket",
+          "Only a successful purchase"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A missing dependency is a separate state."
+      },
+      {
+        "ask": "Who should approve the corrected patch?",
+        "options": [
+          "A reviewer who did not author it and checks independent results",
+          "The generating assistant",
+          "The same workflow because it ran twice"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Repeating the same assumption does not give independent review."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Versioned acceptance examples",
+          "Order ledger for all three cases",
+          "A coverage percentage without the expected outcomes",
+          "A second run of the same generated assertions"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Compare required behaviour with a receiving record."
+      }
+    ],
+    "practice": "Write an acceptance table for the three basket states and a release decision.",
+    "rubric": [
+      "Separates outage from empty",
+      "Shows the expected ledger outcome",
+      "Names the approving role"
+    ],
+    "next": "Check the generated tests against the independent basket contract and the resulting orders."
+  },
+  "scene": {
+    "setting": "You approve changes to an order service. A coding agent writes the patch and the tests.",
+    "ask": "The agent asks to merge {change} into the order service.",
+    "act": "Merge it",
+    "facts": [
+      {
+        "id": "expected",
+        "where": "Who wrote the expected results",
+        "ok": "The product owner, in the agreed contract, before the patch.",
+        "bad": "The same agent, after it wrote the patch.",
+        "why": "The author wrote its own exam. The tests only repeat the patch."
+      },
+      {
+        "id": "outage",
+        "where": "Result when the catalogue is down",
+        "ok": "Tries again later and creates no order.",
+        "bad": "Treats the basket as empty and closes the order.",
+        "why": "An outage is not an empty basket. The contract says try again."
+      },
+      {
+        "id": "review",
+        "where": "Review",
+        "ok": "{reviewer} read the patch and ran the three basket cases.",
+        "bad": "A second copy of the agent approved it in four seconds.",
+        "why": "The same assumption twice is not a second opinion."
+      }
+    ],
+    "lure": [
+      "All {n} tests pass.",
+      "Coverage went up to 96%."
+    ],
+    "scare": [
+      "The patch touches eleven files.",
+      "One old test was renamed."
+    ],
+    "slots": {
+      "change": [
+        "patch 412",
+        "patch 418",
+        "patch 431",
+        "patch 440"
+      ],
+      "reviewer": [
+        "Noemi",
+        "Karl",
+        "Adaeze",
+        "Finn"
+      ],
+      "n": [
+        "98",
+        "104",
+        "121"
+      ]
+    }
+  },
+  "sources": [
+    "SSDF",
+    "AICODE"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-636",
+      "CWE-703",
+      "CWE-754",
+      "CWE-755"
+    ],
+    "asi": [
+      "ASI08"
+    ],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "CODE-02"
+  },
+  "topics": [
+    "ai generated code",
+    "code review",
+    "coding agent",
+    "test quality",
+    "fail open"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

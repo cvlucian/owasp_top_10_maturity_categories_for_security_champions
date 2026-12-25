@@ -1,0 +1,197 @@
+{
+  "id": "puck",
+  "seat": "E2",
+  "row": "The opponent",
+  "course": "OPP2",
+  "name": "Puck",
+  "play": {
+    "title": "A Midsummer Night’s Dream",
+    "author": "William Shakespeare",
+    "year": "about 1595"
+  },
+  "story": "He boasted that he could go round the earth in forty minutes. One ordinary computer with a fast line can now knock on every public IPv4 address in about that time.",
+  "hello": "Round the earth in forty minutes. I used to be fast.",
+  "voice": "Quick, mischievous, talks in short bursts. Never tired.",
+  "title": "The visitor who tried every door",
+  "goal": "Recognise machine-speed probing by what it does, and answer with a step that you can undo.",
+  "mins": 15,
+  "cue": "Count what a visitor does. Ignore what it calls itself.",
+  "rule": "Judge automated traffic by behaviour: many different pages, many errors, the same idea again with small changes. Check who shares the address before you block it. Use steps that end by themselves.",
+  "lesson": {
+    "case": "At 02.10 one address asks the ticket site for 140 different pages in a minute. Most answers are errors. The visitor changes its browser name every few requests. At 02.16 the web server starts a command shell.",
+    "teach": "Platforms such as ARTEX and CyberStrikeAI let one person run many attack steps at the same time. Microsoft studied ARTEX in November 2026 and found no new techniques. What gives such a platform away is the behaviour: many different requests in a short time, the same idea again with small changes, and short bursts of activity. The name in the log is easy to change, so do not rely on it. Count different pages and errors for each visitor. Put the web log next to what happened on the server. In one intrusion that Microsoft linked to such a platform, the attacker reached further servers within 13 minutes of the first command that was seen. Contain the system that was reached, keep the logs, and look for new accounts and new keys. A failed attempt does not mean that the visitor has left. A patch closes the door. It does not throw out someone who is already inside.",
+    "records": [
+      "02.10 · one address, 140 pages, 120 errors in a minute",
+      "02.11 · the same paths under a new browser name",
+      "02.16 · the web process started a command shell"
+    ],
+    "questions": [
+      {
+        "ask": "What is the strongest sign in the web log?",
+        "options": [
+          "Many different pages and errors in one minute",
+          "The browser name",
+          "The country of the address"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Names and addresses change easily. The behaviour is harder to hide."
+      },
+      {
+        "ask": "The server was patched at 03.00. What is still open?",
+        "options": [
+          "Whether someone got in before the patch",
+          "Nothing, because the hole is closed",
+          "Which browser name to block"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Look for new accounts, changed keys and running programs."
+      },
+      {
+        "ask": "Which answer may run without waiting for a person?",
+        "options": [
+          "A limit on this visitor that ends after an hour",
+          "Deleting the server",
+          "Attacking the address in return"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Automate small steps that you can undo."
+      },
+      {
+        "ask": "Which two records does the night shift need?",
+        "options": [
+          "Different pages and errors for each visitor and minute",
+          "What the server started in the same minutes",
+          "A list of the names of attack tools",
+          "The number of visitors per day"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Together they show the attempt and the effect."
+      }
+    ],
+    "practice": "Write one alert rule in plain words. Name the limit, the first automatic step and the person who is woken up.",
+    "rubric": [
+      "Uses behaviour and not a name",
+      "Starts with a step that ends by itself",
+      "Looks for access that survives the patch"
+    ],
+    "next": "Let Puck read last week’s web log. Agree on a limit that your real customers never reach."
+  },
+  "scene": {
+    "setting": "You watch the ticket site of Halden Rail at night. You may block a visitor for one hour.",
+    "ask": "The monitor suggests blocking the visitor {ip} for one hour.",
+    "act": "Block for an hour",
+    "facts": [
+      {
+        "id": "pages",
+        "where": "Requests in the last minute",
+        "ok": "{n} different pages. {e} of the answers were errors.",
+        "bad": "{n} requests for the same timetable page. No errors.",
+        "why": "Many people want one timetable. That is a busy evening."
+      },
+      {
+        "id": "owner",
+        "where": "Who uses this address",
+        "ok": "No customer has ever signed in from it.",
+        "bad": "All the ticket machines at {place} station share it.",
+        "why": "The block would stop a station full of passengers."
+      },
+      {
+        "id": "pattern",
+        "where": "Pattern",
+        "ok": "The same form again and again, each time with a small change.",
+        "bad": "It reads the site map page by page and keeps to its rules.",
+        "why": "The visitor follows the rules that you publish."
+      }
+    ],
+    "lure": [
+      "The monitor gives it 94 out of 100.",
+      "Another company blocked this address last week."
+    ],
+    "scare": [
+      "The browser name is that of an ordinary phone.",
+      "The visitor stopped for ten minutes and then came back."
+    ],
+    "slots": {
+      "ip": [
+        "203.0.113.17",
+        "198.51.100.24",
+        "192.0.2.61",
+        "203.0.113.80"
+      ],
+      "n|e": [
+        [
+          "140",
+          "120"
+        ],
+        [
+          "180",
+          "150"
+        ],
+        [
+          "220",
+          "190"
+        ]
+      ],
+      "place": [
+        "York",
+        "Leeds",
+        "Derby"
+      ]
+    }
+  },
+  "sources": [
+    "MSARTEX",
+    "MSAOF",
+    "MSBEYOND",
+    "ZMAP"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-307",
+      "CWE-770",
+      "CWE-799"
+    ],
+    "asi": [
+      "ASI08"
+    ],
+    "controls": [
+      "SC13",
+      "SC14"
+    ],
+    "maturity": "IR-01"
+  },
+  "topics": [
+    "artex",
+    "agentic offensive",
+    "autonomous penetration testing",
+    "mass scanning",
+    "brute force",
+    "password spray",
+    "exploitation in the wild",
+    "actively exploited",
+    "cyberstrikeai",
+    "web shell",
+    "ai-enabled attacks"
+  ],
+  "guard": {
+    "command": "puck",
+    "does": "Reads web logs and sign-in logs. Reports visitors that probe at machine speed and sign-ins that work after many failures.",
+    "runs": "On the log host, live or once a day"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

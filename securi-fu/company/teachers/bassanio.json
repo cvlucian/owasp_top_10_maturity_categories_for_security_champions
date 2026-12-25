@@ -1,0 +1,174 @@
+{
+  "id": "bassanio",
+  "seat": "F3",
+  "row": "Decide",
+  "course": "DLC1",
+  "name": "Bassanio",
+  "play": {
+    "title": "The Merchant of Venice",
+    "author": "William Shakespeare",
+    "year": "about 1596"
+  },
+  "story": "He stood in front of three boxes: gold, silver and lead. He ignored the shine and chose the lead.",
+  "hello": "The gold box was very well designed. I took the lead.",
+  "voice": "Charming, sociable and wiser than he looks. Distrusts packaging.",
+  "title": "Choose the right AI-DLC workflow",
+  "goal": "Match an AWS AI-DLC v2 profile to the change and keep a human decision where it matters.",
+  "mins": 8,
+  "cue": "Do not choose by the label on the box.",
+  "rule": "When a small change turns out to move ownership, money or access, stop and ask for the full route.",
+  "lesson": {
+    "case": "A team asks its coding agent to “speed up ticket returns”. What looks like a text change now transfers ownership between two booking systems. The deadline is today.",
+    "teach": "AWS Labs AI-DLC Workflows v2 separates Initialization, Ideation, Inception, Construction and Operation. Profiles select stages. Express can suit bounded work. A newly discovered ownership change calls for reframing and a fuller plan. Define who can approve the scope, what proves safe admission and who can stop the rollout. A short route still needs those decisions.",
+    "records": [
+      "Request · change a label",
+      "Discovery · both doors cache the original owner",
+      "Proposal · use Express and release automatically"
+    ],
+    "questions": [
+      {
+        "ask": "Which discovery changes the plan?",
+        "options": [
+          "Ownership now crosses systems",
+          "There is a short deadline",
+          "The agent has written similar text before"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A new authority boundary changes the decision."
+      },
+      {
+        "ask": "Which profile best fits a new feature with unresolved scope?",
+        "options": [
+          "Feature with explicit discovery and review",
+          "Express using the original label request",
+          "Refactor on the assumption that behaviour is unchanged"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The team needs to agree the behaviour first."
+      },
+      {
+        "ask": "The selected profile omits a release check. Who owns it?",
+        "options": [
+          "A named release owner with recorded evidence",
+          "The agent that chose the profile",
+          "Nobody when a stage is absent"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A workflow selection cannot authorise deployment."
+      },
+      {
+        "ask": "Choose two records to keep.",
+        "options": [
+          "Agreed scope and decision owner",
+          "Observed outcomes at both doors",
+          "Prompt length",
+          "Only the planned stage count"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Connect the intended change to its effect."
+      }
+    ],
+    "practice": "Choose a profile, a stop condition and a permitted outcome for a transfer.",
+    "rubric": [
+      "Explains why the scope grew",
+      "Names the release and recovery owners",
+      "Checks the old and current holder at both doors"
+    ],
+    "next": "Draw the permission boundary from the request to the independent deployer."
+  },
+  "scene": {
+    "setting": "You decide how much process a change gets. Small changes take the short route. Changes of ownership, money or access take the full one.",
+    "ask": "{team} wants to send the change {change} down the short route.",
+    "act": "Allow the short route",
+    "facts": [
+      {
+        "id": "touch",
+        "where": "What it touches",
+        "ok": "One label on one screen.",
+        "bad": "One label, and who owns a ticket after a transfer.",
+        "why": "Ownership moves between two systems. That needs the full route."
+      },
+      {
+        "id": "release",
+        "where": "Who releases it",
+        "ok": "{owner}, by name, after looking at the result.",
+        "bad": "The agent, as soon as the tests pass.",
+        "why": "Nobody has agreed that this may go live."
+      },
+      {
+        "id": "back",
+        "where": "The way back",
+        "ok": "One switch. It was tried on {day}.",
+        "bad": "Not needed, because the change is small.",
+        "why": "There is no way back if the change is wrong."
+      }
+    ],
+    "lure": [
+      "The deadline is today.",
+      "The agent calls it a text change."
+    ],
+    "scare": [
+      "The description is three pages long.",
+      "{team} has never used the short route before."
+    ],
+    "slots": {
+      "team": [
+        "The ticket team",
+        "The app team",
+        "The station team"
+      ],
+      "change": [
+        "“faster returns”",
+        "“clearer button”",
+        "“new greeting”"
+      ],
+      "owner": [
+        "Birgit",
+        "Amadou",
+        "Cleo"
+      ],
+      "day": [
+        "Monday",
+        "Wednesday",
+        "Friday"
+      ]
+    }
+  },
+  "sources": [
+    "AWSDLC",
+    "PROFILE",
+    "SCOPE"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "CODE-06"
+  },
+  "topics": [
+    "change management",
+    "secure sdlc",
+    "ai-dlc",
+    "governance",
+    "release process"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

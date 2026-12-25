@@ -1,0 +1,13 @@
+{
+  "about": "Places that the teachers read. A headline may only come from these hosts. Add a feed by editing this file and restarting.",
+  "feeds": [
+    {"id": "microsoft", "name": "Microsoft Security Blog", "url": "https://www.microsoft.com/en-us/security/blog/feed/", "kind": "feed", "read": "2026-12-25"},
+    {"id": "mcp", "name": "Model Context Protocol Blog", "url": "https://blog.modelcontextprotocol.io/index.xml", "kind": "feed", "read": "2026-12-25"},
+    {"id": "kev", "name": "CISA Known Exploited Vulnerabilities", "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json", "kind": "kev", "read": null},
+    {"id": "cisa", "name": "CISA advisories", "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml", "kind": "feed", "read": null},
+    {"id": "ncsc", "name": "UK National Cyber Security Centre", "url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "kind": "feed", "read": null},
+    {"id": "github", "name": "GitHub security blog", "url": "https://github.blog/security/feed/", "kind": "feed", "read": null},
+    {"id": "kubernetes", "name": "Kubernetes blog", "url": "https://kubernetes.io/feed.xml", "kind": "feed", "read": null},
+    {"id": "genai", "name": "OWASP GenAI Security Project", "url": "https://genai.owasp.org/feed/", "kind": "feed", "read": null}
+  ]
+}

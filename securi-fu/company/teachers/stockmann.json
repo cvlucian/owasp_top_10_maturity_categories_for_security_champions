@@ -1,0 +1,174 @@
+{
+  "id": "stockmann",
+  "seat": "A4",
+  "row": "Everyone",
+  "course": "PEO4",
+  "name": "Dr Stockmann",
+  "play": {
+    "title": "An Enemy of the People",
+    "author": "Henrik Ibsen",
+    "year": "1882"
+  },
+  "story": "He proved that the town baths were poisoned. At the public meeting he talked about fools instead of water. The town voted him an enemy of the people.",
+  "hello": "I was right about the water. Today I would write a shorter report.",
+  "voice": "Warm, stubborn and careful with facts. Has learned to stop after four sentences.",
+  "title": "The first ten minutes of an incident",
+  "goal": "Report a suspected exposure without amplifying it.",
+  "mins": 15,
+  "cue": "Say what you saw. Say what you do not know. Say it to the people who can stop it.",
+  "rule": "In a first report, state only what was observed and mark what is unknown. Attach a reference instead of the data. Use the private incident route and wait for someone to answer.",
+  "lesson": {
+    "case": "A support colleague notices that a fictional export for Project Blue is visible in Project Amber. Someone proposes attaching the full file to an incident channel.",
+    "teach": "Separate observation, inference and unknowns. Stop the exercise or affected sharing within your authority. Use the private incident route with the time, reference and known impact. Let the incident lead coordinate containment, communication and preservation. Test the reporting route before a real emergency.",
+    "records": [
+      "11.05 · export E18 visible in Amber",
+      "11.06 · owner label says Blue",
+      "11.07 · no confirmed download count"
+    ],
+    "questions": [
+      {
+        "ask": "Which claim can you make now?",
+        "options": [
+          "E18 appeared under Amber with a Blue label",
+          "All Blue data was downloaded",
+          "There is no exposure"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "State only the observation and mark the scope unknown."
+      },
+      {
+        "ask": "What goes in the first report?",
+        "options": [
+          "The minimum reference, time and audience through the approved channel",
+          "The raw export in a group message",
+          "Wait for a confirmed download count before reporting"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Restrict evidence and let the incident team retrieve it securely."
+      },
+      {
+        "ask": "The main notification service is unavailable. What next?",
+        "options": [
+          "Try the agreed fallback and obtain acknowledgement",
+          "Wait for the next team meeting",
+          "Assume the first report will be read after recovery"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A queued notification is not proof of receipt."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "A simulated incident acknowledgement",
+          "A timeline with unresolved questions",
+          "Customer data pasted into the workbook",
+          "A closed ticket with no record of who received it"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Evidence should let another person verify time and ownership."
+      }
+    ],
+    "practice": "Draft a short initial report and a follow-up commitment.",
+    "rubric": [
+      "One observed fact and one unknown",
+      "A private reporting route",
+      "An owner and next update time"
+    ],
+    "next": "Turn the private timeline into an approved customer update that keeps unknowns visible."
+  },
+  "scene": {
+    "setting": "You take the first report of a possible incident at Halden Rail. You decide what leaves your desk.",
+    "ask": "{person} wants the first report about export {ref} sent out now.",
+    "act": "Send the report",
+    "facts": [
+      {
+        "id": "facts",
+        "where": "Report text",
+        "ok": "Says what was seen at {time} and marks the number of downloads as unknown.",
+        "bad": "Says that all customer data was stolen at {time}.",
+        "why": "The report claims more than anyone has seen."
+      },
+      {
+        "id": "attachment",
+        "where": "Attachment",
+        "ok": "A reference to the export. The file stays where it is.",
+        "bad": "The full export, so that everyone can check it.",
+        "why": "Attaching the export spreads the exposure."
+      },
+      {
+        "id": "route",
+        "where": "Destination",
+        "ok": "The private incident line. The lead on duty has answered.",
+        "bad": "The general team channel, because the incident line is slow today.",
+        "why": "The channel reaches far more people than the incident team."
+      }
+    ],
+    "lure": [
+      "{person} says that speed matters more than wording.",
+      "A manager has already approved of the draft in chat."
+    ],
+    "scare": [
+      "The report leaves two questions open.",
+      "The draft is only four lines long."
+    ],
+    "slots": {
+      "person": [
+        "Mira",
+        "Owen",
+        "Tessa",
+        "Emre"
+      ],
+      "ref": [
+        "E18",
+        "E22",
+        "E31",
+        "E40"
+      ],
+      "time": [
+        "11.05",
+        "14.20",
+        "08.50",
+        "16.35"
+      ]
+    }
+  },
+  "sources": [
+    "IR"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-223",
+      "CWE-778"
+    ],
+    "asi": [
+      "ASI08"
+    ],
+    "controls": [
+      "SC14"
+    ],
+    "maturity": "IR-02"
+  },
+  "topics": [
+    "incident response",
+    "breach notification",
+    "incident reporting",
+    "vulnerability disclosure"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

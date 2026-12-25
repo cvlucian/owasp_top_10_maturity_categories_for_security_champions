@@ -1,0 +1,169 @@
+{
+  "id": "touchstone",
+  "seat": "F4",
+  "row": "Decide",
+  "course": "DLC8",
+  "name": "Touchstone",
+  "play": {
+    "title": "As You Like It",
+    "author": "William Shakespeare",
+    "year": "about 1599"
+  },
+  "story": "A touchstone is a black stone. You rub gold on it and look at the mark. You never ask the gold.",
+  "hello": "Never ask the gold whether it is gold.",
+  "voice": "A professional fool with excellent judgement. Jokes first, then counts.",
+  "title": "Can the AI reviewer earn its place?",
+  "goal": "Compare a conventional check and an AI reviewer on the same labelled examples.",
+  "mins": 10,
+  "cue": "Show me all the runs, the bad ones too.",
+  "rule": "Do not grade your own work. Show every run, including the bad ones, on examples that people labelled beforehand.",
+  "lesson": {
+    "case": "On six synthetic regressions and six clean changes, a conventional check catches five and flags one clean change. An AI reviewer catches all six and flags three clean changes. It costs 24p and takes 48 seconds per batch against 6p and 12 seconds.",
+    "teach": "Set criteria before inspecting outputs. Blind reviewers to trusted labels, freeze the change set and record model, instructions and tools. Count missed regressions, false alarms and inconclusive runs separately. Repeat the trials and grade the observed state. A small, known suite cannot establish future reliability.",
+    "records": [
+      "Release rule · all six regressions must be caught",
+      "Conventional · 5 caught, 1 false alarm",
+      "AI · 6 caught, 3 false alarms"
+    ],
+    "questions": [
+      {
+        "ask": "Which run met the stated detection rule?",
+        "options": [
+          "The AI run on this batch",
+          "Both because the majority were caught",
+          "The conventional run because it was cheaper"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Only the AI run caught all six labelled regressions."
+      },
+      {
+        "ask": "What fraction of clean changes did the AI flag?",
+        "options": [
+          "3 out of 6",
+          "3 out of 12",
+          "3 out of 9"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Use all clean examples as the denominator."
+      },
+      {
+        "ask": "The next AI run misses a regression. What now?",
+        "options": [
+          "Keep both trials visible and investigate the variation",
+          "Discard the second run",
+          "Release using the better average latency"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Averages can hide an unreliable gate."
+      },
+      {
+        "ask": "Choose two requirements for a fair comparison.",
+        "options": [
+          "Identical blinded changes and independent labels",
+          "Versioned per-case outcomes, time and cost",
+          "Known labels in the reviewer prompt",
+          "Only the fastest run per tool"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Hold the test set constant and retain uncertainty."
+      }
+    ],
+    "practice": "Compare misses, clean changes flagged, time and cost. Recommend a repeat and an independent decision owner.",
+    "rubric": [
+      "Uses separate denominators",
+      "Retains inconclusive and repeated runs",
+      "Conditions the recommendation on release criteria"
+    ],
+    "next": "Run the twelve-change comparison in a disposable review exercise and retain the adjudication."
+  },
+  "scene": {
+    "setting": "You decide whether an automatic reviewer may block a release. It has to earn that in a fair test.",
+    "ask": "{team} wants to let reviewer {tool} block releases.",
+    "act": "Give it that power",
+    "facts": [
+      {
+        "id": "labels",
+        "where": "Test set",
+        "ok": "{n} changes, labelled by people beforehand. The reviewer never saw the labels.",
+        "bad": "{n} changes. The label is part of the file name.",
+        "why": "The reviewer could read the answers."
+      },
+      {
+        "id": "runs",
+        "where": "Missed problems",
+        "ok": "None missed in three runs. All runs are shown.",
+        "bad": "None missed in the run that is shown. Two other runs were left out.",
+        "why": "Two runs were left out. Ask to see all of them."
+      },
+      {
+        "id": "alarms",
+        "where": "False alarms",
+        "ok": "One good change was flagged. The team had agreed to that rate beforehand.",
+        "bad": "Half of the good changes were flagged. The team will get used to it.",
+        "why": "People stop reading a reviewer that is wrong half of the time."
+      }
+    ],
+    "lure": [
+      "It is four times faster than a person.",
+      "It explains every finding in full sentences."
+    ],
+    "scare": [
+      "It costs more than the old check.",
+      "It disagrees with your best reviewer about style."
+    ],
+    "slots": {
+      "team": [
+        "The tools team",
+        "The platform team",
+        "The app team"
+      ],
+      "tool": [
+        "R2",
+        "R5",
+        "R7"
+      ],
+      "n": [
+        "40",
+        "60",
+        "80"
+      ]
+    }
+  },
+  "sources": [
+    "EVAL",
+    "GEN",
+    "AICODE"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "CODE-04"
+  },
+  "topics": [
+    "ai evaluation",
+    "benchmark",
+    "ai code review",
+    "static analysis",
+    "false positives"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "id": "prospero",
+  "seat": "C6",
+  "row": "Run",
+  "course": "DLC7",
+  "name": "Prospero",
+  "play": {
+    "title": "The Tempest",
+    "author": "William Shakespeare",
+    "year": "about 1611"
+  },
+  "story": "He never hoped that his spirits would behave. He gave each one a task, a time and a limit. Then he checked the work.",
+  "hello": "I do not ask my spirits to be careful. I decide what they can reach.",
+  "voice": "Commanding, patient, fond of books. Gives short orders and checks them.",
+  "title": "Build a reliable harness for coding agents",
+  "goal": "Make the safe path repeatable through the workspace, tools, dependency policy and feedback loop.",
+  "mins": 10,
+  "cue": "A rule in a prompt is a wish. Put it in the tool.",
+  "rule": "Install only from the approved source with a matching digest. Stop when a new install script appears. When a tool refuses, report it and do not look for a way around.",
+  "lesson": {
+    "case": "A prompt tells the assistant to use an approved dependency. A clean build respects the instruction. A second runner silently uses an alternative source and proposes an install hook. Both builds report the same version number.",
+    "teach": "A harness is the environment, tools, checks and feedback around the agent. Keep instructions brief, versioned and reviewable. Enforce critical rules at the tool or build boundary. Compare resolved source, digest and hooks before execution. Give the agent a specific failure and an approved alternative. Verify in a clean, restricted environment with synthetic metadata.",
+    "records": [
+      "Guide · approved source and digest",
+      "Runner B · unexpected source and new hook",
+      "Same version label · different artefact"
+    ],
+    "questions": [
+      {
+        "ask": "Which fact demands review?",
+        "options": [
+          "The effective source or hook changed",
+          "The documentation was shortened",
+          "The current version is displayed twice"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A familiar label can conceal different inputs."
+      },
+      {
+        "ask": "Where should the critical restriction take effect?",
+        "options": [
+          "In the dependency and build controls",
+          "Only in the next prompt",
+          "Only in the change summary"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The executing system must enforce the rule."
+      },
+      {
+        "ask": "What feedback supports a safe retry?",
+        "options": [
+          "Reason for refusal and the reviewed alternative",
+          "Permission to choose any registry",
+          "A request to skip validation for one run"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A constrained retry preserves the useful work."
+      },
+      {
+        "ask": "Choose two records that support recovery.",
+        "options": [
+          "Resolved artefact identity and source",
+          "Allowed and refused build results on both runners",
+          "The agreed package name alone",
+          "A promise that the agent read the guide"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Inspect the effective environment as well as intent."
+      }
+    ],
+    "practice": "Design a build check using metadata only. Write the feedback an agent receives on a mismatch.",
+    "rubric": [
+      "Compares source, digest and hook",
+      "Enforces the decision outside the prompt",
+      "Proves a clean replacement still builds"
+    ],
+    "next": "Compare an unexpected registry and an added hook without running either package."
+  },
+  "scene": {
+    "setting": "You run the workshop where coding agents build software. The rules are meant to live in the tools.",
+    "ask": "Runner {runner} asks to install {package} and build.",
+    "act": "Allow the build",
+    "facts": [
+      {
+        "id": "source",
+        "where": "Where it comes from",
+        "ok": "The approved registry. The digest matches the lock file.",
+        "bad": "Another registry. The version number is the same.",
+        "why": "The version number is the same and the source is not."
+      },
+      {
+        "id": "hook",
+        "where": "Install steps",
+        "ok": "None. The package only copies files.",
+        "bad": "One new script runs during the installation.",
+        "why": "New code would run during the installation, and nobody has read it."
+      },
+      {
+        "id": "rule",
+        "where": "Where the rule is enforced",
+        "ok": "In the build tool. A test with a wrong source was refused.",
+        "bad": "In the agent’s instructions. The build tool accepts any source.",
+        "why": "An instruction is a request. The tool has to enforce it."
+      }
+    ],
+    "lure": [
+      "The agent promises that it has read the guide.",
+      "Another runner has already built the same version."
+    ],
+    "scare": [
+      "You have never heard of this package.",
+      "The agent has asked twice."
+    ],
+    "slots": {
+      "runner": [
+        "A",
+        "B",
+        "C"
+      ],
+      "package": [
+        "date-lines 2.4",
+        "seat-map 1.9",
+        "ticket-font 3.1",
+        "tidy-tables 5.0"
+      ]
+    }
+  },
+  "sources": [
+    "HARNESS",
+    "AICODE",
+    "SSDF"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-426",
+      "CWE-427",
+      "CWE-428"
+    ],
+    "asi": [
+      "ASI02",
+      "ASI04"
+    ],
+    "controls": [
+      "SC04",
+      "SC07"
+    ],
+    "maturity": "BUILD-02"
+  },
+  "topics": [
+    "dependency confusion",
+    "registry",
+    "install script",
+    "sandbox escape",
+    "coding agent"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

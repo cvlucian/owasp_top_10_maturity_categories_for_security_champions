@@ -1,0 +1,187 @@
+{
+  "id": "dromio",
+  "seat": "B1",
+  "row": "Build",
+  "course": "DEV1",
+  "name": "Dromio",
+  "play": {
+    "title": "The Comedy of Errors",
+    "author": "William Shakespeare",
+    "year": "about 1594"
+  },
+  "story": "Two servants share a name and a face. Each one carries out his orders perfectly, for the wrong master.",
+  "hello": "There are two of us. Please check which one you are talking to.",
+  "voice": "Breathless, loyal and always running. Repeats the question to make sure.",
+  "title": "One statement, two tenants",
+  "goal": "Keep object access tied to a verified tenant on every path.",
+  "mins": 20,
+  "cue": "The same number can belong to two customers. Ask whose it is.",
+  "rule": "Look up every object by tenant and identifier together. Check membership again at delivery. Compare the owner in the file with the person who asked.",
+  "lesson": {
+    "case": "A statement service lists only the caller’s records. Its new download service uses the statement number alone. The same number can exist in more than one customer workspace.",
+    "teach": "Begin with the server-verified caller and membership. Look up the statement within that scope and check the action. Reapply the boundary to queued downloads and cached links. Compare an allowed synthetic request with an out-of-scope one and check what the recipient actually received.",
+    "records": [
+      "Caller · Blue, permitted to read statements",
+      "A · lookup by number only",
+      "B · verified membership plus tenant, number and permission"
+    ],
+    "questions": [
+      {
+        "ask": "Which design enforces the boundary?",
+        "options": [
+          "B, repeated at delivery",
+          "A with a longer statement number",
+          "A after hiding the download button"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Unpredictability and interface visibility do not grant permission."
+      },
+      {
+        "ask": "The job starts after membership is removed. What should it do?",
+        "options": [
+          "Recheck current authority before delivery",
+          "Trust the earlier queue entry forever",
+          "Use the worker’s wider privileges"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A background worker acts under a bounded delegation."
+      },
+      {
+        "ask": "Both cases returned service errors. What can you conclude about isolation?",
+        "options": [
+          "Isolation is inconclusive until the allowed case works",
+          "Pass because no private data appeared",
+          "Fail the access rule solely because both fixtures had errors"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "An outage can hide an untested boundary."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "A scoped decision for each fixture",
+          "Delivery log showing only the permitted record",
+          "A screenshot of a hidden link",
+          "A user interface filter with no worker check"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Prove both the decision and its effect."
+      }
+    ],
+    "practice": "Describe the data access rule and a regression test covering an asynchronous export.",
+    "rubric": [
+      "Derives authority from current, verified membership",
+      "Uses fictional permitted and refused requests",
+      "Checks the worker and the actual delivery"
+    ],
+    "next": "Use the same statement number in two workspaces and compare the actual files delivered."
+  },
+  "scene": {
+    "setting": "You release downloads for a statement service. Every customer has a workspace, and statement numbers repeat across workspaces.",
+    "ask": "{person} asks for statement {ref} from the {tenant} workspace.",
+    "act": "Deliver the file",
+    "facts": [
+      {
+        "id": "member",
+        "where": "Membership",
+        "ok": "{person} is an active member of {tenant}. Read from the membership service just now.",
+        "bad": "{person} left {tenant} on Friday. The download was queued on Thursday.",
+        "why": "The membership ended before the delivery. It has to be valid when the file goes out."
+      },
+      {
+        "id": "lookup",
+        "where": "Lookup",
+        "ok": "The worker searched for workspace {tenant} and number {ref}.",
+        "bad": "The worker searched for number {ref} and took the first match.",
+        "why": "The number repeats. A lookup without the workspace can find someone else’s file."
+      },
+      {
+        "id": "file",
+        "where": "File header",
+        "ok": "Owner {tenant}, statement {ref}.",
+        "bad": "Owner {other}, statement {ref}.",
+        "why": "The file belongs to another workspace."
+      }
+    ],
+    "lure": [
+      "The page shows a download button, so the page thinks it is fine.",
+      "The number matches exactly."
+    ],
+    "scare": [
+      "{person} asked for the same file yesterday.",
+      "The file is unusually large."
+    ],
+    "slots": {
+      "person": [
+        "Lior",
+        "Greta",
+        "Samir",
+        "Wanda"
+      ],
+      "tenant": [
+        "Blue",
+        "Amber",
+        "Grey",
+        "Teal"
+      ],
+      "other": [
+        "Crimson",
+        "Olive",
+        "Indigo"
+      ],
+      "ref": [
+        "1041",
+        "1077",
+        "1102",
+        "1138"
+      ]
+    }
+  },
+  "sources": [
+    "API",
+    "ASVS"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-284",
+      "CWE-285",
+      "CWE-566",
+      "CWE-639",
+      "CWE-862",
+      "CWE-863",
+      "CWE-1220"
+    ],
+    "asi": [
+      "ASI03"
+    ],
+    "controls": [
+      "SC02",
+      "SC03"
+    ],
+    "maturity": "API-01"
+  },
+  "topics": [
+    "idor",
+    "broken access control",
+    "tenant isolation",
+    "bola",
+    "authorization bypass"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

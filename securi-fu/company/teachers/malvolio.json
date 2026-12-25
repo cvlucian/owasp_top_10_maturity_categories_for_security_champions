@@ -1,0 +1,177 @@
+{
+  "id": "malvolio",
+  "seat": "A3",
+  "row": "Everyone",
+  "course": "PEO3",
+  "name": "Malvolio",
+  "play": {
+    "title": "Twelfth Night",
+    "author": "William Shakespeare",
+    "year": "about 1601"
+  },
+  "story": "He found a letter that told him exactly what he hoped to hear. He followed every instruction in it. A colleague had written it.",
+  "hello": "The letter said that I was special. It always says that.",
+  "voice": "Precise and dignified. Still slightly embarrassed about the yellow stockings.",
+  "title": "The urgent sign-in alert",
+  "goal": "Respond to an unexpected sign-in prompt and recover safely.",
+  "mins": 12,
+  "cue": "You did not start it? Then do not approve it.",
+  "rule": "Approve a sign-in only when its owner started it just now and reached you through the published route. Never pass on a code. Close sessions that nobody claims before you open another.",
+  "lesson": {
+    "case": "A phone shows three approval requests while its owner is on a train. A message claiming to be support asks for a code. The real service desk has a published number.",
+    "teach": "Decline unexpected requests. Open the official portal independently or call a known support contact. Report the time and device through the approved route. Support should check current sessions and recovery methods. If a session was authorised accidentally, treat it as an incident even after a password reset.",
+    "records": [
+      "08.40 · three requests, none initiated by user",
+      "08.42 · caller asks for a verification code",
+      "08.45 · account portal still shows two sessions"
+    ],
+    "questions": [
+      {
+        "ask": "Which action comes first?",
+        "options": [
+          "Reject the unexpected prompt",
+          "Approve once to stop the prompts",
+          "Reply to the support message before rejecting the requests"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Never authorise an action you did not initiate."
+      },
+      {
+        "ask": "An approval already happened. What would you request?",
+        "options": [
+          "An urgent session and recovery review through verified support",
+          "Only a local screen lock",
+          "A second code sent to the same caller"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Live sessions and recovery changes require separate checks."
+      },
+      {
+        "ask": "The portal is inaccessible. How can you report safely?",
+        "options": [
+          "Use the established independent recovery contact",
+          "Use the link supplied by the caller",
+          "Wait for the next unsolicited support call"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A known route should remain available during account lockout."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Time and device alias",
+          "Session revocation confirmation",
+          "The one-time passcode",
+          "A password change with no session check"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Responders need a timeline and outcome, never secret material."
+      }
+    ],
+    "practice": "Write the call script for a colleague who has accidentally approved a prompt.",
+    "rubric": [
+      "Uses a known channel",
+      "Requests session containment",
+      "Confirms how access will be restored"
+    ],
+    "next": "Repeat the recovery check for a privileged account with a second approver."
+  },
+  "scene": {
+    "setting": "You help colleagues with their sign-in at Halden Rail. They ask you to approve a sign-in that is waiting.",
+    "ask": "{person} asks you to approve the sign-in that is waiting on the {device}.",
+    "act": "Approve the sign-in",
+    "facts": [
+      {
+        "id": "started",
+        "where": "Sign-in log",
+        "ok": "{person} started this sign-in one minute ago at the {place} desk.",
+        "bad": "The sign-in started in a town that {person} has not been to this month.",
+        "why": "The person who should be signing in did not start this."
+      },
+      {
+        "id": "route",
+        "where": "How it reached you",
+        "ok": "{person} called the published service desk number.",
+        "bad": "A message with a support logo asked you to read back a code.",
+        "why": "Real support does not ask for a code. The request came through the wrong door."
+      },
+      {
+        "id": "sessions",
+        "where": "Open sessions",
+        "ok": "One session, on the {device}, in use now.",
+        "bad": "Two sessions. One has been open since 03.12 and nobody claims it.",
+        "why": "An unclaimed session is still open. Close it before you add another."
+      }
+    ],
+    "lure": [
+      "The prompt has come up four times. One tap would end it.",
+      "The message says that the account closes in ten minutes."
+    ],
+    "scare": [
+      "{person} changed phones this month.",
+      "It is {person}’s first week back after leave."
+    ],
+    "slots": {
+      "person": [
+        "Hana",
+        "Jonas",
+        "Amira",
+        "Pavel"
+      ],
+      "device": [
+        "work phone",
+        "tablet",
+        "laptop"
+      ],
+      "place": [
+        "Leeds",
+        "York",
+        "Derby"
+      ]
+    }
+  },
+  "sources": [
+    "ID"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-287",
+      "CWE-294",
+      "CWE-308",
+      "CWE-384",
+      "CWE-613"
+    ],
+    "asi": [
+      "ASI09"
+    ],
+    "controls": [
+      "SC05"
+    ],
+    "maturity": "IAM-01"
+  },
+  "topics": [
+    "mfa fatigue",
+    "push bombing",
+    "phishing",
+    "credential theft",
+    "session hijacking",
+    "adversary in the middle"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

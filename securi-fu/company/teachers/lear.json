@@ -1,0 +1,188 @@
+{
+  "id": "lear",
+  "seat": "D6",
+  "row": "Agents",
+  "course": "DLC5",
+  "name": "King Lear",
+  "play": {
+    "title": "King Lear",
+    "author": "William Shakespeare",
+    "year": "about 1606"
+  },
+  "story": "He divided his kingdom in one morning. He kept the title and agreed nothing about who decides.",
+  "hello": "I gave everything away before lunch. Write the contract first.",
+  "voice": "Grand, weathered, finally listening. Speaks best in bad weather.",
+  "title": "Parallel agents, one shared contract",
+  "goal": "Split work into Units and Bolts while keeping delegated authority valid across branches and retries.",
+  "mins": 10,
+  "cue": "Lend authority with a limit and an end.",
+  "rule": "Act only inside the authority that you were lent, and only until it ends. Check both when the action happens. Stop when the two sides use different contracts.",
+  "lesson": {
+    "case": "Two agents work on a travel booking. One changes grant expiry. The other changes a worker that sends confirmations. Each passes its own tests. A parent grant ends at minute four, but a queued child runs at minute five.",
+    "teach": "An AI-DLC Unit divides the work. A Bolt groups delivery work in a timebox. Agree a versioned contract across Units before scheduling independent tasks. Explicitly sequence dependent changes. Propagate the original scope and expiry, then have the receiver check them at use. Run joined tests across the branches before promotion.",
+    "records": [
+      "Unit A · grants expire at minute four",
+      "Unit B · worker trusts the queue record",
+      "Combined trace · one late delivery"
+    ],
+    "questions": [
+      {
+        "ask": "Which dependency affects the delivery plan?",
+        "options": [
+          "The worker must understand the current grant contract",
+          "Both teams use the same editor",
+          "Both summaries were written in English"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Order tasks by shared behaviour."
+      },
+      {
+        "ask": "When should the child’s authority be checked?",
+        "options": [
+          "When the receiving service acts",
+          "Only at task creation",
+          "When the parent first starts"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A queued instruction may outlive its authority."
+      },
+      {
+        "ask": "One branch still uses the old contract. What follows?",
+        "options": [
+          "Hold the combined change and test both versions",
+          "Trust both local suites",
+          "Extend all parent grants"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A mixed deployment can violate either branch’s assumptions."
+      },
+      {
+        "ask": "Choose two tests for the handoff.",
+        "options": [
+          "A permitted delivery inside the grant",
+          "A queued job attempted after expiry and refused",
+          "Two reruns with unchanged valid grants",
+          "Only a static count of child tasks"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Compare a valid grant with a late action."
+      }
+    ],
+    "practice": "Draw the dependency between the Units and sequence a Bolt. Test before expiry, after expiry and after revocation.",
+    "rubric": [
+      "Identifies contract, owner and sequencing",
+      "Preserves the parent scope and expiry",
+      "Shows receiving outcomes for all three cases"
+    ],
+    "next": "Repeat the scheduler exercise with an expired parent and a separately revoked parent."
+  },
+  "scene": {
+    "setting": "Several agents work on one booking system. A parent agent lends each of them part of its authority, with an end time.",
+    "ask": "The child agent for {unit} wants to send {job}.",
+    "act": "Let it act",
+    "facts": [
+      {
+        "id": "until",
+        "where": "Authority",
+        "ok": "Lent until minute {late}. It is now minute {now}.",
+        "bad": "Lent until minute {early}. It is now minute {now}.",
+        "why": "The authority ran out while the job was waiting."
+      },
+      {
+        "id": "scope",
+        "where": "What was lent",
+        "ok": "Sending {job}. The parent may do that too.",
+        "bad": "Sending {job} and changing prices. The parent may not change prices.",
+        "why": "A child cannot hold more than its parent."
+      },
+      {
+        "id": "contract",
+        "where": "Shared contract",
+        "ok": "Both sides use version {v}. The joint test passed.",
+        "bad": "This side uses version {v}. The other side still expects the one before.",
+        "why": "The two sides disagree about the contract."
+      }
+    ],
+    "lure": [
+      "Both teams report that all their tests pass.",
+      "The queue accepted the job."
+    ],
+    "scare": [
+      "Nine other agents are working at the same time.",
+      "The child has been waiting for a while."
+    ],
+    "slots": {
+      "unit": [
+        "seats",
+        "meals",
+        "refunds"
+      ],
+      "job": [
+        "confirmations",
+        "reminders",
+        "receipts"
+      ],
+      "now": [
+        "5",
+        "6"
+      ],
+      "early": [
+        "3",
+        "4"
+      ],
+      "late": [
+        "9",
+        "12"
+      ],
+      "v": [
+        "3",
+        "4"
+      ]
+    }
+  },
+  "sources": [
+    "AWSDLC",
+    "SCOPE",
+    "AICODE"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-346",
+      "CWE-441"
+    ],
+    "asi": [
+      "ASI07",
+      "ASI03",
+      "ASI08"
+    ],
+    "controls": [
+      "SC02",
+      "SC10"
+    ],
+    "maturity": "IAM-03"
+  },
+  "topics": [
+    "multi-agent",
+    "agent to agent",
+    "delegation",
+    "confused deputy",
+    "orchestrator"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

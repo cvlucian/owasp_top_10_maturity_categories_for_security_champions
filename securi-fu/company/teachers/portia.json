@@ -1,0 +1,168 @@
+{
+  "id": "portia",
+  "seat": "B5",
+  "row": "Build",
+  "course": "DLC3",
+  "name": "Portia",
+  "play": {
+    "title": "The Merchant of Venice",
+    "author": "William Shakespeare",
+    "year": "about 1596"
+  },
+  "story": "The contract allowed a pound of flesh. She read it aloud, word by word, and found no mention of blood.",
+  "hello": "Show me the sentence. Then show me the test.",
+  "voice": "Calm and exact. Reads slowly and wins.",
+  "title": "Make the specification testable",
+  "goal": "Carry a security requirement through GitHub Spec Kit or Kiro into an observable test.",
+  "mins": 10,
+  "cue": "If you cannot test the sentence, rewrite the sentence.",
+  "rule": "Turn each requirement into one test that has to pass and one that has to be refused. Check the promise at the moment that the requirement names.",
+  "lesson": {
+    "case": "R7 requires the original active grant in the original workspace at export delivery. The design checks membership only when queuing. The agent marked the delivery test optional and completed all required tasks.",
+    "teach": "With Spec Kit, translate project principles into a specification, a plan, tasks and implementation. Resolve ambiguity and compare artefacts before implementation. With Kiro, requirements-first and design-first work should converge on the same promise. Require T9. Given a queued export, when membership ends before delivery, then the recipient receives no file. A fresh grant does not revive an old request. Hold if status is unknown. Test a permitted delivery too.",
+    "records": [
+      "R7 · same active grant at delivery, including retries",
+      "Design D4 · check only at queue time",
+      "Task T9 · optional test of a late revocation"
+    ],
+    "questions": [
+      {
+        "ask": "Where is R7 first lost?",
+        "options": [
+          "In the design that checks only at queue time",
+          "When the reviewer opens the task list",
+          "At the moment the tests finish"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Repair the earliest divergence and regenerate dependent work."
+      },
+      {
+        "ask": "What must change in T9?",
+        "options": [
+          "Make delivery checks required and link them to R7",
+          "Keep it optional and increase code coverage",
+          "Rename the test to include security"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A mandatory promise needs a mandatory test."
+      },
+      {
+        "ask": "Which fact should block release?",
+        "options": [
+          "A revoked member receives the file",
+          "The original active grantee receives their export",
+          "A denied action produces a safe audit record"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The recipient determines whether R7 held."
+      },
+      {
+        "ask": "Which two artefacts close the loop?",
+        "options": [
+          "A trace from R7 to design and required task",
+          "Two observed delivery results for the specified version",
+          "An agreed file naming style",
+          "The count of completed tasks alone"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "A trace needs independent outcomes."
+      }
+    ],
+    "practice": "Write R7 as a Given, When, Then example. Link it to a required task and an allowed comparison.",
+    "rubric": [
+      "Identifies the first contradiction",
+      "Makes the change and test mandatory",
+      "Shows allowed and refused delivery receipts"
+    ],
+    "next": "Carry the same tenant rule between two services and compare the outcomes."
+  },
+  "scene": {
+    "setting": "You sign off requirements at Halden Rail. Requirement R7 says: an export reaches only a person who holds an active grant at the moment of delivery.",
+    "ask": "{team} asks you to accept the work on {item}.",
+    "act": "Accept the work",
+    "facts": [
+      {
+        "id": "design",
+        "where": "Design",
+        "ok": "Checks the grant when the export is queued and again when it is delivered.",
+        "bad": "Checks the grant when the export is queued.",
+        "why": "R7 is about delivery. The design checks too early."
+      },
+      {
+        "id": "task",
+        "where": "Test task",
+        "ok": "The test for a grant that ends before delivery is required.",
+        "bad": "The test for a grant that ends before delivery is optional.",
+        "why": "A required promise needs a required test."
+      },
+      {
+        "id": "result",
+        "where": "Observed results",
+        "ok": "The current holder got the file. The former holder got nothing.",
+        "bad": "The former holder got nothing. Nobody tried a current holder.",
+        "why": "Only half is tested. A service that delivers nothing would pass too."
+      }
+    ],
+    "lure": [
+      "All required tasks are ticked.",
+      "The specification is beautifully formatted."
+    ],
+    "scare": [
+      "The document has had nine versions.",
+      "{team} used a different template."
+    ],
+    "slots": {
+      "team": [
+        "The export team",
+        "The portal team",
+        "The archive team"
+      ],
+      "item": [
+        "exports v3",
+        "scheduled exports",
+        "the retry queue"
+      ]
+    }
+  },
+  "sources": [
+    "SPEC",
+    "KIRO",
+    "KIROTASK",
+    "BDD"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-657",
+      "CWE-840"
+    ],
+    "asi": [],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "API-06"
+  },
+  "topics": [
+    "security requirements",
+    "secure design",
+    "threat model",
+    "specification",
+    "spec kit"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

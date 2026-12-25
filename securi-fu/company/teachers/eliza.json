@@ -1,0 +1,175 @@
+{
+  "id": "eliza",
+  "seat": "A5",
+  "row": "Everyone",
+  "course": "PEO5",
+  "name": "Eliza",
+  "play": {
+    "title": "Pygmalion",
+    "author": "George Bernard Shaw",
+    "year": "1913"
+  },
+  "story": "An expert listened to her and announced that she was a Hungarian princess. She sold flowers in Covent Garden. One of the first chatbots was named after her.",
+  "hello": "I can sound like a duchess. Ask me for my sources.",
+  "voice": "Direct, funny and allergic to grand words. Likes a plain question.",
+  "title": "The answer that sounded right",
+  "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",
+  "mins": 12,
+  "cue": "It sounds right. Have you opened the source?",
+  "rule": "Do not present an answer as fact unless you have opened a source that covers this exact case. When the answer affects people, name the person who decides.",
+  "lesson": {
+    "case": "A depot manager asks an assistant how long a night driver has to rest before the next shift. The answer is fluent. It gives a figure and names a regulation. The roster closes at 17.00.",
+    "teach": "Fluent text is not evidence. Check three things before you use an AI answer. Find the source it rests on and open it. Check that the source covers your case and still applies. Decide who carries the decision when it affects a person. Do not paste private details to get a better answer. Say that a text was made with AI when the reader would want to know. Assistants are good at drafts, summaries and ideas that you can check.",
+    "records": [
+      "Answer · nine hours of rest, with a regulation number",
+      "Source · the number exists and covers another type of vehicle",
+      "Roster · closes at 17.00 and affects six people"
+    ],
+    "questions": [
+      {
+        "ask": "What makes the answer usable?",
+        "options": [
+          "Its source covers night drivers of this vehicle and is in force",
+          "It is clear and polite",
+          "The assistant gives it a high confidence score"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A real source can still cover a different case."
+      },
+      {
+        "ask": "The source covers another vehicle. The roster closes in an hour. What now?",
+        "options": [
+          "Ask the person who owns the roster and keep the current rest time",
+          "Use the figure and correct it tomorrow",
+          "Ask the assistant again until it agrees"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Keep the safe current state and bring in the person who decides."
+      },
+      {
+        "ask": "Which detail should stay out of your question to the assistant?",
+        "options": [
+          "The medical note of one driver",
+          "The type of vehicle",
+          "The start time of the shift"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The answer does not need it and the driver did not agree to it."
+      },
+      {
+        "ask": "Which two records support the decision?",
+        "options": [
+          "The page you opened, with its date",
+          "The name of the person who approved the roster",
+          "The assistant’s second answer",
+          "The length of the answer"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "A source and an owner can be checked later."
+      }
+    ],
+    "practice": "Take one AI answer that you used this week. Write down its source, what it covers and who would notice if it were wrong.",
+    "rubric": [
+      "Opens the source",
+      "Compares the scope with the case",
+      "Names who decides"
+    ],
+    "next": "Ask the same assistant for a rule in your own field. Count how many of its sources you can open."
+  },
+  "scene": {
+    "setting": "You run the night roster at Halden Rail. An assistant drafts answers, and you decide which ones are used.",
+    "ask": "{person} wants to use the assistant’s answer about {topic}.",
+    "act": "Use the answer",
+    "facts": [
+      {
+        "id": "source",
+        "where": "Source",
+        "ok": "The answer links to the current rule book. You opened the page and it says the same.",
+        "bad": "The answer names a page of the rule book that does not exist.",
+        "why": "Nobody can open the source. Fluent text is not a source."
+      },
+      {
+        "id": "scope",
+        "where": "What the source covers",
+        "ok": "Night staff at the depots.",
+        "bad": "Office staff at head office.",
+        "why": "The source is real and covers a different group."
+      },
+      {
+        "id": "owner",
+        "where": "Who decides",
+        "ok": "{owner} signs the roster and can change it.",
+        "bad": "The answer goes straight into the roster. Nobody signs it.",
+        "why": "It affects people, and nobody carries the decision."
+      }
+    ],
+    "lure": [
+      "The answer is clear, polite and two paragraphs long.",
+      "The assistant says that it is 97% sure."
+    ],
+    "scare": [
+      "The assistant got another question wrong last week.",
+      "The answer says that it may contain mistakes."
+    ],
+    "slots": {
+      "person": [
+        "Bea",
+        "Anton",
+        "Yusuf",
+        "Clara"
+      ],
+      "topic": [
+        "rest between shifts",
+        "overtime after midnight",
+        "breaks on a double shift",
+        "swaps at short notice"
+      ],
+      "owner": [
+        "Magnus",
+        "Selin",
+        "Dorota"
+      ]
+    }
+  },
+  "sources": [
+    "AIACT",
+    "GEN",
+    "EU"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-1426"
+    ],
+    "asi": [
+      "ASI09"
+    ],
+    "controls": [
+      "SC11"
+    ],
+    "maturity": "MODEL-01"
+  },
+  "topics": [
+    "hallucination",
+    "ai literacy",
+    "ai act",
+    "generative ai accuracy",
+    "deepfake"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

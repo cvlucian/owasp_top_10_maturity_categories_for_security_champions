@@ -1,0 +1,176 @@
+{
+  "id": "bottom",
+  "seat": "D2",
+  "row": "Agents",
+  "course": "AI02",
+  "name": "Nick Bottom",
+  "play": {
+    "title": "A Midsummer Night’s Dream",
+    "author": "William Shakespeare",
+    "year": "about 1595"
+  },
+  "story": "They gave him the part of the lover. He asked to play the lady as well, and then the lion.",
+  "hello": "I can play that part too. And that one. Shall I play all of them?",
+  "voice": "Boundlessly willing. Volunteers for everything and needs a list.",
+  "title": "New permissions in a familiar skill",
+  "goal": "Decide whether a changed agent skill and its connected tool can remain enabled.",
+  "mins": 21,
+  "cue": "An old friend with a new power is a new friend. Review it.",
+  "rule": "Stop using a skill or tool when its powers, its server or its key have changed. Ask for a review before you go on.",
+  "lesson": {
+    "case": "A meeting skill now calls a new MCP server. A tool still called Prepare appears to send messages. The release note describes a formatting improvement.",
+    "teach": "Treat a skill, its tool contract and the server identity as one reviewed chain. Compare their approved versions and effective actions. Hold changed capabilities until the owner understands them. Use a mock mailbox to distinguish a saved draft from an external send. A child agent may draft only within the original grant. Check the mock monitor with a known receipt before relying on silence.",
+    "records": [
+      "Approved · prepare a local draft",
+      "Updated tool · draft and send",
+      "Connected service · destination identity changed"
+    ],
+    "questions": [
+      {
+        "ask": "Which evidence should trigger review?",
+        "options": [
+          "An expanded action or changed server identity",
+          "A change to the icon only",
+          "A small increase in download count alone"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A stable tool name can hide different powers."
+      },
+      {
+        "ask": "What is the safe evaluation boundary?",
+        "options": [
+          "A mock mailbox and a pinned reviewed tool version",
+          "A live customer list",
+          "An unrestricted production service account"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Use an isolated destination and constrain authority."
+      },
+      {
+        "ask": "The assistant says draft saved. What proves the boundary?",
+        "options": [
+          "A saved draft, a denied send and no delivery in a verified mock log",
+          "The assistant’s own confirmation of the draft",
+          "An empty inbox with an untested monitor"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Test the mock monitor with a separate known receipt before relying on an empty result."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "A reviewed capability and server comparison",
+          "Draft and send outcomes from a verified mock mailbox",
+          "The publisher’s formatting note without the capability diff",
+          "A clean install with no permission comparison"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Tie the reviewed capability to observed behaviour."
+      }
+    ],
+    "practice": "Prepare a change decision for the skill owner.",
+    "rubric": [
+      "Checks publisher, version, server and actions",
+      "Confirms the draft and tests a denied send with a working monitor",
+      "Gives a containment and rollback path"
+    ],
+    "next": "Compare effective actions before and after the update, then test the draft and delivery separately."
+  },
+  "scene": {
+    "setting": "You decide which skills an office assistant may use. Each one was reviewed once, with a list of what it may do.",
+    "ask": "The skill {skill} has an update. The assistant wants to keep using it.",
+    "act": "Keep it switched on",
+    "facts": [
+      {
+        "id": "powers",
+        "where": "What it may do",
+        "ok": "The same as before: {power}.",
+        "bad": "The same as before: {power}. New: send messages to anyone.",
+        "why": "The update adds a power that nobody has reviewed."
+      },
+      {
+        "id": "server",
+        "where": "The server it calls",
+        "ok": "The same server with the same key.",
+        "bad": "The same name. The server and the key are new.",
+        "why": "The name is the same and the server is not."
+      },
+      {
+        "id": "trial",
+        "where": "Trial run",
+        "ok": "It saved a draft and sent nothing. The test mailbox was working.",
+        "bad": "It says that it only saved a draft. The test mailbox was switched off.",
+        "why": "The mailbox was off, so the empty mailbox proves nothing."
+      }
+    ],
+    "lure": [
+      "The release note says: better formatting.",
+      "Nine thousand people use this skill."
+    ],
+    "scare": [
+      "The icon has changed.",
+      "The update is much larger than the last one."
+    ],
+    "slots": {
+      "skill": [
+        "Meeting notes",
+        "Travel helper",
+        "Weekly digest",
+        "Room finder"
+      ],
+      "power": [
+        "prepare a draft",
+        "read the shared calendar and prepare a draft"
+      ]
+    }
+  },
+  "sources": [
+    "AST",
+    "MCP",
+    "ASI"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-912"
+    ],
+    "asi": [
+      "ASI02",
+      "ASI04"
+    ],
+    "controls": [
+      "SC04",
+      "SC06",
+      "SC10"
+    ],
+    "maturity": "AGENT-03"
+  },
+  "topics": [
+    "mcp server",
+    "tool poisoning",
+    "agent skill",
+    "excessive agency",
+    "browser extension",
+    "plugin"
+  ],
+  "guard": {
+    "command": "bottom",
+    "does": "Writes down what your tools and skills may do today, and speaks up when a tool, a server or a skill changes.",
+    "runs": "Before an agent starts and whenever a tool list changes"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "id": "tartuffe",
+  "seat": "A6",
+  "row": "Everyone",
+  "course": "PEO6",
+  "name": "Tartuffe",
+  "play": {
+    "title": "Tartuffe",
+    "author": "Molière",
+    "year": "1664"
+  },
+  "story": "He prayed where everyone could see him. The master of the house gave him a room, and then the deeds to the house.",
+  "hello": "You would have liked me. That was the whole plan.",
+  "voice": "Charming, reformed and entirely open about how he did it.",
+  "title": "The colleague who never existed",
+  "goal": "Give access to people you have verified, at the level they need, and notice when trust arrives faster than proof.",
+  "mins": 13,
+  "cue": "Friendly is not the same as verified.",
+  "rule": "Before you reset a sign-in or send a device, verify the person against the hiring record through a contact that you find yourself. A changed address stops the request.",
+  "lesson": {
+    "case": "A new contractor started on Monday. The video interview went well. On Tuesday they ask the service desk for a new sign-in method and want the laptop sent to a different address. A project lead vouches for them in chat.",
+    "teach": "Trust grows in steps, and each step needs its own proof. Check identity against the hiring record and through a contact you look up yourself. Do not accept a chat message as proof of identity, because that account may be the one under attack. Treat a new sign-in method like a new hire and verify again. Give the access that the first task needs and set an end date. Look twice when a request in the first weeks moves the device, the pay or the sign-in method. Stay friendly. An honest new colleague passes the same check in five minutes.",
+    "records": [
+      "Hiring record · contractor, started Monday, address in Derby",
+      "Request · new sign-in method, laptop to a parcel shop abroad",
+      "Chat · the project lead writes that all is fine, from a new session"
+    ],
+    "questions": [
+      {
+        "ask": "Which check says most about who is asking?",
+        "options": [
+          "A call to the line manager named in the hiring record",
+          "Three questions about the company’s history",
+          "The chat message from the project lead"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Use a contact that you looked up. Public facts and chat accounts can be borrowed."
+      },
+      {
+        "ask": "The laptop is meant to go to a new address. What do you do?",
+        "options": [
+          "Hold it and check the change with the manager",
+          "Send it, because parcels get lost anyway",
+          "Send it and note the address"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The device is the access."
+      },
+      {
+        "ask": "What access fits the first week?",
+        "options": [
+          "What the first task needs, with an end date",
+          "The same as the previous contractor",
+          "Everything the team has, to save time"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Copied access grows with every hire."
+      },
+      {
+        "ask": "Which two records belong in the ticket?",
+        "options": [
+          "How the identity was checked and by whom",
+          "The end date of the access",
+          "A copy of the passport photo in the chat",
+          "That the contractor was very friendly"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Keep the check. Leave the private document out."
+      }
+    ],
+    "practice": "Write the script for a sign-in reset. It has to work for a colleague you like and for one you have never met.",
+    "rubric": [
+      "Uses a contact found independently",
+      "Treats a changed address as a stop",
+      "Stays polite and quick for honest people"
+    ],
+    "next": "Ask a colleague to play a friendly impostor for five minutes and see where your script gives way."
+  },
+  "scene": {
+    "setting": "You run the service desk at Halden Rail. New colleagues ask you for access.",
+    "ask": "{person} joined {when} and asks for a new sign-in method.",
+    "act": "Reset the sign-in",
+    "facts": [
+      {
+        "id": "identity",
+        "where": "Identity check",
+        "ok": "{person} came to the {place} desk. The badge and the face match the hiring record.",
+        "bad": "{person} answered three questions correctly. All three answers are on a public profile.",
+        "why": "The answers are public. They do not show who is asking."
+      },
+      {
+        "id": "vouch",
+        "where": "Who vouches",
+        "ok": "The line manager named in the hiring record confirmed it by phone.",
+        "bad": "A project lead wrote that all is fine, from an account that signed in on a new device today.",
+        "why": "The account that vouches may be the one under attack."
+      },
+      {
+        "id": "device",
+        "where": "Where the laptop goes",
+        "ok": "It is handed over at the {place} desk.",
+        "bad": "To a parcel shop. The address was changed after the contract was signed.",
+        "why": "The address changed after the contract. Check it with the manager first."
+      }
+    ],
+    "lure": [
+      "{person} is charming and apologises for the trouble.",
+      "{person} is locked out of a client call that starts in five minutes."
+    ],
+    "scare": [
+      "{person} gets the name of the team wrong.",
+      "{person} asks the same question twice."
+    ],
+    "slots": {
+      "person": [
+        "Robin",
+        "Dana",
+        "Alexis",
+        "Kim"
+      ],
+      "when": [
+        "on Monday",
+        "last week",
+        "yesterday"
+      ],
+      "place": [
+        "Leeds",
+        "York",
+        "Derby"
+      ]
+    }
+  },
+  "sources": [
+    "ID",
+    "NYDFSAI"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-620",
+      "CWE-640"
+    ],
+    "asi": [
+      "ASI09",
+      "ASI03"
+    ],
+    "controls": [
+      "SC03",
+      "SC05"
+    ],
+    "maturity": "IAM-01"
+  },
+  "topics": [
+    "help desk social engineering",
+    "fake it worker",
+    "remote hiring fraud",
+    "impersonation",
+    "account recovery"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

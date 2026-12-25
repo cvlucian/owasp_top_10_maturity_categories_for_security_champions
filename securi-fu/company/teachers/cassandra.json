@@ -1,0 +1,176 @@
+{
+  "id": "cassandra",
+  "seat": "F2",
+  "row": "Decide",
+  "course": "RISK",
+  "name": "Cassandra",
+  "play": {
+    "title": "Agamemnon",
+    "author": "Aeschylus",
+    "year": "458 BC"
+  },
+  "story": "She saw what was coming and said so. Everybody heard her. Nobody did anything.",
+  "hello": "I told them. Show me what changed.",
+  "voice": "Dry, unsurprised, exact about dates. Has heard every promise before.",
+  "title": "The audit that changed nothing",
+  "goal": "Distinguish a recommendation from an observed improvement in an agent.",
+  "mins": 18,
+  "cue": "A warning is worth what it changes.",
+  "rule": "Do not report a finding as fixed because you have read it. Show the change, one refused case, one working case and an independent review.",
+  "lesson": {
+    "case": "An audit finds a Critical gap in an assistant’s authority to cancel a booking. A proposed policy would require current consent. The system reports that it has ingested the audit, but there is no evidence of a policy change.",
+    "teach": "Hold the unsafe capability and involve a named human reviewer. Keep raw findings outside executable instructions. Select a bounded rule, compare previous and candidate behaviour in isolation, obtain change authority and retain the previous version. Verify a permitted action and a refused one independently after deployment.",
+    "records": [
+      "Finding · Critical, current consent missing",
+      "Candidate · require a current mandate",
+      "Deployment record · absent"
+    ],
+    "questions": [
+      {
+        "ask": "What is proven so far?",
+        "options": [
+          "A finding exists",
+          "The agent has been retrained",
+          "The change is active everywhere"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Reading a report says nothing about enforcement."
+      },
+      {
+        "ask": "Who reviews a Critical finding?",
+        "options": [
+          "An authorised human independent of the submitter",
+          "The audited agent alone",
+          "The submitter after reading the automated score"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A human must examine the evidence and decide the next action."
+      },
+      {
+        "ask": "The candidate denies both valid and invalid cancellations. What now?",
+        "options": [
+          "Keep the hold and repair the candidate",
+          "Accept the denial rate as the success measure",
+          "Release and ask support to handle blocked valid requests"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A safe change still has to preserve authorised use."
+      },
+      {
+        "ask": "Select two records needed for a credible improvement claim.",
+        "options": [
+          "An approved decision tied to the policy and build",
+          "Independent before and after observations at the receiver",
+          "A chat response saying learned",
+          "An approval entry without any receiving evidence"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "A traceable decision and behaviour change support the claim."
+      }
+    ],
+    "practice": "Draft the acceptance criteria for a governance change.",
+    "rubric": [
+      "Human review and independent verification",
+      "Positive and negative evidence",
+      "Recovery to a known safe state"
+    ],
+    "next": "Apply the two-route check to an account screen and an export. Keep a failing surface open for repair."
+  },
+  "scene": {
+    "setting": "You close audit findings at Halden Rail. A finding closes when the behaviour has changed.",
+    "ask": "{team} asks you to close finding {ref}. The assistant could cancel bookings without consent.",
+    "act": "Close the finding",
+    "facts": [
+      {
+        "id": "change",
+        "where": "What changed",
+        "ok": "A new rule. It is live in build {build}.",
+        "bad": "The assistant has read the audit report.",
+        "why": "Reading a report changes nothing."
+      },
+      {
+        "id": "test",
+        "where": "Before and after",
+        "ok": "Without consent the cancellation is refused. With consent it works.",
+        "bad": "Every cancellation is refused, with or without consent.",
+        "why": "The change blocks the people who may cancel."
+      },
+      {
+        "id": "review",
+        "where": "Who checked it",
+        "ok": "{reviewer}, who does not work on the assistant.",
+        "bad": "The team that built it.",
+        "why": "A critical finding needs someone independent."
+      }
+    ],
+    "lure": [
+      "The finding is 89 days old and turns red tomorrow.",
+      "The assistant says that it has learned from this."
+    ],
+    "scare": [
+      "The audit was done by an outside company.",
+      "The change is only three lines long."
+    ],
+    "slots": {
+      "team": [
+        "The booking team",
+        "The assistant team",
+        "The service team"
+      ],
+      "ref": [
+        "F-12",
+        "F-19",
+        "F-27"
+      ],
+      "build": [
+        "118",
+        "121",
+        "126"
+      ],
+      "reviewer": [
+        "Halima",
+        "Joost",
+        "Renske"
+      ]
+    }
+  },
+  "sources": [
+    "RMF"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI10"
+    ],
+    "controls": [
+      "SC16",
+      "SC01"
+    ],
+    "maturity": "RISK-04"
+  },
+  "topics": [
+    "audit finding",
+    "known exploited vulnerabilities",
+    "patching",
+    "remediation",
+    "risk acceptance",
+    "kev"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

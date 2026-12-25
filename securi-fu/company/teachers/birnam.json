@@ -1,0 +1,174 @@
+{
+  "id": "birnam",
+  "seat": "C3",
+  "row": "Run",
+  "course": "OPS3",
+  "name": "Birnam Wood",
+  "play": {
+    "title": "Macbeth",
+    "author": "William Shakespeare",
+    "year": "about 1606"
+  },
+  "story": "A king was told that he was safe until the forest came to his castle. He looked at the map and slept well. The forest came.",
+  "hello": "I am a forest. I moved, and nobody updated the map.",
+  "voice": "Slow, leafy and unhurried. The only teacher here who is a forest.",
+  "title": "Cloud drift after a support change",
+  "goal": "Connect infrastructure review to the effective configuration.",
+  "mins": 20,
+  "cue": "The map is not the forest. Look at the live setting.",
+  "rule": "Read the live permission, not the template. An end date removes nothing by itself. Test with someone who should get in and with someone who should not.",
+  "lesson": {
+    "case": "An emergency exception opened a preview resource to an external audience. The source template is still private. The exception has expired, but reconciliation is paused.",
+    "teach": "Compare desired state, live effective permissions and a controlled access observation. Identify the owner and expiry of each override. Restore the intended boundary through the managed route. Retest the normal audience and a simulated external visitor.",
+    "records": [
+      "Template · staff only",
+      "Override · temporary external access ended yesterday",
+      "Controller · paused after maintenance"
+    ],
+    "questions": [
+      {
+        "ask": "Which fact determines current exposure?",
+        "options": [
+          "The effective permission and observed access",
+          "The last template approval",
+          "The ticket’s intended expiry alone"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "An elapsed expiry does not prove enforcement."
+      },
+      {
+        "ask": "What makes a safe first correction?",
+        "options": [
+          "Contain the live exception and reconcile through the managed process",
+          "Edit the template to make the exception permanent",
+          "Close the expired ticket without checking the grant"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Both the live exposure and the source of drift matter."
+      },
+      {
+        "ask": "A legitimate reviewer now cannot use the preview. What next?",
+        "options": [
+          "Restore their scoped access and rerun both cases",
+          "Accept a blanket denial",
+          "Reopen public access"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Security must preserve the intended service."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Effective permissions after reconciliation",
+          "Access outcomes for internal and external fixtures",
+          "The number of policy files",
+          "A private template with no check of the live grant"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Verify the effect for both audiences."
+      }
+    ],
+    "practice": "Write a reversible change plan for the expired exception.",
+    "rubric": [
+      "Names the live override",
+      "Includes safe recovery and a named owner",
+      "Tests both audiences after reconciliation"
+    ],
+    "next": "Trace a change made outside the pipeline to effective access after reconciliation."
+  },
+  "scene": {
+    "setting": "You look after shared storage at Halden Rail. The template says who should have access. The cloud says who has it.",
+    "ask": "{person} asks you to close the ticket about outside access to {store}.",
+    "act": "Close the ticket",
+    "facts": [
+      {
+        "id": "live",
+        "where": "Live permissions",
+        "ok": "Read from the cloud just now. Staff only.",
+        "bad": "Read from the cloud just now. Staff and one outside address.",
+        "why": "The live setting still lets an outsider in."
+      },
+      {
+        "id": "exception",
+        "where": "The exception",
+        "ok": "Removed at {time}. The grant is gone.",
+        "bad": "Expired yesterday. The clean-up job is paused.",
+        "why": "The end date has passed and nothing has removed the grant."
+      },
+      {
+        "id": "trial",
+        "where": "Access test",
+        "ok": "A colleague got in. A test visitor was refused.",
+        "bad": "A colleague was refused. A test visitor was refused.",
+        "why": "Now nobody gets in. The people who need it are locked out."
+      }
+    ],
+    "lure": [
+      "The template is correct and approved.",
+      "The ticket is three weeks overdue."
+    ],
+    "scare": [
+      "The store has a strange name.",
+      "Someone opened the template during the night."
+    ],
+    "slots": {
+      "person": [
+        "Signe",
+        "Marek",
+        "Ayo",
+        "Lucia"
+      ],
+      "store": [
+        "preview-7",
+        "press-photos",
+        "tender-docs"
+      ],
+      "time": [
+        "09.15",
+        "10.40",
+        "13.05"
+      ]
+    }
+  },
+  "sources": [
+    "CCM"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-16",
+      "CWE-276",
+      "CWE-668",
+      "CWE-732",
+      "CWE-1188"
+    ],
+    "asi": [],
+    "controls": [
+      "SC01"
+    ],
+    "maturity": "CLOUD-03"
+  },
+  "topics": [
+    "cloud misconfiguration",
+    "public bucket",
+    "exposed storage",
+    "drift",
+    "terraform"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

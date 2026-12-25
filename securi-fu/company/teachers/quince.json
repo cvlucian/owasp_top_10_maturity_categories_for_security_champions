@@ -1,0 +1,186 @@
+{
+  "id": "quince",
+  "seat": "B3",
+  "row": "Build",
+  "course": "DEV3",
+  "name": "Peter Quince",
+  "play": {
+    "title": "A Midsummer Night’s Dream",
+    "author": "William Shakespeare",
+    "year": "about 1595"
+  },
+  "story": "He wrote a polite prologue and put the stops in the wrong places. The greeting came out as an insult. Not one word had changed.",
+  "hello": "I changed nothing except the punctuation. You would not believe the evening we had.",
+  "voice": "A careful carpenter who directs plays. Worries about commas, with good reason.",
+  "title": "A report filter becomes an instruction",
+  "goal": "Separate user data from query structure and preserve authorisation.",
+  "mins": 22,
+  "cue": "Data goes in as a value. Never as part of the sentence.",
+  "rule": "Bind every value. Map column names and sort orders to a fixed list. Return only approved fields, on the screen and in the export.",
+  "lesson": {
+    "case": "An analytics service accepts a search value and a sort choice. A generated change assembles both directly into the report query. The team proposes blocking selected punctuation.",
+    "teach": "Use the data library’s bound parameters for values. Map the sort choice to a fixed allowlist of identifiers. Reject unknown choices and apply a verified tenant predicate independently. Test ordinary names containing punctuation and unsupported sort requests in a fictional report. Limit the screen, export and saved preview to approved fields. Exclude private addresses.",
+    "records": [
+      "Search · O’Neill should match its own record",
+      "Sort · date and amount supported",
+      "Scope · own organisation, ticket title allowed, private address excluded"
+    ],
+    "questions": [
+      {
+        "ask": "How should the name enter the query?",
+        "options": [
+          "As a bound value",
+          "As text joined to the query",
+          "After removing punctuation from all names"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Binding separates data from query structure without changing valid names."
+      },
+      {
+        "ask": "How should the sort be chosen?",
+        "options": [
+          "Map a known choice to a fixed column",
+          "Treat any text as a column",
+          "Bind the supplied column name as a search value"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Identifiers require an explicit mapping."
+      },
+      {
+        "ask": "A valid search returns another tenant’s record. Which property failed?",
+        "options": [
+          "The independent authorisation boundary",
+          "The sort order",
+          "The name formatting rule"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A correctly bound query can still be over-permissive."
+      },
+      {
+        "ask": "Select two fixtures that test the search and sort rules.",
+        "options": [
+          "A permitted name containing punctuation",
+          "An unsupported sort rejected before execution",
+          "A query plan without the returned results",
+          "A test that strips punctuation from every name"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "These exercise both the value path and the structural choice."
+      }
+    ],
+    "practice": "Sketch safe search and sort. Test the screen, saved preview and CSV with fictional fields.",
+    "rubric": [
+      "Binds search values and maps approved sort choices",
+      "Derives scope from verified membership",
+      "Checks the permitted title and excludes the address in all three views"
+    ],
+    "next": "Apply the field restrictions to the support export as well as the visible report."
+  },
+  "scene": {
+    "setting": "You review reports for a support tool. People type a name to search for and choose a sort order.",
+    "ask": "{person} wants to ship the {report} report.",
+    "act": "Ship the report",
+    "facts": [
+      {
+        "id": "value",
+        "where": "How the name enters the query",
+        "ok": "As a bound value. A search for O’Neill finds O’Neill.",
+        "bad": "Joined to the query text after the quotes are removed.",
+        "why": "The name becomes part of the instruction. Bind it as a value."
+      },
+      {
+        "id": "sort",
+        "where": "How the sort order is chosen",
+        "ok": "Date or amount, from a fixed list. Anything else is refused.",
+        "bad": "Whatever column name the browser sends.",
+        "why": "A free column name changes the query. Map it to a fixed list."
+      },
+      {
+        "id": "fields",
+        "where": "What comes back",
+        "ok": "Tickets of the own organisation. Title and date.",
+        "bad": "Tickets of the own organisation. Title, date and home address.",
+        "why": "The home address is not an approved field for this report."
+      }
+    ],
+    "lure": [
+      "The code scanner has no findings.",
+      "It worked for every name in the demo."
+    ],
+    "scare": [
+      "A customer called O’Neill is in the test data.",
+      "The query is forty lines long."
+    ],
+    "slots": {
+      "person": [
+        "Rosa",
+        "Milan",
+        "Ebba",
+        "Theo"
+      ],
+      "report": [
+        "weekly tickets",
+        "late refunds",
+        "open cases",
+        "closed cases"
+      ]
+    }
+  },
+  "sources": [
+    "ASVS"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-20",
+      "CWE-22",
+      "CWE-74",
+      "CWE-77",
+      "CWE-78",
+      "CWE-79",
+      "CWE-89",
+      "CWE-90",
+      "CWE-91",
+      "CWE-94",
+      "CWE-95",
+      "CWE-116",
+      "CWE-502",
+      "CWE-564",
+      "CWE-611",
+      "CWE-643",
+      "CWE-917",
+      "CWE-943",
+      "CWE-1336"
+    ],
+    "asi": [
+      "ASI05"
+    ],
+    "controls": [
+      "SC05"
+    ],
+    "maturity": "API-02"
+  },
+  "topics": [
+    "sql injection",
+    "command injection",
+    "code injection",
+    "xss",
+    "template injection"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

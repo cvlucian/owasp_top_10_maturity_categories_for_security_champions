@@ -1,0 +1,185 @@
+{
+  "id": "sly",
+  "seat": "C2",
+  "row": "Run",
+  "course": "OPS2",
+  "name": "Christopher Sly",
+  "play": {
+    "title": "The Taming of the Shrew",
+    "author": "William Shakespeare",
+    "year": "about 1591"
+  },
+  "story": "A tinker fell asleep drunk and woke up in a lord’s bed. The servants called him my lord, so he gave orders.",
+  "hello": "They gave me a lord’s account. I was very generous with it.",
+  "voice": "Plain-spoken, a little hungover, and glad to be a tinker again.",
+  "title": "When a workload inherits a human role",
+  "goal": "Reduce build identity privileges and prove revocation.",
+  "mins": 18,
+  "cue": "A job is not a person. Do not let it wear one’s account.",
+  "rule": "Use the job’s own short-lived role for one environment. Do not borrow a person’s account, even when it works.",
+  "lesson": {
+    "case": "A service once deployed using a developer’s account. A build role now exists but staging and production both trust it. A departing colleague still owns its recovery path.",
+    "teach": "Separate identities by environment and job. Bind each to a verified workload and the intended audience. Grant only the necessary actions for a short period. Remove old grants and confirm an existing job cannot silently fall back to the earlier identity. Reassign recovery to an authorised owner. Recheck alternate issuers against the same staging restriction.",
+    "records": [
+      "Build B · staging publish required",
+      "Trust policy · staging and production",
+      "Old account · recovery owner still active"
+    ],
+    "questions": [
+      {
+        "ask": "Which role matches the job?",
+        "options": [
+          "A short-lived staging publisher for the verified build",
+          "A common administrator for both environments",
+          "The departing developer’s account"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Authority should match purpose and lifetime."
+      },
+      {
+        "ask": "Which observation is essential after migration?",
+        "options": [
+          "Which identity the receiving cloud service actually accepted",
+          "The display name of the new role",
+          "A successful login screenshot"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A fallback identity can hide a failed migration."
+      },
+      {
+        "ask": "Production publish was refused and staging succeeded. What remains?",
+        "options": [
+          "Check old sessions, recovery paths and fallback",
+          "Nothing, all access is proven safe",
+          "Keep the personal recovery path until the next audit"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The original exposure includes historic access routes."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "Scoped trust policy revision",
+          "Receiving decision logs for both environments",
+          "A live access token",
+          "A role name that includes the word staging"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Demonstrate the rule and the identity it governed."
+      }
+    ],
+    "practice": "Design a staged identity handover for a build worker.",
+    "rubric": [
+      "Separate staging and production",
+      "Retire old grants and recovery ownership",
+      "Verify an allowed and a refused operation"
+    ],
+    "next": "Verify the receiving environment and the fate of the previous human identity."
+  },
+  "scene": {
+    "setting": "You approve identities for build jobs. A job gets its own short-lived role, for one environment.",
+    "ask": "Job {job} asks for access to publish to {env}.",
+    "act": "Grant the access",
+    "facts": [
+      {
+        "id": "identity",
+        "where": "Identity it will use",
+        "ok": "A role of its own that lasts fifteen minutes.",
+        "bad": "{person}’s personal account, because that already works.",
+        "why": "A job must not act as a person."
+      },
+      {
+        "id": "reach",
+        "where": "What the role can reach",
+        "ok": "{Env} and nothing else.",
+        "bad": "{Env} and production, under the same trust rule.",
+        "why": "The role reaches further than the job."
+      },
+      {
+        "id": "old",
+        "where": "The old way in",
+        "ok": "Closed. A test sign-in with it was refused.",
+        "bad": "Still open, as a fallback.",
+        "why": "The job can quietly go back to the old identity."
+      }
+    ],
+    "lure": [
+      "The role has a very clear name.",
+      "The last forty deployments worked."
+    ],
+    "scare": [
+      "The role was created this morning.",
+      "The job runs at 03.00."
+    ],
+    "slots": {
+      "job": [
+        "publish-11",
+        "publish-14",
+        "publish-20"
+      ],
+      "env|Env": [
+        [
+          "staging",
+          "Staging"
+        ],
+        [
+          "the demo site",
+          "The demo site"
+        ],
+        [
+          "the test track",
+          "The test track"
+        ]
+      ],
+      "person": [
+        "Dorian",
+        "Meike",
+        "Sunil"
+      ]
+    }
+  },
+  "sources": [
+    "NHI"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-250",
+      "CWE-266",
+      "CWE-269",
+      "CWE-271",
+      "CWE-272"
+    ],
+    "asi": [
+      "ASI03"
+    ],
+    "controls": [
+      "SC03"
+    ],
+    "maturity": "IAM-04"
+  },
+  "topics": [
+    "privilege escalation",
+    "service account",
+    "non-human identity",
+    "iam role",
+    "oidc trust",
+    "workload identity"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

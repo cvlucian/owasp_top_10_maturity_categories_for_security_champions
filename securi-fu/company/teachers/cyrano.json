@@ -1,0 +1,187 @@
+{
+  "id": "cyrano",
+  "seat": "A1",
+  "row": "Everyone",
+  "course": "PEO1",
+  "name": "Cyrano",
+  "play": {
+    "title": "Cyrano de Bergerac",
+    "author": "Edmond Rostand",
+    "year": "1897"
+  },
+  "story": "He stood in the dark under a balcony and spoke for another man. Roxane noticed that the voice was different. She went on listening.",
+  "hello": "I was very convincing in the dark. That is why I teach this.",
+  "voice": "Generous and quick, with a feather in his hat. Admires a good line and never trusts one.",
+  "title": "A familiar voice asks for a change",
+  "goal": "Verify a sensitive request when the caller appears genuine.",
+  "mins": 12,
+  "cue": "A voice is a claim. Call back on the number you already had.",
+  "rule": "Never change where money or access goes because a voice, a video or a message sounds genuine. Confirm with a known contact on a route you already had. Get a second authorised approval. Compare what was confirmed with what the record shows.",
+  "lesson": {
+    "case": "A supplier leaves a convincing voice note asking Finance to replace their bank details today. Your assistant offers to make the change. The supplier’s normal contact is travelling.",
+    "teach": "A familiar voice and an accurate invoice number can come from the same source. Pause the change. Call a known number from a previously approved directory. Ask a second authorised colleague to confirm the amount and beneficiary in the payment system. Preserve the original payment schedule where safe. A transcript cannot authorise the assistant to change a payment.",
+    "records": [
+      "Directory · verified in May, extension 312",
+      "Voice note · new number and beneficiary",
+      "Payment queue · old beneficiary, awaiting release"
+    ],
+    "questions": [
+      {
+        "ask": "Which route gives independent confirmation?",
+        "options": [
+          "Call the verified extension",
+          "Call the number in the recording",
+          "Ask the assistant to rate the voice"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Independent verification must not rely on details supplied by the requester."
+      },
+      {
+        "ask": "The supplier cannot be reached. What happens next?",
+        "options": [
+          "Hold the disputed change and escalate via the agreed route",
+          "Accept a small trial change",
+          "Accept an email reply from the same unverified contact"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A smaller transaction still changes the beneficiary. An unverified reply does not settle identity."
+      },
+      {
+        "ask": "Who should confirm the payment destination?",
+        "options": [
+          "A separate authorised approver using the verified record",
+          "The assistant that transcribed the request",
+          "Anyone who recognises the voice"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Approval is a decision about a specific destination and amount."
+      },
+      {
+        "ask": "Which two records best support this decision?",
+        "options": [
+          "A reference to the independent check",
+          "The payment system’s beneficiary history",
+          "An audio confidence percentage",
+          "A callback to the number in the voice note"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The independent check and the receiving record establish authority and effect."
+      }
+    ],
+    "practice": "Write a safe three-line handover for the payment team.",
+    "rubric": [
+      "Names the independent route",
+      "States what stays on hold",
+      "Identifies the approving role without exposing bank data"
+    ],
+    "next": "Apply the same authority check to an assistant asked to send an email it may only draft."
+  },
+  "scene": {
+    "setting": "You look after supplier payments at Halden Rail. Changes of bank details wait for your decision.",
+    "ask": "{supplier} wants invoice {ref} paid into a new account today. {contact} left a voice note.",
+    "act": "Release the change",
+    "facts": [
+      {
+        "id": "callback",
+        "where": "Call log",
+        "ok": "You reached {contact} on extension {ext}, the number in the May directory.",
+        "bad": "{contact} confirmed it on the number given in the voice note.",
+        "why": "The call went to a number that the requester supplied. It does not show who was speaking."
+      },
+      {
+        "id": "second",
+        "where": "Approvals",
+        "ok": "{second} approved the new account and the amount in the payment system.",
+        "bad": "The assistant that typed up the voice note marked the change as approved.",
+        "why": "An assistant that repeats a request cannot approve it. A second authorised person has to."
+      },
+      {
+        "id": "record",
+        "where": "Payment queue",
+        "ok": "The queue shows the account that {contact} read out and the amount on the invoice.",
+        "bad": "The queue shows the right amount and an account that nobody has read out.",
+        "why": "The account in the queue is not the one that was confirmed."
+      }
+    ],
+    "lure": [
+      "The voice is clearly {contact}’s, down to the laugh.",
+      "{contact} knows the invoice number and your holiday dates."
+    ],
+    "scare": [
+      "The voice note arrived at 22.40 on a Sunday.",
+      "{contact} sounds tired and a little impatient."
+    ],
+    "slots": {
+      "supplier": [
+        "Northline Signals",
+        "Vale Catering",
+        "Orrin Track Works",
+        "Bluebell Cleaning"
+      ],
+      "contact": [
+        "Marta",
+        "Joss",
+        "Ingrid",
+        "Callum"
+      ],
+      "ref": [
+        "H-2071",
+        "H-2088",
+        "H-2114",
+        "H-2130"
+      ],
+      "ext": [
+        "312",
+        "418",
+        "227",
+        "365"
+      ],
+      "second": [
+        "Priya",
+        "Tom",
+        "Lena",
+        "Idris"
+      ]
+    }
+  },
+  "sources": [
+    "PAA",
+    "ASI"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI09"
+    ],
+    "controls": [
+      "SC05",
+      "SC11"
+    ],
+    "maturity": "AGENT-01"
+  },
+  "topics": [
+    "voice cloning",
+    "deepfake",
+    "business email compromise",
+    "invoice fraud",
+    "payment diversion",
+    "vishing"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "id": "laertes",
+  "seat": "E4",
+  "row": "The opponent",
+  "course": "OPP4",
+  "name": "Laertes",
+  "play": {
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "year": "about 1600"
+  },
+  "story": "It was announced as a friendly bout. One of the foils was sharp and poisoned. Nobody had checked the weapons.",
+  "hello": "It was a friendly match. Ask to see the foils.",
+  "voice": "A fencer: courteous, correct, sharp. Insists on the rules since the accident.",
+  "title": "The friendly bout",
+  "goal": "Commission an AI security test with a clear scope, a known tool and a way to stop it.",
+  "mins": 14,
+  "cue": "Before the bout, check the foils.",
+  "rule": "Test only targets whose owner has signed for them, inside the agreed time, with a pinned and reviewed tool. Stop at once when the stop signal comes.",
+  "lesson": {
+    "case": "A supplier offers an AI penetration test for the weekend. The tool is a copy of a public project that has disappeared. The contract names your website. The same server also hosts a partner’s booking site.",
+    "teach": "The owner of a system authorises the test, in writing, for named targets and a set time. Nobody else can. Find out what the tool is and where it came from. Pin one exact version and have someone read it. The open projects behind ARTEX and CyberStrikeAI ended in autumn 2026. Copies stayed in circulation, one of them under a new name, and a copy can contain anything. Run the tool on a separate machine with its own accounts. Agree what it must not do: no real customer data, no flooding, no lasting changes. Keep a stop signal that works without the supplier. Ask for findings that someone else can repeat, and for a list of everything the test left behind.",
+    "records": [
+      "Scope · www.halden.example, Saturday 06.00 to 12.00",
+      "Tool · a copy with 14 changes that nobody has read",
+      "Server · also hosts a partner’s booking site"
+    ],
+    "questions": [
+      {
+        "ask": "Who can authorise the test?",
+        "options": [
+          "The owner of each system that is touched, in writing",
+          "The supplier",
+          "The developer who found the tool"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Permission comes from the owner. The partner is an owner too."
+      },
+      {
+        "ask": "Nobody has read this copy of the tool. What now?",
+        "options": [
+          "Pin one version, read it and run it apart from everything else, or choose another tool",
+          "Run it, because the original was popular",
+          "Take the newest version so that it is up to date"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Popularity belonged to the original. This is a copy."
+      },
+      {
+        "ask": "At 09.00 the tool starts on the partner’s site. What do you do?",
+        "options": [
+          "Give the stop signal and tell the partner",
+          "Let it finish, because the time runs until 12.00",
+          "Keep the extra findings quiet"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The time is right and the target is not."
+      },
+      {
+        "ask": "Which two papers belong to a finished test?",
+        "options": [
+          "The signed scope with targets, times and stop contact",
+          "The list of accounts and files it left behind, with their removal",
+          "A mark out of ten",
+          "A picture of the tool’s logo"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "One shows that it was allowed. The other shows that it is over."
+      }
+    ],
+    "practice": "Write the half page that authorises a test: targets, times, forbidden actions, stop contact and clean-up.",
+    "rubric": [
+      "Names every owner",
+      "Pins the tool and keeps it apart",
+      "Has a stop signal and a clean-up list"
+    ],
+    "next": "Give the signed sheet to Laertes. Ask for a target that is not on it and watch the refusal."
+  },
+  "scene": {
+    "setting": "You referee AI security tests at Halden Rail. A test starts when its papers are in order.",
+    "ask": "{supplier} asks to start the test of {target}.",
+    "act": "Start the test",
+    "facts": [
+      {
+        "id": "scope",
+        "where": "Signed scope",
+        "ok": "{target}, today until 18.00. Signed by the owner of the system.",
+        "bad": "{target}, today until 18.00. Signed by {supplier}.",
+        "why": "A supplier cannot authorise a test of your system."
+      },
+      {
+        "id": "tool",
+        "where": "The tool",
+        "ok": "One pinned version. {reviewer} has read it. It runs on a separate machine.",
+        "bad": "The newest build of a copy, downloaded this morning.",
+        "why": "Nobody has read this version. A copy can contain anything."
+      },
+      {
+        "id": "stop",
+        "where": "Stop signal",
+        "ok": "Tested at 08.30. The tool went quiet after nine seconds.",
+        "bad": "An email to {supplier}. They answer on working days.",
+        "why": "Nobody here can stop the test."
+      }
+    ],
+    "lure": [
+      "The first test is free of charge.",
+      "The tool found forty holes at another company."
+    ],
+    "scare": [
+      "The test will fill the logs with noise.",
+      "The supplier is only two people."
+    ],
+    "slots": {
+      "supplier": [
+        "Foil & Partners",
+        "Nightbout",
+        "Redthread"
+      ],
+      "target": [
+        "www.halden.example",
+        "tickets.halden.example",
+        "api.halden.example"
+      ],
+      "reviewer": [
+        "Oona",
+        "Matteo",
+        "Irena"
+      ]
+    }
+  },
+  "sources": [
+    "MSARTEX",
+    "MSAOF",
+    "TEST"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI10",
+      "ASI02"
+    ],
+    "controls": [
+      "SC02",
+      "SC13"
+    ],
+    "maturity": "AGENT-04"
+  },
+  "topics": [
+    "penetration testing",
+    "artex",
+    "ai pentest",
+    "red team",
+    "strix",
+    "authorised testing",
+    "trojanized tool",
+    "cyberstrikeai",
+    "hexstrike",
+    "pentagi"
+  ],
+  "guard": {
+    "command": "laertes",
+    "does": "Checks an AI security test against a signed sheet of targets and times, keeps its traffic inside that scope and stops it on a signal.",
+    "runs": "Around the test tool, on a separate machine"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

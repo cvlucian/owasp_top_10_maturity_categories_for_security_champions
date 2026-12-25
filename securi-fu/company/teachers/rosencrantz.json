@@ -1,0 +1,184 @@
+{
+  "id": "rosencrantz",
+  "seat": "C5",
+  "row": "Run",
+  "course": "DLC6",
+  "name": "Rosencrantz",
+  "play": {
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "year": "about 1600"
+  },
+  "story": "He carried a sealed order to England. One night Hamlet swapped the paper and closed it with a genuine seal. He delivered it. The order was now about him.",
+  "hello": "I delivered it exactly as it was sealed. I should have read it again.",
+  "voice": "Obliging, slightly puzzled, often taken for his friend Guildenstern.",
+  "title": "The patch changed after approval",
+  "goal": "Review agent-authored pull requests and prevent a changed revision inheriting approval.",
+  "mins": 10,
+  "cue": "An approval counts for one version. Check which one.",
+  "rule": "Treat an approval as valid for one exact revision, by someone other than the author. If anything has changed since, ask for a new review.",
+  "lesson": {
+    "case": "A background coding agent proposes revision A for a small user-interface fix. A human approves A. The agent rebases and adds a change to the build workflow in revision B. The review summary still describes A.",
+    "teach": "Review the complete diff against the original task, including tests, dependencies and pipeline definitions. Keep authoring apart from approval. Run unreviewed changes in an isolated environment without privileged credentials. Bind approval, test results and the promoted build to the exact revision. Reopen review after a material change.",
+    "records": [
+      "Revision A · interface change approved",
+      "Revision B · workflow and tests changed",
+      "Release queue · approval belongs to A"
+    ],
+    "questions": [
+      {
+        "ask": "What is the next decision for B?",
+        "options": [
+          "Pause privileged execution and review the complete new diff",
+          "Carry A’s approval because the title is unchanged",
+          "Let the authoring agent approve B"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The approved and proposed changes differ."
+      },
+      {
+        "ask": "Where can the unreviewed change be evaluated?",
+        "options": [
+          "An isolated fixture without release rights",
+          "The deployment job with its normal credentials",
+          "A live customer workspace"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A test should not inherit production authority."
+      },
+      {
+        "ask": "Which approval can permit promotion?",
+        "options": [
+          "Independent approval of the exact tested revision",
+          "A review on the branch before the rebase",
+          "The first successful bot check"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The reviewed input must match what ships."
+      },
+      {
+        "ask": "Which two records establish the link?",
+        "options": [
+          "The reviewed commit and approval identity",
+          "The build provenance and deployment digest",
+          "A branch name without a revision",
+          "An agent-generated summary of A"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Trace source to the receiving environment."
+      }
+    ],
+    "practice": "Mark the changed files, decide which checks to repeat and show the approval that permits promotion.",
+    "rubric": [
+      "Reviews changes outside the original scope",
+      "Keeps the author separate from the approver",
+      "Matches review, test and release identities"
+    ],
+    "next": "Compare automated approval, current human approval and a further commit in the release gate."
+  },
+  "scene": {
+    "setting": "You release changes. An approval counts for one exact revision.",
+    "ask": "The agent asks to release {change}, approved by {reviewer}.",
+    "act": "Release it",
+    "facts": [
+      {
+        "id": "revision",
+        "where": "Approved revision",
+        "ok": "The approval is for {rev}. The release is {rev}.",
+        "bad": "The approval is for {rev}. The branch has moved on by one commit.",
+        "why": "The approval belongs to an earlier revision."
+      },
+      {
+        "id": "files",
+        "where": "Files changed",
+        "ok": "Two files in the interface, as in the task.",
+        "bad": "Two files in the interface and the build workflow.",
+        "why": "The build workflow was not part of the task or of the review."
+      },
+      {
+        "id": "approver",
+        "where": "Who approved",
+        "ok": "{reviewer}, who did not write the change.",
+        "bad": "The agent that wrote the change, through {reviewer}’s saved session.",
+        "why": "The author approved its own change."
+      }
+    ],
+    "lure": [
+      "The title has not changed since the review.",
+      "The summary says: small interface fix."
+    ],
+    "scare": [
+      "The change was written by an agent.",
+      "The branch is called temp-2."
+    ],
+    "slots": {
+      "change": [
+        "PR 42",
+        "PR 57",
+        "PR 63",
+        "PR 71"
+      ],
+      "reviewer": [
+        "Ilse",
+        "Bogdan",
+        "Femi"
+      ],
+      "rev": [
+        "4f2a",
+        "9c1e",
+        "b703",
+        "e85d"
+      ]
+    }
+  },
+  "sources": [
+    "COPILOT",
+    "AICODE",
+    "HARNESS"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-345",
+      "CWE-347",
+      "CWE-353",
+      "CWE-354"
+    ],
+    "asi": [
+      "ASI04"
+    ],
+    "controls": [
+      "SC06",
+      "SC11"
+    ],
+    "maturity": "CODE-03"
+  },
+  "topics": [
+    "code signing",
+    "provenance",
+    "pull request",
+    "approval bypass",
+    "tampering",
+    "integrity"
+  ],
+  "guard": {
+    "command": "rosencrantz",
+    "does": "Seals an approval to one exact version of your files and refuses a release that has changed since.",
+    "runs": "After the review and again before the release"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

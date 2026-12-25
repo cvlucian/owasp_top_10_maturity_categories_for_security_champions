@@ -1,0 +1,404 @@
+"""How a teacher keeps learning.
+
+Every teacher runs the same small loop. It reads the places on the list, looks at what players get
+wrong, drafts a change to its own lesson, and has the draft checked. What happens next depends on how
+much the change could break and on how much freedom a person gave this teacher:
+
+  level 0  every change waits for a person
+  level 1  headlines and the "most missed" note may go live after the checks
+  level 2  names, numbers and pressure lines in the scene may go live too
+
+Rules, reasons, lessons, questions, sources and the compliance map always wait for a named person,
+whatever the level. The loop looks at what really changed in the file. It never trusts what a draft
+says about itself. A rollback sends the teacher back to level 0.
+"""
+
+import copy
+import datetime
+import email.utils
+import html
+import json
+import re
+import urllib.error
+import urllib.request
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+from .canon import digest, loads
+from .company import check_teacher
+from .guards.titania import screen
+from .house import Refused
+from .store import new_id, now, stamp
+
+LIMIT = 8_000_000
+AGE = 60  # days
+ENOUGH = 40  # plays before a miss rate says anything
+FREE = {1: {"news", "missed"}, 2: {"news", "missed", "scene.slots", "scene.lure", "scene.scare"}}
+IGNORED = {"edition.number", "edition.released", "edition.note", "edition.by"}
+
+
+# ---- reading the outside world
+
+class _SameHost(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old, new = urlsplit(req.full_url), urlsplit(newurl)
+        if new.scheme != "https" or new.hostname != old.hostname:
+            raise urllib.error.URLError("The address moved to another host.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch(url, etag=None, modified=None):
+    """Get one listed address. HTTPS only, same host only, limited size. Returns None when nothing changed."""
+    if urlsplit(url).scheme != "https":
+        raise ValueError("Only https addresses are read.")
+    request = urllib.request.Request(url, headers={"User-Agent": "securifu-reader/4", "Accept": "application/rss+xml, application/atom+xml, application/json, text/xml;q=0.9"})
+    if etag:
+        request.add_header("If-None-Match", etag)
+    if modified:
+        request.add_header("If-Modified-Since", modified)
+    try:
+        with urllib.request.build_opener(_SameHost).open(request, timeout=30) as answer:
+            raw = answer.read(LIMIT + 1)
+            if len(raw) > LIMIT:
+                raise ValueError("The answer is too large.")
+            return raw, answer.headers.get("ETag"), answer.headers.get("Last-Modified")
+    except urllib.error.HTTPError as problem:
+        if problem.code == 304:
+            return None
+        raise
+
+
+def _plain(text, limit):
+    text = re.sub(r"<[^>]{0,2000}>", " ", html.unescape(text or ""))
+    return " ".join("".join(c if c.isprintable() else " " for c in html.unescape(text)).split())[:limit]
+
+
+def _date(text):
+    """A date from RSS, Atom or JSON as YYYY-MM-DD, or None."""
+    text = (text or "").strip()
+    match = re.match(r"(\d{4}-\d{2}-\d{2})", text)
+    if match:
+        return match.group(1)
+    try:
+        return email.utils.parsedate_to_datetime(text).date().isoformat()
+    except (TypeError, ValueError, IndexError):
+        return None
+
+
+def read_feed(raw, base):
+    """RSS 2.0 and Atom. A feed never needs a document type, so one with it is refused."""
+    if b"<!DOCTYPE" in raw[:4000] or b"<!ENTITY" in raw:
+        raise ValueError("The feed contains definitions that feeds do not need.")
+    root, out = ElementTree.fromstring(raw), []
+    for item in root.iter():
+        if item.tag.rpartition("}")[2] not in ("item", "entry"):
+            continue
+        found = {"link": "", "tags": []}
+        for part in item:
+            name = part.tag.rpartition("}")[2]
+            if name == "link":
+                if part.get("rel", "alternate") == "alternate":
+                    found["link"] = part.get("href") or (part.text or "").strip() or found["link"]
+            elif name in ("title", "description", "summary", "pubDate", "published", "updated", "date"):
+                found.setdefault(name, "".join(part.itertext()))
+            elif name == "category":
+                found["tags"].append(part.get("term") or part.text or "")
+        out.append({"title": _plain(found.get("title"), 400), "url": urljoin(base, found["link"]),
+                    "summary": _plain(found.get("description") or found.get("summary"), 1500), "tags": [_plain(t, 60) for t in found["tags"]][:20],
+                    "date": _date(found.get("pubDate") or found.get("published") or found.get("updated") or found.get("date")), "cwe": []})
+    return out
+
+
+def read_kev(raw, base):
+    """The catalogue of vulnerabilities that are known to be exploited."""
+    out = []
+    for item in loads(raw, LIMIT).get("vulnerabilities", []):
+        name = str(item.get("cveID", ""))
+        if re.fullmatch(r"CVE-\d{4}-\d{4,}", name):
+            out.append({"title": _plain(f"{name}: {item.get('vulnerabilityName', '')}", 400), "url": f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={name}",
+                        "summary": _plain(item.get("shortDescription"), 1500), "tags": [], "date": _date(item.get("dateAdded")),
+                        "cwe": [c for c in item.get("cwes") or [] if re.fullmatch(r"CWE-\d+", str(c))]})
+    return out
+
+
+class Growth:
+    def __init__(self, store, company, book, author=None, reader=fetch):
+        self.store, self.company, self.book, self.author, self.reader = store, company, book, author, reader
+
+    # ---- freedom
+
+    def level(self, teacher):
+        row = self.store.one("SELECT level FROM trust WHERE teacher=?", teacher)
+        return row["level"] if row else 1
+
+    def set_level(self, teacher, level, by, note=""):
+        if not self.company.teacher(teacher) or level not in (0, 1, 2):
+            raise Refused("Choose a teacher and a level from 0 to 2.")
+        with self.store.tx() as db:
+            db.execute("INSERT INTO trust VALUES(?,?,?,?) ON CONFLICT(teacher) DO UPDATE SET level=excluded.level, since=excluded.since, note=excluded.note",
+                       (teacher, level, stamp(), note))
+            self.store.note(None, by, "teacher.level", teacher, level=level)
+
+    # ---- step 1: watch
+
+    def watch(self):
+        """Read every feed once. A feed that fails is noted and does not stop the others."""
+        report = []
+        for feed in self.company.feeds:
+            old = self.store.one("SELECT * FROM feeds WHERE id=?", feed["id"])
+            line = {"feed": feed["id"], "new": 0, "error": None}
+            etag = modified = None
+            try:
+                answer = self.reader(feed["url"], old["etag"] if old else None, old["modified"] if old else None)
+                if answer is None:
+                    etag, modified = old["etag"], old["modified"]
+                else:
+                    raw, etag, modified = answer
+                    items = (read_kev if feed["kind"] == "kev" else read_feed)(raw, feed["url"])
+                    line["new"] = sum(self._keep(feed, item) for item in items)
+            except Exception as problem:  # The outside world can fail in any way it likes.
+                line["error"] = _plain(str(getattr(problem, "reason", None) or problem) or type(problem).__name__, 200)
+            with self.store.tx() as db:
+                db.execute("""INSERT INTO feeds(id,checked,etag,modified,error,found) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET checked=excluded.checked,
+                    etag=excluded.etag, modified=excluded.modified, error=excluded.error, found=found+excluded.found""",
+                           (feed["id"], stamp(), etag, modified, line["error"], line["new"]))
+            report.append(line)
+        return report
+
+    def _keep(self, feed, item):
+        """Store one item if it is recent, comes from the feed's own host and fits a teacher."""
+        host = urlsplit(item["url"]).hostname
+        cutoff = (now() - datetime.timedelta(days=AGE)).date().isoformat()
+        if not item["title"] or not item["date"] or not cutoff <= item["date"] <= stamp()[:10] or urlsplit(item["url"]).scheme != "https" or host not in self.company.hosts():
+            return 0
+        key = digest({"url": item["url"], "title": item["title"]})[7:39]
+        head = self.company.scores(item["title"], item["cwe"])
+        body = self.company.scores(f"{item['title']}. {item['summary']} {' . '.join(item['tags'])}", item["cwe"])
+        total = {name: body[name] + 2 * head.get(name, 0) for name in body}
+        best = [name for name in sorted(total, key=lambda n: -total[n]) if total[name] >= 4][:3]
+        bad = [p[2] for p in screen(item["title"] + "\n" + item["summary"]) if p[1] != "low"]
+        state = "strange" if bad else "new" if best else "other"
+        with self.store.tx() as db:
+            return db.execute("INSERT OR IGNORE INTO news(id,source,url,title,summary,published,seen,cwe,teachers,state,note) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                              (key, feed["id"], item["url"], item["title"], item["summary"], item["date"], stamp(), json.dumps(item["cwe"]),
+                               json.dumps([[name, total[name]] for name in best]), state, _plain("; ".join(bad), 300))).rowcount
+
+    # ---- step 2: reflect
+
+    def misses(self, teacher):
+        """The record that players of the live edition miss most, if enough people have played."""
+        doc = self.company.teachers[teacher]
+        rows = self.store.all("SELECT record, SUM(seen) AS seen, SUM(missed) AS missed FROM misses WHERE teacher=? AND edition>=? GROUP BY record", teacher,
+                              self._since(teacher, doc))
+        known = [row for row in rows if row["seen"] >= ENOUGH]
+        if not known:
+            return None
+        worst = max(known, key=lambda row: row["missed"] / row["seen"])
+        share = round(100 * worst["missed"] / worst["seen"])
+        return {"record": worst["record"], "share": share, "of": worst["seen"], "month": stamp()[:7]} if share >= 25 else None
+
+    def _since(self, teacher, doc):
+        """The first edition with the same scene, so that a new headline does not reset the count."""
+        scene, first = digest(doc["scene"]["facts"]), doc["edition"]["number"]
+        for row in self.store.all("SELECT edition, doc FROM book WHERE teacher=? ORDER BY edition DESC", teacher):
+            if digest(json.loads(row["doc"])["scene"]["facts"]) != scene:
+                break
+            first = row["edition"]
+        return first
+
+    def headlines(self, teacher, count=3):
+        """The best recent items for one teacher."""
+        fresh, cutoff = [], (now() - datetime.timedelta(days=AGE)).date().isoformat()
+        for row in self.store.all("SELECT * FROM news WHERE state IN('new','used') AND published>=? ORDER BY published DESC", cutoff):
+            score = dict((name, value) for name, value in json.loads(row["teachers"])).get(teacher)
+            if score:
+                fresh.append((score, row["published"], row))
+        fresh.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        names = {feed["id"]: feed["name"] for feed in self.company.feeds}
+        chosen = sorted(fresh[:count], key=lambda item: item[1], reverse=True)
+        return [{"date": row["published"], "source": names.get(row["source"], row["source"]), "title": row["title"], "url": row["url"]} for _, _, row in chosen
+                if len(row["title"]) <= 170]
+
+    # ---- step 3: draft
+
+    def reflect(self, teacher):
+        """Decide what this teacher should change today. Returns the ids of new proposals."""
+        doc, made = self.company.teachers[teacher], []
+        if self.store.one("SELECT 1 FROM proposals WHERE teacher=? AND state='waiting' AND author='the teacher'", teacher):
+            return made
+        news, missed = self.headlines(teacher), self.misses(teacher)
+        change, why, sources = {}, [], []
+        if news and news != doc.get("news", []) and {n["url"] for n in news} - {n["url"] for n in doc.get("news", [])}:
+            change["news"] = news
+            sources = [n["url"] for n in news]
+            why.append(f"New in my field: {news[0]['title']}")
+        old = doc.get("missed")
+        if missed and (not old or old["record"] != missed["record"] or abs(old["share"] - missed["share"]) >= 10):
+            change["missed"] = missed
+            fact = next((f for f in doc["scene"]["facts"] if f["id"] == missed["record"]), None)
+            why.append(f"{missed['share']}% of players miss {'a request where everything is in order' if fact is None else 'this record: ' + fact['where']}.")
+        if change:
+            made.append(self.propose(teacher, change, " ".join(why), sources, "the teacher"))
+        if doc["edition"]["review_by"] <= stamp()[:10] and not self.store.one("SELECT 1 FROM proposals WHERE teacher=? AND kind='review' AND state='waiting'", teacher):
+            made.append(self.propose(teacher, {"edition": {"review_by": (now() + datetime.timedelta(days=90)).date().isoformat(), "reviewed": stamp()[:10]}},
+                                     "It is time for a person to read this lesson again and confirm that it still holds.", [], "the calendar"))
+        return [p for p in made if p]
+
+    def study(self, teacher):
+        """Ask the author model for a deeper change, based on news and misses. Needs an API key. Always checked."""
+        if not self.author:
+            return None
+        doc = self.company.teachers[teacher]
+        rows = [row for row in self.store.all("SELECT * FROM news WHERE state IN('new','used') ORDER BY published DESC LIMIT 200")
+                if teacher in dict((n, v) for n, v in json.loads(row["teachers"]))][:5]
+        draft = self.author.propose(doc, [dict(row) for row in rows], self.misses(teacher))
+        if not draft or not draft["change"]:
+            return None
+        allowed = {row["url"] for row in rows}
+        return self.propose(teacher, draft["change"], draft["why"], [u for u in draft["sources"] if u in allowed], "the author model")
+
+    def propose(self, teacher, change, why, sources, author):
+        """Turn a change into a complete candidate edition, check it, and settle it."""
+        base = self.company.teachers[teacher]
+        doc = merge(base, change)
+        doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": _plain(why, 300)}
+        changed = [path for path in differences(base, doc) if path not in IGNORED]
+        if not changed:
+            return None
+        problems = check_teacher(doc, self.company.sources, self.company.hosts())
+        problems += [f"{path} cannot be changed" for path in changed if path.split(".")[0] in ("id", "seat", "row", "course", "name", "play", "guard")]
+        examiner = None
+        if author == "the author model" and not problems:
+            examiner = self.author.examine(base, doc, changed, sources)
+        kind = "review" if all(path.startswith("edition.") for path in changed) else kind_of(changed)
+        state = "failed" if problems else "waiting"
+        key = new_id("pr")
+        with self.store.tx() as db:
+            db.execute("INSERT INTO proposals(id,teacher,base,kind,why,sources,author,doc,changed,checks,examiner,state,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (key, teacher, digest(base), kind, _plain(why, 600), json.dumps(sources), author, json.dumps(doc, ensure_ascii=False), json.dumps(changed),
+                        json.dumps(problems, ensure_ascii=False), json.dumps(examiner, ensure_ascii=False) if examiner else None, state, stamp()))
+            self.store.note(None, teacher, "teacher.proposed", key, kind=kind, state=state)
+        if state == "failed":
+            self.write(teacher, "failed", "I drafted a change and it did not pass the checks. It stays in the drawer.")
+        elif self.may_publish(teacher, changed, author, examiner):
+            self._publish(key, teacher, None)
+        return key
+
+    def may_publish(self, teacher, changed, author, examiner):
+        """Only the fields that really changed count, not what the draft says about itself."""
+        level = self.level(teacher)
+        allowed = FREE.get(level, set())
+        inside = all(any(path == free or path.startswith((free + ".", free + "[")) for free in allowed) for path in changed)
+        return inside and (author != "the author model" or bool(examiner and examiner.get("ok")))
+
+    # ---- step 4: publish, refuse, roll back
+
+    def _publish(self, key, by, reason):
+        with self.store.tx() as db:
+            row = db.execute("SELECT * FROM proposals WHERE id=?", (key,)).fetchone()
+            live = self.company.teachers[row["teacher"]]
+            if row["base"] != digest(live):
+                db.execute("UPDATE proposals SET state='stale', decided=? WHERE id=?", (stamp(), key))
+                return None
+            doc = json.loads(row["doc"])
+            doc["edition"]["number"] = self.book.next_number(row["teacher"])
+            entry = self.book.publish(doc, row["kind"], doc["edition"]["note"], "the teacher" if by == row["teacher"] else "a person")
+            db.execute("UPDATE proposals SET state='published', decided=?, decided_by=?, reason=? WHERE id=?", (stamp(), by, reason, key))
+            for item in doc.get("news", []):
+                db.execute("UPDATE news SET state='used' WHERE url=? AND state='new'", (item["url"],))
+            self.store.note(None, by, "teacher.published", row["teacher"], edition=entry["edition"], content=entry["content"], proposal=key)
+        self.write(row["teacher"], row["kind"], doc["edition"]["note"], (doc.get("news") or [{}])[0].get("url") if row["kind"] == "news" else None)
+        return entry
+
+    def decide(self, key, person, yes, reason=""):
+        """A person says yes or no to a waiting proposal."""
+        row = self.store.one("SELECT * FROM proposals WHERE id=?", key)
+        if not row or row["state"] != "waiting":
+            raise Refused("This proposal is not waiting any more.", 409)
+        if yes:
+            if not self._publish(key, person, reason):
+                raise Refused("The teacher has a newer edition now. The proposal is out of date.", 409)
+            return "published"
+        with self.store.tx() as db:
+            db.execute("UPDATE proposals SET state='rejected', decided=?, decided_by=?, reason=? WHERE id=?", (stamp(), person, _plain(reason, 300), key))
+            self.store.note(None, person, "teacher.refused", row["teacher"], proposal=key)
+        self.write(row["teacher"], "refused", "I suggested a change and a person said no." + (f" The reason: {_plain(reason, 200)}" if reason else ""))
+        return "rejected"
+
+    def roll_back(self, teacher, person, reason):
+        """Withdraw the live edition and bring back the one before it, as a new edition."""
+        live = self.company.teachers[teacher]
+        row = self.store.one("SELECT doc FROM book WHERE teacher=? AND state='past' AND edition<? ORDER BY edition DESC LIMIT 1", teacher, live["edition"]["number"])
+        if not row:
+            raise Refused("There is no earlier edition.")
+        doc, bad = json.loads(row["doc"]), live["edition"]["number"]
+        doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": f"Edition {bad} was withdrawn: {_plain(reason, 200)}"}
+        entry = self.book.publish(doc, "rollback", doc["edition"]["note"], "a person", withdraws=bad)
+        self.set_level(teacher, 0, person, "after a rollback")
+        with self.store.tx() as db:
+            db.execute("UPDATE proposals SET state='stale', decided=? WHERE teacher=? AND state='waiting'", (stamp(), teacher))
+            hit = db.execute("SELECT COUNT(*) FROM credentials WHERE teacher=? AND edition=? AND revoked IS NULL", (teacher, bad)).fetchone()[0]
+            self.store.note(None, person, "teacher.rolled_back", teacher, withdrawn=bad, credentials=hit)
+        self.write(teacher, "rollback", f"Edition {bad} was withdrawn. {_plain(reason, 200)} People who learned from it have been told.")
+        return {"entry": entry, "credentials": hit}
+
+    # ---- the diary
+
+    def write(self, teacher, kind, text, link=None):
+        with self.store.tx() as db:
+            db.execute("INSERT INTO diary(teacher,at,kind,text,link) VALUES(?,?,?,?,?)", (teacher, stamp(), kind, _plain(text, 400), link))
+
+    def diary(self, teacher=None, count=20):
+        return [dict(row) for row in self.store.all("SELECT teacher, at, kind, text, link FROM diary WHERE ? IS NULL OR teacher=? ORDER BY id DESC LIMIT ?", teacher, teacher, count)]
+
+    # ---- all of it
+
+    def tick(self, study=0):
+        """One round for the whole company. `study` limits how many teachers may call the author model."""
+        self.book.refresh()
+        report = {"feeds": self.watch(), "published": [], "waiting": [], "failed": []}
+        for teacher in list(self.company.teachers):
+            keys = self.reflect(teacher)
+            if study and self.author and self.headlines(teacher, 1):
+                key = self.study(teacher)
+                study -= 1
+                keys += [key] if key else []
+            for key in keys:
+                row = self.store.one("SELECT state FROM proposals WHERE id=?", key)
+                report.setdefault(row["state"], []).append(teacher)
+        self.store.meta("last_tick", stamp())
+        return report
+
+    def wanted(self):
+        """What scanners find and no teacher covers: the seats that people are asking for."""
+        rows = self.store.all("SELECT cwe, COUNT(DISTINCT org) AS orgs, SUM(hits) AS hits FROM findings WHERE teacher IS NULL AND cwe<>'' GROUP BY cwe ORDER BY orgs DESC, hits DESC LIMIT 20")
+        return [dict(row) for row in rows]
+
+
+def merge(base, change):
+    """A copy of `base` with the change on top. Objects are merged, everything else is replaced."""
+    out = copy.deepcopy(base)
+    for key, value in change.items():
+        out[key] = merge(out[key], value) if isinstance(value, dict) and isinstance(out.get(key), dict) and key not in ("slots", "missed") else copy.deepcopy(value)
+    return out
+
+
+def differences(old, new, path=""):
+    """The paths that differ, with lists counted as one value."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        out = []
+        for key in sorted(set(old) | set(new)):
+            out += differences(old.get(key), new.get(key), f"{path}.{key}" if path else key)
+        return out
+    return [] if old == new else [path]
+
+
+def kind_of(changed):
+    roots = {path.split(".")[0] for path in changed}
+    if roots <= {"news"}:
+        return "news"
+    if roots <= {"news", "missed"}:
+        return "missed" if "news" not in roots else "news"
+    if all(path.startswith(("scene.slots", "scene.lure", "scene.scare", "news", "missed")) for path in changed):
+        return "scene"
+    return "lesson"

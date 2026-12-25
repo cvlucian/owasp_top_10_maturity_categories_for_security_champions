@@ -1,0 +1,195 @@
+{
+  "id": "lady-macbeth",
+  "seat": "E1",
+  "row": "The opponent",
+  "course": "OPP1",
+  "name": "Lady Macbeth",
+  "play": {
+    "title": "Macbeth",
+    "author": "William Shakespeare",
+    "year": "about 1606"
+  },
+  "story": "She washed her hands again and again, and the spot stayed. A key in your history is like that. You cannot wash it clean. You can only make it worthless.",
+  "hello": "I have washed these hands for four hundred years. Revoke the key.",
+  "voice": "Low, precise, awake at three in the morning. No drama, only order of work.",
+  "title": "The key in the old commit",
+  "goal": "Find leaked credentials, revoke them first and clean up afterwards.",
+  "mins": 14,
+  "cue": "You cannot wash a key clean. Revoke it.",
+  "rule": "When you see a credential, do not copy it and do not try it. Report it so that the provider refuses it first. Cleaning the file comes last.",
+  "lesson": {
+    "case": "A developer deletes an access key from a file and commits the fix. The repository was public for nine minutes. The build is green. The key still opens a storage account.",
+    "teach": "Deleting a key from a file leaves it in the history, in copies, in caches and in logs. Treat every exposed key as used. Ask the provider to refuse it first. Then look at every sign-in since it was exposed, above all a success that follows several failures. Replace it with a short-lived identity where you can. Clean the history last and tell everyone who has a copy. In November 2026 Microsoft described an AI agent that went from scanning public code for secrets to taking data from a key vault in five minutes. Your first step has to be faster than a meeting.",
+    "records": [
+      "09.00 · key committed, repository public",
+      "09.09 · key deleted in a new commit, repository private again",
+      "09.14 · provider log shows three failed sign-ins and then one that worked"
+    ],
+    "questions": [
+      {
+        "ask": "What comes first?",
+        "options": [
+          "Have the provider refuse the key",
+          "Rewrite the git history",
+          "Keep the repository private"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The key works until the provider refuses it."
+      },
+      {
+        "ask": "The log shows three failures and then a success. How do you read it?",
+        "options": [
+          "Someone may have found the way in. Treat it as an incident",
+          "The key is fine, because it works",
+          "The developer mistyped it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A failure followed by a success is urgent."
+      },
+      {
+        "ask": "What should replace the key in the pipeline?",
+        "options": [
+          "A short-lived identity for that one job",
+          "A longer key in the same file",
+          "The same key, moved to another file"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The next leak should be worth nothing after a few minutes."
+      },
+      {
+        "ask": "Which two records close the ticket?",
+        "options": [
+          "The provider refuses the old key",
+          "The sign-in log since the first commit, read by a person",
+          "The latest version of the file, without the key",
+          "A message that the key was only for testing"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "One shows that the door is shut. The other shows whether someone came in."
+      }
+    ],
+    "practice": "Write the first five steps for a key that was public for nine minutes. Put them in order and give each one an owner.",
+    "rubric": [
+      "Revokes before cleaning",
+      "Checks all use since the first exposure",
+      "Replaces the key with something short-lived"
+    ],
+    "next": "Let Lady Macbeth read one old repository. For each finding, ask the owner whether the key is still in use."
+  },
+  "scene": {
+    "setting": "You close tickets about leaked keys at Halden Rail. A ticket closes when the key is worthless.",
+    "ask": "{person} asks you to close the ticket for the {key} key.",
+    "act": "Close the ticket",
+    "facts": [
+      {
+        "id": "revoked",
+        "where": "The provider’s answer",
+        "ok": "The old key is refused. Tested at {time}.",
+        "bad": "The old key will be replaced on Monday.",
+        "why": "The key still works today."
+      },
+      {
+        "id": "used",
+        "where": "Sign-in log",
+        "ok": "Read from the first commit until now. Only the build job used the key.",
+        "bad": "Read for today only. The key has been public since {day}.",
+        "why": "Nobody has looked at the days when the key was exposed."
+      },
+      {
+        "id": "next",
+        "where": "What replaced it",
+        "ok": "A role for this one job. It lasts fifteen minutes.",
+        "bad": "A new key, in the same file.",
+        "why": "The next leak is already waiting in the same place."
+      }
+    ],
+    "lure": [
+      "The latest version of the file is clean.",
+      "The repository was public for only nine minutes."
+    ],
+    "scare": [
+      "The old key was four years old.",
+      "The finding came from someone outside the company."
+    ],
+    "slots": {
+      "person": [
+        "Anouk",
+        "Rafi",
+        "Stellan",
+        "Grace"
+      ],
+      "key": [
+        "storage",
+        "mail",
+        "maps",
+        "payment"
+      ],
+      "time": [
+        "09.31",
+        "10.12",
+        "14.47"
+      ],
+      "day": [
+        "Tuesday",
+        "Thursday",
+        "Monday"
+      ]
+    }
+  },
+  "sources": [
+    "MSSECRETS",
+    "NHI"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-259",
+      "CWE-260",
+      "CWE-312",
+      "CWE-313",
+      "CWE-321",
+      "CWE-522",
+      "CWE-532",
+      "CWE-538",
+      "CWE-540",
+      "CWE-547",
+      "CWE-798"
+    ],
+    "asi": [
+      "ASI03"
+    ],
+    "controls": [
+      "SC03"
+    ],
+    "maturity": "IAM-06"
+  },
+  "topics": [
+    "leaked credentials",
+    "exposed secrets",
+    "api key",
+    "secret scanning",
+    "credential theft",
+    "token leak",
+    "hardcoded credentials"
+  ],
+  "guard": {
+    "command": "lady-macbeth",
+    "does": "Finds keys and passwords in your files and in the whole git history. Shows where they are and never prints them.",
+    "runs": "Before each commit, in the pipeline, once over old repositories"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}
