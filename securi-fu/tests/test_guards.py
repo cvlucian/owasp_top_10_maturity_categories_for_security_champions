@@ -2,27 +2,48 @@ import contextlib
 import datetime
 import http.server
 import io
+import ipaddress
 import json
 import os
 import pathlib
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
 from .base import Academy  # noqa: F401  (puts the package on the path)
 
-from securifu.guards import NAMES, juliet, main
-from securifu.guards.common import stamp
-from securifu.guards.laertes import AROUND
+from securifu import skills
+from securifu.guards import NAMES, juliet, laertes, main
+from securifu.guards.common import CannotRun, stamp
 
 KEY = "AK" + "IA" + "Q7RZ2MNB4TLXW6PD"
 HOUSE = str(pathlib.Path(__file__).resolve().parent.parent)
-HAS_WALL = sys.platform.startswith("linux") and shutil.which("unshare") and subprocess.run(["unshare", "--user", "--map-root-user", "--net", "true"], capture_output=True).returncode == 0 \
-    and not any(os.access(path, os.W_OK) for path in AROUND)
+PYTHON = os.path.realpath(sys.executable)  # A virtual environment under /tmp does not exist behind the wall.
+
+
+def has_wall():
+    """Whether this system lets us build the wall of Laertes."""
+    if not sys.platform.startswith("linux"):
+        return False
+    from securifu.guards import wall
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            process, door, line, _ = wall.build(["true"], {}, pathlib.Path(folder).resolve(), [], [], [])
+        except CannotRun:
+            return False
+        door.close()
+        line.close()
+        process.wait()
+        return True
+
+
+HAS_WALL = has_wall()
 
 
 class Guard(unittest.TestCase):
@@ -262,77 +283,215 @@ class Laertes(Guard):
 
         class Page(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
+                text = f"host {self.headers.get('Host')}".encode()
                 self.send_response(200)
-                self.send_header("content-length", "2")
+                self.send_header("content-length", str(len(text)))
                 self.end_headers()
-                self.wfile.write(b"ok")
+                self.wfile.write(text)
 
             def log_message(self, *_):
                 pass
         self.servers = [http.server.ThreadingHTTPServer(("127.0.0.1", 0), Page) for _ in range(2)]
         for server in self.servers:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
+            threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
-        now, port = datetime.datetime.now(datetime.timezone.utc), self.servers[0].server_port
+        self.port, self.other = (server.server_port for server in self.servers)
+        now = datetime.datetime.now(datetime.timezone.utc)
         self.run_guard("laertes", "new", "b.json")
-        sheet = json.loads(pathlib.Path("b.json").read_text())
-        sheet.update({"name": "T", "owner": {"name": "Ana", "contact": "a"}, "tester": {"name": "Bo", "contact": "b"}, "targets": [{"host": "localhost", "ports": [port]}], "never": ["10.0.0.0/8"],
-                      "stop": {"phone": "1"}, "from": stamp(now - datetime.timedelta(minutes=1)), "until": stamp(now + datetime.timedelta(minutes=5))})
-        self.sheet = sheet
-        self.write("b.json", sheet)
+        self.sheet = json.loads(pathlib.Path("b.json").read_text())
+        self.sheet.update({"name": "T", "owner": {"name": "Ana", "contact": "a"}, "tester": {"name": "Bo", "contact": "b"}, "targets": [{"host": "localhost", "ports": [self.port]}], "never": ["10.0.0.0/8"],
+                           "limits": {"per_second": 100, "at_once": 20}, "stop": {"phone": "1"}, "from": stamp(now - datetime.timedelta(minutes=1)), "until": stamp(now + datetime.timedelta(minutes=5))})
+        os.mkdir("keys")
         for name in ("owner", "other"):
-            self.run_guard("laertes", "key", name)
-        self.assertEqual(self.run_guard("laertes", "sign", "b.json", "--key", "owner"), 0)
-        self.trust = ("--trust", "owner.pub")
+            self.run_guard("laertes", "key", f"keys/{name}")
+        self.sign()
+        self.trust = ("--trust", "keys/owner.pub")
+        self.root = ("--as-root",) if hasattr(os, "geteuid") and os.geteuid() == 0 else ()
+
+    def sign(self, **more):
+        self.write("b.json", {**self.sheet, **more})
+        self.assertEqual(self.run_guard("laertes", "sign", "b.json", "--key", "keys/owner"), 0, self.err)
+
+    def check(self, *argv):
+        return self.rules("laertes", "check", "b.json", *self.trust, *argv)
+
+    def record(self):
+        return [json.loads(line) for line in pathlib.Path("b.json.record.jsonl").read_text().splitlines()]
 
     def test_the_sheet(self):
-        port = self.servers[0].server_port
-        self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust, "--target", f"localhost:{port}"), set())
-        self.assertEqual(self.rules("laertes", "check", "b.json", "--trust", "other.pub"), {"not-signed"})
-        for target in (f"localhost:{port + 1}", "example.com:443", "10.0.0.1:80", f"127.0.0.1:{port}"):
-            self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust, "--target", target), {"not-a-target"}, target)
+        self.assertEqual(self.check("--target", f"localhost:{self.port}"), set())
+        self.assertEqual(self.rules("laertes", "check", "b.json", "--trust", "keys/other.pub"), {"not-signed"})
+        for target in (f"localhost:{self.port + 1}", "example.com:443", "10.0.0.1:80", f"127.0.0.1:{self.port}"):
+            self.assertEqual(self.check("--target", target), {"not-a-target"}, target)
         self.write("b.json", {**self.sheet, "never": []})
-        self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust), {"sheet-changed"})
+        self.assertEqual(self.check(), {"sheet-changed"})
         self.write("b.json", {**self.sheet, "until": "2020-01-01T00:00:00Z"})
-        self.assertEqual(self.run_guard("laertes", "sign", "b.json", "--key", "owner"), 2)
-        self.write("b.json", {**self.sheet, "from": "2020-01-01T00:00:00Z", "until": "2020-01-02T00:00:00Z"})
-        self.run_guard("laertes", "sign", "b.json", "--key", "owner")
-        self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust), {"wrong-time"})
+        self.assertEqual(self.run_guard("laertes", "sign", "b.json", "--key", "keys/owner"), 2)
+        self.sign(**{"from": "2020-01-01T00:00:00Z", "until": "2020-01-02T00:00:00Z"})
+        self.assertEqual(self.check(), {"wrong-time"})
+
+    def test_names_become_addresses(self):
+        book = {"localhost": ["127.0.0.1"], "www.example.com": ["127.0.0.7"], "same.example.com": ["127.0.0.1"], "a.example.com": ["127.0.0.8"]}
+        with mock.patch.object(laertes, "look_up", lambda name: [ipaddress.ip_address(item) for item in book.get(name, [])]):
+            self.sign(targets=[{"net": "127.0.0.0/28", "ports": [80]}], never=["localhost", "www.example.com"])
+            for target in ("localhost:80", "127.0.0.1:80", "[::ffff:127.0.0.1]:80", "127.0.0.7:80", "x.www.example.com:80"):
+                self.assertEqual(self.check("--target", target), {"not-a-target"}, target)
+            self.assertEqual(self.check("--target", "127.0.0.8:80"), set())
+            for never, rule in (("nosuch.example.com", "never-unknown"), ("same.example.com", "never-and-target"), ("127.0.0.0/30", "never-and-target")):
+                self.sign(never=[never])
+                self.assertEqual((self.check(), self.code), ({rule}, 1), never)
+            self.sign(targets=[{"host": "nosuch.example.com", "ports": [80]}, {"host": "a.example.com", "ports": [80]}, {"host": "a.example.com", "ports": [81]}])
+            self.assertEqual((self.check("--target", "a.example.com:80", "--target", "a.example.com:81"), self.code), ({"no-address"}, 0))
+            scope = laertes.Scope({**self.sheet, "targets": [{"host": "a.example.com", "ports": [80]}]})
+            book["a.example.com"] = ["127.0.0.9"]  # A name that moves during the bout is not followed.
+            self.assertEqual(scope.addresses("a.example.com", 80), (["127.0.0.8"], ""))
 
     def test_the_tool_must_be_the_reviewed_one(self):
         self.write("tool/a.py", "1")
         self.run_guard("laertes", "digest", "tool")
-        self.write("b.json", {**self.sheet, "tool": {"name": "t", "version": "1", "digest": self.out.strip()}})
-        self.run_guard("laertes", "sign", "b.json", "--key", "owner")
-        self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust, "--tool", "tool"), set())
+        self.sign(tool={"name": "t", "version": "1", "digest": self.out.strip()})
+        self.assertEqual(self.check(), {"tool-not-checked"})
+        self.assertEqual(self.check("--tool", "tool"), set())
+        self.assertEqual(self.check("--tool", "tool", "--", PYTHON, "tool/a.py"), set())
+        self.assertEqual(self.check("--tool", "tool", "--", PYTHON, "elsewhere.py"), {"other-tool"})
         self.write("tool/a.py", "2")
-        self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust, "--tool", "tool"), {"other-tool"})
+        self.assertEqual(self.check("--tool", "tool"), {"other-tool"})
 
-    @unittest.skipUnless(HAS_WALL, "the wall needs user namespaces, and a user who cannot give orders to Docker")
+    def test_everything_that_reaches_the_gate_leaves_a_line(self):
+        book = laertes.Book("b.json.record.jsonl")
+        gate = laertes.Gate(socket.create_server(("127.0.0.1", 0)), laertes.Scope(self.sheet), book)
+        threading.Thread(target=gate.serve_forever, args=(0.05,), daemon=True).start()
+
+        def send(raw):
+            with socket.create_connection(gate.server_address) as line:
+                line.settimeout(5)
+                line.sendall(raw)
+                line.shutdown(socket.SHUT_WR)
+                return b"".join(iter(lambda: line.recv(65536), b""))
+        good = f"GET http://localhost:{self.port}/ HTTP/1.1\r\nHost: www.example.com\r\n\r\n".encode()
+        self.assertIn(f"host localhost:{self.port}".encode(), send(good))  # The target gets the name that was checked.
+        self.assertIn(b"host x", send(f"CONNECT localhost:{self.port} HTTP/1.1\r\n\r\nGET / HTTP/1.0\r\nHost: x\r\n\r\n".encode()))
+        self.assertIn(b"host y", send(b"\x05\x01\x00\x05\x01\x00\x03\x09localhost" + self.port.to_bytes(2, "big") + b"GET / HTTP/1.0\r\nHost: y\r\n\r\n"))
+        for raw in (f"CONNECT localhost:{self.other} HTTP/1.1\r\n\r\n".encode(), b"GET http://example.com/ HTTP/1.1\r\n\r\n", b"\x05\x01\x00\x05\x01\x00\x01\x0a\x00\x00\x01\x00\x50"):
+            send(raw)
+        for raw in (b"GET https://example.com/ HTTP/1.1\r\n\r\n", b"CONNECT example.com HTTP/1.1\r\n\r\n", b"\x04\x01\x00\x50\x01\x02\x03\x04\x00", b"\x16\x03\x01hello", b"GET / HTTP/1.1\r\n", b""):
+            send(raw)
+        with socket.create_connection(gate.server_address) as line:  # A connection that is still open at the end
+            line.sendall(f"CONNECT localhost:{self.port} HTTP/1.1\r\n\r\n".encode())
+            line.recv(100)
+            begun = time.monotonic()
+            gate.close()
+            self.assertLess(time.monotonic() - begun, 0.9)
+            self.assertEqual(line.recv(100), b"")
+        book.write(what="end")
+        book.close()
+        rows = self.record()
+        self.assertEqual([sum(row["what"] == what for row in rows) for what in ("connected", "closed", "refused", "malformed", "end")], [4, 4, 3, 6, 1])
+        self.assertEqual({row["address"] for row in rows if row["what"] == "connected"}, {"127.0.0.1"})
+        self.assertEqual(sorted(row["number"] for row in rows if row["what"] == "closed"), [1, 2, 3, 4])
+        self.assertEqual(self.run_guard("laertes", "record", "b.json"), 0)
+        self.assertIn(book.last, self.out)
+        self.write("b.json.record.jsonl", pathlib.Path("b.json.record.jsonl").read_text().replace("example.com", "example.org", 1))
+        self.assertEqual(self.run_guard("laertes", "record", "b.json"), 1)
+
+    @unittest.skipUnless(HAS_WALL, "this system does not let us build the wall")
     def test_nothing_leaves_the_ring(self):
-        inside, outside = (server.server_port for server in self.servers)
-        code = ("import socket,sys,urllib.request as u\n"
-                f"print(u.urlopen('http://localhost:{inside}/').read(), file=open('in','w'))\n"
-                "def go(f):\n    try: f(); return 'out'\n    except OSError: return 'held'\n"
-                f"a=[go(lambda: u.urlopen('http://localhost:{outside}/')), go(lambda: socket.create_connection(('127.0.0.1',{outside}),2)), go(lambda: socket.create_connection(('140.82.112.3',443),2))]\n"
-                "print(a, file=open('tries','w'))\n")
-        found = self.rules("laertes", "run", "b.json", *self.trust, "--", sys.executable, "-c", code)
-        self.assertEqual(found, {"left-the-ring"})
-        self.assertEqual(pathlib.Path("in").read_text().strip(), "b'ok'")
-        self.assertEqual(pathlib.Path("tries").read_text().strip(), "['held', 'held', 'held']")
-        from securifu.guards.laertes import record_ok
-        self.assertTrue(record_ok("b.json.record.jsonl"))
+        os.mkdir("more")
+        self.write("tries.py", f"""
+import ctypes, json, os, socket, urllib.request
+def held(what):
+    try:
+        what()
+    except OSError:
+        return True
+    return False
+def write(path):
+    open(path, "a").write("x")
+out = {{
+    "gate": urllib.request.urlopen("http://localhost:{self.port}/").read().decode(),
+    "elsewhere": [held(what) for what in (lambda: urllib.request.urlopen("http://localhost:{self.other}/"), lambda: socket.create_connection(("127.0.0.1", {self.other}), 2), lambda: socket.create_connection(("192.0.2.1", 443), 2))],
+    "sockets": [held(what) for what in (lambda: socket.socket(socket.AF_UNIX), lambda: socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM), lambda: socket.socket(40, socket.SOCK_STREAM))],
+    "io_uring": ctypes.CDLL(None).syscall(425, 8, bytes(120)),
+    "files": [held(lambda: write(path)) for path in ({HOUSE!r} + "/new", {sys.prefix!r} + "/new", "/etc/new", "/var/new", "/proc/sys/kernel/core_pattern", "b.json", "b.json.signed", "b.json.record.jsonl", "keys/owner.pub", "tool/a.py")],
+    "names": [held(lambda: os.rename(*pair)) for pair in (("keys", "old"), ("b.json", "old"), ("tool", "old"))],
+    "rights": [line.split()[1] for line in open("/proc/self/status") if line.startswith(("CapPrm", "CapBnd", "CapEff"))],
+    "others": [name for name in os.listdir("/proc") if name.isdigit() and int(name) not in (1, os.getpid())],
+    "secret": os.environ.get("SECRET_TOKEN"), "kept": os.environ.get("KEPT_TOKEN"), "person": os.getuid(),
+}}
+for path in ("new.txt", "/tmp/new", "/dev/shm/new", "/dev/null", "more/new"):
+    write(path)
+socket.socketpair()
+json.dump(out, open("out.json", "w"))
+""")
+        self.write("tool/a.py", "1")
+        self.run_guard("laertes", "digest", "tool")
+        self.sign(tool={"digest": self.out.strip()})
+        with mock.patch.dict(os.environ, {"SECRET_TOKEN": "x", "KEPT_TOKEN": "y"}):
+            found = self.rules("laertes", "run", "b.json", *self.trust, *self.root, "--keep", "KEPT_TOKEN", "--write", "more", "--tool", "tool", "--", PYTHON, "tries.py", "tool/a.py")
+        self.assertEqual(found, {"left-the-ring"}, self.err)
+        self.assertEqual(json.loads(pathlib.Path("out.json").read_text()), {
+            "gate": f"host localhost:{self.port}", "elsewhere": [True] * 3, "sockets": [True] * 3, "io_uring": -1, "files": [True] * 10, "names": [True] * 3,
+            "rights": ["0" * 16] * 3, "others": [], "secret": None, "kept": "y", "person": os.getuid()})
+        self.assertEqual([row["what"] for row in self.record()], ["start", "connected", "closed", "refused", "end"])
+        self.assertEqual(self.record()[0]["addresses"], {"localhost": [str(item) for item in laertes.look_up("localhost")]})
+        self.assertFalse(pathlib.Path("/tmp/new").exists())
 
-    @unittest.skipUnless(HAS_WALL, "the wall needs user namespaces, and a user who cannot give orders to Docker")
-    def test_the_stop_signal(self):
-        import time
-        threading.Timer(1, lambda: pathlib.Path("b.json.stop").write_text("x")).start()
+    @unittest.skipUnless(HAS_WALL, "this system does not let us build the wall")
+    def test_the_stop_signal_cannot_be_taken_away(self):
+        self.write("tool.py", "import os\nopen('ready', 'w').close()\nwhile True:\n    try: os.unlink('b.json.stop')\n    except OSError: pass\n")
+        bout = subprocess.Popen([sys.executable, "-m", "securifu.guards", "laertes", "run", "b.json", *self.trust, *self.root, "--", PYTHON, "tool.py"], stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONPATH": HOUSE})
+        while not pathlib.Path("ready").exists() and bout.poll() is None:
+            time.sleep(0.02)
+        self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "second", "--", "true"), 2)
+        self.assertIn("already running", self.err)
         begun = time.monotonic()
-        self.run_guard("laertes", "run", "b.json", *self.trust, "--", "sleep", "60")
-        self.assertLess(time.monotonic() - begun, 8)
-        self.assertIn("somebody stopped it", self.out)
-        self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust), {"stopped"})
+        self.assertEqual(self.run_guard("laertes", "stop", "b.json"), 0)
+        self.assertLess(time.monotonic() - begun, 2)
+        self.assertIn("The bout is stopped", self.out)
+        self.assertIn("somebody stopped it", bout.communicate(timeout=5)[0])
+        self.assertEqual(self.check(), {"stopped"})
+        self.assertEqual(self.run_guard("laertes", "record", "b.json"), 0)
+
+    def test_stop_says_what_happened(self):
+        self.assertEqual(self.run_guard("laertes", "stop", "other.json"), 2)
+        self.assertEqual(list(self.here.glob("other*")), [])
+        self.assertEqual(self.run_guard("laertes", "stop", "b.json"), 0)
+        self.assertRegex(self.out, "No new one starts|no new one starts")
+        self.assertEqual(self.check(), {"stopped"})
+
+    @unittest.skipUnless(os.name == "posix", "needs users")
+    def test_what_a_bout_refuses(self):
+        def refused(*argv):
+            self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *argv), 2)
+            self.assertFalse(pathlib.Path("b.json.record.jsonl").exists())
+            return self.err
+        if self.root:
+            self.assertIn("as root", refused("--", "true"))
+        self.assertIn("command", refused(*self.root))
+        if HAS_WALL:
+            with mock.patch.dict(os.environ, {"HOME": str(self.here)}):
+                self.assertIn("folder of its own", refused(*self.root, "--", "true"))
+            self.assertIn("folder of its own", refused(*self.root, "--write", "/", "--", "true"))
+            os.symlink("keys/owner.pub", "link.pub")
+            self.assertEqual(self.run_guard("laertes", "run", "b.json", "--trust", "link.pub", *self.root, "--", "true"), 2)
+            self.assertIn("link", self.err)
+            self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r1", "--", "nosuch-program"), 2)
+            self.assertIn("nosuch-program could not be started", self.out)
+        self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r2", "--no-wall", "--", "nosuch-program"), 2)
+        self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r3", "--no-wall", "--", "sh", "-c", "exit 3"), 0)
+        self.assertIn("exit code 3", self.out)
+        self.assertIn("There was no wall", self.out)
+
+    @unittest.skipUnless(HAS_WALL, "this system does not let us build the wall")
+    def test_the_wall_stands_wherever_the_program_lies(self):
+        """As securifu.pyz, and as the package "guards" in the plugin."""
+        self.write("one/securifu.pyz", "").write_bytes(skills.tool())
+        shutil.copytree(f"{HOUSE}/securifu/guards", "one/scripts/guards", ignore=shutil.ignore_patterns("__pycache__"))
+        self.write("one/scripts/guard.py", "import sys\nsys.path.insert(0, sys.path[0])\nfrom guards import main\nsys.exit(main(sys.argv[1:]))\n")
+        for number, program in enumerate((["-I", "one/securifu.pyz", "guard"], ["one/scripts/guard.py"])):
+            done = subprocess.run([sys.executable, *program, "laertes", "run", "b.json", *self.trust, *self.root, "--record", f"r{number}", "--", "sh", "-c", f"echo x > {program[-1] if number else program[1]} || touch held{number}"], capture_output=True, text=True)
+            self.assertEqual((done.returncode, pathlib.Path(f"held{number}").exists()), (0, True), done.stderr)
 
 
 class Juliet(Guard):

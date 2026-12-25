@@ -31,7 +31,7 @@
         "guard laertes new bout.json",
         "guard laertes run bout.json --trust owner.key.pub -- COMMAND"
       ],
-      "mind": "The wall needs Linux with user namespaces. The tool can still read the files of its user, so give it a user and a machine of its own."
+      "mind": "The wall needs Linux. The tool can read every file of its user and send it to a signed target, so give it a user and a machine of its own."
     },
     "titania": {
       "short": "Shows what a document hides from people and tells to an assistant.",

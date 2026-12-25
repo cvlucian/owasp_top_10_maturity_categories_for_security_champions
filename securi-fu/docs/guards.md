@@ -40,7 +40,35 @@ python3 securifu.pyz guard puck server --service nginx
 
 **Lady Macbeth** finds the keys that such a tool would find. She never prints a key and does not try it. Treat every find as public and revoke it first.
 
-**Laertes** is for the other side of the same tools: a security test that you have ordered. The owner of the targets signs a sheet with hosts, ports, times and limits. `run` starts the tool behind a wall that lets it reach the signed targets and nothing else, counts requests and ends the test within a second when somebody calls stop. He contains no attack tool and does not help to choose one.
+**Laertes** is for the other side of the same tools: a security test that you have ordered. The owner of the targets signs a sheet with hosts, ports, times and limits. `run` starts the tool behind a wall, and the only way out is a gate that connects to the signed targets. He writes down every connection and ends the test when somebody calls stop. He contains no attack tool and does not help to choose one.
+
+### Laertes around a test tool
+
+The tester fills in the sheet that `new` writes. The owner of the targets makes a key, reads the sheet and signs it:
+
+```
+python3 securifu.pyz guard laertes key owner.key
+python3 securifu.pyz guard laertes sign bout.json --key owner.key
+```
+
+The tester starts the tool in an empty folder, as a user who owns nothing else, at best on a machine of its own:
+
+```
+mkdir bout && cd bout
+python3 ../securifu.pyz guard laertes run ../bout.json --trust ../owner.key.pub -- COMMAND
+```
+
+Behind the wall the tool has no network except the gate. It can write in this folder, in a fresh `/tmp` and in folders that you name with `--write`, and nowhere else, so its home folder is read-only as well. It sees the usual variables such as `PATH` and `HOME`. Name others with `--keep`, for example the key of its model. The address of that model belongs on the sheet too, because the gate knows no exceptions.
+
+Names are looked up once, when the bout starts. A name on the never list counts with its addresses. When it has none, or when a target shares an address with it, the bout does not start. If its addresses change often, write its networks on the list as well.
+
+Everything that arrives at the gate gets a line in the record: a connection when it opens and when it ends, a target that was refused, and also what is no request at all. An attempt to go around the gate reaches nothing and leaves no line. `record` tells whether somebody changed a line. Keep the digest from the end of the report somewhere else, because whoever can write the file can also write a new one.
+
+In another terminal, `stop` cuts the network, ends the tool within two seconds and says what really happened:
+
+```
+python3 securifu.pyz guard laertes stop bout.json
+```
 
 ## Standing next to an agent
 
@@ -100,7 +128,8 @@ Read this part before you rely on a guard.
 
 - **Juliet**: she sees the tool calls that the client shows her, not what a program does after it has started. She holds nothing when the agent can write her files, end her hook or change the settings of its client. The set-up above closes the first way. For the others, let the agent work as a user or on a machine that has little to lose.
 - **Rosencrantz**: take the trusted public keys from outside the branch that you release. Otherwise whoever changes the files can change the keys too. The names in a seal are what the signer wrote. The key is the proof, the name is not.
-- **Laertes**: the wall needs Linux with user namespaces. The tool can still read the files of the user who runs it, so give it a user and a machine of its own. He refuses to start where this user can reach a container service such as Docker, because that is a way around the wall. With `--no-wall` a tool can leave the scope.
+- **Laertes**: the wall needs Linux 5.12 or newer with user namespaces, on x86_64. The part for aarch64 is written and has not been tried on a real machine. Where the wall cannot stand, he does not start. With `--no-wall` a tool can leave the scope.
+- **Laertes, behind the wall**: the tool can read every file of its user and send it to a signed target. He sees connections and not what is said in them: one connection can carry thousands of requests, and several sites behind one address look the same to him. So let the target limit the load as well. Do not start or trust anything that the tool left in its folder. He sets no limits for memory, disk space or processes, and a flaw in the kernel is still a way out. Programs that need local sockets, such as `tmux`, do not work there, and a browser needs its own sandbox switched off.
 - **Puck**: a patient visitor who stays under the limits is not seen. `server` looks at what runs at this moment and misses commands that live for a blink. On a developer machine, name your web server with `--service`, because `node` and `java` count as servers by default.
 - **Hamlet**: watching files needs Linux. Leave the decoys out of backups and virus scans, or they ring every night. Tell one or two people where they are.
 - **Titania**: a screen like this helps and never catches everything. Limit what the assistant may do as well.

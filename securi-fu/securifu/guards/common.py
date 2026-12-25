@@ -10,6 +10,7 @@ import os
 import pathlib
 import re
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -161,6 +162,23 @@ def at_most(seconds):
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, before)
+
+
+def surroundings(keep=()):
+    """The environment for a foreign program: what programs need to run, and nothing of yours unless you name it."""
+    known = r"PATH|HOME|USER|LOGNAME|SHELL|TERM|COLORTERM|TZ|LANG|LANGUAGE|LC_\w+" + (r"|TEMP|TMP|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|PATHEXT|USERPROFILE|(?:LOCAL)?APPDATA|PROGRAM\w+" if os.name == "nt" else "")
+    return {name: value for name, value in os.environ.items() if name in keep or re.fullmatch(known, name)}
+
+
+def end_all(process, wait=2):
+    """End a program that we started in a session of its own, with everybody it started. Who does not go is thrown out."""
+    for name in ("SIGTERM", "SIGKILL"):
+        with contextlib.suppress(ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+            if hasattr(os, "killpg"):
+                os.killpg(process.pid, getattr(signal, name))
+            else:
+                process.kill()
+            process.wait(wait)
 
 
 def common_options(parser, fail_on="medium"):
