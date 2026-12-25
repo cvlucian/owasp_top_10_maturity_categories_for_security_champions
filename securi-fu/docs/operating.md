@@ -36,7 +36,7 @@ Whoever has this file can sign certificates in your name. If you lose it, you ne
 
 All three have a read-only file system, limits for memory and processes, and almost none of the rights that a container usually has. The data live in the volume `house`. No service keeps a log of visitors.
 
-If you put another proxy in the place of `door`, let it take in a request completely before it passes it on. nginx does so by itself. Otherwise a few slow visitors can keep the whole house busy.
+If you put another proxy in the place of `door`, let it take in requests of up to 64 KB completely before it passes them on. nginx does so by itself. Otherwise a few slow visitors can keep the whole house busy.
 
 Secrets can also come from files: every setting has a twin that ends in `_FILE` and names the file to read, for example `SECURIFU_SMTP_PASSWORD_FILE`.
 

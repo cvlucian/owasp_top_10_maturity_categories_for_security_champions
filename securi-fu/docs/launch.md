@@ -21,6 +21,7 @@ What only the owner can decide or do. `securifu check` watches over most of it a
 ## Set up
 
 - [ ] The server, the names and the first start: [running the house](operating.md#the-first-start).
+- [ ] What your provider does against a flood of traffic. The house copes with slow and noisy visitors, but it is one server.
 - [ ] Mail with SPF, DKIM and DMARC.
 - [ ] Stripe, first with test keys: one purchase, one change of chairs, one failed card, one cancellation.
 - [ ] A place for daily copies outside the server, and one restore as a rehearsal.

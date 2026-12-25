@@ -510,15 +510,14 @@ class Rooms(Web):
                 self.assertRegex(answer.json["error"], r"^[A-Z].*\.$")
 
     def test_a_large_file_needs_a_known_caller_and_a_free_place(self):
-        ana, program, own = self.client("ana@example.com"), self.client(), f"/api/v1/orgs/{self.org}/findings"
-        key, large = {"authorization": f"Bearer {self.token}"}, b'{"runs": []}' + b" " * 300_000
-        for path in ("/api/v1/findings", "/mcp", "/a2a", own):
+        ana, program, inside = self.client("ana@example.com"), self.client(), f"/api/v1/orgs/{self.org}/findings"
+        key, large = {"authorization": f"Bearer {self.token}"}, b'{"runs": []}' + b" " * 64_000
+        for path in ("/api/v1/findings", "/mcp", "/a2a", "/api/v1/plays", inside):
             self.assertEqual(program.post(path, large).status, 401, path)
             self.assertEqual(program.post(path, large, authorization="Bearer sf_agent_wrong").status, 401, path)
-        self.assertEqual((ana.post(own, large).status, program.post("/api/v1/findings", large, **key).status), (200, 200))
-        for _ in range(4):
-            self.site._large.acquire()
-        self.assertEqual((ana.post(own, large).status, program.post("/api/v1/findings", large, **key).status), (503, 503))
+        self.assertEqual((ana.post(inside, large).status, program.post("/api/v1/findings", large, **key).status), (200, 200))
+        with mock.patch.object(self.site._large, "acquire", lambda timeout: False):
+            self.assertEqual((ana.post(inside, large).status, program.post("/api/v1/findings", large, **key).status), (503, 503))
         self.assertEqual(program.post("/api/v1/findings", {"runs": []}, **key).status, 200)
 
 

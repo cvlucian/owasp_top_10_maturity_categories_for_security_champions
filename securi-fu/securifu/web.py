@@ -38,10 +38,10 @@ SECURITY = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"}
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; "
           "form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
-SMALL, SCAN = 300_000, 6_000_000
+SMALL, USUAL, SCAN = 64_000, 300_000, 6_000_000  # Bytes. The proxy in front takes in the small ones completely.
 
 
-def route(method, pattern, limit=SMALL, browser=False):
+def route(method, pattern, limit=USUAL, browser=False):
     """Register a handler. `browser` marks an action that needs a session, so it has to come from our own pages."""
     def keep(work):
         ROUTES.append((method, re.compile(pattern.replace("<id>", r"([A-Za-z0-9_-]{1,80})").replace("<day>", r"(\d{4}-\d{2}-\d{2})") + r"\Z"), work, limit, browser))
@@ -196,8 +196,7 @@ class Site:
         raise Refused("This method is not used here.", 405) if known else Refused("There is nothing here.", 404)
 
     def _body(self, environ, limit, ask):
-        """What the caller sent. The proxy in front hands over small requests in one piece. A large one keeps a thread
-        busy until its last byte, so it needs a caller that we know, and only a few come in at the same time."""
+        """What the caller sent. A large request keeps a thread busy until its last byte, so it needs a caller that we know, and only a few come in at the same time."""
         try:
             size = int(environ.get("CONTENT_LENGTH") or 0)
         except ValueError:
@@ -208,7 +207,7 @@ class Site:
             return environ["wsgi.input"].read(size) if size > 0 else b""
         if not ask.session and not self.caller(ask).org:
             raise Refused("A large file needs the key of your organisation or of a registered agent.", 401)
-        if not self._large.acquire(blocking=False):
+        if not self._large.acquire(timeout=3):
             raise Refused("Others are sending large files right now. Please try again in a minute.", 503)
         try:
             return environ["wsgi.input"].read(size)
@@ -598,7 +597,7 @@ def scim(site, ask, path):
 
 
 for _method in ("GET", "POST", "PUT", "PATCH", "DELETE"):
-    route(_method, r"/scim/v2(/.{0,200})")(scim)
+    route(_method, r"/scim/v2(/.{0,200})", limit=SMALL)(scim)
 
 
 # ---- signing in
