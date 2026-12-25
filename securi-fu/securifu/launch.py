@@ -63,6 +63,10 @@ def check(config, growth=None, prices=compare, post=knock):
     feeds = json.loads((company.home / "feeds.json").read_text("utf-8"))["feeds"]
     unread = [feed["id"] for feed in feeds if not feed.get("read")]
     look(unread, f"These feeds were never read from here: {', '.join(unread)}. The first daily round shows whether their addresses are right.")
+    unread = [source["label"] for source in company.sources.values() if not source.get("checked")]
+    look(unread, f"Nobody has compared these sources with the lessons yet: {'; '.join(unread)}. Read them and write the day into company/sources.json.")
+    unread = [f"{rule['name']} {rule['clause']}" for rule in company.crosswalk["rules"] if rule["basis"] != "text"]
+    look(unread, f"The compliance map rests on summaries for {'; '.join(unread)}. Compare them with the texts. Then set basis to text in company/crosswalk.json.")
     problems = company.check()
     drafts = sorted({problem.split(":")[0] for problem in problems if problem.endswith("still waits for your words")})
     look(drafts, f"These teachers are not finished, so their seats stay empty: {', '.join(drafts)}. See: securifu company check")

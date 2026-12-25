@@ -1115,6 +1115,23 @@ class Pages(Web):
         self.assertTrue(any("company number" in text for text in found))
         self.assertTrue(any("gaps to fill" in text for text in found))
 
+    def test_what_nobody_has_compared_says_so(self):
+        """A date next to a source or a law means that somebody has read it. The launch list names the others."""
+        company = self.academy.company
+        sources, rules = company.sources, {rule["id"]: rule for rule in company.crosswalk["rules"]}
+        sources["PHISH"]["checked"], rules["soc2"]["basis"], rules["hipaa-308"]["basis"] = None, "summary", "text"
+        self.assertEqual(company.check(), [])
+        page = "".join(self.site.pages.teacher(company.first["malvolio"]))
+        self.assertIn(sources["PHISH"]["label"] + "</a></li>", page)
+        self.assertIn("checked on", page)
+        page = "".join(self.site.pages.compliance())
+        for rule, words in (("soc2", "Written from public summaries on 25 December 2026, not from the text itself."), ("hipaa-308", "Compared with the text itself on 25 December 2026.")):
+            self.assertIn(words, page.split(f'id="{rule}"')[1].split("</article>")[0])
+        with mock.patch.object(launch, "Company", lambda home: company):
+            found = " ".join(text for _, text in launch.check(self.academy.config, self.growth))
+        for name, listed in ((sources["PHISH"]["label"], True), (sources["ASI"]["label"], False), ("SOC 2 CC1.4", True), ("HIPAA", False)):
+            self.assertEqual(name in found, listed, name)
+
 
 if __name__ == "__main__":
     import unittest

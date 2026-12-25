@@ -94,4 +94,4 @@ A teacher of your own learns like the others. Give it a level backstage, and `to
 
 ## Sources and dates
 
-`company/sources.json` is the register of sources, with the date on which each was last read. A lesson can only name sources from it. Every edition has a date by which a person should look at it again. When it has passed, the teacher asks for a review.
+`company/sources.json` is the register of sources. `checked` is the day on which somebody last compared the source with the lessons. It is `null` as long as nobody has, and then the page shows no date. A lesson can only name sources from the register. Every edition has a date by which a person should look at it again. When it has passed, the teacher asks for a review.
