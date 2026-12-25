@@ -18,6 +18,8 @@ docker compose run --rm web check            # what is still missing
 docker compose up -d
 ```
 
+Choose the address in `HOST` well. It becomes a part of every certificate and signature, so a house cannot move to another address later. For trying things out, use a server and an address that you give up afterwards.
+
 `check` also knocks at the mail server, compares the prices with Stripe and lists open gaps in the legal texts. Run it again until no line begins with `[stop]`.
 
 Copy the signing keys to a safe, encrypted place outside the server, then delete the loose copy:

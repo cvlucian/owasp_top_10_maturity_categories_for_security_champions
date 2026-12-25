@@ -55,10 +55,10 @@ class Auth:
         token = secrets.token_urlsafe(32)
         with self.store.tx() as db:
             db.execute("INSERT INTO logins(token,email,created,expires) VALUES(?,?,?,?)", (hidden(token), address, stamp(), later(minutes=LINK_MINUTES)))
-        link = f"{self.config.site}/enter#{token}"  # After the #, so it never reaches a log.
+        link = f"/enter#{token}"  # After the #, so it never reaches a log.
         if not self.config.live:
             return link
-        queue(self.store, address, "Your way in", f"Open this link to sign in at {self.config.site}. It works once and for {LINK_MINUTES} minutes.\n\n{link}\n\n"
+        queue(self.store, address, "Your way in", f"Open this link to sign in at {self.config.site}. It works once and for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n\n"
               "You did not ask for it? Then you can ignore this mail. Nobody gets in without the link.", later(minutes=LINK_MINUTES))
         return None
 
@@ -72,10 +72,10 @@ class Auth:
         token = secrets.token_urlsafe(32)
         with self.store.tx() as db:
             db.execute("INSERT INTO logins(token,email,created,expires,person) VALUES(?,?,?,?,?)", (hidden(token), address, stamp(), later(minutes=LINK_MINUTES), session["person"]))
-        link = f"{self.config.site}/enter#{token}"
+        link = f"/enter#{token}"
         if not self.config.live:
             return link
-        queue(self.store, address, "Your new address", f"Open this link in the browser where you are signed in at {self.config.site}. From then on, this is your address there. It works once and for {LINK_MINUTES} minutes.\n\n{link}\n\n"
+        queue(self.store, address, "Your new address", f"Open this link in the browser where you are signed in at {self.config.site}. From then on, this is your address there. It works once and for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n\n"
               "You did not ask for it? Then you can ignore this mail. Nothing changes without the link.", later(minutes=LINK_MINUTES))
         return None
 

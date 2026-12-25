@@ -6,6 +6,7 @@ again, and after a copy was put back. What does not fit is never signed again.
 """
 
 import json
+import re
 
 from . import credentials
 from .canon import b64u, digest, jcs, unb64u
@@ -123,9 +124,10 @@ def _look_at_seal(store, did, lost):
 # ---- a change of keys
 
 def _signer(store):
-    """The number of the keys that signed the last entry of the book. 0 when the book is empty."""
+    """Whose keys signed the last entry of the book: the name of the house and the number of the keys. The number is 0 when the book is empty."""
     last = store.one("SELECT signatures FROM book ORDER BY seq DESC LIMIT 1")
-    return _number(json.loads(last["signatures"])[0]["key"]) if last else 0
+    name = json.loads(last["signatures"])[0]["key"] if last else "#0"
+    return name.partition("#")[0], _number(name)
 
 
 def _signed_now(store, keys, site):
@@ -140,8 +142,13 @@ def sign_again(store, keys, site):
         return
     with store.tx() as db:
         if not _signed_now(store, keys, site):
-            if _signer(store) >= keys.number:
-                raise SystemExit(f"The keys in keys.json, number {keys.number}, did not sign this database. It carries signatures of the keys number {_signer(store)}. Put the right file back. "
+            house, number = _signer(store)
+            if house != keys.did:
+                address = re.sub(r"[^A-Za-z0-9.:-]", "", house.removeprefix("did:web:").replace("%3A", ":"))
+                raise SystemExit(f"These data belong to the house at {address}. The address is part of every certificate, so they cannot move to {site}. "
+                                 "Set SECURIFU_SITE back, or give the new house a folder of its own with SECURIFU_DATA.")
+            if number >= keys.number:
+                raise SystemExit(f"The keys in keys.json, number {keys.number}, did not sign this database. It carries signatures of the keys number {number}. Put the right file back. "
                                  "If it is lost for good, move this one away and run: securifu keys change --stolen")
             problems = look(store, keys, site, moving=True)
             if problems:
@@ -162,7 +169,7 @@ def sign_again(store, keys, site):
 def change_keys(store, folder, did, site, stolen=False):
     """New signing keys, and everything signed again with them, in one step. Nobody else can write meanwhile. Returns the new keys."""
     with store.tx():
-        lost = 0 if (folder / "keys.json").exists() else _signer(store)
+        lost = 0 if (folder / "keys.json").exists() else _signer(store)[1]
         if lost and not stolen:
             raise SystemExit(f"There are no signing keys in {folder}. If their file is lost for good, add --stolen.")
         if not lost:

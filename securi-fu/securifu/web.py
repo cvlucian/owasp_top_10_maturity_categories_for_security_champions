@@ -1068,7 +1068,11 @@ class _Quiet(WSGIRequestHandler):
 
 def serve(academy, host="127.0.0.1", port=8140):
     """The small server for your own machine. In public, gunicorn runs `securifu.wsgi:app` behind Caddy."""
-    with make_server(host, port, Site(academy), _Server, _Quiet) as server:
+    try:
+        server = make_server(host, port, Site(academy), _Server, _Quiet)
+    except OSError as problem:
+        raise SystemExit(f"Port {port} cannot be used: {problem.strerror}. Choose another one with --port.") from None
+    with server:
         print(f"Securi Fu is open at http://{'localhost' if host == '127.0.0.1' else host}:{port}\nThe data live in {academy.config.data}. Stop with Ctrl+C.")
         try:
             server.serve_forever()

@@ -291,6 +291,16 @@ class ThePromptBook(Academy):
         self.assertEqual(credentials.verify(json.loads(again.house.credential(number)["doc"]), again.keys.did_document(SITE)), [])
         self.assertEqual(again.tick()["wrong"], [])
 
+    def test_a_house_keeps_its_address(self):
+        """The address is in every signature. Nobody should look for lost keys when only the address is another one."""
+        self.academy.tick()
+        for other in ("https://other.example", "http://localhost:8141"):
+            with self.assertRaises(SystemExit) as caught:
+                Building(dataclasses.replace(self.academy.config, site=other))
+            self.assertIn(f"belong to the house at {self.academy.config.host}.", str(caught.exception))
+            self.assertIn(other, str(caught.exception))
+        self.assertEqual(self.again().tick()["wrong"], [])
+
     def test_a_stolen_key_signs_nothing_new(self):
         """A copy from before the change comes back. What the old key signed in its time counts. What came later does not."""
         _, _, chair = self.team()

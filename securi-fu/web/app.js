@@ -380,7 +380,7 @@
       memory.write("signed", false);
       const status = h("p", { class: "status", role: "status" });
       const sent = (answer) => {
-        status.closest("section").querySelector("form").replaceWith(h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, answer.link ? "Your link is ready" : "Look at your inbox"), h("p", {}, answer.link ? "This is a local installation, so no mail is sent." : "If the address is right, a link is on its way. It works once, for 20 minutes."), answer.link ? h("p", {}, h("a", { class: "btn big", href: new URL(answer.link).pathname + new URL(answer.link).hash }, "Open the link")) : null));
+        status.closest("section").querySelector("form").replaceWith(h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, answer.link ? "Your link is ready" : "Look at your inbox"), h("p", {}, answer.link ? "This is a local installation, so no mail is sent." : "If the address is right, a link is on its way. It works once, for 20 minutes."), answer.link ? h("p", {}, h("a", { class: "btn big", href: answer.link }, "Open the link")) : null));
         $(".sent h2", root).focus();
       };
       root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, again ? "Sign in again" : "Take your seat"), h("p", { class: "lead" }, again ? "This step needs a fresh sign-in." : "Your seats, your certificates and your agents wait behind this door. There is no password that you could lose."),
