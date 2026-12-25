@@ -327,10 +327,17 @@ def moment(text):
     return out
 
 
+def clear(pairs):
+    """A JSON object in which no name comes twice, because two readers would take different values."""
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("One name comes twice.")
+    return dict(pairs)
+
+
 def load(path, what="file"):
     """A JSON object from a file, with a plain message when that fails."""
     try:
-        doc = json.loads(pathlib.Path(path).read_text("utf-8"))
+        doc = json.loads(pathlib.Path(path).read_text("utf-8"), object_pairs_hook=clear)
     except OSError as problem:
         raise CannotRun(f"The {what} {path} could not be read: {problem.strerror}") from None
     except ValueError:
@@ -415,9 +422,11 @@ def opened(doc, kind, keys):
     """The payload of a DSSE envelope and the names of the trusted keys that signed it."""
     _, _, InvalidSignature = _ed25519()
     try:
-        payload, signatures = base64.b64decode(doc["payload"], validate=True), [base64.b64decode(item["sig"], validate=True) for item in doc["signatures"][:20]]
+        payload, signatures = base64.b64decode(doc["payload"], validate=True), [base64.b64decode(item["sig"], validate=True) for item in doc["signatures"]]
         if doc["payloadType"] != kind:
             raise CannotRun("This is another kind of signed file.")
+        if set(doc) != {"payloadType", "payload", "signatures"} or any(set(item) != {"keyid", "sig"} or not re.fullmatch("sha256:[0-9a-f]{64}", item["keyid"]) for item in doc["signatures"]) or len(signatures) > 20:
+            raise CannotRun("The signed file holds something that nobody has signed.")
     except (KeyError, TypeError, ValueError):
         raise CannotRun("The signed file is damaged.") from None
     good = []

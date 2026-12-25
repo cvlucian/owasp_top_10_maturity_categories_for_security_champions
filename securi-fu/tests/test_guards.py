@@ -1,3 +1,4 @@
+import base64
 import contextlib
 import datetime
 import http.server
@@ -23,7 +24,7 @@ from .base import Academy  # noqa: F401  (puts the package on the path)
 from securifu import skills
 from securifu.guards import NAMES, juliet, laertes, main
 from securifu.guards.bottom import ask_server
-from securifu.guards.common import CannotRun, stamp
+from securifu.guards.common import CannotRun, envelope, stamp
 
 KEY = "AK" + "IA" + "Q7RZ2MNB4TLXW6PD"
 HOUSE = str(pathlib.Path(__file__).resolve().parent.parent)
@@ -507,21 +508,114 @@ class Hamlet(Guard):
 
 
 class Rosencrantz(Guard):
-    def test_a_seal_belongs_to_one_version(self):
+    def setUp(self):
+        super().setUp()
         self.write("dist/a.txt", "a")
-        self.write("dist/b.txt", "b")
-        for name in ("ana", "bo"):
+        self.write("dist/in/b.txt", "b")
+        for name in ("ana", "bo", "cy"):
             self.assertEqual(self.run_guard("rosencrantz", "key", name), 0)
-        seal = ("--by", "Ana", "--author", "Bo", "--what", "release 4.2", "dist")
-        self.assertEqual(self.run_guard("rosencrantz", "seal", "--key", "ana", "--by", "Ana", "--author", "ANA", "--what", "x", "dist"), 2)
-        self.assertEqual(self.run_guard("rosencrantz", "seal", "--key", "ana", *seal), 0)
-        self.assertEqual(self.rules("rosencrantz", "check", "--trust", "ana.pub", "dist"), set())
+
+    def seal(self, who, *argv, what="release 4.2", paths=("dist",)):
+        return self.run_guard("rosencrantz", "seal", "--key", who, "--by", who.title(), "--what", what, *argv, *paths)
+
+    def check(self, *argv, paths=("dist",)):
+        return self.rules("rosencrantz", "check", "--trust", "ana.pub", *argv, *paths)
+
+    def test_a_seal_belongs_to_one_version(self):
+        self.assertEqual(self.seal("ana", "--author", "ANA"), 2)
+        self.assertEqual(self.seal("ana", "--author", "Bo"), 0, self.err)
+        self.assertEqual((self.check(), self.code), (set(), 0))
+        self.assertIn("Approved by Ana", self.out)
         self.assertEqual(self.rules("rosencrantz", "check", "--trust", "bo.pub", "dist"), {"no-valid-signature"})
-        self.assertEqual(self.rules("rosencrantz", "check", "--trust", "ana.pub", "--trust", "ana.pub", "--need", "2", "dist"), {"no-valid-signature"})
+        self.assertEqual(self.check("--trust", "ana.pub", "--need", "2"), {"no-valid-signature"})
+        self.assertEqual(self.check("--what", "release 4.3"), {"other-approval"})
+        self.assertEqual(self.run_guard("rosencrantz", "check", "--trust", "ana.pub", "--need", "0", "dist"), 2)
         self.write("dist/a.txt", "A")
         self.write("dist/c.txt", "c")
-        pathlib.Path("dist/b.txt").unlink()
-        self.assertEqual(self.rules("rosencrantz", "check", "--trust", "ana.pub", "dist"), {"changed-file", "new-file", "missing-file"})
+        pathlib.Path("dist/in/b.txt").unlink()
+        self.assertEqual(self.check(), {"changed-file", "new-file", "missing-file"})
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs the file system of Linux or macOS")
+    def test_every_change_breaks_it(self):
+        self.write("dist/run.sh", "x").chmod(0o755)
+        self.write("dist/text", "link:a.txt")
+        os.symlink("a.txt", "dist/link")
+        self.assertEqual(self.seal("ana"), 0, self.err)
+        self.assertEqual(self.check(), set())
+        shutil.copytree("dist", "good", symlinks=True)
+
+        def turned(name, target):
+            os.unlink(f"dist/{name}")
+            os.symlink(target, f"dist/{name}")
+        for change, rule in ((lambda: self.write("dist/in/.git/x.js", "x"), "new-file"), (lambda: self.write("dist/.git/x.js", "x"), "new-file"), (lambda: turned("text", "a.txt"), "changed-file"), (lambda: turned("link", "in/b.txt"), "changed-file"),
+                             (lambda: os.chmod("dist/a.txt", 0o6755), "changed-file"), (lambda: os.chmod("dist/a.txt", 0o755), "changed-file"), (lambda: os.chmod("dist/run.sh", 0o757), "changed-file"), (lambda: os.symlink("../approval.seal.json", "dist/x"), "new-file"),
+                             (lambda: os.mkfifo("dist/pipe"), "new-file"), (lambda: os.mkdir("dist/empty"), "new-file"), (lambda: shutil.rmtree("dist/in"), "missing-file")):
+            change()
+            self.assertEqual((self.check(), self.code, len(json.loads(self.out)["findings"])), ({rule}, 1, 1), self.out)
+            shutil.rmtree("dist")
+            shutil.copytree("good", "dist", symlinks=True)
+        with self.closed("dist/a.txt", "dist/in"):
+            self.assertEqual((self.check(), self.code), (set(), 2))
+        self.assertEqual({item["where"] for item in json.loads(self.out)["unread"]}, {"dist/a.txt", "dist/in"})
+        sealed = json.loads(pathlib.Path("approval.seal.json").read_text())
+        for more in ({"note": "Nobody signed this."}, {"signatures": [{**sealed["signatures"][0], "note": "x"}]}, {"signatures": [{**sealed["signatures"][0], "keyid": "Ana"}]}):
+            self.write("approval.seal.json", {**sealed, **more})
+            self.assertEqual(self.run_guard("rosencrantz", "check", "--trust", "ana.pub", "dist"), 2)
+        self.write("approval.seal.json", json.dumps(sealed).replace("{", '{"payload": "x", ', 1))
+        self.assertEqual(self.run_guard("rosencrantz", "check", "--trust", "ana.pub", "dist"), 2)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs the file system of Linux or macOS")
+    def test_what_he_does_not_seal(self):
+        self.write("other.txt", "x")
+        os.symlink("dist", "latest")
+        for path in ("latest", "latest/"):  # The seal would cover the link and nothing behind it.
+            self.assertEqual(self.seal("ana", paths=(path, "other.txt")), 2)
+        for make in (lambda: os.symlink("../other.txt", "dist/x"), lambda: os.symlink("nowhere", "dist/x"), lambda: os.mkfifo("dist/x"), lambda: shutil.copy("ana", "dist/x")):
+            make()
+            self.assertEqual(self.seal("dist/x" if pathlib.Path("dist/x").is_file() and not pathlib.Path("dist/x").is_symlink() else "ana"), 2)
+            self.assertFalse(pathlib.Path("approval.seal.json").exists())
+            os.unlink("dist/x")
+        self.write("dist/.git/index", "1")
+        self.assertEqual(self.seal("ana", "--seal", "dist/seal.json"), 0, self.err)
+        self.assertRegex(self.out, "Left out: +dist/.git, dist/seal.json")
+        self.write("dist/.git/index", "2")
+        self.assertEqual((self.check("--seal", "dist/seal.json"), self.code), (set(), 0))
+        self.assertIn("does not cover: dist/.git, dist/seal.json", self.out)
+        shutil.copy("dist/seal.json", "copy.json")
+        self.assertIn("other-approval", self.check("--seal", "copy.json"))
+        self.write("dist/in/.git/index", "1")
+        self.assertEqual(self.check("--seal", "dist/seal.json"), {"new-file"})
+
+    def test_a_second_person_knows_what_they_sign(self):
+        first = pathlib.Path("approval.seal.json")
+        both = ("--trust", "bo.pub", "--need", "2")
+        self.assertEqual(self.seal("bo", "--trust", "ana.pub"), 2)  # Nobody was first.
+        self.assertEqual(self.seal("ana", "--author", "Cy", "--days", "5"), 0)
+        good = first.read_text()
+        for who, argv in (("bo", ()), ("bo", ("--trust", "bo.pub")), ("bo", ("--trust", "ana.pub", "--days", "4")), ("bo", ("--trust", "ana.pub", "--author", "Bo")), ("bo", ("--trust", "ana.pub", "--author", "Di")), ("cy", ("--trust", "ana.pub")), ("ana", ("--trust", "ana.pub"))):
+            self.assertEqual(self.seal(who, *argv), 2, argv)
+            self.assertEqual(first.read_text(), good)
+        self.assertEqual(self.seal("bo", "--trust", "ana.pub", what="another release"), 2)
+        self.write("dist/a.txt", "changed")
+        self.assertEqual(self.seal("bo", "--trust", "ana.pub"), 2)
+        self.write("dist/a.txt", "a")
+        self.assertEqual(self.seal("bo", "--trust", "ana.pub"), 0, self.err)
+        for word in ("release 4.2", "Ana", "Cy", "Until", "nothing", "2 signatures"):
+            self.assertIn(word, self.out)
+        self.assertEqual((self.check(*both), self.code), (set(), 0))
+        self.assertIn("Signed with ana.pub and bo.pub", self.out)
+        self.assertEqual(self.run_guard("rosencrantz", "show"), 0)
+        self.assertIn("Nobody has checked the signatures", self.out)
+        doc = json.loads(first.read_text())
+        self.write(first, {**doc, "signatures": [doc["signatures"][0]] * 3})
+        self.assertEqual(self.check(*both), {"no-valid-signature"})
+        # Statements that somebody else has prepared and that the first person did sign, but not with our form
+        plain = json.loads(base64.b64decode(doc["payload"]))
+        for more in ({"predicateType": "https://example.com/other"}, {"extra": 1}, {"subject": [*plain["subject"], plain["subject"][0]]}, {"predicate": {**plain["predicate"], "extra": "x"}}, {"predicate": {**plain["predicate"], "left_out": ["dist/a.txt"]}}, {"predicate": {**plain["predicate"], "until": "2999-01-01T00:00:00Z"}}):
+            self.write(first, envelope("application/vnd.in-toto+json", json.dumps({**plain, **more}, sort_keys=True, separators=(",", ":")).encode(), "ana"))
+            self.assertEqual(self.seal("bo", "--trust", "ana.pub"), 2, more)
+        self.write(first, envelope("application/vnd.in-toto+json", base64.b64decode(doc["payload"]).replace(b'{"_type"', b'{"_type":"x","_type"', 1), "ana"))
+        self.assertEqual(self.seal("bo", "--trust", "ana.pub"), 2)
 
 
 class Laertes(Guard):

@@ -124,12 +124,32 @@ The lock file shows what every tool says and what it may do. Read these words wh
 
 **Titania** before a document goes to an assistant, and **Vasantasena** once a week over each repository.
 
+## Before a release
+
+The person who has reviewed the files seals them. The pipeline checks the seal directly before the release, in a place where nobody else can write:
+
+```
+python3 securifu.pyz guard rosencrantz seal --key ana.key --by Ana --author Cy --what "release 4.2" dist
+python3 securifu.pyz guard rosencrantz check --trust ana.key.pub dist
+```
+
+A second person adds their name with the same command, a key of their own and the public key of the first person:
+
+```
+python3 securifu.pyz guard rosencrantz seal --key bo.key --by Bo --trust ana.key.pub --what "release 4.2" dist
+python3 securifu.pyz guard rosencrantz check --trust ana.key.pub --trust bo.key.pub --need 2 dist
+```
+
+**Rosencrantz** then shows what the first person has signed. He adds no name when the files are different now, when the approval names Bo as the author, or when it counts for longer than the `--days` of the second person.
+
+The seal covers every file, folder and link: the content, the type, and whether it can be started. He leaves out a `.git` folder directly in what you seal, and the seal itself when it lies there. The signed text names both, and every check says so.
+
 ## What they cannot do
 
 Read this part before you rely on a guard.
 
 - **Juliet**: she sees the tool calls that the client shows her, not what a program does after it has started. She holds nothing when the agent can write her files, end her hook or change the settings of its client. The set-up above closes the first way. For the others, let the agent work as a user or on a machine that has little to lose.
-- **Rosencrantz**: take the trusted public keys from outside the branch that you release. Otherwise whoever changes the files can change the keys too. The names in a seal are what the signer wrote. The key is the proof, the name is not.
+- **Rosencrantz**: take the trusted public keys from outside the branch that you release. Otherwise whoever changes the files can change the keys too. The names in a seal are what the signer wrote. The key is the proof, the name is not. The owner of a file, its times and its extended attributes are not a part of the seal. What changes after the check goes unseen.
 - **Laertes**: the wall needs Linux 5.12 or newer with user namespaces, on x86_64. The part for aarch64 is written and has not been tried on a real machine. Where the wall cannot stand, he does not start. With `--no-wall` a tool can leave the scope.
 - **Laertes, behind the wall**: the tool can read every file of its user and send it to a signed target. He sees connections and not what is said in them: one connection can carry thousands of requests, and several sites behind one address look the same to him. So let the target limit the load as well. Do not start or trust anything that the tool left in its folder. He sets no limits for memory, disk space or processes, and a flaw in the kernel is still a way out. Programs that need local sockets, such as `tmux`, do not work there, and a browser needs its own sandbox switched off.
 - **Puck**: a patient visitor who stays under the limits is not seen. `server` looks at what runs at this moment and misses commands that live for a blink. On a developer machine, name your web server with `--service`, because `node` and `java` count as servers by default.

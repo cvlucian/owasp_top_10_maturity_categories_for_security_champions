@@ -33,7 +33,7 @@ import sys
 import time
 import unicodedata
 
-from .common import CannotRun, at_most, common_options, count, load, moment, plain, save, stamp
+from .common import CannotRun, at_most, clear, common_options, count, load, moment, plain, save, stamp
 
 LARGEST, LONGEST, MOST = 10_000_000, 100_000, 5000  # bytes in a call, letters for a pattern, calls in a count
 PATIENCE, WAIT = 10, 5  # Seconds for one answer and for the lock. A client that loses its patience goes on without an answer.
@@ -326,10 +326,6 @@ def whole(path):
 
 def asked(name, field):
     """One call from standard input: the tool and its input."""
-    def clear(pairs):
-        if len(dict(pairs)) != len(pairs):
-            raise ValueError  # Two programs can take a different one of two equal names.
-        return dict(pairs)
     raw = sys.stdin.buffer.read(LARGEST + 1)
     if len(raw) > LARGEST:
         raise CannotRun(f"The call is larger than {LARGEST} bytes.")

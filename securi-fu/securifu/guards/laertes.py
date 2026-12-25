@@ -37,7 +37,7 @@ import sys
 import threading
 import time
 
-from .common import CannotRun, Report, common_options, count, end_all, envelope, finish, key_name, load, moment, new_key, opened, plain, public_key, save, stamp, surroundings
+from .common import CannotRun, Report, common_options, count, end_all, envelope, finish, inventory, key_name, load, moment, new_key, opened, plain, public_key, save, stamp, surroundings
 
 KIND = "application/vnd.securifu.bout+json"
 SHEET = {
@@ -566,15 +566,8 @@ def fight(args, scope, stop_file, report):
 
 
 def folder_digest(path):
-    from .rosencrantz import everything
-    path = pathlib.Path(path).resolve()
-    here = os.getcwd()
-    try:
-        os.chdir(path.parent)
-        rows = everything([path.name])
-    finally:
-        os.chdir(here)
-    return "sha256:" + hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    """One digest for every file, folder and link of the tool. What a link leads to outside of the folder is not a part of it."""
+    return "sha256:" + hashlib.sha256(json.dumps(inventory(pathlib.Path(path).resolve())).encode()).hexdigest()
 
 
 def uses(command, tool):

@@ -107,9 +107,14 @@ def helper(number, plan, command):
         return 1
     line.close()
     signal.signal(signal.SIGTERM, lambda *_: signal.setitimer(signal.ITIMER_REAL, 0.7))  # A moment to put things away. Then the house is gone, with everybody in it.
-    signal.signal(signal.SIGALRM, lambda *_: os.kill(one, signal.SIGKILL))
+    signal.signal(signal.SIGALRM, lambda *_: tell(one, signal.SIGKILL))
     call("Ties", "prctl", 1, signal.SIGKILL, 0, 0, 0)
     return ended(os.waitpid(one, 0)[1])
+
+
+def tell(process, number):
+    with contextlib.suppress(ProcessLookupError):  # It has gone already.
+        os.kill(process, number)
 
 
 def ended(status):
@@ -135,7 +140,7 @@ def number_one(line, plan, command, uid, gid):
         return 1
     if line.recv(10) != b"go":
         return 1
-    signal.signal(signal.SIGTERM, lambda *_: os.kill(-1, signal.SIGTERM))
+    signal.signal(signal.SIGTERM, lambda *_: tell(-1, signal.SIGTERM))
     try:
         tool = subprocess.Popen(command, cwd=plan["start"])
     except OSError as problem:
