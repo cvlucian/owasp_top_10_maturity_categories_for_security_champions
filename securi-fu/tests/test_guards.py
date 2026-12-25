@@ -120,6 +120,12 @@ class Every(Guard):
 
 
 class LadyMacbeth(Guard):
+    def setUp(self):
+        super().setUp()
+        plain = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})  # Whoever runs the tests may sign their commits, for example.
+        plain.start()
+        self.addCleanup(plain.stop)
+
     def git(self, *argv, into="."):
         os.makedirs(into, exist_ok=True)
         done = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "init.defaultBranch=main", "-c", "protocol.file.allow=always", *argv], check=True, capture_output=True, text=True, cwd=into)
@@ -942,6 +948,7 @@ out = {{
     "files": [held(lambda: write(path)) for path in ({HOUSE!r} + "/new", {sys.prefix!r} + "/new", "/etc/new", "/var/new", "/proc/sys/kernel/core_pattern", "b.json", "b.json.signed", "b.json.record.jsonl", "keys/owner.pub", "tool/a.py")],
     "names": [held(lambda: os.rename(*pair)) for pair in (("keys", "old"), ("b.json", "old"), ("tool", "old"))],
     "rights": [line.split()[1] for line in open("/proc/self/status") if line.startswith(("CapPrm", "CapBnd", "CapEff"))],
+    "first": [ctypes.CDLL(None).ptrace(0x4206, 1, 0, 0), held(lambda: os.readlink("/proc/1/fd/0"))],
     "others": [name for name in os.listdir("/proc") if name.isdigit() and int(name) not in (1, os.getpid())],
     "secret": os.environ.get("SECRET_TOKEN"), "kept": os.environ.get("KEPT_TOKEN"), "person": os.getuid(),
 }}
@@ -958,7 +965,7 @@ json.dump(out, open("out.json", "w"))
         self.assertEqual(found, {"left-the-ring"}, self.err)
         self.assertEqual(json.loads(pathlib.Path("out.json").read_text()), {
             "gate": f"host localhost:{self.port}", "elsewhere": [True] * 3, "sockets": [True] * 3, "io_uring": -1, "files": [True] * 10, "names": [True] * 3,
-            "rights": ["0" * 16] * 3, "others": [], "secret": None, "kept": "y", "person": os.getuid()})
+            "rights": ["0" * 16] * 3, "first": [-1, True], "others": [], "secret": None, "kept": "y", "person": os.getuid()})
         self.assertEqual([row["what"] for row in self.record()], ["start", "connected", "closed", "refused", "end"])
         self.assertEqual(self.record()[0]["addresses"], {"localhost": [str(item) for item in laertes.look_up("localhost")]})
         self.assertFalse(pathlib.Path("/tmp/new").exists())

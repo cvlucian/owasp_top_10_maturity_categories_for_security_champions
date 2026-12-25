@@ -1056,7 +1056,7 @@ class Pages(Web):
             importlib.import_module("securifu.guards." + name.replace("-", "_")).options(parser)
             rest = words[2:words.index("--")] if "--" in words else words[2:]
             try:
-                parser.parse_args(rest)
+                parser.parse_intermixed_args(rest)
             except (SystemExit, argparse.ArgumentError) as problem:
                 self.fail(f"{line}: {problem}")
 
@@ -1086,7 +1086,7 @@ class Pages(Web):
                 if words[0] == "guard" and words[1] != "NAME":
                     parser = argparse.ArgumentParser(exit_on_error=False)
                     importlib.import_module("securifu.guards." + words[1].replace("-", "_")).options(parser)
-                    parser.parse_args(words[2:])
+                    parser.parse_intermixed_args(words[2:])
                 elif words[0] != "guard":
                     with mock.patch.object(argparse.ArgumentParser, "parse_args", only_read), self.assertRaises(SystemExit) as end:
                         cli.main(words)

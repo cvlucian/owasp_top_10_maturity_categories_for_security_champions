@@ -134,6 +134,7 @@ def number_one(line, plan, command, uid, gid):
     try:
         missing = furnish(plan, uid, gid) + give_up(plan)
         call("Ties", "prctl", 1, signal.SIGKILL, 0, 0, 0)
+        call("Ties", "prctl", 4, 0, 0, 0, 0)  # The tool cannot get hold of this process, so it cannot keep it from noticing the end.
         line.send(json.dumps({"missing": missing}).encode())
     except Exception as problem:  # noqa: BLE001
         line.send(json.dumps({"wrong": getattr(problem, "strerror", None) or repr(problem)}).encode())
