@@ -319,7 +319,7 @@ class Pages:
 
 <section class="wrap" id="opponent"><h2>The opponent does not sleep</h2>
 <p class="lead">Attack frameworks run by AI, such as ARTEX, CyberStrikeAI and their copies, try every door in minutes. Their names change. Their behaviour does not. Row E teaches how to meet them, and nine teachers also stand guard on your own machines.</p>
-<dl class="figures"><div><dt>7 minutes</dt><dd>from the first recovered command to stolen credentials, in one case with CyberStrikeAI. <a href="{microsoft}/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/" rel="noopener">Microsoft, December 2026</a></dd></div>
+<dl class="figures"><div><dt>7 minutes</dt><dd>or so from the first recovered command to stolen credentials, in one case with CyberStrikeAI. <a href="{microsoft}/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/" rel="noopener">Microsoft, December 2026</a></dd></div>
 <div><dt>100 paths</dt><dd>and more from one address within a minute: a sign of ARTEX that no new name can hide. <a href="{microsoft}/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/" rel="noopener">Microsoft, November 2026</a></dd></div>
 <div><dt>9 guards</dt><dd>that you can start today. One file, no account, and nothing goes to us. <a href="/guards">Meet the guards</a></dd></div></dl>
 <ul class="watch">{"".join(f'<li><a href="/guards#{doc["id"]}">{self.prop(doc["id"], 56)}<span><b>{e(doc["name"])}</b>{e(facts[doc["id"]]["short"])}</span></a></li>' for doc in guards)}</ul></section>

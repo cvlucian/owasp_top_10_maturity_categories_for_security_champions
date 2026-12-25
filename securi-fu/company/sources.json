@@ -1,8 +1,8 @@
 {
   "AIACT": {
     "label": "EU AI Act · Article 14, human oversight",
-    "url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14",
-    "checked": null
+    "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng#art_14",
+    "checked": "2026-12-25"
   },
   "AICODE": {
     "label": "OWASP · secure coding with AI",
@@ -147,7 +147,7 @@
   "NYDFSAI": {
     "label": "New York DFS · AI and cyber risk letter",
     "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20241016-cyber-risks-ai-and-strategies-combat-related-risks",
-    "checked": null
+    "checked": "2026-12-25"
   },
   "PAA": {
     "label": "OWASP Personal AI Agents · draft 0.1",
@@ -177,7 +177,7 @@
   "ROUXII": {
     "label": "Research paper · how AI attack agents recognise honeypots",
     "url": "https://arxiv.org/pdf/2609.26555",
-    "checked": null
+    "checked": "2026-12-25"
   },
   "SCOPE": {
     "label": "AWS Labs · stage and profile matrix",
@@ -206,12 +206,12 @@
   },
   "TEST": {
     "label": "NIST SP 800-115 · security testing and assessment",
-    "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
-    "checked": null
+    "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",
+    "checked": "2026-12-25"
   },
   "ZMAP": {
     "label": "USENIX Security · ZMap, fast internet-wide scanning",
     "url": "https://www.usenix.org/conference/usenixsecurity13/zmap-fast-internet-wide-scanning-and-its-security-applications",
-    "checked": null
+    "checked": "2026-12-25"
   }
 }
