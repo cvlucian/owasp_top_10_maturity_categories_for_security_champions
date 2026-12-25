@@ -5,14 +5,15 @@ the file version when they are published.
 """
 
 import json
+import math
 import pathlib
 import re
 from urllib.parse import urlsplit
 
 from . import stage
+from .config import folder
 from .guards.titania import screen
 
-HOME = pathlib.Path(__file__).resolve().parent.parent / "company"
 SEAT = re.compile(r"^[A-F][1-6]$")
 SHAPE = {
     "id": str, "seat": str, "row": str, "course": str, "name": str, "play": dict, "story": str, "hello": str, "voice": str,
@@ -31,6 +32,17 @@ UNSAFE = re.compile(
     r"https?://|\bcurl\s|\bwget\s|\bnc\s+-|/bin/(?:ba)?sh|\bpowershell\b|<script|\bunion\s+select\b|\$\(|\bbase64\s+-d|\bchmod\s|"
     r"\bmsfvenom\b|\bmimikatz\b|\.\./\.\./|\beval\(", re.I)
 INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\U000e0000-\U000e007f\x00-\x08\x0b-\x1f]")
+
+
+COMMON = set("about above after again against agent all also and any are asks because been before being but can could did does doing done each few for from had has have how into its just more most not now "
+             "off once one only other our out over own same she should some somebody someone such task than that the their them then there these they thing this those through too two under until very want "
+             "wants was were what when where which while who whom why will with without would you your".split())
+
+
+def _words(text):
+    """The words of a text that carry meaning, cut to a common form."""
+    found = re.findall(r"[a-z][a-z0-9]{2,}", text.lower())
+    return [re.sub(r"(?:ies|es|s|ing|ed|e)$", "", word) if len(word) > 4 else word for word in found if word not in COMMON]
 
 
 def _strings(value, path=""):
@@ -180,8 +192,8 @@ FAIR = {"missing": ["This record does not open."], "heckles": {"go": ["Go ahead.
 
 
 class Company:
-    def __init__(self, home=HOME):
-        self.home = pathlib.Path(home)
+    def __init__(self, home=None):
+        self.home = pathlib.Path(home or folder("company"))
         self.house = self._read("house.json")
         self.sources = self._read("sources.json")
         self.crosswalk = self._read("crosswalk.json")
@@ -189,6 +201,7 @@ class Company:
         self.feeds = self._read("feeds.json")["feeds"]
         found = [json.loads(path.read_text("utf-8")) for path in sorted((self.home / "teachers").glob("*.json"))]
         self.first = {doc["id"]: doc for doc in sorted(found, key=lambda d: d["seat"])}
+        self._bags = {}
         self.teachers = dict(self.first)
 
     def _read(self, name):
@@ -229,6 +242,29 @@ class Company:
         """The same teachers as a list, best first."""
         scores = self.scores(text, cwe)
         return sorted(scores, key=lambda name: (-scores[name], self.teachers[name]["seat"]))
+
+    def search(self, text, most=6):
+        """Teachers for a free text, best first: known subjects count most, then rare words that the lesson shares with the text."""
+        bags = {name: self._bag(doc) for name, doc in self.teachers.items()}
+        cwe = [word.upper() for word in re.findall(r"cwe-\d+", text.lower())]
+        scores = {name: 8.0 * score for name, score in self.scores(text, cwe).items()}
+        for word in set(_words(text)):
+            holders = [name for name, bag in bags.items() if word in bag]
+            for name in holders:
+                scores[name] = scores.get(name, 0) + bags[name][word] * math.log(len(bags) / len(holders))
+        best = max(scores.values(), default=0)
+        return [name for name in sorted(scores, key=lambda n: (-scores[n], self.teachers[n]["seat"])) if best >= 4 and scores[name] >= best * 0.4][:most]
+
+    def _bag(self, doc):
+        """The words of a lesson with their weight. Kept until the next edition."""
+        key = (doc["id"], doc["edition"]["number"])
+        if key not in self._bags:
+            bag = {}
+            for weight, texts in ((4, doc["topics"] + [doc["title"], doc["name"]]), (3, [doc["goal"], doc["lesson"]["case"], doc["scene"]["ask"]]), (2, [doc["rule"], *(fact["where"] for fact in doc["scene"]["facts"])]), (1, [doc["lesson"]["teach"]])):
+                for word in {word for item in texts for word in _words(item)}:
+                    bag[word] = max(bag.get(word, 0), weight)
+            self._bags[key] = bag
+        return self._bags[key]
 
     def hosts(self):
         return {urlsplit(feed["url"]).hostname for feed in self.feeds}

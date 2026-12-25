@@ -1,0 +1,83 @@
+"""The academy as one object: everything that the website, the tools for agents and the command line share."""
+
+import datetime
+
+from . import author as writing
+from . import bell
+from .company import Company
+from .growth import Growth
+from .house import House
+from .keys import Keys
+from .promptbook import PromptBook
+from .store import Store, now
+
+
+class Academy:
+    def __init__(self, config, author=None):
+        self.config, self.site = config, config.site
+        self.company = Company(config.company)
+        self.store = Store(config.data / "academy.db")
+        self.keys = Keys.load(config.data / "keys", config.did, create_trial=not config.live)
+        if config.live and self.keys.trial:
+            raise SystemExit("These are trial keys. Make real ones with: securifu keys new")
+        self.book = PromptBook(self.store, self.keys, self.company)
+        self.house = House(self.store, self.company, self.book, self.keys, config.site)
+        if author is None and config.author:
+            author = writing.Author()
+        self.author = author
+        self.growth = Growth(self.store, self.company, self.book, author)
+
+    def ask(self, teacher, question):
+        """A teacher answers. Without the author model, it answers with the parts of its lesson that fit."""
+        if self.author:
+            try:
+                return {"answer": self.author.speak(teacher, question, self.company.sources), "from": "model"}
+            except writing.Unavailable:
+                pass
+        return {"answer": writing.recall(teacher, question), "from": "lesson"}
+
+    def reminder(self, chair=None, day=None):
+        """The card of the day, and for a known chair the rules that are getting old."""
+        item = bell.card(self.company, self.site, day)
+        fading = []
+        if chair:
+            lights = self.house.lights(chair)
+            known = {row["teacher"] for row in self.store.all("SELECT DISTINCT teacher FROM plays WHERE chair=? AND passed=1", chair)}
+            fading = [self.company.teachers[name] for name in self.company.teachers if name in known and lights[name] < 2][:2]
+        return item, fading
+
+    def book_head(self):
+        """A short name for the state of the whole faculty. It changes with every new edition."""
+        row = self.store.one("SELECT seq, hash FROM book ORDER BY seq DESC LIMIT 1")
+        return row["seq"], row["hash"]
+
+    def tick(self, study=0):
+        """The daily round: feeds, reflection, reminders by mail and housekeeping."""
+        report = self.growth.tick(study)
+        report["reminders"] = self.remind()
+        self.store.sweep()
+        return report
+
+    def remind(self):
+        """Queue one mail for each person with an open lesson that is due in a week, tomorrow or since yesterday."""
+        from .mail import queue
+        today, sent = now().date(), 0
+        days = {(today + datetime.timedelta(days=n)).isoformat(): n for n in (7, 1, -1)}
+        rows = self.store.all(f"""SELECT a.teacher, a.due, a.reason, p.id AS person, p.email, c.kind, c.name AS agent, o.name AS org FROM assignments a
+            JOIN chairs c ON c.id=a.chair JOIN orgs o ON o.id=a.org JOIN people p ON p.id=COALESCE(c.person, c.keeper)
+            WHERE a.done IS NULL AND c.left IS NULL AND o.state='open' AND p.closed IS NULL AND a.due IN ({','.join('?' * len(days))}) ORDER BY a.due""", *days)
+        people = {}
+        for row in rows:
+            people.setdefault((row["person"], row["email"]), []).append(row)
+        for (person, address), tasks in people.items():
+            if not self.store.allow(f"remind:{person}", 1, 20 * 3600):
+                continue
+            lines = []
+            for row in tasks:
+                teacher, left = self.company.teachers[row["teacher"]], days[row["due"]]
+                when = {7: "due in a week", 1: "due tomorrow", -1: "due since yesterday"}[left]
+                who = f"for {row['agent']}, the agent you keep, " if row["kind"] == "agent" else ""
+                lines.append(f"{teacher['name']}: {teacher['title']} ({who}{when})\n{self.site}/faculty/{teacher['id']}")
+            queue(self.store, address, "A teacher is waiting for you", "\n\n".join(["You have open lessons."] + lines + ["Each one takes a few minutes."]))
+            sent += 1
+        return sent

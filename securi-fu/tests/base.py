@@ -8,12 +8,9 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from securifu.company import Company  # noqa: E402
+from securifu.academy import Academy as Building  # noqa: E402
+from securifu.config import Config  # noqa: E402
 from securifu.growth import Growth  # noqa: E402
-from securifu.house import House  # noqa: E402
-from securifu.keys import Keys  # noqa: E402
-from securifu.promptbook import PromptBook  # noqa: E402
-from securifu.store import Store  # noqa: E402
 
 SITE = "https://securi.foo"
 CARD = {"model": "m-1", "instructions": "Read before you act.", "tools": ["mail.draft"], "permissions": ["mail:draft"]}
@@ -23,14 +20,10 @@ class Academy(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
-        home = pathlib.Path(self.folder.name)
-        self.company = Company()
-        self.store = Store(home / "academy.db")
-        self.addCleanup(self.store.db.close)
-        self.keys = Keys.load(home / "keys", "did:web:securi.foo", create_trial=True)
-        self.book = PromptBook(self.store, self.keys, self.company)
-        self.house = House(self.store, self.company, self.book, self.keys, SITE)
-        self.growth = Growth(self.store, self.company, self.book, reader=lambda *_: None)
+        self.academy = Building(Config(site=SITE, data=pathlib.Path(self.folder.name), owners=("owner@example.com",)))
+        self.addCleanup(self.academy.store.close)
+        self.company, self.store, self.keys, self.book, self.house = (getattr(self.academy, name) for name in ("company", "store", "keys", "book", "house"))
+        self.growth = self.academy.growth = Growth(self.store, self.company, self.book, reader=lambda *_: None)
 
     def team(self, plan="business", chairs=10):
         """An organisation with one owner. Returns (org, person, chair)."""

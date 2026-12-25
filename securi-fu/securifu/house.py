@@ -477,7 +477,7 @@ class House:
         return {"credential": f"{self.site}/c/{number}", "teacher": row["teacher"], "edition": row["edition"], "content": play_row["content"],
                 "kind": "exam", "agent": bool(play_row["agent"]), "build": row["build"], "seed": play["seed"], "seal": stage.commitment(play["seed"]),
                 "opened": play["opened"], "moves": play["moves"], "began": play_row["created"], "finished": play_row["finished"],
-                "result": stage.result(play), "how": f"{self.site}/exam#replay"}
+                "result": stage.result(play), "how": f"{self.site}/exam#replay", "doc": self.book.by_content(play_row["content"])}
 
     def licence(self, chair, teachers, build=None):
         """The question a pipeline asks: does this agent hold a valid licence from each of these teachers?"""

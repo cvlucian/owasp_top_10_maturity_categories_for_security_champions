@@ -1,0 +1,71 @@
+"""Settings from the environment. Secrets are read here and shown nowhere."""
+
+import dataclasses
+import os
+import pathlib
+import re
+from urllib.parse import urlsplit
+
+PACKAGE = pathlib.Path(__file__).resolve().parent
+
+
+def folder(name):
+    """`company` or `web`: next to the package in the repository, inside the package once it is installed."""
+    inside = PACKAGE / f"_{name}"
+    return inside if inside.is_dir() else PACKAGE.parent / name
+
+
+def home():
+    return pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local" / "share") / "securifu"
+
+
+@dataclasses.dataclass(frozen=True)
+class Config:
+    mode: str = "local"  # local: links are shown on the page, keys are trial keys. live: the real thing.
+    site: str = "http://localhost:8140"
+    data: pathlib.Path = dataclasses.field(default_factory=home)
+    company: pathlib.Path = dataclasses.field(default_factory=lambda: folder("company"))
+    owners: tuple = ()  # email addresses that may go backstage
+    proxies: int = 0  # how many proxies in front of us write X-Forwarded-For
+    smtp_host: str = ""
+    smtp_port: int = 465
+    smtp_user: str = ""
+    smtp_password: str = dataclasses.field(default="", repr=False)
+    mail_from: str = ""
+    stripe_key: str = dataclasses.field(default="", repr=False)
+    stripe_hook: str = dataclasses.field(default="", repr=False)
+    prices: dict = dataclasses.field(default_factory=dict)  # plan id → Stripe price id
+    author: bool = False  # let the author model draft lessons and answer questions
+    private: bool = False  # an installation for one organisation: no public sign-up
+
+    @property
+    def live(self):
+        return self.mode == "live"
+
+    @property
+    def host(self):
+        return urlsplit(self.site).netloc
+
+    @property
+    def did(self):
+        return "did:web:" + self.host.replace(":", "%3A")
+
+    @classmethod
+    def read(cls, env=os.environ):
+        def get(name, default=""):
+            path = env.get(f"SECURIFU_{name}_FILE")
+            return pathlib.Path(path).read_text("utf-8").strip() if path else env.get(f"SECURIFU_{name}", default).strip()
+        mode = get("MODE", "local")
+        if mode not in ("local", "live"):
+            raise SystemExit("SECURIFU_MODE is local or live.")
+        site = get("SITE", "https://securi.foo" if mode == "live" else "http://localhost:8140").rstrip("/")
+        parts = urlsplit(site)
+        if not parts.netloc or parts.path or parts.scheme not in ("http", "https") or (mode == "live" and parts.scheme != "https"):
+            raise SystemExit("SECURIFU_SITE is the address of the site without a path. A live site needs https.")
+        return cls(
+            mode=mode, site=site, data=pathlib.Path(get("DATA", str(home()))), company=pathlib.Path(get("COMPANY", str(folder("company")))),
+            owners=tuple(sorted({item.lower() for item in re.split(r"[,\s]+", get("OWNERS")) if "@" in item})), proxies=int(get("PROXIES", "0")),
+            smtp_host=get("SMTP_HOST"), smtp_port=int(get("SMTP_PORT", "465")), smtp_user=get("SMTP_USER"), smtp_password=get("SMTP_PASSWORD"), mail_from=get("MAIL_FROM"),
+            stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"),
+            prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business") if get(f"PRICE_{plan.upper()}")},
+            author=get("AUTHOR", "off") == "on", private=get("PRIVATE", "no") == "yes")

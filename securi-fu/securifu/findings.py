@@ -92,6 +92,8 @@ def teachers_for(company, items):
 
 def record(house, org, actor, raw):
     """Store the findings of one report and return what it means for training."""
+    if not house.limits(org).get("team"):
+        raise Refused("Findings become lessons from the Business plan on.", 402)
     items = teachers_for(house.company, read(raw))
     with house.store.tx() as db:
         for item in items:
