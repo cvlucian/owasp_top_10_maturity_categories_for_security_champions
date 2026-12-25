@@ -126,11 +126,9 @@ python3 securifu.pyz guard bottom check --skills .claude/skills --server "npx -y
 
 The lock file shows what every tool says and what it may do. Read these words when you pin, because Bottom himself knows only some forms of hidden orders. After that, any difference counts.
 
-**Titania** before a document goes to an assistant.
+**Titania** before a document goes to an assistant. She opens web pages, Markdown, mails, PDF, zip archives and the files of Word, Excel, PowerPoint and LibreOffice, also when one of them lies in another. Any other text she reads as it stands. What she cannot read is named in the report. `--clean` prints only what a person would see, so you can give the assistant this text and keep the document.
 
 **Vasantasena** once a week over each repository, and before you add a dependency. She reads pipelines (GitHub, Gitea, Forgejo, GitLab, CircleCI, Azure and Bitbucket), Dockerfiles, compose and Kubernetes files, npm and Python packages, the hooks of pre-commit, shell scripts, Makefiles, and the MCP servers and hooks in the settings of agents. At the end she says how many files of each kind she read, and she names build files of other kinds, for example `Cargo.lock` or a `Jenkinsfile`, because she does not read them.
-
-Titania opens web pages, Markdown, mails, PDF, zip archives and the files of Word, Excel, PowerPoint and LibreOffice, also when one of them lies in another. Any other text she reads as it stands. What she cannot read is named in the report. `--clean` prints only what a person would see, so you can give the assistant this text and keep the document.
 
 ## Before a release
 
