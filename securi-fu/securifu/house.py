@@ -528,8 +528,8 @@ class House:
             return "chair left", "The holder no longer has a chair here."
         if chair["kind"] == "agent" and (build or chair["build_digest"]) != row["build"]:
             return "stale", "The agent has changed since the exam. Its model, instructions, tools or permissions are different now."
-        live = self.company.teachers[row["teacher"]]["edition"]["number"]
-        return "valid", "" if live == row["edition"] else f"{self.company.teachers[row['teacher']]['name']} has a newer edition."
+        same = self.book.same_words(row["teacher"], row["edition"])
+        return "valid", "" if same else f"{self.company.teachers[row['teacher']]['name']} has changed this lesson since."
 
     def withdraw(self, number, actor, reason):
         row = self.credential(number)

@@ -16,9 +16,11 @@ from .base import Academy  # noqa: F401  (puts the package on the path)
 
 from securifu.guards import NAMES, main
 from securifu.guards.common import stamp
+from securifu.guards.laertes import AROUND
 
 KEY = "AK" + "IA" + "Q7RZ2MNB4TLXW6PD"
-HAS_WALL = sys.platform.startswith("linux") and shutil.which("unshare") and subprocess.run(["unshare", "--user", "--map-root-user", "--net", "true"], capture_output=True).returncode == 0
+HAS_WALL = sys.platform.startswith("linux") and shutil.which("unshare") and subprocess.run(["unshare", "--user", "--map-root-user", "--net", "true"], capture_output=True).returncode == 0 \
+    and not any(os.access(path, os.W_OK) for path in AROUND)
 
 
 class Guard(unittest.TestCase):
@@ -299,7 +301,7 @@ class Laertes(Guard):
         self.write("tool/a.py", "2")
         self.assertEqual(self.rules("laertes", "check", "b.json", *self.trust, "--tool", "tool"), {"other-tool"})
 
-    @unittest.skipUnless(HAS_WALL, "the wall needs user namespaces")
+    @unittest.skipUnless(HAS_WALL, "the wall needs user namespaces, and a user who cannot give orders to Docker")
     def test_nothing_leaves_the_ring(self):
         inside, outside = (server.server_port for server in self.servers)
         code = ("import socket,sys,urllib.request as u\n"
@@ -314,7 +316,7 @@ class Laertes(Guard):
         from securifu.guards.laertes import record_ok
         self.assertTrue(record_ok("b.json.record.jsonl"))
 
-    @unittest.skipUnless(HAS_WALL, "the wall needs user namespaces")
+    @unittest.skipUnless(HAS_WALL, "the wall needs user namespaces, and a user who cannot give orders to Docker")
     def test_the_stop_signal(self):
         import time
         threading.Timer(1, lambda: pathlib.Path("b.json.stop").write_text("x")).start()

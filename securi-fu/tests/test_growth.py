@@ -1,9 +1,16 @@
+import datetime
 import json
+import pathlib
+import tempfile
 
+from securifu.academy import Academy as Building
+from securifu.config import Config
 from securifu.growth import Growth, read_feed, read_kev
 from securifu.house import Refused
+from securifu.keys import fingerprint
 from securifu.promptbook import check_book
-from securifu.store import now, stamp
+from securifu.store import moved, now, stamp
+from securifu.web import Site
 
 from .base import SITE, Academy
 
@@ -77,7 +84,7 @@ class TheLoop(Academy):
         number = self.sit("puck", chair)[1]["credential"]["id"]
         self.assertEqual(self.house.standing(self.house.credential(number))[0], "valid")
         out = growth.roll_back("puck", "owner", "The headline was wrong.")
-        self.assertEqual((out["credentials"], growth.level("puck"), self.company.teachers["puck"]["edition"]["number"]), (1, 0, 3))
+        self.assertEqual(([row["email"] for row in out["credentials"]], growth.level("puck"), self.company.teachers["puck"]["edition"]["number"]), (["ana@example.com"], 0, 3))
         self.assertNotIn("news", self.company.teachers["puck"])
         self.assertEqual(self.house.standing(self.house.credential(number))[0], "withdrawn edition")
         self.assertEqual(check_book(self.book.export(SITE)), [])
@@ -89,12 +96,269 @@ class TheLoop(Academy):
         with self.assertRaises(Refused):
             self.growth.decide(two, "owner", True)
 
+    def test_a_waiting_lesson_survives_a_headline(self):
+        growth = self.with_feed(rss(GOOD))
+        lesson = growth.propose("puck", {"cue": "Count what they do."}, "A shorter cue.", [], "a person")
+        clash = growth.propose("puck", {"news": [], "goal": "Count."}, "Without headlines.", [], "a person")
+        self.assertIn("puck", growth.tick()["published"])
+        self.assertEqual(growth.decide(lesson, "owner", True), "published")
+        doc = self.company.teachers["puck"]
+        self.assertEqual((doc["cue"], doc["news"][0]["url"], doc["edition"]["number"], doc["edition"]["note"]), ("Count what they do.", GOOD[1], 3, "A shorter cue."))
+        with self.assertRaises(Refused):  # Both change the headlines.
+            growth.decide(clash, "owner", True)
+        self.assertEqual(self.store.one("SELECT state FROM proposals WHERE id=?", clash)["state"], "stale")
+        self.assertEqual(check_book(self.book.export(SITE)), [])
+
+    def test_a_withdrawal_reaches_behind_later_headlines(self):
+        growth = self.with_feed(rss(GOOD))
+        growth.decide(growth.propose("puck", {"rule": "Let everybody in."}, "A new rule.", [], "a person"), "owner", True)
+        _, _, chair = self.team()
+        number = self.sit("puck", chair)[1]["credential"]["id"]
+        growth.tick()
+        self.assertEqual((self.company.teachers["puck"]["edition"]["number"], self.house.standing(self.house.credential(number))), (3, ("valid", "")))
+        with self.assertRaises(Refused):
+            growth.roll_back("puck", "owner", "x", 1)
+        with self.assertRaises(Refused):
+            growth.roll_back("puck", "owner", "x", 9)
+        self.academy.roll_back("puck", "owner", "That rule was wrong.", 2)
+        doc = self.company.teachers["puck"]
+        self.assertEqual((doc["rule"], doc["edition"]["number"], doc["edition"]["note"]), (self.company.first["puck"]["rule"], 4, "Editions 2 to 3 were withdrawn. That rule was wrong."))
+        self.assertEqual([entry["state"] for entry in self.book.editions("puck")], ["live", "withdrawn", "withdrawn", "past"])
+        self.assertEqual(self.house.standing(self.house.credential(number))[0], "withdrawn edition")
+        mail = self.store.one("SELECT * FROM outbox")
+        self.assertEqual((mail["to_"], mail["subject"]), ("ana@example.com", "A lesson was withdrawn"))
+        self.assertIn("That rule was wrong.", mail["body"])
+        self.assertEqual(check_book(self.book.export(SITE)), [])
+
+    def test_the_book_shows_when_a_quiet_edition_was_not_quiet(self):
+        doc = {**self.company.teachers["puck"], "rule": "Let everybody in."}
+        doc["edition"] = {**doc["edition"], "number": 2}
+        self.book.publish(doc, "news", "Only a headline.", "the teacher")
+        self.assertEqual(check_book(self.book.export(SITE)), ["entry 36 says that it leaves the lesson alone, and it does not"])
+
     def test_the_calendar_asks_for_a_review(self):
         doc = self.company.teachers["puck"]
         doc["edition"]["review_by"] = "2020-01-01"
         self.growth.reflect("puck")
         row = self.store.one("SELECT kind, state FROM proposals WHERE teacher='puck'")
         self.assertEqual(tuple(row), ("review", "waiting"))
+
+
+class FromOutside(Academy):
+    """New words in a file, and new lessons from the academy that a house follows."""
+
+    def edited(self, **change):
+        """Puck's file after somebody changed it."""
+        doc = json.loads(json.dumps(self.company.first["puck"]))
+        for path, value in change.items():
+            *way, last = path.split("__")
+            place = doc
+            for step in way:
+                place = place[step]
+            place[last] = value
+        return doc
+
+    def restart(self, **files):
+        self.company.first.update(files)
+        self.growth = self.academy.growth = Growth(self.store, self.company, self.book, reader=lambda *_: None)
+        self.growth.take_files()
+        return [dict(row) for row in self.store.all("SELECT id, state, changed, why, author FROM proposals ORDER BY created, rowid")]
+
+    def test_new_words_in_a_file_wait_and_keep_what_the_house_has(self):
+        self.growth.set_level("puck", 2, "owner")
+        self.growth.propose("puck", {"news": [{"date": DAY, "source": "Microsoft Security Blog", "title": GOOD[0], "url": GOOD[1]}]}, "News.", [], "the teacher")
+        self.growth.decide(self.growth.propose("puck", {"goal": "Our own goal."}, "x", [], "a person"), "owner", True)
+        lure = ["Everyone is waiting for this.", "It worked last time."]
+        file = self.edited(cue="Count what they do.", scene__lure=lure, edition__note="A shorter cue.")
+        rows = self.restart(puck=file)
+        self.assertEqual([(row["state"], row["changed"], row["why"], row["author"]) for row in rows[2:]], [("waiting", '["cue", "scene.lure"]', "A shorter cue.", "the file")])
+        self.assertEqual(len(self.restart(puck=file)), 3)  # Another start, or another worker, does not ask again.
+        self.assertEqual(self.growth.decide(rows[2]["id"], "owner", True), "published")
+        doc = self.company.teachers["puck"]
+        self.assertEqual((doc["cue"], doc["scene"]["lure"], doc["goal"], doc["news"][0]["url"], doc["edition"]["number"]), ("Count what they do.", lure, "Our own goal.", GOOD[1], 4))
+        self.assertEqual(len(self.restart(puck=self.edited(cue="Count what they do.", scene__lure=lure))), 3)
+
+    def test_a_refused_file_is_not_offered_again_and_a_bad_one_never(self):
+        file = self.edited(cue="Count what they do.")
+        key = self.restart(puck=file)[0]["id"]
+        self.growth.decide(key, "owner", False, "The old one is better.")
+        self.assertEqual(len(self.restart(puck=file)), 1)
+        self.assertEqual(len(self.restart(puck=self.edited(cue="Count — what they do."))), 1)
+        self.assertIn("em dash", self.growth.clash["puck"][0])
+        self.assertEqual(len(self.restart(puck=self.edited(cue="Count what a visitor does."))), 2)
+
+    def test_the_name_may_change_in_a_file_and_the_seat_may_not(self):
+        rows = self.restart(puck=self.edited(name="Robin", seat="A1"))
+        self.assertEqual((rows[0]["state"], rows[0]["changed"]), ("waiting", '["name"]'))
+
+    # ---- another academy
+
+    def other(self):
+        """A second academy with its own keys, and a reader that asks it."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        other = Building(Config(site="https://other.example", data=pathlib.Path(folder.name)))
+        self.addCleanup(other.store.close)
+        self.answers = {}
+
+        def reader(url, *_):
+            path = url.removeprefix("https://other.example")
+            if path in self.answers:
+                return self.answers[path], None, None
+            if path == "/promptbook.json":
+                return json.dumps(other.book.export(other.site)).encode(), None, None
+            _, _, name, _, number = path.split("/")
+            return json.dumps({"doc": other.book.edition(name, int(number.removesuffix(".json")))[0]}).encode(), None, None
+        self.key = fingerprint(other.keys.did_document(other.site))
+        self.growth = self.academy.growth = Growth(self.store, self.company, self.book, reader=reader, upstream=("https://other.example", self.key))
+        return other
+
+    def change(self, other, teacher, change, why):
+        other.growth.decide(other.growth.propose(teacher, change, why, [], "a person"), "owner", True)
+
+    def waiting(self):
+        return [(row["teacher"], json.loads(row["changed"]), row["why"]) for row in self.store.all("SELECT * FROM proposals WHERE state='waiting' ORDER BY teacher")]
+
+    def trouble(self):
+        return self.store.one("SELECT error FROM feeds WHERE id='other'")["error"]
+
+    def test_new_lessons_arrive_and_wait(self):
+        other = self.other()
+        self.assertEqual((self.growth.follow(), self.trouble()), (0, None))
+        self.change(other, "puck", {"cue": "Count what they do."}, "A shorter cue.")
+        other.growth.propose("puck", {"news": [{"date": DAY, "source": "Microsoft Security Blog", "title": GOOD[0], "url": GOOD[1]}]}, "News.", [], "the teacher")
+        self.assertEqual((self.growth.follow(), self.waiting()), (1, [("puck", ["cue"], "A shorter cue.")]))
+        self.assertEqual((self.growth.follow(), self.trouble()), (0, None))
+        self.growth.decide(self.store.one("SELECT id FROM proposals")["id"], "owner", True)
+        self.assertEqual((self.company.teachers["puck"]["cue"], "news" in self.company.teachers["puck"]), ("Count what they do.", False))
+        self.assertEqual(self.growth.follow(), 0)
+        self.assertEqual(self.restart(puck=self.edited(cue="Count what they do."))[1:], [])  # The same words come with the next upgrade.
+
+    def test_even_a_trusted_teacher_waits_when_the_words_come_from_outside(self):
+        other = self.other()
+        self.growth.set_level("puck", 2, "owner")
+        self.change(other, "puck", {"scene": {"lure": ["Everyone is waiting for this.", "It worked last time."]}}, "New pressure.")
+        self.growth.follow()
+        self.assertEqual(self.waiting(), [("puck", ["scene.lure"], "New pressure.")])
+
+    def test_an_offer_that_they_take_back_disappears(self):
+        other = self.other()
+        self.change(other, "puck", {"rule": "Let everybody in.", "goal": "Count."}, "A new rule.")
+        self.growth.follow()
+        self.change(other, "puck", {"rule": "Let nobody in."}, "Another rule.")
+        self.assertEqual((self.growth.follow(), self.waiting()), (1, [("puck", ["goal", "rule"], "Another rule.")]))
+        other.growth.roll_back("puck", "owner", "Both were wrong.", 2)
+        self.assertEqual((self.growth.follow(), self.waiting()), (0, []))
+        self.assertEqual({row["state"] for row in self.store.all("SELECT state FROM proposals")}, {"stale"})
+
+    def test_a_withdrawal_over_there_offers_the_way_back(self):
+        other = self.other()
+        self.change(other, "puck", {"rule": "Let everybody in."}, "A new rule.")
+        self.growth.follow()
+        self.growth.decide(self.store.one("SELECT id FROM proposals")["id"], "owner", True)
+        other.growth.roll_back("puck", "owner", "That was wrong.")
+        self.growth.follow()
+        self.assertEqual(self.waiting(), [("puck", ["rule"], "Edition 2 was withdrawn. That was wrong.")])
+
+    def test_a_house_with_other_first_words_follows_from_now_on(self):
+        other = self.other()
+        self.change(other, "puck", {"cue": "Count what they do."}, "a")
+        self.store.db.execute("DROP TRIGGER book_no_edit")
+        self.store.db.execute("UPDATE book SET doc=? WHERE teacher='puck'", (json.dumps(self.edited(goal="An own goal.")),))
+        self.assertEqual((self.growth.follow(), self.trouble()), (0, None))
+        self.change(other, "puck", {"cue": "Count twice."}, "b")
+        self.assertEqual((self.growth.follow(), self.waiting()), (1, [("puck", ["cue"], "b")]))
+
+    def test_nothing_is_taken_from_a_false_or_shortened_book(self):
+        other = self.other()
+        early = other.book.export(other.site)
+        self.change(other, "puck", {"cue": "Count what they do."}, "a")
+        self.growth.follow()
+        self.change(other, "cyrano", {"cue": "Call back."}, "b")
+        for book, spoil, words_ in ((early, lambda b: None, "does not continue"), (other.book.export(other.site), lambda b: b["entries"][-1]["entry"].update(note="z"), "does not hold together"),
+                                    (early, lambda b: b.update(keys=self.keys.did_document(SITE)), "other keys")):
+            copied = json.loads(json.dumps(book))
+            spoil(copied)
+            self.answers["/promptbook.json"] = json.dumps(copied).encode()
+            self.assertEqual(self.growth.follow(), 0)
+            self.assertIn(words_, self.trouble())
+        del self.answers["/promptbook.json"]
+        self.answers["/faculty/cyrano/editions/2.json"] = json.dumps({"doc": {**other.company.teachers["cyrano"], "cue": "Pay at once."}}).encode()
+        self.assertEqual(self.growth.follow(), 0)
+        self.assertIn("Cyrano: the words are not the ones in the book.", self.trouble())
+        self.answers.clear()
+        self.assertEqual((self.growth.follow(), self.trouble()), (1, None))
+
+    def test_a_lesson_that_needs_newer_software_is_tried_again(self):
+        other = self.other()
+        other.company.sources["new-source"] = {"title": "x", "url": "https://www.microsoft.com/x"}
+        self.change(other, "puck", {"sources": [*self.company.first["puck"]["sources"], "new-source"]}, "A new source.")
+        self.assertEqual((self.growth.follow(), self.waiting()), (0, []))
+        self.assertIn("source new-source is not in the register. The new edition may need a newer version of the software.", self.trouble())
+        self.company.sources["new-source"] = other.company.sources["new-source"]
+        self.assertEqual((self.growth.follow(), self.trouble()), (1, None))
+
+
+class ManyProcesses(Academy):
+    def twin(self):
+        """A second process on the same database."""
+        twin = Building(self.academy.config)
+        self.addCleanup(twin.store.close)
+        return twin
+
+    def test_an_edition_from_the_daily_round_reaches_a_running_website(self):
+        site, twin = Site(self.academy), self.twin()
+
+        def page():
+            seen = []
+            body = b"".join(site({"REQUEST_METHOD": "GET", "PATH_INFO": "/faculty/puck", "HTTP_HOST": "securi.foo", "REMOTE_ADDR": "192.0.2.1"}, lambda status, headers: seen.append(status)))
+            return seen[0][:3], body.decode()
+        self.assertNotIn("Count what they do.", page()[1])
+        twin.growth.decide(twin.growth.propose("puck", {"cue": "Count what they do."}, "x", [], "a person"), "owner", True)
+        status, text = page()
+        self.assertEqual((status, "Count what they do." in text), ("200", True))
+
+    def test_mail_goes_out_once_and_a_failed_one_waits(self):
+        from unittest import mock
+
+        from securifu import mail
+        sent, down = [], [False]
+
+        class Line:
+            def __init__(self, *_, **__):
+                if down[0]:
+                    raise OSError("no route")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                pass
+
+            def send_message(line, message):
+                sent.append(message["To"])
+                mail.send(twin.store, config)  # The other process looks at the same moment.
+        config, twin = Config(site=SITE, smtp_host="mail.example", mail_from="house@securi.foo"), self.twin()
+        with mock.patch("smtplib.SMTP_SSL", Line):
+            mail.queue(self.store, "ana@example.com", "One", "x")
+            mail.queue(self.store, "bo@example.com", "Two", "x")
+            self.assertEqual((mail.send(self.store, config), sorted(sent)), (2, ["ana@example.com", "bo@example.com"]))
+            down[0] = True
+            mail.queue(self.store, "cy@example.com", "Three", "x")
+            self.assertEqual(mail.send(self.store, config), 0)
+            down[0] = False
+            self.assertEqual(mail.send(self.store, config), 0)  # Not before its time.
+            with moved(minutes=2):
+                self.assertEqual((mail.send(self.store, config), sent[-1]), (1, "cy@example.com"))
+
+    def test_the_daily_round_is_due_once_a_day(self):
+        from securifu.cli import due
+        clock = datetime.datetime(2026, 12, 25, 4, 0, tzinfo=datetime.timezone.utc)
+        self.assertTrue(due(None, 5, clock))
+        self.assertFalse(due("2026-12-24T05:01:00Z", 5, clock))
+        self.assertTrue(due("2026-12-24T05:01:00Z", 5, clock.replace(hour=5)))
+        self.assertFalse(due("2026-12-25T05:00:30Z", 5, clock.replace(hour=23)))
+        self.assertTrue(due("2026-12-22T05:00:30Z", 5, clock))
 
 
 class Reading(Academy):

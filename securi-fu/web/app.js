@@ -296,7 +296,7 @@
       return form([field("New email address", h("input", { type: "email", name: "email", required: true, autocomplete: "email" }), "Your seats, certificates and houses move with you.")], "Send the link", async (doc, place, status) => {
         const { link } = await api("/api/v1/me/address", doc);
         status.className = "status";
-        status.replaceChildren(`We sent a link to ${doc.email}. Open it in this browser within 20 minutes.`, link ? h("a", { class: "btn quiet", href: link }, "Open it here") : "");
+        status.replaceChildren(`We sent a link to ${doc.email}. Open it in this browser within 20 minutes.`, ...link ? [h("br"), h("a", { class: "btn quiet", href: link }, "Open it here")] : []);
       }, "quiet");
     }
 

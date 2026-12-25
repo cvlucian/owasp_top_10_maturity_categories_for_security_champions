@@ -219,10 +219,13 @@ class Company:
                 return doc
         return None
 
-    def put(self, doc):
-        """Seat a published edition."""
-        self.teachers[doc["id"]] = doc
-        self.teachers = dict(sorted(self.teachers.items(), key=lambda item: item[1]["seat"]))
+    def seat(self, docs):
+        """Seat published editions. Other threads see the old faculty or the new one, and nothing in between."""
+        self.teachers = dict(sorted({**self.teachers, **{doc["id"]: doc for doc in docs}}.items(), key=lambda item: item[1]["seat"]))
+
+    def problems(self, doc):
+        """What stands between this file and the stage."""
+        return check_teacher(doc, self.sources, self.hosts())
 
     def plan(self, name):
         return next((plan for plan in self.plans["plans"] if plan["id"] == name), None)

@@ -111,7 +111,8 @@ class ThePromptBook(Academy):
         book = self.book.export(SITE)
         self.assertEqual(check_book(json.dumps(book)), [])
         for spoil in (lambda b: b["entries"][3]["entry"].update(note="x"), lambda b: b["entries"].pop(4),
-                      lambda b: b["entries"][2]["signatures"].pop(), lambda b: b["entries"][1].update(signatures=b["entries"][0]["signatures"])):
+                      lambda b: b["entries"][2]["signatures"].pop(), lambda b: b["entries"][1].update(signatures=b["entries"][0]["signatures"]),
+                      lambda b: b["entries"][2].update(state="withdrawn"), lambda b: b["entries"][2]["signatures"][0].update(alg="ML-DSA-65") or b["entries"][2]["signatures"].pop()):
             copied = json.loads(json.dumps(book))
             spoil(copied)
             self.assertTrue(check_book(copied))
@@ -159,19 +160,6 @@ class TheEmptyChair(Academy):
         self.assertEqual((book.drafts, len(self.company.teachers), book.edition("our-friday", 1)[1]), ({}, 36, "live"))
         play, result = self.sit("our-friday", kind="practice")
         self.assertEqual(result["right"], result["of"])
-
-    def test_a_file_with_a_higher_number_is_a_new_edition(self):
-        doc = copy.deepcopy(self.company.first["cyrano"])
-        doc["cue"] = "Call back on the number you already have."
-        self.company.first["cyrano"] = doc
-        book = PromptBook(self.store, self.keys, self.company)
-        self.assertEqual(book.unpublished(), {"cyrano": 2})
-        self.assertNotEqual(self.company.teachers["cyrano"]["cue"], doc["cue"])
-        doc["edition"] = {**doc["edition"], "number": 2, "note": "A shorter cue."}
-        book = PromptBook(self.store, self.keys, self.company)
-        self.assertEqual((book.unpublished(), self.company.teachers["cyrano"]["cue"]), ({}, doc["cue"]))
-        self.assertEqual([entry["kind"] for entry in book.editions("cyrano")], ["file", "first"])
-        self.assertEqual(check_book(book.export(SITE)), [])
 
 
 class TheHouse(Academy):

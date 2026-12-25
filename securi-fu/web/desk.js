@@ -53,5 +53,5 @@
     return h("div", { class: "code" }, pre, button);
   }
 
-  window.Desk = { form, press, sure, field, section, code, plural };
+  window.Desk = { complain, form, press, sure, field, section, code, plural };
 }

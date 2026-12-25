@@ -16,7 +16,7 @@ from cryptography.exceptions import InvalidSignature, InvalidTag
 from cryptography.hazmat.primitives.asymmetric import ed25519, mldsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from .canon import b58, b64u, jcs, unb58, unb64u
+from .canon import b58, b64u, digest, jcs, unb58, unb64u
 
 ED_PREFIX = b"\xed\x01"
 PQ_PREFIX = b"\x91\x24"  # multicodec mldsa-65-pub, 0x1211 as a varint
@@ -140,13 +140,21 @@ def verify(multikey, signature, raw):
         return False
 
 
+def book_keys(did_document):
+    """The keys that may sign the prompt book: their names and the keys as text."""
+    return {method["id"]: method["publicKeyMultibase"] for method in did_document["verificationMethod"] if method["id"].startswith(f"{did_document['id']}#book-")}
+
+
+def fingerprint(did_document):
+    """A short name for the keys of a prompt book. Whoever knows it notices when somebody swaps the keys."""
+    return digest(sorted(book_keys(did_document).values()))
+
+
 def verify_book_entry(entry, signatures, did_document):
-    """Both signatures have to be there and have to be right."""
-    known = {method["id"]: method["publicKeyMultibase"] for method in did_document["verificationMethod"]}
-    raw = jcs(entry)
-    good = set()
+    """Both signatures have to be there and have to be right. The key says which kind it is, never the label beside it."""
+    known, raw, good = book_keys(did_document), jcs(entry), set()
     for item in signatures:
-        key = known.get(item.get("key"))
-        if key and verify(key, unb64u(item["value"]), raw):
-            good.add(item["alg"])
-    return {"Ed25519", "ML-DSA-65"} <= good
+        text = known.get(item.get("key"))
+        if text and verify(text, unb64u(item["value"]), raw):
+            good.add("ML-DSA-65" if isinstance(public_key(text), mldsa.MLDSA65PublicKey) else "Ed25519")
+    return good == {"Ed25519", "ML-DSA-65"}

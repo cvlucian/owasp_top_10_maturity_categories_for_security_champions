@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS findings(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), tool TEXT NOT NULL, rule TEXT NOT NULL, cwe TEXT NOT NULL, title TEXT NOT NULL, teacher TEXT,
   hits INTEGER NOT NULL, first TEXT NOT NULL, last TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'open', UNIQUE(org, tool, rule));
 CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL,
-  tries INTEGER NOT NULL DEFAULT 0, sent TEXT, error TEXT);
+  tries INTEGER NOT NULL DEFAULT 0, next TEXT NOT NULL DEFAULT '', sent TEXT, error TEXT);
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
@@ -235,14 +235,14 @@ class Store:
 
     def sweep(self):
         """Remove what is no longer needed: used links, old sessions and unfinished practice."""
-        clock, old = stamp(), stamp(now() - datetime.timedelta(days=2))
+        clock, old, stale = stamp(), stamp(now() - datetime.timedelta(days=2)), stamp(now() - datetime.timedelta(days=14))
         with self.tx() as db:
             db.execute("DELETE FROM hits WHERE until<?", (now().timestamp(),))
             db.execute("DELETE FROM logins WHERE expires<?", (clock,))
             db.execute("DELETE FROM sessions WHERE expires<?", (clock,))
             db.execute("DELETE FROM challenges WHERE expires<?", (clock,))
             db.execute("DELETE FROM plays WHERE chair IS NULL AND created<?", (old,))
-            db.execute("DELETE FROM outbox WHERE sent IS NOT NULL AND sent<?", (old,))
+            db.execute("DELETE FROM outbox WHERE sent<? OR created<?", (old, stale))
 
     def backup(self, target):
         """A consistent copy while the server runs."""

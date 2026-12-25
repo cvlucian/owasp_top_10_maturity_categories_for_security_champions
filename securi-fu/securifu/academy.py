@@ -10,6 +10,7 @@ from .company import Company
 from .growth import Growth
 from .house import House
 from .keys import Keys
+from .mail import queue
 from .promptbook import PromptBook
 from .store import Store, now
 
@@ -29,7 +30,8 @@ class Academy:
         if author is None and config.author:
             author = writing.Author()
         self.author = author
-        self.growth = Growth(self.store, self.company, self.book, author)
+        self.growth = Growth(self.store, self.company, self.book, author, upstream=(config.upstream, config.upstream_key))
+        self.growth.take_files()
 
     def ask(self, teacher, question):
         """A teacher answers. Without the author model, it answers with the parts of its lesson that fit."""
@@ -50,11 +52,6 @@ class Academy:
             fading = [self.company.teachers[name] for name in self.company.teachers if name in known and lights[name] < 2][:2]
         return item, fading
 
-    def book_head(self):
-        """A short name for the state of the whole faculty. It changes with every new edition."""
-        row = self.store.one("SELECT seq, hash FROM book ORDER BY seq DESC LIMIT 1")
-        return row["seq"], row["hash"]
-
     @functools.cached_property
     def tool(self):
         """securifu.pyz, the one file with the guards."""
@@ -62,6 +59,17 @@ class Academy:
 
     def tool_digest(self):
         return hashlib.sha256(self.tool).hexdigest()
+
+    def roll_back(self, teacher, person, reason, edition=None):
+        """Withdraw an edition and tell everyone whose certificate rests on it."""
+        done, people = self.growth.roll_back(teacher, person, reason, edition), {}
+        for row in done["credentials"]:
+            people.setdefault(row["email"], []).append(f"the agent {row['agent']}" if row["agent"] else "you")
+        doc = self.company.teachers[teacher]
+        for address, who in people.items():
+            queue(self.store, address, "A lesson was withdrawn", f"We have withdrawn a lesson, and certificates from it do not count any more.\n\n{doc['name']}: {doc['title']}\n"
+                  f"The reason: {reason}\n\nThis concerns {', '.join(dict.fromkeys(who))}. Please take the exam again with the edition that counts today:\n{self.site}/faculty/{teacher}")
+        return done
 
     def tick(self, study=0):
         """The daily round: feeds, reflection, reminders by mail and housekeeping."""
@@ -72,7 +80,6 @@ class Academy:
 
     def remind(self):
         """Queue one mail for each person with an open lesson that is due in a week, tomorrow or since yesterday."""
-        from .mail import queue
         today, sent = now().date(), 0
         days = {(today + datetime.timedelta(days=n)).isoformat(): n for n in (7, 1, -1)}
         rows = self.store.all(f"""SELECT a.teacher, a.due, a.reason, p.id AS person, p.email, c.kind, c.name AS agent, o.name AS org FROM assignments a

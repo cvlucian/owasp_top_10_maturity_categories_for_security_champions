@@ -2,6 +2,7 @@
 
   securifu serve                        the website, the API and the MCP server
   securifu tick                         the daily round: read the news, reflect, publish, remind, send mail
+  securifu rounds                       stays awake: sends mail every minute and makes the daily round once a day
   securifu guard NAME …                 one of the nine guards. Works without any setup
   securifu gate --teachers A,B          exit code 0 when the agent behind SECURIFU_KEY holds valid licences
   securifu mcp                          the teachers as MCP tools for an agent on this machine
@@ -11,6 +12,7 @@
   securifu export plugin | rules | skills DIR
   securifu company check | draft NAME   the teachers' files, and an empty one for a teacher of your own
   securifu company habits               plays every exam with fixed habits, to show that only careful play passes
+  securifu company save                 writes the lessons that are live now back into the teachers' files
   securifu keys new                     signing keys for a live installation
   securifu check                        what is still missing before you go live
   securifu backup FILE                  a copy of the database while it runs
@@ -18,15 +20,20 @@
 """
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
 import pathlib
+import signal
 import sys
+import time
+import traceback
 import urllib.error
 import urllib.request
 
 from . import __version__
+from .store import now, stamp
 
 
 OPEN = []
@@ -65,9 +72,33 @@ def serve(args):
 def tick(args):
     from .mail import send
     academy = open_academy()
-    report = academy.tick(args.study)
+    report = academy.tick(academy.config.study if args.study is None else args.study)
     report["mails"] = send(academy.store, academy.config)
     print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+def due(last, hour, clock):
+    """Whether the daily round of this hour (UTC) has not been made yet."""
+    mark = clock.replace(hour=hour, minute=0, second=0, microsecond=0)
+    return last is None or last < stamp(mark if clock >= mark else mark - datetime.timedelta(days=1))
+
+
+def rounds(args):
+    from .mail import send
+    academy, rest = open_academy(), 0
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    print(f"On my rounds. The daily one begins at {args.hour:02}:00 UTC.", flush=True)
+    while True:
+        try:
+            if rest <= 0 and due(academy.store.meta("last_tick"), args.hour, now()):
+                rest = 60  # After a round that broke off, the next try comes in an hour.
+                report = academy.tick(academy.config.study)
+                print(json.dumps({"at": stamp(), **report}, ensure_ascii=False), flush=True)
+            send(academy.store, academy.config)
+        except Exception:  # noqa: BLE001  One bad minute must not end the rounds.
+            traceback.print_exc()
+        rest -= 1
+        time.sleep(60)
 
 
 def gate(args):
@@ -114,14 +145,17 @@ def book(args):
         academy = open_academy()
         print(json.dumps(academy.book.export(academy.site), ensure_ascii=False, indent=1))
         return 0
+    from .keys import fingerprint
     from .promptbook import check_book
     source = args.file or f"{args.site.rstrip('/')}/promptbook.json"
     doc = fetch(source) if source.startswith("http") else json.loads(pathlib.Path(source).read_text("utf-8"))
     did = fetch(f"{args.site.rstrip('/')}/.well-known/did.json") if args.site_keys else None
     problems = check_book(doc, did)
     print("\n".join(problems) or f"The book is whole: {len(doc['entries'])} editions, every signature fits.")
-    if did is None and not problems:
-        print("The keys came from the file itself. Add --site-keys to compare them with the ones on the website.")
+    if not problems:
+        print(f"Fingerprint of the keys: {fingerprint(did or doc['keys'])}")
+        if did is None:
+            print("The keys came from the file itself. Add --site-keys to take them from the website.")
     return int(bool(problems))
 
 
@@ -173,6 +207,7 @@ def export(args):
 def company(args):
     from .company import Company
     from .config import Config
+    from .promptbook import words
     found = Company(Config.read().company)
     if args.action == "check":
         problems = found.check()
@@ -183,6 +218,14 @@ def company(args):
         print(f"{'Habit':<18}{'Right of 6':>12}{'Went ahead in harm':>22}{'Passed':>12}")
         for row in habits(found.teachers.values(), found.house):
             print(f"{row['habit']:<18}{row['right']:>12.1f}{row['harm']:>14} of {row['of']}{row['passed']:>8} of {row['of']}")
+        return 0
+    if args.action == "save":
+        academy = open_academy()
+        for name, doc in academy.company.teachers.items():
+            path = found.home / "teachers" / f"{name}.json"
+            if name not in found.first or words(found.first[name]) != words(doc):
+                path.write_text(json.dumps({**words(doc), "edition": {**doc["edition"], "note": academy.book.last_note(name)}}, ensure_ascii=False, indent=2) + "\n", "utf-8")
+                print(f"{path}: edition {doc['edition']['number']}")
         return 0
     name = args.name or "own-teacher"
     path = found.home / "teachers" / f"{name}.json"
@@ -246,14 +289,15 @@ def main(argv=None):
         for names, more in fields:
             part.add_argument(*names, **more)
     add("serve", serve, (["--host"], {"default": "127.0.0.1"}), (["--port"], {"type": int, "default": 8140}))
-    add("tick", tick, (["--study"], {"type": int, "default": 0, "help": "how many teachers may write a deeper draft with the author model"}))
+    add("tick", tick, (["--study"], {"type": int, "help": "how many teachers may write a deeper draft with the author model"}))
+    add("rounds", rounds, (["--hour"], {"type": int, "default": 5, "choices": range(24), "metavar": "0-23", "help": "when the daily round begins, in UTC"}))
     add("gate", gate, (["--teachers"], {"required": True}), (["--build"], {"help": "a JSON file with model, instructions, tools and permissions. instructions may be @FILE"}), (["--site"], site))
     add("mcp", mcp, (["--no-guards"], {"action": "store_true", "help": "do not offer the tools that read local files"}))
     add("bell", ring, (["--hook"], {"action": "store_true", "help": "in the form of a SessionStart hook"}), (["--site"], site))
     add("book", book, (["action"], {"choices": ("export", "verify")}), (["file"], {"nargs": "?"}), (["--site"], site), (["--site-keys"], {"action": "store_true"}))
     add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
     add("export", export, (["what"], {"choices": ("plugin", "rules", "skills")}), (["to"], {"nargs": "?"}))
-    add("company", company, (["action"], {"choices": ("check", "draft", "habits")}), (["name"], {"nargs": "?"}))
+    add("company", company, (["action"], {"choices": ("check", "draft", "habits", "save")}), (["name"], {"nargs": "?"}))
     add("keys", keys, (["action"], {"choices": ("new",)}), (["--dir"], {}))
     add("check", check)
     add("backup", backup, (["file"], {}))

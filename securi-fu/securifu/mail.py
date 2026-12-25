@@ -5,7 +5,7 @@ import email.utils
 import smtplib
 import ssl
 
-from .store import new_id, stamp
+from .store import later, new_id, stamp
 
 
 def queue(store, to, subject, body):
@@ -16,11 +16,18 @@ def queue(store, to, subject, body):
     return key
 
 
-def send(store, config, only=None):
-    """Send what is waiting. Each mail gets five tries. The text is deleted once it is sent."""
-    if not config.smtp_host:
-        return 0
-    rows = store.all("SELECT * FROM outbox WHERE sent IS NULL AND tries<5 AND (? IS NULL OR id=?) ORDER BY created LIMIT 200", only, only)
+def _take(store):
+    """The mails whose time has come. Taking them moves their next try ahead: 1, 5, 25 minutes, 2 hours, 10 hours. So no other process sends them too."""
+    with store.tx() as db:
+        rows = db.execute("SELECT * FROM outbox WHERE sent IS NULL AND tries<5 AND next<=? ORDER BY created LIMIT 200", (stamp(),)).fetchall()
+        for row in rows:
+            db.execute("UPDATE outbox SET tries=tries+1, next=? WHERE id=?", (later(minutes=5 ** row["tries"]), row["id"]))
+    return rows
+
+
+def send(store, config):
+    """Send what is waiting. The text is deleted once it is sent."""
+    rows = _take(store) if config.smtp_host else []
     if not rows:
         return 0
     done, context = 0, ssl.create_default_context()
@@ -45,9 +52,9 @@ def send(store, config, only=None):
                 except smtplib.SMTPRecipientsRefused:
                     result = (None, "refused", row["body"], row["id"])
                 with store.tx() as db:
-                    db.execute("UPDATE outbox SET tries=tries+1, sent=?, error=?, body=? WHERE id=?", result)
+                    db.execute("UPDATE outbox SET sent=?, error=?, body=? WHERE id=?", result)
     except (OSError, smtplib.SMTPException) as problem:
         with store.tx() as db:
             for row in rows:
-                db.execute("UPDATE outbox SET tries=tries+1, error=? WHERE id=? AND sent IS NULL", (type(problem).__name__, row["id"]))
+                db.execute("UPDATE outbox SET error=? WHERE id=? AND sent IS NULL", (type(problem).__name__, row["id"]))
     return done

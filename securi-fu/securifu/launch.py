@@ -10,10 +10,11 @@ import stat
 
 from .billing import compare
 from .company import Company
+from .store import later
 
 
-def check(config, book=None, prices=compare):
-    """`book` is the prompt book of the running academy. With it, the check also sees files that were never published."""
+def check(config, growth=None, prices=compare):
+    """`growth` belongs to the running academy. With it, the check also sees how the daily rounds go."""
     found = []
 
     def stop(bad, text):
@@ -62,8 +63,11 @@ def check(config, book=None, prices=compare):
     look(drafts, f"These teachers are not finished, so their seats stay empty: {', '.join(drafts)}. See: securifu company check")
     others = [problem for problem in problems if problem.split(":")[0] not in drafts]
     stop(others, f"The teachers' files have {len(others)} problems. See: securifu company check")
-    for name, number in (book.unpublished() if book else {}).items():
-        look(True, f"The file of {name} holds words that were never published. Give it edition number {number} and start again to publish it.")
+    if growth:
+        for name, clash in growth.clash.items():
+            look(True, f"The file of {name} has new words that do not fit on top of the live edition: {clash[0]}.")
+        last = growth.store.meta("last_tick")
+        look(config.live and (not last or last < later(days=-2)), f"The last daily round was {'on ' + last[:10] if last else 'never made'}. The command securifu rounds has to run beside the website.")
     look(not config.author, "SECURIFU_AUTHOR is off. Teachers still follow the news and notice what players miss. Only the deeper drafts and free answers need the author model.")
     look(config.data.exists() and shutil.disk_usage(config.data).free < 2_000_000_000, "Less than 2 GB are free where the data live.")
     return found

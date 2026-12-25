@@ -714,6 +714,8 @@ class Backstage(Web):
         self.assertEqual(step("plan", org=org, plan="enterprise", chairs=40, until="2030-01-31").status, 200)
         self.assertEqual(self.house.org(org)["chairs"], 40)
         self.assertEqual(step("plan", org=org, plan="enterprise", chairs=0, until="2030-01-31").status, 400)
+        self.house.seat_agent(org, self.house.chair(chair)["person"], "Second chair")
+        self.assertEqual(step("plan", org=org, plan="business", chairs=1, until="2030-01-31").status, 400)
         self.assertEqual(step("rollback", teacher="bottom", reason="Test").status, 400)  # The first edition has nothing before it.
         self.assertEqual(step("decide", proposal="none", yes=True).status, 409)
 
@@ -815,7 +817,7 @@ class Pages(Web):
                 self.fail(f"{line}: {problem}")
 
     def test_the_launch_list(self):
-        found = dict((text, level) for level, text in launch.check(self.academy.config, self.book))
+        found = dict((text, level) for level, text in launch.check(self.academy.config, self.growth))
         self.assertTrue(any("company number" in text for text in found))
         self.assertTrue(any("gaps to fill" in text for text in found))
 

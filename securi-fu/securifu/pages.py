@@ -7,9 +7,11 @@ import datetime
 import html
 import json
 import re
+from urllib.parse import urlsplit
 
 from . import bell, stage
 from .canon import digest
+from .keys import fingerprint
 from .store import now
 
 NAV = (("/faculty", "Teachers"), ("/guards", "Guards"), ("/agents", "For agents"), ("/compliance", "Compliance"), ("/plans", "Plans"))
@@ -184,7 +186,7 @@ class Pages:
 
     def habits(self):
         """How fixed habits do in the exam: a table with bars. The figures come from the live editions and are counted again after each new one."""
-        head = self.academy.book_head()[1]
+        head = self.academy.book.head()[1]
         if self._habits[0] != head:
             self._habits = head, self._count_habits()
         return self._habits[1]
@@ -479,15 +481,15 @@ class Pages:
 
     def promptbook(self):
         rows = self.academy.store.all("SELECT entry, state FROM book ORDER BY seq DESC LIMIT 200")
-        seq, digest = self.academy.book_head()
+        seq, digest = self.academy.book.head()
         lines = []
         for row in rows:
             entry = json.loads(row["entry"])
             doc = self.company.teachers.get(entry["teacher"])
             lines.append(f'<tr><td>{entry["seq"]}</td><td>{date(entry["at"])}</td><th scope="row"><a href="/faculty/{entry["teacher"]}">{e(doc["name"] if doc else entry["teacher"])}</a></th><td>{entry["edition"]}{" (withdrawn)" if row["state"] == "withdrawn" else ""}</td><td>{e(entry["note"])}</td><td><a href="/faculty/{entry["teacher"]}/editions/{entry["edition"]}.json"><code>{e(entry["content"][7:19])}</code></a></td></tr>')
         body = self.head("The prompt book", "In a theatre, the prompt book holds every word and every cue of a play. Ours holds every edition of every teacher. We can add to it. We cannot change it.", who="prospero", story="{who} drowned his book at the end of the play. We keep ours.") + f"""
-<section class="wrap split"><div><h2>Why it exists</h2><p>These teachers change over time, and some of them teach your agents. You should be able to see what they said on the day of an exam, and that nobody changed it afterwards.</p><p>Each entry names the content by its digest and points to the entry before it. Two signatures close it: Ed25519 for today, and ML-DSA-65 for the day when quantum computers break the first.</p></div>
-<div><h2>Check it yourself</h2>{code("python3 -m pip install cryptography", "Install the package for signatures", True)}{code("python3 securifu.pyz book verify --site-keys", "Check the book", True)}<p><a href="/promptbook.json">The whole book as a file</a> · <a href="/.well-known/did.json">The public keys</a></p><p class="meta">{seq} entries. Digest of the last one: <code>{e(digest[7:23])}</code></p></div></section>
+<section class="wrap split"><div><h2>Why it exists</h2><p>These teachers change over time, and some of them teach your agents. You should be able to see what they said on the day of an exam, and that nobody changed it afterwards.</p><p>Each entry names the content by its digest and points to the entry before it. Two signatures close it: Ed25519 for today, and ML-DSA-65 for the day when quantum computers break the first.</p><p>A second digest covers the lesson alone, without headlines and figures. So anyone can check that an edition with only a new headline left the lesson as it was.</p></div>
+<div><h2>Check it yourself</h2>{code("python3 -m pip install cryptography", "Install the package for signatures", True)}{code("python3 securifu.pyz book verify --site-keys", "Check the book", True)}<p><a href="/promptbook.json">The whole book as a file</a> · <a href="/.well-known/did.json">The public keys</a></p><p class="meta">{seq} entries. Digest of the last one: <code>{e(digest[7:23])}</code></p><p class="meta">Fingerprint of the keys: <code class="long">{e(fingerprint(self.academy.keys.did_document(self.academy.site)))}</code></p></div></section>
 <section class="wrap"><h2>Entries</h2><div class="scroll" tabindex="0" role="region" aria-label="Entries of the prompt book"><table class="list"><thead><tr><th scope="col">No.</th><th scope="col">Date</th><th scope="col">Teacher</th><th scope="col">Edition</th><th scope="col">What changed</th><th scope="col">Content</th></tr></thead><tbody>{"".join(lines)}</tbody></table></div></section>"""
         return self.shell("The prompt book", body, path="/promptbook", about="Every edition of every teacher at Securi Fu, signed twice and chained, for anyone to check.")
 
@@ -502,7 +504,7 @@ class Pages:
 <tr><th scope="row">1</th><td>Headlines from a fixed list of sources. The record that most players miss. Every teacher starts here.</td><td>The case, the rule, the questions, the scene, the sources, the map</td></tr>
 <tr><th scope="row">2</th><td>Also the pressure, the names and the numbers in a scene, if the examiner agrees.</td><td>The case, the rule, the questions, the records, the sources, the map</td></tr></tbody></table></div></section>
 <section class="wrap split"><div><h2>Before an edition goes live</h2><ul><li>It has to fit the form and the style of the house. Links, commands and hidden characters are refused.</li><li>The scene is played with good and bad habits. Only careful play may pass.</li><li>A draft by a model goes to a second model that looks for mistakes.</li><li>A named person says yes or no, and gives a reason for a no.</li></ul></div>
-<div><h2>When we were wrong</h2><p>We roll the edition back. It stays in the book and is marked as withdrawn. Certificates from that edition stop counting, and the people behind them are told in the app.</p><p>{model}</p></div></section>
+<div><h2>When we were wrong</h2><p>We withdraw the edition and everything after it, and the one before it comes back. The withdrawn ones stay in <a href="/promptbook">the book</a>, marked as such. Certificates from them stop counting, and we write to the people behind them.</p><p>{model}</p></div></section>
 <section class="wrap split" id="evidence"><div><h2>Checking an evidence pack</h2><ol><li>Take <code>pack</code> from the file, write it in canonical form (RFC 8785) and compare its sha256 with <code>digest</code>.</li><li>Check <code>signature</code> with the Ed25519 key <code>#badge-1</code> from <a href="/.well-known/did.json">our public keys</a>.</li><li>Open the address of any certificate in it. The page shows its state today.</li><li>Compare the content digest of an exam with <a href="/promptbook">the prompt book</a>.</li></ol></div>
 <div><h2>Checking a certificate</h2><p>Certificates are Open Badges 3.0 in the format of W3C Verifiable Credentials 2.0, signed with <code>eddsa-jcs-2022</code>. Any wallet or checker for this format can read them. So can <a href="/verify">our own page</a>, which does the check in your browser.</p></div></section>
 <section class="wrap split" id="data"><div><h2>What we keep</h2><ul><li>No passwords, because there are none. You sign in with a link, a passkey or the service of your organisation.</li><li>Tokens and keys only as digests.</li><li>No text of an agent’s instructions, only its digest.</li><li>No file names or code from your scan reports.</li><li>No trackers and nothing from other websites on our pages.</li></ul><p><a class="more" href="/privacy">The full privacy text</a></p></div>
@@ -582,8 +584,10 @@ class Pages:
         return self.shell("Come in", body, scripts=("/desk.js", "/app.js"))
 
     def backstage(self, signed_in):
-        data = {"teachers": [{"id": doc["id"], "name": doc["name"], "title": doc["title"], "prop": self.drawing(doc["id"])} for doc in self.company.teachers.values()], "chair": self.drawing("empty-chair"),
-                "plans": [{"id": plan["id"], "name": plan["name"]} for plan in self.company.plans["plans"]], "feeds": {feed["id"]: feed["name"] for feed in self.company.feeds}}
+        other = urlsplit(self.academy.config.upstream).hostname
+        data = {"teachers": [{"id": doc["id"], "name": doc["name"], "title": doc["title"], "edition": doc["edition"]["number"], "prop": self.drawing(doc["id"])} for doc in self.company.teachers.values()],
+                "chair": self.drawing("empty-chair"), "plans": [{"id": plan["id"], "name": plan["name"]} for plan in self.company.plans["plans"]],
+                "feeds": {**({"other": f"New lessons from {other}"} if other else {}), **{feed["id"]: feed["name"] for feed in self.company.feeds}}}
         inside = f'<div id="backstage" data-house="{e(json.dumps(data, ensure_ascii=False))}"><p class="loading">Opening the stage door</p></div>' if signed_in else '<h1>Backstage</h1><p>This door is for the people who run the house. <a href="/app">Sign in first</a></p>'
         return self.shell("Backstage", f'<div class="wrap app">{inside}</div>', scripts=("/desk.js", "/backstage.js") if signed_in else (), kind="house-page")
 

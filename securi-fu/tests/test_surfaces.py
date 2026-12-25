@@ -237,6 +237,17 @@ class CommandLine(Academy):
             (folder / "e.json").write_text(json.dumps({**sealed, **change}))
             self.assertEqual(self.run_it("replay", str(folder / "e.json"), "--book", str(folder / "b.json"))[0], 1)
 
+    def test_the_single_file_checks_the_book_and_an_exam(self):
+        _, _, chair = self.team()
+        _, result = self.sit("cyrano", chair)
+        folder = pathlib.Path(self.folder.name)
+        (folder / "securifu.pyz").write_bytes(self.academy.tool)
+        (folder / "e.json").write_text(json.dumps(self.house.evidence(result["credential"]["id"])))
+        (folder / "b.json").write_text(json.dumps(self.book.export(SITE)))
+        for words in (["book", "verify", "b.json"], ["replay", "e.json", "--book", "b.json"], ["guard", "titania", "b.json"]):
+            done = subprocess.run([sys.executable, "-I", "securifu.pyz", *words], cwd=folder, capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
+
     def test_gate_without_a_key_says_so(self):
         self.assertEqual(self.run_it("gate", "--teachers", "titania")[0], 2)
 

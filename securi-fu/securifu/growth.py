@@ -9,8 +9,9 @@ much the change could break and on how much freedom a person gave this teacher:
   level 2  names, numbers and pressure lines in the scene may go live too
 
 Rules, reasons, lessons, questions, sources and the compliance map always wait for a named person,
-whatever the level. The loop looks at what really changed in the file. It never trusts what a draft
-says about itself. A rollback sends the teacher back to level 0.
+whatever the level. So does everything from outside: a file that somebody changed, and a new edition
+from another academy that this house follows. The loop looks at what really changed. It never trusts
+what a draft says about itself. A rollback sends the teacher back to level 0.
 """
 
 import copy
@@ -25,9 +26,10 @@ from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 from .canon import digest, loads
-from .company import check_teacher
 from .guards.titania import screen
 from .house import Refused
+from .keys import fingerprint
+from .promptbook import QUIET, SIZE, check_book, words
 from .store import new_id, now, stamp
 
 LIMIT = 8_000_000
@@ -35,6 +37,8 @@ AGE = 60  # days
 ENOUGH = 40  # plays before a miss rate says anything
 FREE = {1: {"news", "missed"}, 2: {"news", "missed", "scene.slots", "scene.lure", "scene.scare"}}
 IGNORED = {"edition.number", "edition.released", "edition.note", "edition.by"}
+IDENTITY = ("id", "seat", "row", "course", "name", "play", "guard")  # No teacher can change these alone.
+FILE, OTHER = "the file", "another academy"  # Where new words can come from. They never go live without a person.
 
 
 # ---- reading the outside world
@@ -47,7 +51,7 @@ class _SameHost(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(url, etag=None, modified=None):
+def fetch(url, etag=None, modified=None, limit=LIMIT):
     """Get one listed address. HTTPS only, same host only, limited size. Returns None when nothing changed."""
     if urlsplit(url).scheme != "https":
         raise ValueError("Only https addresses are read.")
@@ -58,8 +62,8 @@ def fetch(url, etag=None, modified=None):
         request.add_header("If-Modified-Since", modified)
     try:
         with urllib.request.build_opener(_SameHost).open(request, timeout=30) as answer:
-            raw = answer.read(LIMIT + 1)
-            if len(raw) > LIMIT:
+            raw = answer.read(limit + 1)
+            if len(raw) > limit:
                 raise ValueError("The answer is too large.")
             return raw, answer.headers.get("ETag"), answer.headers.get("Last-Modified")
     except urllib.error.HTTPError as problem:
@@ -71,6 +75,10 @@ def fetch(url, etag=None, modified=None):
 def _plain(text, limit):
     text = re.sub(r"<[^>]{0,2000}>", " ", html.unescape(text or ""))
     return " ".join("".join(c if c.isprintable() else " " for c in html.unescape(text)).split())[:limit]
+
+
+def _cause(problem):
+    return _plain(str(getattr(problem, "reason", None) or problem) or type(problem).__name__, 300)
 
 
 def _date(text):
@@ -122,8 +130,9 @@ def read_kev(raw, base):
 
 
 class Growth:
-    def __init__(self, store, company, book, author=None, reader=fetch):
-        self.store, self.company, self.book, self.author, self.reader = store, company, book, author, reader
+    def __init__(self, store, company, book, author=None, reader=fetch, upstream=("", "")):
+        self.store, self.company, self.book, self.author, self.reader, self.upstream = store, company, book, author, reader, upstream
+        self.clash = {}  # teacher → why the new words in its file could not be offered
 
     # ---- freedom
 
@@ -157,7 +166,7 @@ class Growth:
                     items = (read_kev if feed["kind"] == "kev" else read_feed)(raw, feed["url"])
                     line["new"] = sum(self._keep(feed, item) for item in items)
             except Exception as problem:  # The outside world can fail in any way it likes.
-                line["error"] = _plain(str(getattr(problem, "reason", None) or problem) or type(problem).__name__, 200)
+                line["error"] = _cause(problem)
             with self.store.tx() as db:
                 db.execute("""INSERT INTO feeds(id,checked,etag,modified,error,found) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET checked=excluded.checked,
                     etag=excluded.etag, modified=excluded.modified, error=excluded.error, found=found+excluded.found""",
@@ -261,12 +270,15 @@ class Growth:
         """Turn a change into a complete candidate edition, check it, and settle it."""
         base = self.company.teachers[teacher]
         doc = merge(base, change)
+        return self._offer(teacher, doc, why, sources, author, [f"{path} cannot be changed" for path in differences(base, doc) if path.split(".")[0] in IDENTITY])
+
+    def _offer(self, teacher, doc, why, sources, author, problems=()):
+        base = self.company.teachers[teacher]
         doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": _plain(why, 300)}
         changed = [path for path in differences(base, doc) if path not in IGNORED]
         if not changed:
             return None
-        problems = check_teacher(doc, self.company.sources, self.company.hosts())
-        problems += [f"{path} cannot be changed" for path in changed if path.split(".")[0] in ("id", "seat", "row", "course", "name", "play", "guard")]
+        problems = [*self.company.problems(doc), *problems]
         examiner = None
         if author == "the author model" and not problems:
             examiner = self.author.examine(base, doc, changed, sources)
@@ -286,21 +298,123 @@ class Growth:
 
     def may_publish(self, teacher, changed, author, examiner):
         """Only the fields that really changed count, not what the draft says about itself."""
+        if author not in ("the teacher", "the author model"):
+            return False
         level = self.level(teacher)
         allowed = FREE.get(level, set())
         inside = all(any(path == free or path.startswith((free + ".", free + "[")) for free in allowed) for path in changed)
         return inside and (author != "the author model" or bool(examiner and examiner.get("ok")))
 
+    # ---- words that come from outside
+
+    def take_files(self):
+        """Offer what is new in the files of the teachers. An upgrade of the software arrives this way too."""
+        with self.store.tx():
+            for name, doc in self.company.first.items():
+                if name in self.book.drafts:
+                    continue
+                seen, trail = self.store.meta(f"file:{name}"), json.loads(self.store.meta(f"other:{name}") or '{"words": []}')["words"]
+                old = json.loads(seen) if seen else self.book.first(name)
+                if digest(old) == digest(doc):
+                    continue
+                problems = self.company.problems(doc)
+                if not problems and digest(words(doc)) not in trail:  # What the other academy has had already comes from there.
+                    note = doc["edition"]["note"]
+                    problems = self._bring(name, old, doc, note if note != old["edition"]["note"] else "The file of this teacher has new words.", FILE)[1]
+                if problems:
+                    self.clash[name] = problems
+                else:
+                    self.store.meta(f"file:{name}", json.dumps(doc, ensure_ascii=False))
+
+    def follow(self):
+        """Read the prompt book of the academy that this house follows and offer what is new in its lessons. Returns how many offers there are."""
+        site, trusted = self.upstream
+        if not site:
+            return 0
+        made, trouble = 0, []
+        try:
+            book = loads(self.reader(f"{site}/promptbook.json", None, None, SIZE)[0], SIZE)
+            entries, last = book["entries"], json.loads(self.store.meta("other") or "[0, null]")
+            if fingerprint(book["keys"]) != trusted:
+                raise ValueError("The book is signed with other keys than the ones we trust.")
+            if problems := check_book(book):
+                raise ValueError(f"The book does not hold together: {problems[0]}.")
+            if last[0] and (len(entries) < last[0] or entries[last[0] - 1]["hash"] != last[1]):
+                raise ValueError("The book does not continue the one from our last visit.")
+            trail = {}
+            for item in entries:
+                trail.setdefault(item["entry"]["teacher"], []).append(item["entry"])
+            for name in self.company.teachers.keys() & trail.keys():
+                try:
+                    made += self._catch_up(site, name, trail[name])
+                except Exception as problem:  # One teacher does not stop the others. The next round tries again.
+                    trouble.append(f"{self.company.teachers[name]['name']}: {_cause(problem)}")
+            self.store.meta("other", json.dumps([len(entries), entries[-1]["hash"]]))
+        except Exception as problem:
+            trouble = [f"Nothing was taken over. {_cause(problem)}"]
+        with self.store.tx() as db:
+            db.execute("""INSERT INTO feeds(id,checked,error,found) VALUES('other',?,?,?) ON CONFLICT(id) DO UPDATE SET checked=excluded.checked, error=excluded.error,
+                found=found+excluded.found""", (stamp(), " ".join(sorted(trouble))[:600] or None, made))
+        return made
+
+    def _catch_up(self, site, teacher, entries):
+        """One teacher: find the edition over there that has our words, and offer what was changed after it."""
+        seen = json.loads(self.store.meta(f"other:{teacher}") or "null")
+        old, trail, made = seen["doc"] if seen else self.book.first(teacher), [entry["words"] for entry in entries], 0
+        new, mine = old, digest(words(old))
+        if trail[-1] != mine:
+            new = loads(self.reader(f"{site}/faculty/{teacher}/editions/{int(entries[-1]['edition'])}.json", None, None, 2_000_000)[0], 2_000_000)["doc"]
+            if digest(new) != entries[-1]["content"] or digest(words(new)) != trail[-1] or new["id"] != teacher:
+                raise ValueError("the words are not the ones in the book.")
+            if mine in trail:  # If we never had the same words, there is nothing to compare. Then we follow from here on.
+                since = entries[len(trail) - trail[::-1].index(mine):]
+                made, problems = self._bring(teacher, old, new, " ".join(entry["note"] for entry in since if entry["kind"] not in QUIET), OTHER)
+                if problems:
+                    raise ValueError(f"{problems[0]}. The new edition may need a newer version of the software.")
+        self.store.meta(f"other:{teacher}", json.dumps({"doc": new, "words": list(dict.fromkeys(trail))}, ensure_ascii=False))
+        return made
+
+    def _bring(self, teacher, old, new, why, source):
+        """Put the difference between two versions from outside on top of our own edition and offer the result. What this house changed elsewhere stays.
+        Returns the number of offers and what stands in the way."""
+        fixed = ("id", "seat", "row") if source == FILE else ("id", "seat", "row", "guard")  # The guards come with the software.
+        paths, over = {path for path in differences(words(old), words(new)) if path.split(".")[0] not in fixed}, []
+        with self.store.tx() as db:
+            for row in db.execute("SELECT id, doc, changed FROM proposals WHERE teacher=? AND author=? AND state='waiting'", (teacher, source)).fetchall():
+                offered = json.loads(row["doc"])
+                if any(at(offered, path) != at(new, path) for path in json.loads(row["changed"])):  # They have changed these words again.
+                    paths.update(json.loads(row["changed"]))
+                    over.append(row["id"])
+            doc = carry(self.company.teachers[teacher], new, sorted(paths))
+            problems = self.company.problems(doc)
+            if problems:
+                return 0, problems
+            for key in over:
+                db.execute("UPDATE proposals SET state='stale', decided=? WHERE id=?", (stamp(), key))
+            return int(bool(self._offer(teacher, doc, why, [], source))), []
+
     # ---- step 4: publish, refuse, roll back
+
+    def _rebase(self, row, live, doc):
+        """The teacher has a newer edition than the one this was written for. Put the proposal on top, unless both change the same words."""
+        base, mine = self.book.by_content(row["base"]), json.loads(row["changed"])
+        theirs = [path for path in differences(base, live) if path not in IGNORED]
+        if any(f"{a}.".startswith(f"{b}.") or f"{b}.".startswith(f"{a}.") for a in mine for b in theirs):
+            return None
+        new = carry(live, doc, mine)
+        new["edition"].update(released=stamp()[:10], note=doc["edition"]["note"])
+        return None if self.company.problems(new) else new
 
     def _publish(self, key, by, reason):
         with self.store.tx() as db:
+            self.book.refresh()
             row = db.execute("SELECT * FROM proposals WHERE id=?", (key,)).fetchone()
-            live = self.company.teachers[row["teacher"]]
+            live, doc = self.company.teachers[row["teacher"]], json.loads(row["doc"])
             if row["base"] != digest(live):
+                doc = self._rebase(row, live, doc)
+            if not doc:
                 db.execute("UPDATE proposals SET state='stale', decided=? WHERE id=?", (stamp(), key))
                 return None
-            doc = json.loads(row["doc"])
             doc["edition"]["number"] = self.book.next_number(row["teacher"])
             entry = self.book.publish(doc, row["kind"], doc["edition"]["note"], "the teacher" if by == row["teacher"] else "a person")
             db.execute("UPDATE proposals SET state='published', decided=?, decided_by=?, reason=? WHERE id=?", (stamp(), by, reason, key))
@@ -325,21 +439,27 @@ class Growth:
         self.write(row["teacher"], "refused", "I suggested a change and a person said no." + (f" The reason: {_plain(reason, 200)}" if reason else ""))
         return "rejected"
 
-    def roll_back(self, teacher, person, reason):
-        """Withdraw the live edition and bring back the one before it, as a new edition."""
-        live = self.company.teachers[teacher]
-        row = self.store.one("SELECT doc FROM book WHERE teacher=? AND state='past' AND edition<? ORDER BY edition DESC LIMIT 1", teacher, live["edition"]["number"])
-        if not row:
-            raise Refused("There is no earlier edition.")
-        doc, bad = json.loads(row["doc"]), live["edition"]["number"]
-        doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": f"Edition {bad} was withdrawn: {_plain(reason, 200)}"}
-        entry = self.book.publish(doc, "rollback", doc["edition"]["note"], "a person", withdraws=bad)
-        self.set_level(teacher, 0, person, "after a rollback")
+    def roll_back(self, teacher, person, reason, edition=None):
+        """Withdraw an edition with everything after it, and bring back the one before it as a new edition. Without a number, the live edition goes."""
         with self.store.tx() as db:
+            self.book.refresh()
+            last = self.company.teachers[teacher]["edition"]["number"]
+            first = last if edition is None else edition
+            if not db.execute("SELECT 1 FROM book WHERE teacher=? AND edition=? AND state<>'withdrawn'", (teacher, first)).fetchone():
+                raise Refused("Choose an edition of this teacher that is not withdrawn yet.")
+            row = db.execute("SELECT doc FROM book WHERE teacher=? AND state='past' AND edition<? ORDER BY edition DESC LIMIT 1", (teacher, first)).fetchone()
+            if not row:
+                raise Refused("There is no earlier edition.")
+            doc, said = json.loads(row["doc"]), f"Edition {last} was withdrawn." if first == last else f"Editions {first} to {last} were withdrawn."
+            doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": f"{said} {_plain(reason, 200)}"}
+            entry = self.book.publish(doc, "rollback", doc["edition"]["note"], "a person", withdraws=first)
+            self.set_level(teacher, 0, person, "after a rollback")
             db.execute("UPDATE proposals SET state='stale', decided=? WHERE teacher=? AND state='waiting'", (stamp(), teacher))
-            hit = db.execute("SELECT COUNT(*) FROM credentials WHERE teacher=? AND edition=? AND revoked IS NULL", (teacher, bad)).fetchone()[0]
-            self.store.note(None, person, "teacher.rolled_back", teacher, withdrawn=bad, credentials=hit)
-        self.write(teacher, "rollback", f"Edition {bad} was withdrawn. {_plain(reason, 200)} People who learned from it have been told.")
+            hit = [dict(item) for item in db.execute("""SELECT k.id, p.email, CASE c.kind WHEN 'agent' THEN c.name END AS agent FROM credentials k JOIN chairs c ON c.id=k.chair
+                JOIN people p ON p.id=COALESCE(c.person, c.keeper) WHERE k.teacher=? AND k.edition BETWEEN ? AND ? AND k.revoked IS NULL AND k.until>? AND c.left IS NULL AND p.closed IS NULL
+                ORDER BY k.issued""", (teacher, first, last, stamp()))]
+            self.store.note(None, person, "teacher.rolled_back", teacher, withdrawn=[first, last], credentials=len(hit))
+            self.write(teacher, "rollback", doc["edition"]["note"])
         return {"entry": entry, "credentials": hit}
 
     # ---- the diary
@@ -356,7 +476,7 @@ class Growth:
     def tick(self, study=0):
         """One round for the whole company. `study` limits how many teachers may call the author model."""
         self.book.refresh()
-        report = {"feeds": self.watch(), "published": [], "waiting": [], "failed": []}
+        report = {"followed": self.follow(), "feeds": self.watch(), "published": [], "waiting": [], "failed": []}
         for teacher in list(self.company.teachers):
             keys = self.reflect(teacher)
             if study and self.author and self.headlines(teacher, 1):
@@ -391,6 +511,28 @@ def differences(old, new, path=""):
             out += differences(old.get(key), new.get(key), f"{path}.{key}" if path else key)
         return out
     return [] if old == new else [path]
+
+
+def at(doc, path):
+    """The value at a path such as scene.lure, or None."""
+    for step in path.split("."):
+        doc = doc.get(step) if isinstance(doc, dict) else None
+    return doc
+
+
+def carry(doc, new, paths):
+    """A copy of `doc` with the values of `new` at these paths."""
+    out = copy.deepcopy(doc)
+    for path in paths:
+        *way, last = path.split(".")
+        place, source = out, at(new, ".".join(way)) if way else new
+        for step in way:
+            place = place.setdefault(step, {})
+        if isinstance(source, dict) and last in source:
+            place[last] = copy.deepcopy(source[last])
+        else:
+            place.pop(last, None)
+    return out
 
 
 def kind_of(changed):

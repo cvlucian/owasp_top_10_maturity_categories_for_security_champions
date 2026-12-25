@@ -42,7 +42,7 @@ class Desk:
             icon = f"{site}/art/props/{teacher['id']}.svg"
         else:
             name, about = "Securi Fu", f"{len(company.teachers)} AI teachers for security. They teach people and AI agents with short scenes, and they check what was learned."
-            path, version, taught, icon = "/a2a", f"{__version__}+{self.academy.book_head()[0]}", list(company.teachers.values()), f"{site}/brand/mark.svg"
+            path, version, taught, icon = "/a2a", f"{__version__}+{self.academy.book.head()[0]}", list(company.teachers.values()), f"{site}/brand/mark.svg"
         card = {
             "name": name, "description": about, "version": version, "provider": {"organization": company.plans["seller"]["name"], "url": site},
             "supportedInterfaces": [{"url": site + path, "protocolBinding": "JSONRPC", "protocolVersion": VERSION}],
@@ -114,4 +114,4 @@ class Desk:
                 text, data = self.tools.call("find_teachers", {"topic": question[:300]}, caller)
         context = message.get("contextId") if isinstance(message.get("contextId"), str) and len(message["contextId"]) < 100 else ""
         return {"messageId": secrets.token_hex(12), "role": "ROLE_AGENT", **({"contextId": context} if context else {}), "parts": [{"text": text, "mediaType": "text/plain"}, {"data": data, "mediaType": "application/json"}],
-                "metadata": {"edition": digest(teacher) if teacher else self.academy.book_head()[1]}}
+                "metadata": {"edition": digest(teacher) if teacher else self.academy.book.head()[1]}}

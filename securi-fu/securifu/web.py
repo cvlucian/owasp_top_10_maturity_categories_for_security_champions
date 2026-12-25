@@ -131,7 +131,7 @@ class Site:
 
     def made(self, name, build):
         """Files that depend on the faculty only: made once for each state of the prompt book."""
-        head = self.academy.book_head()[1]
+        head = self.academy.book.head()[1]
         with self._lock:
             if self._made.get("head") != head:
                 self._made = {"head": head}
@@ -156,8 +156,9 @@ class Site:
         return self._send(reply, method, headers, start)
 
     def _answer(self, method, path, headers, environ):
+        self.academy.book.refresh()  # The daily round or another worker may have published since the last request.
         if path == "/healthz":
-            return Reply({"ok": bool(self.store.one("SELECT 1"))})
+            return Reply({"ok": True})
         host = headers.get("host", "").lower()
         if host != self.config.host and not (not self.config.live and re.fullmatch(r"(localhost|127\.0\.0\.1)(:\d+)?", host)):
             raise Refused("There is no such house at this address.", 421)
@@ -941,7 +942,7 @@ def stage_door(site, ask):
     return {"proposals": rows, "levels": {name: growth.level(name) for name in site.company.teachers}, "wanted": growth.wanted(), "author": bool(site.academy.author), "tick": site.store.meta("last_tick"),
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],
             "news": [{**dict(row), "teachers": json.loads(row["teachers"])} for row in site.store.all("SELECT source, url, title, published, teachers, state, note FROM news ORDER BY published DESC LIMIT 40")],
-            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.book, site.prices)],
+            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.growth, site.prices)],
             "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.left IS NULL) AS used
                 FROM orgs o WHERE o.plan<>'community' AND o.state='open' ORDER BY o.created DESC LIMIT 200""")],
             "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
@@ -980,7 +981,11 @@ def stage_level(site, ask, person, doc):
 
 @behind("rollback")
 def stage_rollback(site, ask, person, doc):
-    return {"credentials": site.academy.growth.roll_back(the_teacher(site, doc.get("teacher"))["id"], person, clean(doc.get("reason"), 200, "The reason"))["credentials"]}
+    if not isinstance(doc.get("edition"), int):
+        raise Refused("Choose the first edition that has to go.")
+    done = site.academy.roll_back(the_teacher(site, doc.get("teacher"))["id"], person, clean(doc.get("reason"), 200, "The reason"), doc["edition"])
+    site.post()
+    return {"credentials": len(done["credentials"])}
 
 
 @behind("withdraw")
@@ -995,6 +1000,9 @@ def stage_plan(site, ask, person, doc):
     if not isinstance(chairs, int) or not 1 <= chairs <= 100_000 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(doc.get("until", ""))):
         raise Refused("Enter a number of chairs and an end date.")
     site.house.org(doc.get("org"))
+    used = site.house.used(doc["org"])
+    if chairs < used and doc.get("plan") != "community":
+        raise Refused(f"This house uses {used} chairs. Enter at least {used}, or its exams stay closed.")
     site.house.set_plan(doc["org"], doc.get("plan"), chairs, person, paid_until=doc["until"] + "T23:59:59Z")
 
 

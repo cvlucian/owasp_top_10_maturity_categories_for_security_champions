@@ -44,7 +44,7 @@ def skill(academy, doc):
 
 def rules(academy, teachers=None):
     """One rule from each teacher, for AGENTS.md or CLAUDE.md."""
-    rows, out = academy.company.house["rows"], ["# Security rules", "", f"From {academy.site}. One rule from each teacher, edition book {academy.book_head()[0]}."]
+    rows, out = academy.company.house["rows"], ["# Security rules", "", f"From {academy.site}. One rule from each teacher, edition book {academy.book.head()[0]}."]
     for row in rows:
         mine = [doc for doc in academy.company.teachers.values() if doc["seat"][0] == row["id"] and (not teachers or doc["id"] in teachers)]
         if mine:
@@ -91,7 +91,7 @@ sys.exit(main(sys.argv[1:]))
 
 def plugin(academy):
     """The whole plugin as a zip file. The same editions always give the same bytes. Returns (version, bytes)."""
-    company, number = academy.company, academy.book_head()[0]
+    company, number = academy.company, academy.book.head()[0]
     version, names, files = f"4.0.{number}", list(company.teachers), {}
     files[".claude-plugin/plugin.json"] = json.dumps({
         "name": "securi-fu", "displayName": "Securi Fu", "version": version, "description": f"{len(names)} security teachers for you and your agents, and nine of them stand guard.",
