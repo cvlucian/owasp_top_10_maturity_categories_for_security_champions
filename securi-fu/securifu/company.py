@@ -128,7 +128,7 @@ FORM = {
     "guard": _maybe({"command": re.compile("|".join(NAMES)), "does": 200, "runs": 120}),
     "edition": {"number": range(1, 1_000_000), "released": DAY, "reviewed": DAY, "review_by": DAY, "note": 300},
 }
-SOURCE = {"label": 120, "url": LINK, "checked": _maybe(DAY)}  # no day: nobody has compared it with the lessons yet
+SOURCE = {"label": 120, "url": LINK, "checked": _maybe(DAY)}  # no day: nobody has read it yet
 RULE = {"id": re.compile(r"[a-z][a-z0-9-]{1,20}"), "name": 60, "where": 60, "clause": 60, "basis": re.compile("text|summary"), "says": 300, "who": 160, "helps": 200, "caveat": 200, "url": LINK, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 12), "checked": DAY}
 FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "tag": _maybe(40), "read": _maybe(DAY)}
 HEADLINE = 170  # letters

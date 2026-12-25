@@ -17,7 +17,7 @@
   "ASI": {
     "label": "OWASP Agentic Applications 2026",
     "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
-    "checked": "2026-12-21"
+    "checked": "2026-12-25"
   },
   "AST": {
     "label": "OWASP Agentic Skills · review draft",
@@ -51,8 +51,8 @@
   },
   "EDU": {
     "label": "NIST SP 800-50 Rev. 1 · learning programmes",
-    "url": "https://csrc.nist.gov/pubs/sp/800/50/r1/final",
-    "checked": "2026-12-21"
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-50r1.pdf",
+    "checked": "2026-12-25"
   },
   "EU": {
     "label": "European Commission · AI literacy FAQ",
@@ -71,8 +71,8 @@
   },
   "GEN": {
     "label": "NIST AI 600-1 · generative AI profile",
-    "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
-    "checked": "2026-12-21"
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+    "checked": "2026-12-25"
   },
   "HARNESS": {
     "label": "OpenAI · harness engineering",
@@ -81,18 +81,18 @@
   },
   "ID": {
     "label": "NIST SP 800-63B-4 · authentication",
-    "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
-    "checked": "2026-12-21"
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf",
+    "checked": "2026-12-25"
   },
   "IR": {
     "label": "NIST SP 800-61 Rev. 3 · incident response",
-    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
-    "checked": "2026-12-21"
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+    "checked": "2026-12-25"
   },
   "K8S": {
     "label": "Kubernetes security checklist",
     "url": "https://kubernetes.io/docs/concepts/security/security-checklist/",
-    "checked": "2026-12-21"
+    "checked": "2026-12-25"
   },
   "KIRO": {
     "label": "Kiro · feature specifications",
@@ -107,7 +107,7 @@
   "KVOL": {
     "label": "Kubernetes 1.38 · file owner fields beta",
     "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/",
-    "checked": "2026-12-21"
+    "checked": "2026-12-25"
   },
   "MCP": {
     "label": "OWASP MCP Top 10 · 2025 beta",
@@ -171,8 +171,8 @@
   },
   "RMF": {
     "label": "NIST AI RMF 1.0 · baseline functions",
-    "url": "https://doi.org/10.6028/NIST.AI.100-1",
-    "checked": "2026-12-21"
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    "checked": "2026-12-25"
   },
   "ROUXII": {
     "label": "Research paper · how AI attack agents recognise honeypots",
@@ -196,8 +196,8 @@
   },
   "SSDF": {
     "label": "NIST SP 800-218 · SSDF 1.1",
-    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
-    "checked": "2026-12-21"
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf",
+    "checked": "2026-12-25"
   },
   "TDD": {
     "label": "Martin Fowler · test-driven development",
