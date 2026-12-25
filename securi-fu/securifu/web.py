@@ -209,7 +209,8 @@ class Site:
             peer = chain[-self.config.proxies] if len(chain) >= self.config.proxies else peer
         with contextlib.suppress(ValueError):  # One household or office usually has a whole /64.
             address = ipaddress.ip_address(peer)
-            peer = str(ipaddress.ip_network((address, 64), strict=False) if address.version == 6 and not address.ipv4_mapped else address)
+            address = getattr(address, "ipv4_mapped", None) or address
+            peer = str(ipaddress.ip_network((address, 64), strict=False) if address.version == 6 else address)
         return hashlib.sha256(f"{self.academy.keys.pepper}{stamp()[:10]}{peer}".encode()).hexdigest()[:20]
 
     def _cookies(self, headers):
