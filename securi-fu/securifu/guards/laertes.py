@@ -37,7 +37,7 @@ import sys
 import threading
 import time
 
-from .common import CannotRun, Report, common_options, count, end_all, envelope, finish, inventory, key_name, load, moment, new_key, opened, plain, public_key, save, stamp, surroundings
+from .common import CannotRun, Report, common_options, count, end_all, envelope, finish, inventory, key_name, load, masked, moment, new_key, opened, plain, public_key, save, stamp, surroundings
 
 KIND = "application/vnd.securifu.bout+json"
 SHEET = {
@@ -302,7 +302,7 @@ class Talk(socketserver.BaseRequestHandler):
         finally:
             gate.live.discard(near)
             if not self.known:
-                gate.book.write(what="malformed", why="no request for a proxy", began=plain(self.first.splitlines()[0].decode("latin-1") if self.first else "", 100))
+                gate.book.write(what="malformed", why="no request for a proxy", began=plain(masked(self.first.splitlines()[0].decode("latin-1")) if self.first else "", 100))
 
     def exactly(self, number):
         out = b""
@@ -499,7 +499,7 @@ def fight(args, scope, stop_file, report):
             door, missing = socket.create_server(("127.0.0.1", 0), backlog=128), ["There was no wall. A tool that ignores the proxy settings may have gone elsewhere without a trace in this record."]
         gate = Gate(door, scope, book)
         threading.Thread(target=gate.serve_forever, args=(0.1,), daemon=True).start()
-        book.write(what="start", bout=scope.sheet["name"], command=plain(" ".join(command), 300), wall=walled, addresses={name: [str(address) for address in found] for name, (found, _) in scope.hosts.items()})
+        book.write(what="start", bout=scope.sheet["name"], command=plain(masked(" ".join(command)), 300), wall=walled, addresses={name: [str(address) for address in found] for name, (found, _) in scope.hosts.items()})
         if walled:
             line.send(b"go")
             answer = line.recv(300)

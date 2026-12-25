@@ -14,17 +14,22 @@ the process events of your endpoint tool with --log when you have them.
 
 import collections
 import datetime
+import functools
 import ipaddress
 import json
 import pathlib
 import re
 import time
 
-from .common import CannotRun, Report, common_options, count, finish, lines, plain, ring, stamp
+from .common import LEVELS, Bell, CannotRun, Report, common_options, count, finish, lines, masked, plain, stamp
 
-COMBINED = re.compile(r'(?P<client>[0-9a-fA-F.:]+) \S+ .*?\[(?P<time>[^\]]+)\] "(?P<method>[A-Z]+) (?P<uri>\S+)[^"]*" (?P<status>\d{3})\b')
-SSHD = re.compile(r"(?P<result>Failed|Accepted) \S+ for (?:invalid user )?(?P<user>\S*) from (?P<client>[0-9a-fA-F.:]+)")
-SYSLOG = re.compile(r"^(?P<iso>\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:?\d\d))|^(?P<old>[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d)")
+REQUEST = re.compile(r'((?:[^"\\]|\\.)*+)" (\d{3})\b')
+BRACKETS = re.compile(r"\[([^\[\]]{10,40})\]")
+SYSLOG = re.compile(r"(\d{4}-\d\d-\d\d[T ][\d:.,]+(?:Z|[+-]\d\d:?\d\d)?|[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d) +(?:\S+ +sshd(?:-session|-auth)?(?:\[\d+\])?: )?")
+AGAIN = re.compile(r"message repeated (\d{1,4}) times: \[ (.*)\]$")
+TRIED = re.compile(r"(Failed|Accepted) \S+ for (?:invalid user )?")
+ORIGIN = re.compile(r" from (\S+) port \d+")
+MOST = 20_000  # The number of rows in one window
 SHELLS = {"sh", "bash", "dash", "zsh", "ksh", "ash", "busybox", "cmd", "powershell", "pwsh", "nc", "ncat", "netcat", "socat", "whoami", "id", "uname", "hostname", "ipconfig", "ifconfig",
           "curl", "wget", "certutil", "bitsadmin", "python", "python3", "perl", "ruby", "nmap", "ss", "netstat", "crontab", "useradd", "net", "chisel", "ssh"}
 WEB = {"nginx", "apache2", "httpd", "caddy", "lighttpd", "php-fpm", "php-cgi", "w3wp", "gunicorn", "uwsgi", "tomcat", "java", "node", "dotnet"}
@@ -48,28 +53,36 @@ def pick(item, field):
     return None
 
 
+@functools.lru_cache(4096)
 def when(value):
     """Seconds since 1970 for the many ways in which logs write the time. None when it is not readable."""
     if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return value / 1000 if value > 1e11 else float(value)
-    text = str(value or "")
-    for form in ("%d/%b/%Y:%H:%M:%S %z", "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        while 1e11 < value < 1e20:  # Milliseconds and smaller parts
+            value /= 1000
+        return float(value) if 0 <= value <= 1e11 else None
+    text, this = str(value or ""), datetime.datetime.now()
+    for form in ("%d/%b/%Y:%H:%M:%S %z", "", "%Y %b %d %H:%M:%S"):
         try:
-            moment = datetime.datetime.strptime(text, form)
-            return (moment if moment.tzinfo else moment.replace(tzinfo=datetime.timezone.utc)).timestamp()
+            moment = datetime.datetime.strptime(f"{this.year} {text}" if form.startswith("%Y") else text, form) if form else datetime.datetime.fromisoformat(text)
         except ValueError:
-            pass
-    try:
-        moment = datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+            continue
+        if form.startswith("%Y"):  # The old form of syslog has no year and tells the local time.
+            return (moment if moment <= this + datetime.timedelta(days=1) else moment.replace(year=this.year - 1)).timestamp()
         return (moment if moment.tzinfo else moment.replace(tzinfo=datetime.timezone.utc)).timestamp()
-    except ValueError:
-        pass
+    return None
+
+
+@functools.lru_cache(4096)
+def origin(text):
+    """One visitor: an address, or for IPv6 a network, because one visitor there has 2**64 addresses. Empty when it is no address."""
+    text = text.strip(" ,")
+    text = text[1:].partition("]")[0] if text.startswith("[") else text.partition(":")[0] if text.count(":") == 1 else text
     try:
-        this = datetime.datetime.now()
-        moment = datetime.datetime.strptime(f"{this.year} {text}", "%Y %b %d %H:%M:%S")
-        return (moment if moment <= this + datetime.timedelta(days=1) else moment.replace(year=this.year - 1)).timestamp()
+        address = ipaddress.ip_address(text.partition("%")[0])
     except ValueError:
-        return None
+        return ""
+    address = getattr(address, "ipv4_mapped", None) or address
+    return str(address if address.version == 4 else ipaddress.ip_network((address, 64), strict=False))
 
 
 def _json(line):
@@ -83,170 +96,196 @@ def _json(line):
 
 
 def visit(line):
-    """(time, client, path, status) from one line of a web log, or None."""
+    """(time, client, path, status) from one line of a web log. The visitor chooses the request and the name, so what counts is what the server writes around them."""
     item = _json(line)
     if item is not None:
         moment, client, uri, status = (pick(item, key) for key in ("time", "client", "uri", "status"))
+        client = origin(str(client)) or client
     else:
-        match = COMBINED.search(line)
-        if not match:
-            return None
-        moment, client, uri, status = match["time"], match["client"], match["uri"], match["status"]
-    try:
-        out = when(moment), str(ipaddress.ip_address(str(client).strip("[]"))), str(uri), int(status)
-    except (ValueError, TypeError):
-        return None
-    return out if out[0] and uri else None
+        head, _, rest = line.partition(' "')
+        moment = next((text for text in reversed(BRACKETS.findall(head)) if when(text)), None)
+        if start := SYSLOG.match(head):
+            head = re.sub(r"^\S+ +\S+: ", "", head[start.end():])
+        first, second, *_ = [*head.split(" ", 2), ""]
+        client = origin(first) or origin(second) or first  # Some servers write their own name first.
+        match = REQUEST.match(rest)
+        request, status = match.groups() if match else ("", "")
+        method, _, uri = request.partition(" ")
+        uri = re.sub(r" HTTP/[\d.]+$", "", uri) or method
+    if when(moment) is None or not client:
+        raise ValueError("no visit")
+    return when(moment), str(client), str(uri or ""), int(status)
 
 
 def sign_in(line):
-    """(time, client, user, worked) from one line of a sign-in log, or None."""
+    """(time, client, user, worked, times) from one line of a sign-in log, None for a line about something else."""
     item = _json(line)
     if item is not None:
         moment, client, user, result = (pick(item, key) for key in ("time", "client", "user", "result"))
         if client is None or user is None or result is None:
             return None
-        good = result is True or str(result).lower() in ("true", "success", "succeeded", "accepted", "ok", "0", "login", "login.success")
-        return when(moment), str(client), str(user), good
-    match = SSHD.search(line)
-    if not match:
-        return None
-    start = SYSLOG.search(line)
-    return when(start and (start["iso"] or start["old"])), match["client"], match["user"], match["result"] == "Accepted"
+        good, times = result is True or str(result).lower() in ("true", "success", "succeeded", "accepted", "ok", "0", "login", "login.success"), 1
+    else:
+        start = SYSLOG.match(line)
+        moment, text = (start[1], line[start.end():]) if start else (None, line)
+        again = AGAIN.match(text)
+        times, text = (int(again[1]), again[2]) if again else (1, text)
+        tried = TRIED.match(text)
+        if not tried:
+            return None
+        origins = list(ORIGIN.finditer(text, tried.end()))
+        # A user name can hold another address, so the last one is right. After it stands only a key, or a certificate with a free text of its own.
+        if not origins or len(origins) > 1 and " CA " in text[origins[-1].end():]:
+            raise ValueError("no address")
+        client, user, good = origins[-1][1], text[tried.end():origins[-1].start()], tried[1] == "Accepted"
+    if when(moment) is None:
+        raise ValueError("no time")
+    return when(moment), origin(str(client)) or str(client), str(user), good, times
+
+
+def event(line):
+    """(parent, name, command line, time) from one process event, None for an event about something else."""
+    item = _json(line)
+    if item is None:
+        raise ValueError("no JSON")
+    name, parent, words = short(pick(item, "name")), short(pick(item, "parent")), pick(item, "args") or pick(item, "name")
+    return (parent, name, " ".join(map(str, words)) if isinstance(words, list) else str(words), when(pick(item, "time")) or time.time()) if name and parent else None
+
+
+def rows(source, read, tally, watch):
+    """What read() makes of the lines. tally counts all lines, the ones that Puck understood, and the ones with a form that he does not know."""
+    for line in source:
+        if line.strip():
+            tally["all"] += 1
+            try:
+                row = read(line)
+            except (ValueError, TypeError, OverflowError):
+                tally["odd"] += 1
+                if watch:
+                    watch.tell("unknown-lines", "low", "log", time.time(), 1, "There are lines in a form that Puck does not know, so he can miss something.", "Read this log without --follow to see how many.")
+                continue
+            if row:
+                tally["known"] += 1
+                yield row
+
+
+def small(text):
+    """Enough of a text to tell it from others."""
+    return text if len(text) < 200 else hash(text)
 
 
 class Window:
-    """What one client did in the last seconds."""
+    """What one client did in the last seconds. The numbers are always ready, so a busy minute stays cheap."""
 
     def __init__(self, seconds):
-        self.seconds, self.rows, self.counts = seconds, collections.deque(), collections.defaultdict(collections.Counter)
+        self.seconds, self.rows = seconds, collections.deque()
+        self.times, self.many, self.total = collections.Counter(), collections.Counter(), collections.Counter()
 
-    def add(self, moment, **facts):
+    def add(self, moment, *facts):
+        """Facts are pairs of a kind and a value. many[kind] is the number of different values, total[kind] the number of all."""
         self.rows.append((moment, facts))
-        for kind, value in facts.items():
-            if value is not None:
-                self.counts[kind][value] += 1
-        while self.rows and self.rows[0][0] < moment - self.seconds:
-            for kind, value in self.rows.popleft()[1].items():
-                if value is not None:
-                    self.counts[kind][value] -= 1
-                    if not self.counts[kind][value]:
-                        del self.counts[kind][value]
+        self._count(facts, 1)
+        while self.rows[0][0] < moment - self.seconds or len(self.rows) > MOST:
+            self._count(self.rows.popleft()[1], -1)
 
-    def many(self, kind):
-        return len(self.counts[kind])
+    def _count(self, facts, step):
+        for fact in facts:
+            self.times[fact] += step
+            self.total[fact[0]] += step
+            if self.times[fact] == (step > 0):  # It is new, or the last one has gone.
+                self.many[fact[0]] += step
+            for counter, key in ((self.times, fact), (self.total, fact[0]), (self.many, fact[0])):
+                if not counter[key]:
+                    del counter[key]
 
 
 class Watch:
-    """Keeps one window for each client and speaks once an hour about each rule and client."""
+    """Keeps one window for each client and speaks once an hour about each rule and client, and again when it gets worse."""
 
     def __init__(self, seconds, say, most=50_000):
         self.seconds, self.say, self.most, self.clients, self.said = seconds, say, most, collections.OrderedDict(), collections.OrderedDict()
 
-    def of(self, client):
+    def of(self, client, moment):
         window = self.clients.pop(client, None) or Window(self.seconds)
         self.clients[client] = window
-        while len(self.clients) > self.most:
+        while len(self.clients) > 1:  # The first one has been quiet for the longest time.
+            old = next(iter(self.clients.values())).rows
+            if len(self.clients) <= self.most and old and old[-1][0] > moment - 10 * self.seconds:
+                break
             self.clients.popitem(last=False)
         return window
 
     def tell(self, rule, level, client, moment, number, text, fix, cwe=""):
-        key = (rule, client)
-        first, peak, finding = self.said.get(key, (None, 0, None))
-        if first is None or moment - first > 3600:
-            self.said[key] = (moment, number, self.say(rule, level, client, moment, text, fix, cwe))
-        elif number > peak:
-            self.said[key] = (first, number, finding)
+        first, peak, was, finding = self.said.get((rule, client), (None, 0, "low", None))
+        worse = LEVELS[level] > LEVELS[was]
+        if first is None or moment - first > 3600 or worse and not finding:
+            self.said[rule, client] = (moment, number, level, self.say(rule, level, client, moment, text, fix, cwe))
+        elif number > peak or worse:
+            self.said[rule, client] = (first, max(number, peak), level if worse else was, finding)
             if finding:  # In a finished log the report shows the highest number and not the first one.
-                finding.text, finding.level = finding.text.partition("Z. ")[0] + "Z. " + text, level
+                finding.text, finding.level = finding.text.partition("Z. ")[0] + "Z. " + text, level if worse else was
         while len(self.said) > self.most:
             self.said.popitem(last=False)
 
 
-def web(source, args, watch):
+def web(visits, args, watch):
     """Many pages, many errors and many variants of one page inside a short window."""
-    seen = 0
-    for line in source:
-        row = visit(line)
-        if not row:
-            continue
-        seen += 1
-        moment, client, uri, status = row
+    for moment, client, uri, status in visits:
         path, _, query = uri.partition("?")
-        window = watch.of(client)
-        window.add(moment, path=path, error=(moment, uri) if 400 <= status < 500 else None, variant=(path, query) if query else None, page=path if query else None)
-        errors, paths = sum(window.counts["error"].values()), window.many("path")
-        if paths >= args.paths:
-            watch.tell("many-pages", "high" if errors >= args.errors else "medium", client, moment, paths, f"{paths} different pages in {args.window} seconds, {count(errors, 'error')}.",
+        page, variant = ("page", small(path)), ("variant", small(path))
+        window = watch.of(client, moment)
+        window.add(moment, page, *([("error", 0)] if 400 <= status < 500 else []), *([(variant, small(query))] if query else []))
+        errors, pages, tries = window.total["error"], window.many["page"], window.many[variant]
+        if pages >= args.paths:
+            watch.tell("many-pages", "high" if errors >= args.errors else "medium", client, moment, pages, f"{pages} different pages in {args.window} seconds, {count(errors, 'error')}.",
                        "Slow this visitor down for an hour. Then read what your server did at that time: new processes, new files, new connections.", "CWE-799")
         elif errors >= args.errors:
-            watch.tell("many-errors", "medium", client, moment, errors, f"{errors} errors in {args.window} seconds on {count(paths, 'page')}.",
+            watch.tell("many-errors", "medium", client, moment, errors, f"{errors} errors in {args.window} seconds on {count(pages, 'page')}.",
                        "Check who shares this address before you block it.", "CWE-799")
-        if query and window.many("variant") >= args.variants:
-            page, tries = max(((p, sum(1 for q in window.counts["variant"] if q[0] == p)) for p in list(window.counts["page"])[:200]), key=lambda x: x[1])
-            if tries >= args.variants:
-                watch.tell("same-idea-again", "medium", client, moment, tries, f"{tries} variants of one request to {plain(page, 80)} in {args.window} seconds.",
-                           "Somebody or something is learning from your answers. Look at the last successful answer.", "CWE-799")
-    return seen
+        if tries >= args.variants:
+            watch.tell("same-idea-again", "medium", client, moment, tries, f"{tries} variants of one request to {plain(masked(path), 80)} in {args.window} seconds.",
+                       "Somebody or something is learning from your answers. Look at the last successful answer.", "CWE-799")
+        if len(window.rows) >= MOST:
+            watch.tell("flood", "medium", client, moment, MOST, f"More than {MOST} requests in {args.window} seconds. Puck counts only the last of them.",
+                       "Set a limit for requests at the server. When this is your own proxy, let the log name the visitor instead.", "CWE-799")
 
 
-def signin(source, args, watch):
+def signin(tries, args, watch):
     """Failures followed by success, one client with many accounts, one account with many clients."""
-    seen = 0
-    for line in source:
-        row = sign_in(line)
-        if not row or row[0] is None:
-            continue
-        seen += 1
-        moment, client, user, good = row
-        window = watch.of(("client", client))
+    for moment, client, user, good, times in tries:
+        window = watch.of(("client", client), moment)
+        window.add(moment, *([] if good else [("failed", small(user))] * times))
         if good:
-            failed = sum(window.counts["failed"].values())
+            failed = window.total["failed"]
             if failed >= args.failures:
                 watch.tell("guessed", "high", client, moment, failed, f"The sign-in of {plain(user, 60)} worked after {failed} failures from the same address.",
                            "Close the sessions of this account now, then set a new password and check what it did.", "CWE-307")
             continue
-        window.add(moment, failed=(moment, user, line), account=user)
-        if window.many("account") >= args.accounts:
-            watch.tell("one-key-many-doors", "high", client, moment, window.many("account"), f"{window.many('account')} accounts tried from one address.",
+        accounts = window.many["failed"]
+        if accounts >= args.accounts:
+            watch.tell("one-key-many-doors", "high", client, moment, accounts, f"{accounts} accounts tried from one address.",
                        "Look for a success among them. Require a passkey or another second factor.", "CWE-307")
-        door = watch.of(("account", user))
-        door.add(moment, client=client)
-        if door.many("client") >= args.accounts:
-            watch.tell("many-hands-one-door", "medium", user, moment, door.many("client"), f"{door.many('client')} addresses try the account {plain(user, 60)}.",
+        door = watch.of(("account", small(user)), moment)
+        door.add(moment, ("client", client))
+        if door.many["client"] >= args.accounts:
+            watch.tell("many-hands-one-door", "medium", user, moment, door.many["client"], f"{door.many['client']} addresses try the account {plain(user, 60)}.",
                        "Limit tries for each account and not only for each address.", "CWE-307")
-    return seen
 
 
 def short(name):
     return re.split(r"[\\/]", str(name or ""))[-1].lower().removesuffix(".exe").split(" ")[0]
 
 
-def events(source, args, watch, parents):
-    """Process events of an endpoint tool, one JSON object a line."""
-    seen = 0
-    for line in source:
-        item = _json(line)
-        if item is None:
-            continue
-        name, parent, text = short(pick(item, "name")), short(pick(item, "parent")), str(pick(item, "args") or pick(item, "name") or "")
-        if not name or not parent:
-            continue
-        seen += 1
-        judge(parent, name, text, when(pick(item, "time")) or time.time(), args, watch, parents)
-    return seen
-
-
 def judge(parent, name, text, moment, args, watch, parents):
     if not any(parent == p or parent.startswith(p) for p in parents):
         return
-    window = watch.of(("server", parent))
-    window.add(moment, command=text)
+    window = watch.of(("server", parent), moment)
+    window.add(moment, ("command", small(text)))
     if name in SHELLS:
-        watch.tell("shell-from-web-server", "high", parent, moment, 1, f"{parent} started {name}: {text}",
+        watch.tell("shell-from-web-server", "high", parent, moment, 1, f"{parent} started {name}: {masked(text)}",
                    "Isolate this server, keep its memory and logs, then look for new files, keys and accounts.", "CWE-78")
-    if window.many("command") >= args.commands:
-        watch.tell("many-commands", "high", parent, moment, window.many("command"), f"{parent} ran {window.many('command')} different commands in {args.window} seconds.",
+    if window.many["command"] >= args.commands:
+        watch.tell("many-commands", "high", parent, moment, window.many["command"], f"{parent} ran {window.many['command']} different commands in {args.window} seconds.",
                    "This is the pace of a tool and not of a person. Isolate the server.", "CWE-78")
 
 
@@ -265,23 +304,24 @@ def running():
             continue
         name = stat[stat.index("(") + 1:stat.rindex(")")]
         out[int(folder.name)] = (name, int(stat[stat.rindex(")") + 2:].split()[1]), text)
+    if 1 not in out:
+        raise CannotRun("The system shows only your own processes. Start Puck as root.")
     return out
 
 
 def live(args, watch, parents, known):
-    """Compare the processes of this moment with the ones seen before."""
+    """Judge the processes that were not there at the last look, and return all that are there now."""
     table = running()
     for number, (name, parent, text) in table.items():
         if (number, text) in known:
             continue
-        known.add((number, text))
         above, steps = table.get(parent), 0
         while above and steps < 3:
             if any(short(above[0]).startswith(p) for p in parents):
                 judge(short(above[0]), short(name), text or name, time.time(), args, watch, parents)
                 break
             above, steps = table.get(above[1]), steps + 1
-    return len(table)
+    return {(number, text) for number, (_, _, text) in table.items()}
 
 
 def options(parser):
@@ -309,25 +349,43 @@ def run(args):
         raise CannotRun("Follow one log at a time and start Puck once for each.")
     if not logs and args.what != "server":
         raise CannotRun("Name a log file, or - for standard input.")
+    if args.webhook and not args.follow:
+        raise CannotRun("--webhook goes together with --follow.")
+    if min(args.window, args.paths, args.errors, args.variants, args.failures, args.accounts, args.commands) < 1:
+        raise CannotRun("Every limit is 1 or more.")
 
+    with Bell("puck", args.webhook) as bell:
+        return look(args, logs, parents, report, bell)
+
+
+def look(args, logs, parents, report, bell):
     def say(rule, level, who, moment, text, fix, cwe):
         at = stamp(datetime.datetime.fromtimestamp(moment, datetime.timezone.utc))
         if args.follow:
-            ring("puck", f"{who}: {text} {fix}", args.webhook, {"rule": rule, "level": level, "who": plain(who, 80), "at": at})
-            return None
+            return bell.ring(f"{who}: {text} {fix}", rule=rule, level=level, who=who, at=at)
         return report.add(rule, level, f"{at}. {text}", who, 0, fix, cwe)
     watch = Watch(args.window, say)
     if not logs:
-        known = set()
-        report.looked = live(args, watch, parents, known)
+        known = live(args, watch, parents, set())
+        report.looked = len(known)
         while args.follow:
             time.sleep(1)
-            live(args, watch, parents, known)
+            known = live(args, watch, parents, known)
         report.note("This was one look at the running processes. Use --follow, or --log with process events.")
         return finish(report, args)
     for path in logs:
-        source = lines(path, args.follow)
-        report.looked += web(source, args, watch) if args.what == "web" else signin(source, args, watch) if args.what == "signin" else events(source, args, watch, parents)
-    if not report.looked:
-        report.note("No line had a form that Puck knows.")
+        tally = collections.Counter()
+        known = rows(lines(path, args.follow), {"web": visit, "signin": sign_in, "server": event}[args.what], tally, watch if args.follow else None)
+        if args.what == "server":
+            for parent, name, text, moment in known:
+                judge(parent, name, text, moment, args, watch, parents)
+        else:
+            {"web": web, "signin": signin}[args.what](known, args, watch)
+        report.looked += tally["known"]
+        if tally["all"] and not tally["known"]:
+            report.missed(path, f"None of its {count(tally['all'], 'line')} has a form that Puck knows for {args.what}.")
+        elif tally["odd"]:
+            report.missed(path, f"{tally['odd']} of its {count(tally['all'], 'line')} have a form that Puck does not know.")
+        elif not tally["all"]:
+            report.note(f"{path} is empty.")
     return finish(report, args)

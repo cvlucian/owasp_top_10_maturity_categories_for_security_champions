@@ -12,20 +12,21 @@ real key. Tell one or two people where they are, and leave them out of backups a
 import ctypes
 import ctypes.util
 import hashlib
-import json
 import os
 import pathlib
 import secrets
 import select
+import stat
 import string
 import struct
 import sys
+import urllib.parse
 
-from .common import CannotRun, Report, common_options, count, finish, lines, load, plain, ring, save, stamp
+from .common import Bell, CannotRun, Report, common_options, count, finish, lines, load, masked, plain, read, save, stamp
 
 BOOK = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "securifu/hamlet.json"
 KINDS = {"keys": "credentials-old.csv", "env": ".env.backup", "accounts": "service-accounts-2024.csv", "plan": "network-plan-draft.txt", "route": "", "user": ""}
-OPEN, MODIFY, ATTRIB, MOVED, GONE, IGNORED = 0x20, 0x02, 0x04, 0x800, 0x400, 0x8000
+OPEN, MODIFY, ATTRIB, MOVED, GONE, IGNORED, LOST = 0x20, 0x02, 0x04, 0x800, 0x400, 0x8000, 0x4000
 WHAT = {OPEN: "opened", MODIFY: "changed", ATTRIB: "given other rights", MOVED: "moved", GONE: "deleted"}
 
 
@@ -58,7 +59,7 @@ class Decoys:
         save(self.path, {"v": 1, "decoys": self.items}, 0o600)
 
     def marks(self):
-        return {mark: item for item in self.items for mark in item["marks"]}
+        return {mark.casefold(): (mark, item) for item in self.items for mark in item["marks"]}
 
 
 def plant(args, book):
@@ -69,6 +70,8 @@ def plant(args, book):
                 raise CannotRun("A decoy address starts with / and has at least eight characters, so that nobody types it by accident.")
         else:
             place = args.where or f"svc-{letters(6, string.ascii_lowercase)}"
+            if len(place) < 6:
+                raise CannotRun("A decoy account has at least six letters, so that its name is not a part of other words.")
         item = {"kind": args.kind, "path": "", "marks": [place], "made": stamp(), "digest": ""}
         print(f"Decoy {'address' if args.kind == 'route' else 'account'}: {place}")
         print("Mention it once where only an intruder looks, for example in a comment of robots.txt. Let your server answer 404 as usual." if args.kind == "route"
@@ -100,13 +103,30 @@ def check(args, book):
         if not item["path"]:
             continue
         report.looked += 1
-        path = pathlib.Path(item["path"])
-        if not path.exists():
+        try:
+            regular = stat.S_ISREG(os.lstat(item["path"]).st_mode)
+        except (FileNotFoundError, NotADirectoryError):
             report.add("decoy-gone", "high", "The decoy is no longer there.", item["path"], fix="Find out who removed it. If it was you, forget it and plant a new one.")
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != item["digest"]:
-            report.add("decoy-changed", "high", "Somebody changed the decoy.", item["path"], fix="Look at who wrote to this folder.")
+            continue
+        except OSError as problem:
+            report.missed(item["path"], problem.strerror)
+            continue
+        raw = read(item["path"], report) if regular else b""
+        if raw is not None and hashlib.sha256(raw).hexdigest() != item["digest"]:
+            report.add("decoy-changed", "high", "Somebody changed the decoy." if regular else "Something else is in the place of the decoy.", item["path"], fix="Look at who wrote to this folder.")
     report.note(f"{count(len(book.items), 'decoy', 'decoys')} on the list {book.path}. Keep this list private.")
     return finish(report, args)
+
+
+def forms(line):
+    """A line of a log as it is and as a server understands it: %61 is an a, and capitals make no difference."""
+    line = line.casefold()
+    yield line
+    for _ in range(3):
+        last, line = line, urllib.parse.unquote(line).replace("\\/", "/").casefold()
+        if line == last:
+            return
+        yield line
 
 
 def logs(args, book):
@@ -118,21 +138,34 @@ def logs(args, book):
         raise CannotRun("Name the logs to read, or - for standard input.")
     if args.follow and len(args.names) > 1:
         raise CannotRun("Follow one log at a time and start Hamlet once for each.")
-    for path in args.names:
-        for number, line in enumerate(lines(path, args.follow), 1):
-            report.looked += 1
-            for mark, item in marks.items():
-                if mark in line:
-                    text = f"Somebody used the decoy {item['kind']} from {item['made'][:10]}: {plain(line, 200)}"
-                    if args.follow:
-                        ring("hamlet", text, args.webhook, {"kind": item["kind"], "mark": mark[:4] + "…"})
-                    else:
-                        report.add("decoy-used", "high", text, path, number, "Close the sessions behind this line now and keep the logs. Do not test the decoy yourself.", "CWE-506")
-                    break
+    if args.webhook and not args.follow:
+        raise CannotRun("--webhook goes together with --follow.")
+    with Bell("hamlet", args.webhook) as bell:
+        for path in args.names:
+            odd = 0
+            for number, line in enumerate(lines(path, args.follow), 1):
+                report.looked += 1
+                odd += "\0" in line
+                found = next((marks[mark] for text in forms(line) for mark in marks if mark in text), None)
+                if not found:
+                    continue
+                mark, item = found
+                text = f"Somebody used the decoy {item['kind']} from {item['made'][:10]}: {plain(masked(line).replace(mark, mark[:4] + '…'), 200)}"
+                if args.follow:
+                    bell.ring(text, kind=item["kind"], mark=mark[:4] + "…")
+                else:
+                    report.add("decoy-used", "high", text, path, number, "Close the sessions behind this line now and keep the logs. Do not test the decoy yourself.", "CWE-506")
+            if odd:
+                report.missed(path, f"{count(odd, 'line')} of it are no text. Give Hamlet the log as text, for example with journalctl.")
     return finish(report, args)
 
 
 def watch(args, book, stop=None):
+    with Bell("hamlet", args.webhook) as bell:
+        return wait(bell, book, stop)
+
+
+def wait(bell, book, stop):
     """Wait for the kernel to say that a decoy was opened, changed or moved."""
     wanted = {item["path"]: item for item in book.items if item["path"]}
     if not wanted:
@@ -148,13 +181,13 @@ def watch(args, book, stop=None):
     def add(path):
         number = kernel.inotify_add_watch(handle, os.fsencode(path), ctypes.c_uint32(OPEN | MODIFY | ATTRIB | MOVED | GONE))
         if number < 0:
-            ring("hamlet", f"The decoy {path} cannot be watched: {os.strerror(ctypes.get_errno())}.", args.webhook)
+            bell.ring(f"The decoy {path} cannot be watched: {os.strerror(ctypes.get_errno())}.")
         else:
             places[number] = path
     try:
         for path in wanted:
             add(path)
-        print(json.dumps({"time": stamp(), "guard": "hamlet", "text": f"Watching {count(len(places), 'decoy', 'decoys')}."}), flush=True)
+        bell.line(f"Watching {count(len(places), 'decoy')}.")
         while places and not (stop and stop()):
             if not select.select([handle], [], [], 1)[0]:
                 continue
@@ -163,16 +196,20 @@ def watch(args, book, stop=None):
                 number, mask, _, size = struct.unpack_from("iIII", raw, at)
                 at += 16 + size
                 path = places.get(number, "")
+                if mask & LOST:
+                    bell.ring("Too many events came at once, and some were lost. Look at all decoys with check.")
                 if mask & IGNORED:
                     places.pop(number, None)
                     if path and os.path.exists(path):
                         add(path)
+                    elif path:
+                        bell.ring(f"Nobody watches the place of the decoy {path} any more. Plant a new one.")
                     continue
                 word = next((word for bit, word in WHAT.items() if mask & bit), "")
                 moment = os.times().elapsed
                 if path and word and moment - last.get((path, word), -60) >= 60:
                     last[(path, word)] = moment
-                    ring("hamlet", f"The decoy {path} was {word}.{who(path)}", args.webhook, {"kind": wanted[path]["kind"], "path": path, "what": word})
+                    bell.ring(f"The decoy {path} was {word}.{who(path)}", kind=wanted[path]["kind"], path=path, what=word)
     finally:
         os.close(handle)
     return 1
@@ -186,7 +223,7 @@ def who(path):
                 try:
                     if any(os.readlink(link) == path for link in (folder / "fd").iterdir()):
                         name = (folder / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace").strip()
-                        return f" Process {folder.name}, user {folder.stat().st_uid}: {plain(name, 160)}"
+                        return f" Process {folder.name}, user {folder.stat().st_uid}: {plain(masked(name), 160)}"
                 except OSError:
                     continue
     except OSError:
@@ -216,4 +253,6 @@ def run(args):
         book.keep()
         print(f"{args.where} is off the list. Delete the file yourself when you no longer need it.")
         return 0
+    if args.webhook and args.action not in ("watch", "logs"):
+        raise CannotRun("Only watch and logs send an alarm to a webhook.")
     return {"plant": plant, "watch": watch, "logs": logs, "check": check}[args.action](args, book)

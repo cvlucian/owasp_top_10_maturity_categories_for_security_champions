@@ -1,6 +1,7 @@
 import base64
 import contextlib
 import datetime
+import gzip
 import http.server
 import importlib
 import io
@@ -24,7 +25,7 @@ from .base import Academy  # noqa: F401  (puts the package on the path)
 from securifu import skills
 from securifu.guards import NAMES, juliet, laertes, main
 from securifu.guards.bottom import ask_server
-from securifu.guards.common import CannotRun, envelope, stamp
+from securifu.guards.common import CannotRun, envelope, lines, stamp
 
 KEY = "AK" + "IA" + "Q7RZ2MNB4TLXW6PD"
 HOUSE = str(pathlib.Path(__file__).resolve().parent.parent)
@@ -97,7 +98,7 @@ class Guard(unittest.TestCase):
     def write(self, name, text):
         path = self.here / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text if isinstance(text, str) else json.dumps(text), "utf-8")
+        path.write_bytes(text if isinstance(text, bytes) else (text if isinstance(text, str) else json.dumps(text)).encode())
         return path
 
 
@@ -445,53 +446,234 @@ class Titania(Guard):
 
 
 class Puck(Guard):
+    def at(self, seconds):
+        return (datetime.datetime(2026, 12, 20, 10, tzinfo=datetime.timezone.utc) + datetime.timedelta(seconds=seconds)).strftime("%d/%b/%Y:%H:%M:%S +0000")
+
+    def visits(self, who, number, request="GET /p{n} HTTP/1.1", status=404, pace=0.2):
+        return [f'{who(n) if callable(who) else who} - - [{self.at(n * pace)}] "{request.format(n=n)}" {status} 1 "-" "x"' for n in range(number)]
+
+    def web(self, *rows, argv=()):
+        self.write("a.log", "\n".join(rows))
+        return self.rules("puck", "web", "a.log", *argv)
+
+    def signin(self, *rows):
+        self.write("a.log", "\n".join(rows))
+        return self.rules("puck", "signin", "a.log")
+
     def test_web(self):
-        start = datetime.datetime(2026, 12, 20, 10, tzinfo=datetime.timezone.utc)
-        at = lambda s: (start + datetime.timedelta(seconds=s)).strftime("%d/%b/%Y:%H:%M:%S +0000")  # noqa: E731
-        rows = [f'203.0.113.9 - - [{at(n / 5)}] "GET /p{n} HTTP/1.1" {404 if n % 2 else 200} 1 "-" "x"' for n in range(200)]
-        rows += [f'198.51.100.7 - - [{at(n)}] "GET /s?q={n} HTTP/1.1" 200 1 "-" "x"' for n in range(40)]
-        rows += [f'192.0.2.{n % 50} - - [{at(n)}] "GET /home HTTP/1.1" 200 1 "-" "x"' for n in range(300)]
-        rows += [f'192.0.2.99 - - [{at(n * 40)}] "GET /p{n} HTTP/1.1" 404 1 "-" "x"' for n in range(200)]
-        self.write("a.log", "\n".join(rows + ["garbage", '{"a":']))
-        self.assertEqual(self.rules("puck", "web", "a.log"), {"many-pages", "same-idea-again"})
+        rows = [f'203.0.113.9 - - [{self.at(n / 5)}] "GET /p{n} HTTP/1.1" {404 if n % 2 else 200} 1 "-" "x"' for n in range(200)]
+        rows += self.visits("198.51.100.7", 40, "GET /s?q={n} HTTP/1.1", 200, 1) + self.visits(lambda n: f"192.0.2.{n % 50}", 300, "GET /home HTTP/1.1", 200, 1) + self.visits("192.0.2.99", 200, pace=40)
+        self.assertEqual((self.web(*rows), self.code), ({"many-pages", "same-idea-again"}, 1))
         self.assertIn("200 different pages", self.out)
         self.assertNotIn("192.0.2", self.out)
+        self.assertEqual({item["where"]: item["level"] for item in json.loads(self.out)["findings"]}, {"203.0.113.9": "high", "198.51.100.7": "medium"})
+
+    def test_every_request_counts(self):
+        for request, status in (("get /p{n} HTTP/1.1", 400), ("A-B /p{n} HTTP/1.1", 405), ("GET /p{n}", 400), (r"\x16\x03{n}", 400), (r"GET /\"{n} HTTP/1.1", 404), ("GET /a b{n} HTTP/1.1", 400)):
+            self.assertEqual(self.web(*self.visits("203.0.113.9", 120, request, status)), {"many-pages", "many-errors"}, request)
+        self.assertEqual(self.web(*self.visits("203.0.113.9", 60, "", 400)), {"many-errors"})
+        for line in ("example.com 203.0.113.9 - - [{at}]", "example.com:443 203.0.113.9 - - [{at}]", "Dec 20 10:00:00 h nginx: 203.0.113.9 - - [{at}]", "2026-12-20T10:00:00Z 203.0.113.9 - - [{at}]", "::ffff:203.0.113.9 - - [{at}]", "203.0.113.9 - 192.0.2.10 [01/Jan/2020:00:00:00 +0000] [{at}]", "203.0.113.9 - - [{at}] example.com"):
+            self.assertEqual(self.web(*(f'{line.format(at=self.at(n / 5))} "GET /p{n} HTTP/1.1" 404 1' for n in range(120))), {"many-pages", "many-errors"}, line)
+            self.assertEqual(json.loads(self.out)["findings"][0]["where"], "203.0.113.9")
+        self.assertEqual(self.web(*self.visits(lambda n: f"2001:db8:1:2:{n:x}::{n:x}", 120)), {"many-pages", "many-errors"})
+        self.assertEqual(json.loads(self.out)["findings"][0]["where"], "2001:db8:1:2::/64")
+        self.assertEqual(self.web(*self.visits(lambda n: f"2001:db8:1:{n:x}::1", 120)), set())
+
+    def test_what_he_cannot_read(self):
+        good = self.visits("203.0.113.9", 3)
+        for rows, code in ((good, 0), ([*good, "garbage"], 2), ([*good, '{"a":'], 2), ([*good, "[" * 5000], 2), (['{"time": NaN, "ip": "192.0.2.1", "status": 200}'], 2), (["#Fields: date time s-ip"], 2), ([""], 0)):
+            self.assertEqual((self.web(*rows), self.code), (set(), code), rows)
+        self.assertEqual((self.web(*self.visits("203.0.113.9", 120), "garbage"), self.code), ({"many-pages", "many-errors"}, 1))
+        self.assertIn("1 of its 121 lines", self.out)
+        self.assertEqual((self.signin("Dec 20 10:00:00 h CRON[1]: session opened"), self.code), (set(), 2))
+        self.assertEqual(self.run_guard("puck", "web", "a.log", "--paths", "0"), 2)
+
+    def test_a_busy_minute_stays_cheap(self):
+        begun = time.monotonic()
+        self.assertEqual(self.web(*self.visits("203.0.113.9", 20, "A-B /" + "[" * 8000 + "{n} HTTP/1.1"), *self.visits("203.0.113.8", 20, "a [" * 2700 + "{n}")), set())
+        self.assertEqual(self.web(*self.visits("203.0.113.9", 9000, "GET /p?q={n} HTTP/1.1", 200, 0.005)), {"same-idea-again"})
+        self.assertIn("9000 variants", self.out)
+        self.assertEqual(self.web(*self.visits("203.0.113.9", 20500, "GET / HTTP/1.1", 200, 0.001)), {"flood"})
+        self.assertLess(time.monotonic() - begun, 15)
 
     def test_sign_in(self):
-        fail = [f"Dec 20 10:00:{n:02d} h sshd[1]: Failed password for root from 203.0.113.9 port 1 ssh2" for n in range(12)]
-        self.write("a.log", "\n".join(fail + ["Dec 20 10:01:00 h sshd[1]: Accepted password for root from 203.0.113.9 port 1 ssh2"]))
-        self.assertEqual(self.rules("puck", "signin", "a.log"), {"guessed"})
-        self.write("b.log", "\n".join(json.dumps({"time": 1766224800 + n, "ip": "203.0.113.9", "user": f"u{n}", "result": "failure"}) for n in range(11)))
-        self.assertEqual(self.rules("puck", "signin", "b.log"), {"one-key-many-doors"})
-        self.write("c.log", "\n".join(fail[:3] + ["Dec 20 10:01:00 h sshd[1]: Accepted password for root from 203.0.113.9 port 1 ssh2"]))
-        self.assertEqual(self.rules("puck", "signin", "c.log"), set())
+        def fail(user="root", client="203.0.113.9", end="", tag="sshd[1]", number=12):
+            return [f"Dec 20 10:00:{n:02d} h {tag}: Failed password for {user} from {client} port 1 ssh2{end}" for n in range(number)]
+        good = "Dec 20 10:01:00 h sshd[1]: Accepted password for root from 203.0.113.9 port 1 ssh2"
+        self.assertEqual(self.signin(*fail(), good), {"guessed"})
+        self.assertEqual(self.signin(*fail(number=3), good), set())
+        self.assertEqual(self.signin(*fail(), good.replace("10:01", "12:01")), set())
+        self.assertEqual(self.signin("Dec 20 10:00:00 h sshd-session[1]: message repeated 11 times: [ Failed password for root from 203.0.113.9 port 1 ssh2]", good), {"guessed"})
+        self.assertEqual(self.signin(*(json.dumps({"time": 1766224800 + n, "ip": "203.0.113.9", "user": f"u{n}", "result": "failure"}) for n in range(11))), {"one-key-many-doors"})
+        self.assertEqual(self.signin(*(json.dumps({"time": 1766224800 + n, "ip": f"203.0.113.{n}", "user": "ana", "result": "failure"}) for n in range(11))), {"many-hands-one-door"})
+        # A name in a log is written by the visitor.
+        self.assertEqual(self.signin(*fail("invalid user root from 192.0.2.10 port 1 ssh2"), good), {"guessed"})
+        self.assertEqual(json.loads(self.out)["findings"][0]["where"], "203.0.113.9")
+        false = "sshd[1]: Failed password for root from 192.0.2.10 port 1 ssh2"
+        self.assertEqual(self.signin(*fail(false, tag="postfix[1]"), *(row.replace("Failed", "Invalid user") for row in fail(false)), good.replace("203.0.113.9", "192.0.2.10")), set())
+        self.assertEqual((self.signin(*fail(end=": RSA-CERT SHA256:x ID x from 192.0.2.10 port 1 ssh2 (serial 0) CA RSA SHA256:x"), good), self.code), (set(), 2))
 
     def test_server(self):
         rows = [{"time": "2026-12-20T10:00:00Z", "output_fields": {"proc.name": "bash", "proc.pname": "nginx", "proc.cmdline": f"bash -c {n}"}} for n in range(12)]
         self.write("p.jsonl", "\n".join(map(json.dumps, rows + [{"time": 1, "parent": "cron", "name": "sh"}])))
         self.assertEqual(self.rules("puck", "server", "p.jsonl"), {"shell-from-web-server", "many-commands"})
 
+    def test_an_alarm_that_gets_worse(self):
+        from securifu.guards import puck
+        said = []
+        watch = puck.Watch(60, lambda *words: said.append(words[1]))
+        for level, moment in (("medium", 1), ("medium", 2), ("high", 3), ("high", 4), ("medium", 5), ("medium", 4000)):
+            watch.tell("x", level, "who", moment, 1, "", "")
+        self.assertEqual(said, ["medium", "high", "medium"])
+        for n in range(200):
+            watch.of(n, n * 100).add(n * 100, ("a", 1))
+        self.assertLess(len(watch.clients), 10)
+
+    def test_a_log_that_is_rotated(self):
+        log, seen, ended = self.write("a.log", "old\n"), [], threading.Event()
+
+        def read():
+            for line in lines(log, True, 0.02, ended.is_set):
+                seen.append(line)
+        thread = threading.Thread(target=read)
+        thread.start()
+        try:
+            time.sleep(0.1)
+            with open(log, "ab") as stream:
+                stream.write(b"one\ntw")
+                stream.flush()
+                time.sleep(0.06)
+                stream.write(b"o\n\xff\n")
+                stream.flush()
+                os.rename(log, "a.log.1")
+                self.write("a.log", "three\n")
+                stream.write(b"late\n")
+            time.sleep(0.2)
+            self.write("a.log", "4\n")
+            time.sleep(0.2)
+        finally:
+            ended.set()
+            thread.join()
+        self.assertEqual(seen, ["one", "two", "\ufffd", "late", "three", "4"])
+
+
+class Bells(Guard):
+    """The way of an alarm from Puck and Hamlet to a chat."""
+
+    def receiver(self, answer=b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"):
+        """A webhook on this machine. It keeps what arrives, and it gives the answer that you want or none."""
+        door, got = socket.create_server(("127.0.0.1", 0)), []
+
+        def serve():
+            with contextlib.suppress(OSError):
+                while True:
+                    line = door.accept()[0]
+                    self.addCleanup(line.close)
+                    raw = line.recv(65536)
+                    while raw and not raw.endswith(b"}"):
+                        raw += line.recv(65536)
+                    got.append(json.loads(raw.partition(b"\r\n\r\n")[2]))
+                    if answer:
+                        line.sendall(answer)
+                        line.close()
+        threading.Thread(target=serve, daemon=True).start()
+        self.addCleanup(door.close)
+        return f"http://127.0.0.1:{door.getsockname()[1]}/hook", got
+
+    def test_what_leaves_the_machine(self):
+        address, got = self.receiver()
+        out = io.StringIO()
+        rows = [json.dumps({"time": 1766224800 + n, "parent": "nginx", "name": "sh", "args": f"sh -c 'mysql -pS3cretWord <!channel> https://example.com/x' {n}"}) for n in range(11)]
+        with contextlib.redirect_stdout(out), mock.patch.object(sys, "stdin", mock.Mock(buffer=io.BytesIO("\n".join(rows).encode()))), mock.patch("securifu.guards.common.PAUSE", 0):
+            self.assertEqual(main(["puck", "server", "-", "--follow", "--webhook", address]), 0)
+        text = "\n".join(message["text"] for message in got)
+        self.assertEqual(text.count("puck: nginx"), 2)
+        self.assertIn("&lt;!channel&gt; https[:]//example.com/x", text)
+        self.assertIn("mysql -p***", text)
+        self.assertNotIn("S3cretWord", text + out.getvalue())
+
+    def test_a_webhook_that_does_not_answer(self):
+        """The watch goes on, and the lines on standard output say what the chat did not get."""
+        from securifu.guards import common
+        for answer in (None, b"garbage\r\n\r\n", b"HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/\r\nContent-Length: 0\r\n\r\n", b"HTTP/1.1 500 No\r\nContent-Length: 0\r\n\r\n"):
+            address, got = self.receiver(answer)
+            out, begun = io.StringIO(), time.monotonic()
+            with contextlib.redirect_stdout(out), mock.patch.object(common.time, "sleep", lambda seconds, real=time.sleep: real(seconds / 50)), mock.patch.object(common.urllib.request.OpenerDirector, "open", lambda *args, real=common.urllib.request.OpenerDirector.open, **_: real(*args, timeout=0.1)):
+                with common.Bell("puck", address) as bell:
+                    bell.ring("one")
+                    bell.ring("two")
+                    self.assertLess(time.monotonic() - begun, 0.1)
+            self.assertIn("did not take", out.getvalue())
+            self.assertGreaterEqual(len(got), 3)
+
+    def test_the_address_is_checked_before_the_watch(self):
+        self.write("a.log", "")
+        for address in ("http://example.com/x", "http://localhost:x@example.com/", "https://ana:x@example.com/", "https://example.com\\@example.org/", "ftp://example.com/", "https:///x", "https://[/", "https://example.com/a b", "file:///etc/hostname"):
+            self.assertEqual(self.run_guard("puck", "web", "a.log", "--follow", "--webhook", address), 2, address)
+            self.assertIn("webhook", self.err)
+        self.assertEqual(self.run_guard("puck", "web", "a.log", "--webhook", "https://example.com/"), 2)
+        self.assertEqual(self.run_guard("hamlet", "check", "--webhook", "https://example.com/"), 2)
+
+    def test_the_mask(self):
+        from securifu.guards.common import masked
+        for text in ("mysql -pS3cretWord db", "mysql --password S3cretWord", "curl -u ana:S3cretWord x", "curl -H 'Authorization: Bearer S3cretWord'", "psql postgres://ana:S3cretWord@db/x", "GET /reset?token=S3cretWord&x=1", "PGPASSWORD=S3cr@tWord psql", 'export API_KEY="S3cretWord"'):
+            self.assertRegex(masked(text), r"^(?!.*S3cr)(?!.*Word).*\*\*\*", text)
+        for text in ("sudo -u root bash", "mkdir -p /srv/x", "/passwords/list", "sh -c 'uname -a'"):
+            self.assertEqual(masked(text), text)
+
 
 class Hamlet(Guard):
+    LISTS = ("--list", "state/list.json")
+
     def test_plant_use_and_check(self):
         (self.here / "share").mkdir()
-        lists = ("--list", "state/list.json")
-        self.assertEqual(self.run_guard("hamlet", "plant", "share", *lists), 0)
-        self.assertEqual(self.run_guard("hamlet", "plant", "share", *lists), 2)
-        self.assertEqual(self.run_guard("hamlet", "plant", "--kind", "route", *lists), 0)
+        self.assertEqual(self.run_guard("hamlet", "plant", "share", *self.LISTS), 0)
+        self.assertEqual(self.run_guard("hamlet", "plant", "share", *self.LISTS), 2)
+        self.assertEqual(self.run_guard("hamlet", "plant", "--kind", "route", *self.LISTS), 0)
+        self.assertEqual(self.run_guard("hamlet", "plant", "--kind", "user", "ana", *self.LISTS), 2)
         items = json.loads(pathlib.Path("state/list.json").read_text())["decoys"]
         if os.name == "posix":
             self.assertEqual(os.stat("state/list.json").st_mode & 0o777, 0o600)
         self.write("a.log", f"GET /home\nGET {items[1]['marks'][0]} 404\n{items[0]['marks'][0]}\n")
-        self.assertEqual(self.rules("hamlet", "logs", "a.log", *lists), {"decoy-used"})
-        self.assertEqual(self.rules("hamlet", "check", *lists), set())
+        self.assertEqual(self.rules("hamlet", "logs", "a.log", *self.LISTS), {"decoy-used"})
+        self.assertNotIn(items[0]["marks"][0], self.out)
+        self.assertEqual(self.rules("hamlet", "check", *self.LISTS), set())
         pathlib.Path("share/credentials-old.csv").unlink()
-        self.assertEqual(self.rules("hamlet", "check", *lists), {"decoy-gone"})
+        self.assertEqual(self.rules("hamlet", "check", *self.LISTS), {"decoy-gone"})
+
+    def test_a_mark_in_another_form(self):
+        self.assertEqual(self.run_guard("hamlet", "plant", "--kind", "route", "/old-Export.zip", *self.LISTS), 0)
+        for line in ("GET /OLD-export.ZIP", "GET /%6fld-export.zip", "GET /%256Fld-%65xport.zip", r'{"uri":"\/old-export.zip"}'):
+            self.write("a.log", line)
+            self.assertEqual(self.rules("hamlet", "logs", "a.log", *self.LISTS), {"decoy-used"}, line)
+        with gzip.open("a.log.gz", "wb") as stream:
+            stream.write(b"x\nGET /old-export.zip\n")
+        self.assertEqual(self.rules("hamlet", "logs", "a.log.gz", *self.LISTS), {"decoy-used"})
+        self.write("a.log", b"\0\0\0GET /home\n")
+        self.assertEqual((self.rules("hamlet", "logs", "a.log", *self.LISTS), self.code), (set(), 0))
+        for raw in ("GET /old-export.zip\n".encode("utf-16"), pathlib.Path("a.log.gz").read_bytes()[:-12]):
+            self.write("a.log", raw)
+            self.assertEqual(self.run_guard("hamlet", "logs", "a.log", *self.LISTS), 2)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs the file system of Linux or macOS")
+    def test_something_else_in_its_place(self):
+        (self.here / "share").mkdir()
+        self.run_guard("hamlet", "plant", "share", *self.LISTS)
+        place = self.here / "share/credentials-old.csv"
+        os.chmod("state", 0o755)
+        os.chmod("state/list.json", 0o644)
+        with self.closed(place):
+            self.assertEqual((self.rules("hamlet", "check", *self.LISTS), self.code), (set(), 2))
+        good = place.rename("copy")
+        for make in (lambda: os.mkfifo(place), lambda: place.symlink_to(self.here / "copy"), lambda: place.write_text("x")):
+            make()
+            self.assertEqual(self.rules("hamlet", "check", *self.LISTS), {"decoy-changed"})
+            place.unlink()
+        self.assertTrue(good.exists())
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "file events need Linux")
     def test_watch(self):
         import argparse
-        import time
         from securifu.guards import hamlet
         (self.here / "share").mkdir()
         self.run_guard("hamlet", "plant", "share", "--list", "l.json")
@@ -501,10 +683,13 @@ class Hamlet(Guard):
             thread.start()
             time.sleep(0.4)
             pathlib.Path("share/credentials-old.csv").read_text()
-            time.sleep(0.4)
+            time.sleep(0.2)
+            pathlib.Path("share/credentials-old.csv").unlink()
+            time.sleep(0.2)
             stop.set()
             thread.join()
-        self.assertIn("was opened", out.getvalue())
+        for word in ("was opened", "was deleted", "Nobody watches"):
+            self.assertIn(word, out.getvalue())
 
 
 class Rosencrantz(Guard):

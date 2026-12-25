@@ -5,10 +5,14 @@ import collections
 import contextlib
 import dataclasses
 import datetime
+import gzip
 import hashlib
+import html
+import http.client
 import json
 import os
 import pathlib
+import queue
 import re
 import signal
 import stat
@@ -16,11 +20,18 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
+import zlib
 
 LEVELS = {"low": 1, "medium": 2, "high": 3}
 SARIF_LEVEL = {"low": "note", "medium": "warning", "high": "error"}
 SKIP = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__", ".tox", ".mypy_cache", ".pytest_cache", "dist-packages", "site-packages"}
+
+PAUSE = 1  # Most chat services take one message a second.
+HIDE = re.compile("(?i)(" + "|".join((
+    r"(?:pass(?:word|wd|phrase)?|pwd|secret|token|api[_-]?key|access[_-]?key|credentials?|authorization|cookie|signature)[\w-]{0,30}[\"']?\s{0,5}[:=]\s{0,5}[\"']?(?:(?:bearer|basic)\s+)?",
+    r"(?<=\s)--?[\w-]{0,30}(?:pass|pwd|secret|token|key)[\w-]{0,30}\s+", r"(?<=\s)-p", r"sshpass\s+-p\s?", r"(?<=\s)(?:-u|--user)[\s=]{0,5}[^\s:]{1,99}:")) + r")[^\s\"'&;]+")
 
 
 class CannotRun(Exception):
@@ -43,7 +54,7 @@ class Finding:
 
 def plain(text, limit=160):
     """Make text safe for a terminal and a log: no control or invisible characters, and not too long."""
-    out = "".join(c if c.isprintable() else f"\\u{{{ord(c):x}}}" for c in str(text).replace("\n", " ").replace("\t", " "))
+    out = "".join(c if c.isprintable() else f"\\u{{{ord(c):x}}}" for c in str(text)[:20 * limit].replace("\n", " ").replace("\t", " "))
     out = " ".join(out.split())
     return out if len(out) <= limit else out[: limit - 1] + "…"
 
@@ -257,59 +268,121 @@ def finish(report, args):
 
 # ---- reading logs, ringing a bell and signing: used by the guards that watch or decide
 
-def lines(path, follow=False, pause=0.5, stop=None):
-    """The lines of a log. With follow, wait for new ones and go on when the log is rotated or cut."""
-    if str(path) == "-":
-        yield from (raw.rstrip("\r\n") for raw in sys.stdin)
-        return
+def lines(path, follow=False, pause=0.5, stop=None, longest=1_000_000):
+    """The lines of a log. With follow, wait for new ones and go on when the log is rotated or cut. A longer line comes in pieces."""
     try:
-        stream = open(path, encoding="utf-8", errors="replace")
+        stream = sys.stdin.buffer if str(path) == "-" else open(path, "rb")
+        if not follow and str(path) != "-" and stream.read(2) == b"\x1f\x8b":
+            stream.close()
+            stream = gzip.open(path)
+        elif stream.seekable():
+            stream.seek(0)
     except OSError as problem:
         raise CannotRun(f"{path} could not be read: {problem.strerror}") from None
+    follow, rest, moved = follow and str(path) != "-", b"", False
     try:
         if follow:
             stream.seek(0, os.SEEK_END)
-        rest = ""
         while not (stop and stop()):
-            part = stream.readline(1_000_000)
+            part = stream.readline(longest)
             if part:
                 rest += part
-                if rest.endswith("\n") or not follow or len(rest) > 1_000_000:
-                    yield rest.rstrip("\r\n")
-                    rest = ""
+                if rest.endswith(b"\n") or not follow or len(rest) > longest:
+                    yield rest.lstrip(b"\0").decode("utf-8", "replace").rstrip("\r\n")  # A log that was cut can begin with zeros.
+                    rest = b""
                 continue
             if not follow:
                 return
+            if moved:  # The old file had one more moment for its last lines.
+                if rest:
+                    yield rest.decode("utf-8", "replace")
+                old, stream, rest, moved = stream, open(path, "rb"), b"", False
+                old.close()
+                continue
             time.sleep(pause)
             try:
                 now, here = os.stat(path), os.fstat(stream.fileno())
             except OSError:
                 continue
-            if now.st_ino != here.st_ino or now.st_size < stream.tell():
-                stream.close()
-                stream, rest = open(path, encoding="utf-8", errors="replace"), ""
+            moved = now.st_ino != here.st_ino or now.st_size < stream.tell()
+    except (OSError, EOFError, zlib.error) as problem:
+        raise CannotRun(f"{path} could not be read to its end: {getattr(problem, 'strerror', '') or problem}") from None
     finally:
-        stream.close()
+        if stream is not sys.stdin.buffer:
+            stream.close()
 
 
-def ring(guard, text, webhook="", data=None):
-    """Say it on standard output, one JSON object a line, and tell a webhook when there is one."""
-    message = {"time": stamp(), "guard": guard, "text": plain(text, 600), **({"data": data} if data else {})}
-    print(json.dumps(message, ensure_ascii=False), flush=True)
-    if not webhook:
-        return True
-    if not re.match(r"https://|http://(?:localhost|127\.0\.0\.1)[:/]", webhook):
-        raise CannotRun("The webhook needs an https address.")
-    body = json.dumps({"text": f"{guard}: {message['text']}"}).encode()
-    for wait in (0, 1, 4):
-        time.sleep(wait)
-        try:
-            with urllib.request.urlopen(urllib.request.Request(webhook, body, {"Content-Type": "application/json", "User-Agent": "securifu-guard"}), timeout=10):
-                return True
-        except OSError:
-            continue
-    print(json.dumps({"time": stamp(), "guard": guard, "text": "The webhook did not answer. This alarm was only written here."}), flush=True)
-    return False
+def masked(text):
+    """A line of a log or a command, without the values that look like a secret. It knows many forms and not all."""
+    from .lady_macbeth import without_keys
+    return without_keys(HIDE.sub(r"\1***", re.sub(r"(://[^\s/:@]{0,99}:)[^\s/@]{1,300}(?=@)", r"\1***", text[:3000])))
+
+
+class Bell:
+    """Says an alarm on standard output, one JSON object a line, and in a chat when there is a webhook. A thread of its own sends, so the watch goes on."""
+
+    def __init__(self, guard, webhook=""):
+        self.guard, self.webhook, self.waiting = guard, webhook, queue.Queue(1000)
+        if webhook:
+            try:
+                parts = urllib.parse.urlsplit(webhook)
+                good = parts.hostname and "@" not in parts.netloc and (parts.scheme == "https" or parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1"))
+            except ValueError:
+                good = False
+            if not good or not webhook.isascii() or not webhook.isprintable() or " " in webhook or "\\" in webhook:
+                raise CannotRun("The address of the webhook has to begin with https:// and may not hold a name, a password or odd letters.")
+            threading.Thread(target=self._send, daemon=True).start()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        """The last alarms get the time to leave, also when the webhook is slow."""
+        end = time.monotonic() + 45
+        while self.waiting.unfinished_tasks and time.monotonic() < end:
+            time.sleep(0.02)
+        if self.waiting.unfinished_tasks:
+            self.line(f"{count(self.waiting.unfinished_tasks, 'alarm')} did not reach the webhook. Read them here.")
+
+    def line(self, text, **data):
+        sys.stdout.write(json.dumps({"time": stamp(), "guard": self.guard, "text": plain(text, 600), **({"data": {key: plain(value, 300) for key, value in data.items()}} if data else {})}, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+
+    def ring(self, text, **data):
+        self.line(text, **data)
+        if self.webhook:
+            try:
+                self.waiting.put_nowait(plain(text, 600))
+            except queue.Full:
+                self.line("The webhook is too slow. The last alarm was only written here.")
+
+    def _send(self):
+        opener = urllib.request.build_opener(Stay)
+        while True:
+            texts = [self.waiting.get()]
+            while len(texts) < 10 and not self.waiting.empty():
+                texts.append(self.waiting.get())
+            # What a visitor wrote may become neither a link nor a call to the whole channel.
+            body = json.dumps({"text": "\n".join(f"{self.guard}: {html.escape(text, quote=False).replace('://', '[:]//')}" for text in texts), "mrkdwn": False}).encode()
+            for wait in (0, 1, 4):
+                time.sleep(wait)
+                try:
+                    with opener.open(urllib.request.Request(self.webhook, body, {"Content-Type": "application/json", "User-Agent": "securifu-guard"}), timeout=10):
+                        break
+                except (OSError, http.client.HTTPException):
+                    continue
+            else:
+                self.line(f"The webhook did not take {count(len(texts), 'alarm')}. Read them here.")
+            for _ in texts:
+                self.waiting.task_done()
+            time.sleep(PAUSE)
+
+
+class Stay(urllib.request.HTTPRedirectHandler):
+    """An alarm goes to the address that you named and to no other."""
+
+    def redirect_request(self, *_):
+        return None
 
 
 def stamp(moment=None):
