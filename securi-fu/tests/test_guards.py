@@ -1,11 +1,13 @@
 import contextlib
 import datetime
 import http.server
+import importlib
 import io
 import ipaddress
 import json
 import os
 import pathlib
+import re
 import shutil
 import socket
 import subprocess
@@ -71,6 +73,25 @@ class Guard(unittest.TestCase):
         self.code = self.run_guard(name, "--format", "json", *argv, **more)
         return {item["rule"] for item in json.loads(self.out)["findings"]}
 
+    @contextlib.contextmanager
+    def closed(self, *names):
+        """Files and folders that nobody can read for a moment, also not the user who runs the tests."""
+        for name in NAMES:
+            importlib.import_module("securifu.guards." + name.replace("-", "_"))
+        root, modes = hasattr(os, "geteuid") and os.geteuid() == 0, {name: os.stat(name).st_mode for name in names}
+        for name in names:
+            os.chmod(name, 0)
+        if root:
+            os.chmod(self.here, 0o755)
+            os.seteuid(65534)
+        try:
+            yield
+        finally:
+            if root:
+                os.seteuid(0)
+            for name, mode in modes.items():
+                os.chmod(name, mode)
+
     def write(self, name, text):
         path = self.here / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,23 +117,95 @@ class Every(Guard):
 
 
 class LadyMacbeth(Guard):
-    def git(self, *argv):
-        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *argv], check=True, stdout=subprocess.DEVNULL)
+    def git(self, *argv, into="."):
+        os.makedirs(into, exist_ok=True)
+        done = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "init.defaultBranch=main", "-c", "protocol.file.allow=always", *argv], check=True, capture_output=True, text=True, cwd=into)
+        return done.stdout.strip()
+
+    def commit(self, into=".", *argv):
+        self.git("add", "-A", into=into)
+        self.git("commit", "-qm", "x", *argv, into=into)
 
     def test_history_shows_what_the_files_no_longer_do(self):
         self.git("init", "-q")
         self.write("app.py", f'key = "{KEY}"\npassword = "changeme"\ntoken = os.environ["TOKEN"]\n')
-        self.git("add", ".")
-        self.git("commit", "-qm", "one")
+        self.commit()
         self.write("app.py", "key = None\n")
-        self.git("commit", "-qam", "two")
+        self.commit()
         self.assertEqual(self.rules("lady-macbeth", "."), set())
         self.assertEqual(self.rules("lady-macbeth", ".", "--history"), {"aws-access-key"})
         self.assertNotIn(KEY, self.out)
-        self.assertNotIn(KEY[:8], self.out)
+        self.assertNotIn(KEY[:4], self.out)
         self.write("x.env", 'DB="postgres://app:s3cr3tpw@db/x"\n')
         self.git("add", ".")
         self.assertEqual(self.rules("lady-macbeth", "--staged"), {"database-address"})
+
+    def test_nothing_hides_from_the_history(self):
+        """Each repository hides one key from a careless reader: in its settings, in its names or in its past."""
+        def key(place="a.txt", text=f"k = {KEY}\n", **settings):
+            def make(folder):
+                self.write(f"{folder}/{place}", text)
+                for name, value in settings.items():
+                    self.git("config", name.replace("_", "."), value, into=folder)
+                self.commit(folder)
+            return make
+
+        def branch(folder):
+            self.write(f"{folder}/a.txt", "a\n")
+            self.commit(folder)
+            self.git("checkout", "-qb", "side", into=folder)
+            key("b.txt")(folder)
+            os.unlink(f"{folder}/b.txt")
+            self.commit(folder)
+            self.git("checkout", "-q", "main", into=folder)
+            self.git("merge", "-q", "--no-ff", "-m", "m", "side", into=folder)
+            self.git("branch", "-qD", "side", into=folder)
+
+        def replaced(folder):
+            key()(folder)
+            self.git("rm", "-q", "a.txt", into=folder)
+            self.git("commit", "-qm", "gone", into=folder)
+            self.git("replace", "HEAD~1", self.git("commit-tree", "-m", "clean", self.git("write-tree", into=folder), into=folder), into=folder)
+
+        def attributes(folder):
+            self.write(f"{folder}/.gitattributes", "*.txt binary\n")
+            key()(folder)
+
+        def words(folder):
+            self.write(f"{folder}/a.txt", "a\n")
+            self.git("add", ".", into=folder)
+            self.git("commit", "-qm", f"The key is {KEY}", into=folder)
+        makers = {"noprefix": key(diff_noprefix="true"), "first": key(log_showRoot="false"), "relative": key(diff_relative="true"), "small": key(core_bigFileThreshold="1"), "quote": key('a"b\t.txt'), "space": key("a b.txt"),
+                  "plus": key(text=f"++ {KEY}\n"), "minus": key(text=f"--- a/x\n+++ b/x\n@@ -1 +1 @@\n{KEY}\n"), "branch": branch, "replaced": replaced, "attributes": attributes, "words": words}
+        places = {"quote": 'a"b .txt', "space": "a b.txt", "branch": "b.txt", "words": "message of"}
+        for name, make in makers.items():
+            self.git("init", "-q", into=name)
+            make(name)
+            for path in pathlib.Path(name).rglob("*.txt"):
+                path.unlink()
+            os.mkdir(f"{name}/in")
+            self.assertEqual(self.rules("lady-macbeth", f"{name}/in", "--history"), {"aws-access-key"}, f"{name}: {self.out}")
+            self.assertEqual(json.loads(self.out)["findings"][0]["where"].partition(" commit")[0], places.get(name, "a.txt"))
+        self.git("init", "-q")
+        self.git("config", "diff.mnemonicPrefix", "true")
+        self.write("staged.txt", f"++ {KEY}\n")
+        self.git("add", "staged.txt")
+        self.assertEqual(self.rules("lady-macbeth", "--staged"), {"aws-access-key"})
+        self.assertEqual(json.loads(self.out)["findings"][0]["where"], "staged.txt")
+
+    def test_a_short_or_broken_history_is_no_answer(self):
+        self.git("init", "-q", into="full")
+        for number in range(2):
+            self.write("full/a.txt", str(number))
+            self.commit("full")
+        self.git("clone", "-q", "--depth", "1", f"file://{self.here}/full", "short")
+        for folder, words in (("full", ""), ("short", "shallow"), ("none", "not a git repository")):
+            os.makedirs(folder, exist_ok=True)
+            self.assertEqual((self.rules("lady-macbeth", folder, "--history"), self.code), (set(), 2 if words else 0), folder)
+            self.assertIn(words, str(json.loads(self.out)["unread"]))
+        with mock.patch.dict(os.environ, {"PATH": "/nowhere"}):
+            self.assertEqual(self.run_guard("lady-macbeth", "full", "--staged"), 2)
+        self.assertIn("git could not be started", self.err)
 
     def test_accepted_findings_need_a_reason(self):
         self.write("app.py", f'key = "{KEY}"\n')
@@ -122,17 +215,85 @@ class LadyMacbeth(Guard):
         self.assertEqual(self.rules("lady-macbeth", "."), {"aws-access-key"})
         self.write(".lady-macbeth.json", {"allow": [{"ticket": ticket, "why": "A made-up key for a test."}]})
         self.assertEqual(self.rules("lady-macbeth", "."), set())
+        self.write("app.py", f'key = "{KEY[:-1]}Q"\n')  # A second key in the same place was never accepted.
+        self.assertEqual(self.rules("lady-macbeth", "."), {"aws-access-key"})
 
     def test_a_repository_cannot_start_programs(self):
-        self.git("init", "-q")
-        self.write("a.txt", "a")
-        self.git("add", ".")
-        self.git("commit", "-qm", "one")
-        self.git("config", "core.fsmonitor", f"touch {self.here}/owned; false")
-        self.git("config", "diff.external", f"touch {self.here}/owned")
-        self.run_guard("lady-macbeth", ".", "--history")
-        self.run_guard("lady-macbeth", ".", "--staged")
-        self.assertFalse((self.here / "owned").exists())
+        def trap(name):
+            return f"sh -c 'touch {self.here}/owned-{name}; false'"
+
+        def sprung():
+            names = {path.name for path in self.here.glob("owned*")}
+            for name in names:
+                os.unlink(name)
+            return names
+        self.write("inner/x", "1")
+        self.git("init", "-q", into="inner")
+        self.commit("inner")
+        self.git("init", "-q", into="work")
+        self.write("work/a.txt", "a")
+        self.write("work/.gitattributes", "*.txt diff=x filter=x\n")
+        self.git("submodule", "--quiet", "add", f"{self.here}/inner", "sub", into="work")
+        self.commit("work")
+        self.write("work/sub/x", "2")
+        self.commit("work/sub")
+        self.write("work/a.txt", "b")
+        self.commit("work")
+        signed = self.git("cat-file", "commit", "HEAD", into="work").replace("\n\n", "\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n x\n -----END PGP SIGNATURE-----\n\n", 1)
+        self.write("signed", signed + "\n")
+        self.git("update-ref", "HEAD", self.git("hash-object", "-t", "commit", "-w", "../signed", into="work"), into="work")
+        self.write("work/sub/x", "3")
+        self.commit("work/sub")
+        self.write("work/a.txt", "c")
+        self.git("add", "-A", into="work")
+        for name in ("core.fsmonitor", "core.sshCommand", "diff.external", "diff.x.textconv"):
+            for folder in ("work", "work/sub"):
+                self.git("config", name, trap(name), into=folder)
+        self.write("gpg", f"#!/bin/sh\ntouch {self.here}/owned-gpg\n").chmod(0o755)
+        for name, value in (("gpg.program", f"{self.here}/gpg"), ("diff.submodule", "diff"), ("log.showSignature", "true"), ("core.repositoryformatversion", "1"), ("protocol.ext.allow", "always"), ("protocol.file.allow", "always")):
+            self.git("config", name, value, into="work")
+        for command in (["log", "-p"], ["diff", "--cached"], ["status"]):  # A control: with plain git the traps work.
+            subprocess.run(["git", "-C", "work", *command], capture_output=True)
+        self.assertEqual(sprung(), {"owned-core.fsmonitor", "owned-diff.external", "owned-diff.x.textconv", "owned-gpg"})
+        for how in ("--history", "--staged"):
+            self.assertEqual((self.run_guard("lady-macbeth", "work", how), sprung()), (0, set()), self.out)
+        os.unlink("work/.git/objects/" + "/".join(re.fullmatch("(..)(.+)", self.git("rev-parse", "HEAD~1:a.txt", into="work")).groups()))
+        for name, value in (("extensions.partialClone", "origin"), ("remote.origin.promisor", "true"), ("remote.origin.uploadpack", trap("uploadpack"))):
+            self.git("config", name, value, into="work")
+        for url in ("ssh://nobody@localhost/x", f"ext::touch {self.here}/owned-ext", f"{self.here}/inner"):
+            self.git("config", "remote.origin.url", url, into="work")
+            subprocess.run(["git", "-C", "work", "log", "-p"], capture_output=True)
+            self.assertEqual(len(sprung() & {"owned-core.sshCommand", "owned-ext", "owned-uploadpack"}), 1, url)
+            self.assertEqual((self.run_guard("lady-macbeth", "work", "--history"), sprung()), (2, set()), self.out)
+            self.assertIn("unable to read", self.out)
+
+    def test_where_keys_hide(self):
+        password = "x9Kf2mQ7" + "vL4pZt8W"
+        places = {".env": f"DB_PASSWORD={password}\n", "app.yaml": f"db:\n  password: {password}  # ours\n", "deploy.sh": f"export API_TOKEN={password}\n", "long.js": "a();" * 6000 + f"k('{KEY}')", "app.min.js": f"k('{KEY}')", "package-lock.json": KEY,
+                  "wide.txt": f"key {KEY}\n".encode("utf-16-le"), "tool.bin": b"\0\1\2" + KEY.encode() + b"\0", ".terraform/terraform.tfstate": KEY, "big.log": "a line of a log\n" * 400_000 + KEY}
+        for name, text in places.items():
+            path = self.write(f"in/{name}", "")
+            path.write_bytes(text if isinstance(text, bytes) else text.encode())
+            self.assertEqual(len(self.rules("lady-macbeth", str(path))), 1, name)
+        self.assertEqual(json.loads(self.out)["findings"][0]["line"], 400_001)
+        self.write(f"names/{KEY}.txt", "nothing")
+        self.assertEqual(self.rules("lady-macbeth", "names"), {"aws-access-key"})
+        self.assertNotIn(KEY, self.out)
+        self.write("quiet/a.yaml", "password: changeme\nsecret: db-credentials-v2\ntoken: ${{ secrets.TOKEN_1 }}\npassword: /run/secrets/db_password1\nsecretName: x9Kf2mQ7vL4p\npassword: !vault abc\n")
+        self.write("quiet/a.py", "token = make_token_1(x)\n")
+        self.assertEqual(self.rules("lady-macbeth", "quiet"), set())
+
+    def test_what_she_leaves_out_is_named(self):
+        self.write("node_modules/a.js", KEY)
+        self.write("closed/a.txt", KEY)
+        self.write("closed.txt", KEY)
+        os.symlink("closed.txt", "link.txt")
+        self.assertEqual(self.rules("lady-macbeth", "."), {"aws-access-key"})
+        with self.closed("closed", "closed.txt"):
+            self.assertEqual((self.rules("lady-macbeth", "."), self.code), (set(), 2))
+        self.assertEqual({item["where"] for item in json.loads(self.out)["unread"]}, {"closed", "closed.txt"})
+        for word in ("node_modules", "link.txt", "closed.txt"):
+            self.assertIn(word, str(json.loads(self.out)["notes"]))
 
 
 class Vasantasena(Guard):

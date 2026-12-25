@@ -16,7 +16,7 @@ import zipfile
 import zlib
 from xml.etree import ElementTree
 
-from .common import CannotRun, Report, common_options, count, files, finish, plain, read_text, shown
+from .common import CannotRun, Report, common_options, count, decoded, files, finish, plain, read, shown
 
 ZERO = re.compile("[\u200b\u200c\u200d\u2060\u2061-\u2064\ufeff\u180e\u00ad]")
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
@@ -308,9 +308,12 @@ def run(args):
         if path == "-":
             inspect(sys.stdin.buffer.read(50_000_000), "standard input", report)
             continue
-        for item in files([path], limit=50_000_000):
-            raw = item.read_bytes()
-            if raw[:4] != b"PK\x03\x04" and raw[:5] != b"%PDF-" and read_text(item) is None:
+        for item in files([path], report):
+            raw = read(item, report)
+            if raw is None:
+                continue
+            if raw[:4] != b"PK\x03\x04" and raw[:5] != b"%PDF-" and decoded(raw) is None:
+                report.missed(shown(item), "She does not know this kind of file.")
                 continue
             try:
                 inspect(raw, shown(item), report)

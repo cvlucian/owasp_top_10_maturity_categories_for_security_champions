@@ -1,6 +1,7 @@
 """What the guards share: findings, reports and careful output."""
 
 import base64
+import collections
 import contextlib
 import dataclasses
 import datetime
@@ -10,6 +11,7 @@ import os
 import pathlib
 import re
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -18,7 +20,7 @@ import urllib.request
 
 LEVELS = {"low": 1, "medium": 2, "high": 3}
 SARIF_LEVEL = {"low": "note", "medium": "warning", "high": "error"}
-SKIP = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__", ".tox", ".mypy_cache", ".pytest_cache", "dist-packages", "site-packages", ".terraform"}
+SKIP = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__", ".tox", ".mypy_cache", ".pytest_cache", "dist-packages", "site-packages"}
 
 
 class CannotRun(Exception):
@@ -53,7 +55,7 @@ def count(number, one, many=""):
 
 class Report:
     def __init__(self, guard, name):
-        self.guard, self.name, self.findings, self.notes, self.looked = guard, name, [], [], 0
+        self.guard, self.name, self.findings, self.notes, self.unread, self.looked = guard, name, [], [], [], 0
 
     def add(self, rule, level, text, where="", line=0, fix="", cwe=""):
         self.findings.append(Finding(rule, level, plain(text, 300), plain(where, 300), line, plain(fix, 300), cwe))
@@ -62,25 +64,32 @@ class Report:
     def note(self, text):
         self.notes.append(plain(text, 400))
 
+    def missed(self, where, why):
+        """Something that could not be read. The report names it, and the exit code is not 0."""
+        self.unread.append((plain(where, 300), plain(why, 300)))
+
     def worst(self):
         return max((LEVELS[f.level] for f in self.findings), default=0)
 
     def code(self, fail_on="medium"):
-        return int(fail_on != "never" and self.worst() >= LEVELS[fail_on])
+        """1 when something was found, otherwise 2 when something could not be read, otherwise 0."""
+        return 1 if fail_on != "never" and self.worst() >= LEVELS[fail_on] else 2 if self.unread else 0
 
     def text(self):
         order = sorted(self.findings, key=lambda f: (-LEVELS[f.level], f.where, f.line))
-        lines = [f"{self.name} looked at {count(self.looked, 'item')} and found {len(order) or 'nothing'}."]
+        lines = [f"{self.name} looked at {count(self.looked, 'item')} and found {len(order) or 'nothing'}." + (f" {count(len(self.unread), 'place')} could not be read." if self.unread else "")]
         for item in order:
             lines.append(f"\n[{item.level}] {item.place() or self.guard}\n  {item.text}")
             if item.fix:
                 lines.append(f"  Do this: {item.fix}")
+        lines += [f"\n[not read] {where}\n  {why}" for where, why in self.unread[:50]]
         lines += [f"\nNote: {note}" for note in self.notes]
         return "\n".join(lines) + "\n"
 
     def json(self):
-        return json.dumps({"guard": self.guard, "looked": self.looked, "findings": [dataclasses.asdict(f) for f in self.findings], "notes": self.notes},
-                          ensure_ascii=False, indent=2) + "\n"
+        notes = [f"{count(len(self.unread), 'place')} could not be read, so this report says nothing about them: " + ", ".join(f"{where} ({why})" for where, why in self.unread[:5]) + ("." if len(self.unread) < 6 else " and more.")] if self.unread else []
+        return json.dumps({"guard": self.guard, "looked": self.looked, "findings": [dataclasses.asdict(f) for f in self.findings], "notes": self.notes + notes,
+                           "unread": [{"where": where, "why": why} for where, why in self.unread]}, ensure_ascii=False, indent=2) + "\n"
 
     def sarif(self):
         rules = {}
@@ -98,50 +107,71 @@ class Report:
             results.append(result)
         return json.dumps({"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [{
             "tool": {"driver": {"name": f"securifu-{self.guard}", "informationUri": "https://securi.foo/guards", "rules": list(rules.values())}},
+            "invocations": [{"executionSuccessful": not self.unread, "toolExecutionNotifications": [{"level": "error", "message": {"text": f"{where} could not be read: {why}"}} for where, why in self.unread]}],
             "results": results}]}, ensure_ascii=False, indent=2) + "\n"
 
     def show(self, kind="text"):
         return {"text": self.text, "json": self.json, "sarif": self.sarif}[kind]()
 
 
-def files(paths, limit=5_000_000, skip=()):
-    """Walk files in a stable order. Links are not followed, so a link cannot lead us out of the folder."""
-    for start in paths:
-        start = pathlib.Path(start)
-        if start.is_file() and not start.is_symlink():
+def files(paths, report, skip=SKIP):
+    """Walk files in a stable order. Links are not followed, so a link cannot lead us out of the folder. The report names what is left out."""
+    aside, others = collections.Counter(), []
+    for start in map(pathlib.Path, paths):
+        if not os.path.exists(start):
+            raise CannotRun(f"{start} does not exist, or you may not look at it.")
+        if not os.path.isdir(start):
             yield start
             continue
-        if not start.is_dir():
-            raise CannotRun(f"{start} does not exist.")
-        for folder, folders, names in os.walk(start, followlinks=False):
-            folders[:] = sorted(f for f in folders if f not in SKIP and f not in skip)
-            for name in sorted(names):
-                path = pathlib.Path(folder, name)
+        for folder, folders, names in os.walk(start, onerror=lambda problem: report.missed(shown(problem.filename), problem.strerror)):
+            aside.update(name for name in folders if name in skip and (name != ".git" or folder != str(start)))
+            others += [pathlib.Path(folder, name) for name in folders if os.path.islink(os.path.join(folder, name))]
+            folders[:] = sorted(name for name in folders if name not in skip)
+            for path in (pathlib.Path(folder, name) for name in sorted(names)):
                 try:
-                    if path.is_symlink() or not path.is_file() or path.stat().st_size > limit:
-                        continue
-                except OSError:
+                    regular = stat.S_ISREG(os.lstat(path).st_mode)
+                except OSError as problem:
+                    report.missed(shown(path), problem.strerror)
                     continue
-                yield path
+                if regular:
+                    yield path
+                else:
+                    others.append(path)
+    if aside:
+        report.note(f"Left out: {', '.join(f'{name} ({number})' for name, number in aside.most_common(9))}. They hold installed or stored copies. Name such a folder to read it.")
+    if others:
+        report.note(f"Left out: {count(len(others), 'link or special file', 'links and special files')}, for example {', '.join(map(shown, others[:3]))}.")
 
 
-def read_text(path):
-    """Text of a file, or None when it is binary."""
+def read(path, report, limit=50_000_000):
+    """The bytes of a file. When that does not work, the report names the file and the answer is None."""
     try:
-        raw = pathlib.Path(path).read_bytes()
-    except OSError:
+        with open(path, "rb") as stream:
+            raw = stream.read(limit + 1)
+    except OSError as problem:
+        report.missed(shown(path), problem.strerror)
         return None
+    if len(raw) > limit:
+        report.missed(shown(path), f"It is larger than {limit // 1_000_000} MB.")
+        return None
+    return raw
+
+
+def decoded(raw):
+    """The text in some bytes, or None when they are no text."""
     if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return raw.decode("utf-16", "replace")
-    if b"\0" in raw[:4096]:
-        return None
-    return raw.decode("utf-8", "replace")
+    zeros = raw[:4000:2].count(0), raw[1:4000:2].count(0)
+    if any(zeros):  # Text in UTF-16 without a mark has a zero in every second place.
+        most = min(len(raw), 4000) * 0.4
+        return raw.decode("utf-16-be" if zeros[0] > zeros[1] else "utf-16-le", "replace") if max(zeros) > most and min(zeros) < 5 else None
+    return raw.decode("utf-8-sig", "replace")
 
 
 def shown(path):
-    """A path relative to the current folder when that is shorter."""
+    """A path relative to the current folder when it lies there."""
     try:
-        return str(pathlib.Path(path).resolve().relative_to(pathlib.Path.cwd()))
+        return str(pathlib.Path(os.path.abspath(path)).relative_to(pathlib.Path.cwd()))
     except ValueError:
         return str(path)
 

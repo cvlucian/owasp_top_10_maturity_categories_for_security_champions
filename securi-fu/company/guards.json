@@ -2,7 +2,7 @@
   "note": "securifu.pyz is one file. It needs Python 3.11 or newer. Rosencrantz and Laertes also need the package cryptography, because they sign.",
   "guards": {
     "lady-macbeth": {
-      "short": "Finds keys and passwords in files and in the whole git history.",
+      "short": "Finds keys and passwords in files and in the git history.",
       "lines": [
         "guard lady-macbeth --history .",
         "guard lady-macbeth --staged ."

@@ -11,7 +11,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from .common import Report, common_options, count, files, finish, read_text, shown
+from .common import Report, common_options, count, decoded, files, finish, read, shown
 
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 PIPE = re.compile(r"\b(?:curl|wget|iwr|Invoke-WebRequest)\b[^|\n;]{0,300}\|\s*(?:sudo\s+(?:-\w+\s+)*)?(?:env\s+)?(?:\S*/)?(?:ba|z|da|k)?sh\b|\b(?:ba|z)?sh\s+(?:-c\s+)?[\"']?(?:<\(|\$\()\s*(?:curl|wget)\b|\b(?:curl|wget)\b[^|\n]{0,300}\|\s*(?:sudo\s+)?(?:python3?|node|perl|ruby|iex)\b", re.I)
@@ -207,7 +207,7 @@ def options(parser):
 
 def run(args):
     folder, report = pathlib.Path(args.path), Report("vasantasena", "Vasantasena")
-    for path in files([folder]):
+    for path in files([folder], report):
         place, name = path.as_posix(), path.name
         job = None
         if re.search(r"(?:^|/)\.(?:github|gitea|forgejo)/workflows/[^/]+\.ya?ml$", place) or name in ("action.yml", "action.yaml"):
@@ -223,10 +223,13 @@ def run(args):
         elif name.endswith((".sh", ".bash", ".ps1")):
             job = _script
         if job:
-            text = read_text(path)
+            raw = read(path, report)
+            text = None if raw is None else decoded(raw)
             if text is not None:
                 report.looked += 1
                 job(path, text, report)
+            elif raw is not None:
+                report.missed(shown(path), "It is no text.")
     if args.age:
         ages(folder, args.age, report)
     return finish(report, args)

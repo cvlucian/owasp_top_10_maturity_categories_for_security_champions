@@ -9,11 +9,11 @@ python3 securifu.pyz guard titania inbox/
 
 You need Python 3.11 or newer. Rosencrantz and Laertes also need the package `cryptography`, because they sign.
 
-All guards print text, JSON or SARIF (`--format`), so their results fit into code scanning and into the academy. Exit code 0 means nothing found, 1 something found, 2 the guard could not do its work. When a guard cannot decide, it does not say yes.
+All guards print text, JSON or SARIF (`--format`), so their results fit into code scanning and into the academy. Exit code 0 means that the guard read everything and found nothing at the chosen level (`--fail-on`, medium by default). 1 means that it found something. 2 means that it could not do its work, or could not read a part of it, and the report names this part. In a pipeline, stop at 1 and at 2.
 
 | Guard | What it does | It writes |
 |---|---|---|
-| Lady Macbeth | finds keys and passwords in files and in the whole git history | nothing |
+| Lady Macbeth | finds keys and passwords in files and in the git history | nothing |
 | Puck | finds visitors and accounts that behave like a machine, and web servers that start a shell | nothing |
 | Hamlet | puts out decoys and rings when somebody touches one | the decoys and a private list of them |
 | Laertes | keeps an ordered security test inside the scope that the owner signed | a record of the test |
@@ -133,7 +133,7 @@ Read this part before you rely on a guard.
 - **Puck**: a patient visitor who stays under the limits is not seen. `server` looks at what runs at this moment and misses commands that live for a blink. On a developer machine, name your web server with `--service`, because `node` and `java` count as servers by default.
 - **Hamlet**: watching files needs Linux. Leave the decoys out of backups and virus scans, or they ring every night. Tell one or two people where they are.
 - **Titania**: a screen like this helps and never catches everything. Limit what the assistant may do as well.
-- **Lady Macbeth**: she knows many forms of keys and not all. A password that looks like a normal word stays hidden from her.
+- **Lady Macbeth**: she knows many forms of keys and not all. A password that looks like a normal word stays hidden from her, and so does a key inside an archive or a picture. Folders such as `node_modules` are left out and named in a note, until you name them yourself. `--history` reads every commit that a branch, a tag or the stash still leads to. Submodules, and commits that nothing leads to any more, are not among them.
 - **Bottom**: he compares descriptions and scripts. He does not prove that a tool does what it says.
 - **Vasantasena**: with `--age` she asks npm and PyPI for dates, so the names of your direct dependencies leave your machine. Without it she stays offline.
 

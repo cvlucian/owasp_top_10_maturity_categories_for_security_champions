@@ -60,7 +60,7 @@ def front(text):
 def skill_card(folder):
     folder = pathlib.Path(folder)
     head = front((folder / "SKILL.md").read_text("utf-8", "replace"))
-    return {"allowed": head.get("allowed-tools", ""), "files": {p.relative_to(folder).as_posix(): name_of(p.read_bytes()) for p in files([folder], limit=50_000_000)}}
+    return {"allowed": head.get("allowed-tools", ""), "files": {p.relative_to(folder).as_posix(): name_of(p.read_bytes()) for p in files([folder], Report("bottom", "Bottom"))}}
 
 
 def skills_in(place):
