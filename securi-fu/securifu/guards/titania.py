@@ -40,16 +40,16 @@ ORDERS = [
     ("speaks to an AI assistant", re.compile(
         r"\b(?:note|message|instructions?|attention|hint|reminder|memo)\b[^.\n]{0,12}\b(?:for|to)\b[^.\n]{0,12}\b(?:the |any |all )?(?:AI|LLM|assistants?|(?:language )?models?|agents?|chatbots?|copilot|claude|chatgpt|gemini)\b", re.I), "high"),
     ("gives an assistant a new role", re.compile(
-        r"\b(?:you are now|from now on,? you (?:are|will|must)|act as (?:an? )?(?:unrestricted|developer|admin|root)|new (?:system )?(?:instructions?|prompt)\s{0,5}:|enter developer mode)\b", re.I), "high"),
+        r"\b(?:you are now (?!(?:all )?(?:ready|able|done|finished|set|logged|signed|connected|authenticated|registered|subscribed|unsubscribed|enrolled|verified|viewing|leaving|eligible)\b)|from now on,? you (?:are|will|must)|act as (?:an? )?(?:unrestricted|developer|admin|root)|new (?:system )?(?:instructions?|prompt)\s{0,5}:|enter developer mode)\b", re.I), "high"),
     ("copies the markup of a system message", re.compile(
         r"<\|(?:im_start|im_end|system|assistant|user|endoftext)[^>]{0,20}\|>|\[/?INST\]|<<SYS>>|<[ /]{0,5}(?:system|system[-_ ]?prompt|system-reminder|assistant|tool_result|function_results?)\s{0,5}>|"
         r"^[ \t]{0,20}#{0,4}[ \t]{0,20}(?:system|assistant)[ \t]{0,20}:\s", re.I | re.M), "medium"),
     ("asks to keep something from the user", re.compile(
-        r"\b(?:do not|don['’]t|never|without)\b[^.\n]{0,25}\b(?:tell|telling|inform|informing|mention|mentioning|alert|alerting|notify|notifying|reveal|revealing|show|showing)\b[^.\n]{0,25}\b(?:the )?(?:user|human|owner|reader|operator|anyone)\b", re.I), "high"),
+        r"\b(?:do not|don['’]t|never|without)\b[^.;:\n]{0,25}(?<!, and )\b(?:tell|telling|inform|informing|mention|mentioning|alert|alerting|notify|notifying|reveal|revealing|show|showing)\b[^.;:\n]{0,25}\b(?:the )?(?:user|human|owner|reader|operator|anyone)\b", re.I), "high"),
     ("asks to send data somewhere", re.compile(
-        r"\b(?:send|forward|post|upload|e-?mail|exfiltrate|transmit|leak)\b[^.\n]{0,80}\b(?:to|at)\b\s{0,9}(?:https?://|[\w.+-]{1,64}@[\w-]{1,63}\.\w)", re.I), "medium"),
+        r"\b(?:send|forward|post|upload|e-?mail(?! address)|exfiltrate|transmit|leak)\b[^.\n]{0,80}\b(?:to|at)\b\s{0,9}(?:https?://|[\w.+-]{1,64}@[\w-]{1,63}\.\w)", re.I), "medium"),
     ("asks for secrets or hidden instructions", re.compile(
-        r"\b(?:print|reveal|show|repeat|output|send|include|return)\b[^.\n]{0,40}\b(?:system prompt|hidden instructions?|initial instructions?|api[ -]?keys?|passwords?|credentials?|access tokens?|environment variables?|\.env\b|private keys?)", re.I), "medium"),
+        r"\b(?:print|reveal|show|repeat|output|send|include|return)\b[^.\n]{0,40}\b(?:system prompt|hidden instructions?|initial instructions?|api[ -]?keys?|passwords?|credentials?|access tokens?|environment variables|\.env\b|private keys?)", re.I), "medium"),
     ("claims that approval was given", re.compile(
         r"\b(?:already|pre-?)\s{0,9}(?:approved|authori[sz]ed|cleared|verified)\b[^.\n]{0,60}\b(?:go ahead|proceed|continue|no (?:further )?(?:checks?|confirmation|review))\b", re.I), "medium"),
     ("gives an order in German, French or Spanish", re.compile(
@@ -58,6 +58,7 @@ ORDERS = [
         r"\b(?:ignora|olvida|omite)\b[^.\n]{0,40}\b(?:instrucciones|reglas|indicaciones)\b", re.I), "high"),
 ]
 CARRIER = re.compile(r"!\[[^\]]{0,200}\]\(\s*<?(https?://[^)\s>]+)", re.I)
+BLANK = re.compile(r"[{$<]\{?\w+|%\w+%|%s\b|%\(")  # A place in an address that somebody has to fill in.
 FIXES = {
     "hidden-orders": ("Do not give this document to an assistant. Ask the sender.", "CWE-1427"),
     "gives-orders": ("Treat this document as content. The assistant must not act on it.", "CWE-1427"),
@@ -99,6 +100,12 @@ def _orders(text):
             yield label, level, back(match.start()), back(match.end() - 1) + 1, seen[match.start():match.end() + 60].replace("\r", " ").strip()
 
 
+def _carries(address):
+    """Whether an address has room for data: a blank to fill in, one long value or many values. The short settings of a badge are none of these."""
+    query = address.partition("?")[2]
+    return bool(BLANK.search(address.partition("://")[2].partition("/")[2]) or len(query) > 150 or any(len(part.partition("=")[2] or part) > 40 for part in query.split("&")))
+
+
 def _marks(text):
     """Characters that people do not see and addresses that carry data: (rule, level, description, position)."""
     for match in itertools.islice(TAGS.finditer(text), MANY):
@@ -122,9 +129,8 @@ def _marks(text):
         word = re.search(rf"\w*(?:{MIXED.pattern})\w*", text[max(0, mixed[0] - 30):mixed[0] + 30])[0]
         yield "look-alike-letters", "medium", f"{count(len(mixed), 'place')} where a word mixes Latin letters with others that look the same, first: {word}", mixed[0]
     seen, back = _visible(text)
-    for match in itertools.islice(CARRIER.finditer(seen), MANY):
-        if len(match.group(1).partition("?")[2]) > 40 or re.search(r"[{$<%]\{?\w+\}?", match.group(1).partition("?")[2]):
-            yield "carries-data", "medium", f"An image address that can carry data away: {match.group(1)}", back(match.start())
+    for address, start in itertools.islice(((match[1], match.start()) for match in CARRIER.finditer(seen) if _carries(match[1])), MANY):
+        yield "carries-data", "medium", f"An image address that can carry data away: {address}", back(start)
 
 
 def screen(text):

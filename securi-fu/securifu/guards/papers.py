@@ -313,7 +313,7 @@ def _archive(raw, paper):
         paper.inside = [(info.filename, functools.partial(pack.read, info)) for info in parts]
         return
     styles, reader = {}, _Open(paper)
-    for info in sorted(parts, key=lambda info: (b"styles" not in pack.open(info).read(2000), not info.filename.startswith("word/document"))):  # What a style says must be known before the text.
+    for info in sorted(parts, key=lambda info: (not info.filename.endswith("styles.xml"), b"styles" not in pack.open(info).read(2000), not info.filename.startswith("word/document"))):  # What a style says must be known before the text.
         name = info.filename.lower()
         if free and re.search(r"(?:^|/)(?:styles|content|meta|settings)\.xml$", name):
             _xml(pack.read(info), reader)
@@ -419,7 +419,7 @@ class _Open:
     """The texts of a LibreOffice file. Its styles have the same names as those of web pages."""
 
     def __init__(self, paper):
-        self.paper, self.styles, self.name, self.stack, self.body = paper, {}, "", [("", "", WHITE)], 0
+        self.paper, self.styles, self.masters, self.name, self.stack, self.body = paper, {}, {}, "", [("", "", WHITE)], 0
 
     def start(self, name, attrs):
         last, why, ground = self.stack[-1]
@@ -428,10 +428,15 @@ class _Open:
             self.name = attrs.get("name", "")
             self.styles[self.name] = {"based on": attrs.get("parent-style-name")}
         elif last == "style" and name.endswith("-properties"):
+            if name != "text-properties" or attrs.get("use-window-font-color") == "true":  # A box can be clear and its letters black, and LibreOffice calls the usual colour of letters clear.
+                attrs.pop("opacity", None)
             self.styles[self.name].update(attrs)
         else:
             style = _whole(self.styles, attrs.get("style-name"))
-            ground = _rgb(style.get("background-color")) or ground
+            if name == "master-page":
+                self.masters[attrs.get("name")] = style
+            paint = style if "fill" in style else self.masters.get(attrs.get("master-page-name"), {})  # A slide without a ground of its own has that of its master.
+            ground = _rgb(style.get("background-color")) or (ground if paint.get("fill", "none") == "none" else _rgb(paint.get("fill-color")) if paint["fill"] == "solid" else None)
             usual = {"annotation": "a comment", "tracked-changes": "deleted text", "notes": "the notes of the speaker", "desc": "a description", "scripts": "a script"}
             reason = "text that is set to hidden" if name in ("hidden-text", "hidden-paragraph") else Aside(usual[name]) if name in usual else _hides(style, ground)
             why = reason if reason and (not why or isinstance(why, Aside)) else why

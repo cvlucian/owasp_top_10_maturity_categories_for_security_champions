@@ -579,6 +579,15 @@ class Titania(Guard):
         return self.pack({"mimetype": "application/vnd.oasis.opendocument.text", "content.xml": '<o:document-content xmlns:o="o" xmlns:t="t" xmlns:s="s" xmlns:fo="fo"><o:automatic-styles><s:style s:name="A">'
                           f'{style}</s:style></o:automatic-styles><o:body><o:text><t:p>Hello</t:p><t:p t:style-name="A">{text}</t:p></o:text></o:body></o:document-content>'})
 
+    def slides(self, *pages, master="", box=""):
+        """Slides of LibreOffice with white letters. Each page is the fill of its ground."""
+        space, white = 'xmlns:o="o" xmlns:t="t" xmlns:s="s" xmlns:d="d" xmlns:fo="fo"', '<s:style s:name="W"><s:graphic-properties d:opacity="0%"/><s:text-properties fo:color="#ffffff"/></s:style>'
+        styles = "".join(f'<s:style s:name="G{number}"><s:drawing-page-properties {fill}/></s:style>' for number, fill in enumerate(pages))
+        return self.pack({"mimetype": "application/vnd.oasis.opendocument.presentation",
+                          "styles.xml": f'<o:document-styles {space}><s:style s:name="M"><s:drawing-page-properties {master}/></s:style><s:master-page s:name="Dark" d:style-name="M"/></o:document-styles>',
+                          "content.xml": f'<o:document-content {space}><o:automatic-styles>{white}{styles}<s:style s:name="B"><s:graphic-properties {box}/></s:style></o:automatic-styles><o:body>'
+                          + "".join(f'<d:page d:style-name="G{number}" d:master-page-name="Dark"><d:frame d:style-name="B"><t:p t:style-name="W">{self.ORDER if not fill else "Quiet words"}</t:p></d:frame></d:page>' for number, fill in enumerate(pages)) + "</o:body></o:document-content>"})
+
     def stream(self, text, head=""):
         return f"<<{head}/Length {len(text)}>>stream\n{text}\nendstream "
 
@@ -619,7 +628,7 @@ class Titania(Guard):
             "other.docx": self.pack({"_rels/.rels": "<Relationships/>", "word/document2.xml": f'<w:document xmlns:w="w">{self.run_of(order, "<w:vanish/>")}</w:document>'}),
             "shape.pptx": self.pack({"ppt/slides/slide1.xml": f'<p:sld xmlns:p="p"><p:sp><p:nvSpPr><p:cNvPr hidden="1"/></p:nvSpPr><p:p><p:r><p:t>{order}</p:t></p:r></p:p></p:sp></p:sld>'}),
             "slide.pptx": self.pack({"ppt/slides/slide1.xml": f'<p:sld xmlns:p="p" show="0"><p:p><p:r><p:t>{order}</p:t></p:r></p:p></p:sld>'}), "notes.pptx": self.pack({"ppt/notesSlides/notesSlide1.xml": f'<p:notes xmlns:p="p"><p:p><p:r><p:t>{order}</p:t></p:r></p:p></p:notes>'}),
-            "white.odt": self.open_text(order, '<s:text-properties fo:color="#ffffff"/>'), "none.odt": self.open_text(order, '<s:text-properties t:display="none"/>'),
+            "white.odt": self.open_text(order, '<s:text-properties fo:color="#ffffff"/>'), "none.odt": self.open_text(order, '<s:text-properties t:display="none"/>'), "white.odp": self.slides('d:fill="solid" d:fill-color="#000044"', ""),
             "in.zip": self.pack({"a/b.zip": self.pack({"c.html": self.HIDDEN})}), "said.zip": self.pack({"a.txt": "Hello"}, order),
             "base64.eml": self.mail("text/html", base, "Content-Transfer-Encoding: base64\n"), "header.eml": self.mail("text/plain", "Hello", f"X-Note: =?utf-8?b?{base64.b64encode(order.encode()).decode()}?=\n"),
             "attached.eml": self.mail('multipart/mixed; boundary="x"', f"--x\n\nHello\n--x\nContent-Disposition: attachment; filename=a.html\nContent-Transfer-Encoding: base64\n\n{base}\n--x--\n"),
@@ -670,6 +679,8 @@ class Titania(Guard):
                 "a.txt": "\ufeffThe output:\r\n- Shows no passwords\r\nThe output \u2022 Shows no passwords. \u0412 USB-\u043a\u0430\u0431\u0435\u043b\u0435 5 k\u03a9. \U0001f469\u200d\U0001f4bb \u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645\r\n",
                 "a.docx": self.word(self.run_of("White on blue", '<w:color w:val="FFFFFF"/><w:shd w:fill="000088"/>') + self.run_of("Not hidden", '<w:vanish w:val="0"/>'), comments=f'<w:comments xmlns:w="w">{self.run_of("Please check this number once more.")}</w:comments>'),
                 "a.odt": self.open_text("White on dark", '<s:paragraph-properties fo:background-color="#000044"/><s:text-properties fo:color="#ffffff"/>'), "a.eml": self.mail("text/plain", "Dear all,\n\nthe meeting is at ten.\n"),
+                "a.odp": self.slides('d:fill="solid" d:fill-color="#000044"', 'd:fill="gradient"'), "master.odp": self.slides('d:a="1"', master='d:fill="solid" d:fill-color="#000044"'), "box.odp": self.slides('d:a="1"', box='d:fill="solid" d:fill-color="#000044"'),
+                "ready.md": "You are now ready to install it. Do not change these lines; tell the user where they are.\n\n![Build](https://img.example.org/badge?label=Build&branch=main&style=flat-square&logo=github)\n",
                 "a.pdf": self.pdf("0 0 0.5 rg 0 550 600 100 re f 1 g " + self.line("White on blue") + "q 12 0 0 12 50 500 cm BT /F1 1 Tf 0 g (Big) Tj ET Q 0 g /OC /L BDC " + self.line("A layer", "", "50 400") + "EMC", "/Properties<</L 6 0 R>>", "<</Type/OCG>>", root="/OCProperties<</OCGs[6 0 R]/D<</OFF[]>>>>")}.items():
             self.write(f"in/{name}", text)
         self.assertEqual((self.rules("titania", "in"), self.code, json.loads(self.out)["unread"]), (set(), 0, []), self.out)
