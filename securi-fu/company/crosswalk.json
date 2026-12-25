@@ -111,6 +111,24 @@
       "checked": "2026-12-25"
     },
     {
+      "id": "gdpr-39",
+      "name": "GDPR",
+      "where": "European Union",
+      "clause": "Article 39(1)(b)",
+      "basis": "text",
+      "says": "The data protection officer monitors compliance. That includes awareness-raising and training of staff who process personal data, and the related audits.",
+      "who": "Staff who work with personal data",
+      "helps": "Polonius and Truffaldino teach what an assistant may see and remember. Dr Stockmann teaches how to report a breach. Dated records show who was trained.",
+      "caveat": "The rights of the people behind the data and the legal grounds are no lessons here, so add that part. The United Kingdom has its own version of this law.",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_39",
+      "teachers": [
+        "polonius",
+        "stockmann",
+        "truffaldino"
+      ],
+      "checked": "2026-12-25"
+    },
+    {
       "id": "pci-12-6",
       "name": "PCI DSS 4.0.1",
       "where": "Worldwide, payment cards",

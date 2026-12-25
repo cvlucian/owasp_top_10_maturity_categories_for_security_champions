@@ -485,7 +485,7 @@ class Pages:
 <div><h2>How to check it</h2><p>The pack is signed. An auditor can check the signature, the lessons and every certificate with public pages and without an account. <a href="/trust#evidence">Here is how</a></p><p class="note">{e(crosswalk["note"])}</p></div></section>
 <section class="paper"><div class="wrap clauses">{"".join(parts)}</div></section>
 <section class="wrap split" id="ai-agents"><div><h2>{e(agents["title"])}</h2><p>{e(agents["says"])}</p><p class="note">{e(agents["caveat"])}</p></div><div><h3>What helps</h3><ul>{"".join(f"<li>{e(item)}</li>" for item in agents["helps"])}</ul></div></section>"""
-        return self.shell("Compliance", body, path="/compliance", about="How Securi Fu lessons and signed records support the EU AI Act, NIS2, DORA, PCI DSS, HIPAA, ISO 27001, SOC 2 and other training rules.")
+        return self.shell("Compliance", body, path="/compliance", about="How Securi Fu lessons and signed records support the EU AI Act, NIS2, DORA, GDPR, PCI DSS, HIPAA, ISO 27001, SOC 2 and other training rules.")
 
     def plans(self):
         questions = [("Can I really learn for free?", "Yes. All lessons, the practice scenes, the daily scene, the guards and the tools for agents are free, for private use and at work. You pay when you need proof: exams, signed records, assignments and evidence."),

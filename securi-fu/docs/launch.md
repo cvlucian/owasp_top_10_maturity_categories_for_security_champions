@@ -31,7 +31,7 @@ What only the owner can decide or do. `securifu check` watches over most of it a
 ## Look at with your own eyes
 
 - [ ] Each of the 35 lessons. They were written with care and checked by rules, but the sources and the wording need the eye of a person who answers for them.
-- [ ] The compliance map in `company/crosswalk.json`, with somebody who knows the laws and standards that your customers care about. Nine entries were compared with the texts on 25 December 2026. PCI DSS, ISO and SOC 2 have `basis: summary`: they were written from public summaries, and the page says so. Compare them with your copy, correct them, and then set `basis` to `text`.
+- [ ] The compliance map in `company/crosswalk.json`, with somebody who knows the laws and standards that your customers care about. Ten entries were compared with the texts on 25 December 2026. PCI DSS, ISO and SOC 2 have `basis: summary`: they were written from public summaries, and the page says so. Compare them with your copy, correct them, and then set `basis` to `text`.
 - [ ] The headlines after the first daily round. All eight feeds were read on 25 December 2026, and 19 of the 35 teachers found something that day.
 - [ ] One full exam as a person, and one with an agent of your own.
 

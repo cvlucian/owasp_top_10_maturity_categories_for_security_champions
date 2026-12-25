@@ -191,7 +191,9 @@
     "sensitive data",
     "data loss prevention",
     "data exposure",
-    "data privacy"
+    "data privacy",
+    "gdpr",
+    "data protection"
   ],
   "guard": null,
   "edition": {
