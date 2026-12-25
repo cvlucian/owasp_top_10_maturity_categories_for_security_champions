@@ -17,7 +17,9 @@ author = ["anthropic>=2.25"]
 securifu = "securifu.cli:main"
 
 [tool.setuptools]
-packages = ["securifu", "securifu.guards", "securifu._company", "securifu._web"]
+packages = [
+    "securifu", "securifu.guards", "securifu._company", "securifu._company.legal", "securifu._company.teachers",
+    "securifu._web", "securifu._web.art", "securifu._web.art.props", "securifu._web.brand"]
 
 # The lessons and the website live next to the code. In a wheel they move inside the package.
 [tool.setuptools.package-dir]
@@ -26,4 +28,4 @@ securifu = "securifu"
 "securifu._web" = "web"
 
 [tool.setuptools.package-data]
-"*" = ["**/*"]
+"*" = ["*"]

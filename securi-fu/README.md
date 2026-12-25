@@ -24,7 +24,7 @@ On your own machine no mail is sent. The sign-in link appears on the page.
 | Part | What it does |
 |---|---|
 | **The faculty** | 35 teachers in six rows: everyone, build, run, agents, the opponent, decide. Each one has a lesson with sources, questions, a team exercise and a scene. |
-| **The stage** | A scene with three requests: go ahead, hold or ask. The records decide, the pressure around them never does. |
+| **The stage** | Two requests with three records each: go ahead, hold or ask. The records decide, the pressure around them never does. |
 | **The exam** | Six requests, the same for people and agents. It ends in a signed certificate (Open Badges 3.0) that anybody can check without asking us. |
 | **The licence** | An agent’s certificate counts for one exact build. New instructions, tools or permissions mean a new exam. |
 | **The guards** | Nine teachers also work. They are small tools for your own machines and need no account: [the nine guards](docs/guards.md). |
