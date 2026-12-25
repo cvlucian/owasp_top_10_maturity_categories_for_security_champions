@@ -3,17 +3,20 @@
 "stop" items have to be solved. "look" items are for a person to weigh.
 """
 
+import importlib.util
 import json
+import os
 import re
 import shutil
 import stat
 
 from .billing import compare
 from .company import Company
+from .mail import knock
 from .store import later
 
 
-def check(config, growth=None, prices=compare):
+def check(config, growth=None, prices=compare, post=knock):
     """`growth` belongs to the running academy. With it, the check also sees how the daily rounds go."""
     found = []
 
@@ -36,6 +39,8 @@ def check(config, growth=None, prices=compare):
         stop(json.loads(keys.read_text()).get("trial"), "The signing keys are trial keys. Move them away and create real ones with: securifu keys new")
         stop(stat.S_IMODE(keys.stat().st_mode) & 0o077, f"{keys} can be read by others. Run: chmod 600 {keys}")
     stop(not config.smtp_host or "@" not in config.mail_from, "No mail server is set. Without SECURIFU_SMTP_HOST and SECURIFU_MAIL_FROM nobody can sign in.")
+    refusal = post(config) if config.smtp_host else ""
+    stop(refusal, f"The mail server {config.smtp_host}:{config.smtp_port} does not let us in, so nobody can sign in. {refusal}")
     stop(not config.owners, "SECURIFU_OWNERS is empty. Nobody could go backstage and answer a teacher.")
     if not config.private:  # A customer's own installation sells nothing.
         names = {"number": "company number", "office": "registered office", "contact": "contact address"}
@@ -66,8 +71,11 @@ def check(config, growth=None, prices=compare):
     if growth:
         for name, clash in growth.clash.items():
             look(True, f"The file of {name} has new words that do not fit on top of the live edition: {clash[0]}.")
-        last = growth.store.meta("last_tick")
+        wrong, last = growth.store.meta("wrong"), growth.store.meta("last_tick")
+        stop(wrong, wrong)
         look(config.live and (not last or last < later(days=-2)), f"The last daily round was {'on ' + last[:10] if last else 'never made'}. The command securifu rounds has to run beside the website.")
+    stop(config.author and not importlib.util.find_spec("anthropic"), "SECURIFU_AUTHOR is on, but the package anthropic is missing. Build the image with WITH_AUTHOR=yes, or install it.")
+    look(config.author and not os.environ.get("ANTHROPIC_API_KEY"), "SECURIFU_AUTHOR is on, and ANTHROPIC_API_KEY is not set. Without another way to sign in, the author model stays silent.")
     look(not config.author, "SECURIFU_AUTHOR is off. Teachers still follow the news and notice what players miss. Only the deeper drafts and free answers need the author model.")
     look(config.data.exists() and shutil.disk_usage(config.data).free < 2_000_000_000, "Less than 2 GB are free where the data live.")
     return found

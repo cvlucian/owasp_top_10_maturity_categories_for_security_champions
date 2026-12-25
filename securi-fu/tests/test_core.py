@@ -11,7 +11,7 @@ from securifu.house import Refused, build_card
 from securifu.promptbook import PromptBook, check_book
 from securifu.store import moved
 
-from .base import CARD, SITE, Academy
+from .base import CARD, SITE, Academy, Building
 
 
 class Canon(Academy):
@@ -116,6 +116,52 @@ class ThePromptBook(Academy):
             copied = json.loads(json.dumps(book))
             spoil(copied)
             self.assertTrue(check_book(copied))
+
+    def test_a_change_of_keys(self):
+        from securifu.keys import Keys, fingerprint
+        _, _, chair = self.team()
+        number = self.sit("puck", chair)[1]["credential"]["id"]
+        paper = json.loads(self.house.credential(number)["doc"])
+        before, secret = fingerprint(self.keys.did_document(SITE)), self.keys.lock("a secret", "test")
+        for stolen, valid in ((False, True), (True, False)):
+            Keys.change(self.academy.config.data / "keys", stolen)
+            again = Building(self.academy.config)
+            self.addCleanup(again.store.close)
+            did = again.keys.did_document(SITE)
+            self.assertEqual(check_book(again.book.export(SITE), did), [])
+            self.assertEqual(credentials.verify(paper, did) == [], valid)  # The copy that somebody has downloaded.
+            self.assertEqual(credentials.verify(json.loads(again.house.credential(number)["doc"]), did), [])
+            self.assertNotEqual(fingerprint(did), before)
+            self.assertEqual(again.keys.unlock(secret, "test"), "a secret")
+        self.assertEqual((again.keys.number, sorted(again.keys.multikeys())), (3, ["badge-3", "book-3", "book-pq-3"]))
+        self.assertIsNone(again.store.check_ledger())
+
+    def test_the_daily_round_notices_a_changed_ledger(self):
+        from securifu import launch
+        self.store.note(None, "a", "b", "c")
+        self.assertEqual(self.academy.tick()["wrong"], [])
+        self.store.db.execute("DROP TRIGGER ledger_no_edit")
+        self.store.db.execute("UPDATE ledger SET actor='x' WHERE seq=1")
+        self.assertEqual(self.academy.tick()["wrong"], ["The ledger is broken at line 1."])
+        self.assertIn(("stop", "The ledger is broken at line 1."), launch.check(self.academy.config, self.growth))
+
+    def test_a_copy_can_be_put_back(self):
+        copy = self.academy.config.data / "copy.db"
+        self.store.backup(copy)
+        self.assertEqual(copy.stat().st_mode & 0o777, 0o600)
+        self.growth.decide(self.growth.propose("puck", {"cue": "Count what they do."}, "x", [], "a person"), "owner", True)
+        (self.academy.config.data / "bad.db").write_bytes(copy.read_bytes()[:20000])
+        for bad in ("bad.db", "none.db", "keys/keys.json"):
+            with self.assertRaises(ValueError):
+                self.store.restore(self.academy.config.data / bad)
+        self.assertEqual(self.company.teachers["puck"]["edition"]["number"], 2)
+        self.store.restore(copy)
+        self.book.refresh()
+        self.assertEqual((self.company.teachers["puck"]["edition"]["number"], self.store.check_ledger(), check_book(self.book.export(SITE))), (1, None, []))
+        for day in range(9):
+            with moved(days=day):
+                self.academy.keep_copy()
+        self.assertEqual(len(list((self.academy.config.data / "copies").iterdir())), 7)
 
     def test_append_only(self):
         import sqlite3

@@ -156,6 +156,19 @@ class Door(Web):
         self.assertNotIn(b"ZeroDivision", self.site.pages.problem(500, "Something broke on our side.").encode())
 
 
+    def test_who_counts_as_one_visitor(self):
+        def seen(address, chain=None, proxies=0):
+            self.site.config = dataclasses.replace(self.academy.config, proxies=proxies)
+            return self.site._peer({"REMOTE_ADDR": address}, {"x-forwarded-for": chain} if chain else {})
+        self.assertEqual(seen("2001:db8::5"), seen("2001:0db8:0:0:ffff::9"))
+        self.assertNotEqual(seen("2001:db8::5"), seen("2001:db8:0:1::5"))
+        self.assertEqual(seen("::ffff:192.0.2.1"), seen("192.0.2.1"))
+        self.assertNotEqual(seen("192.0.2.1"), seen("192.0.2.2"))
+        self.assertEqual(seen("172.18.0.4", "192.0.2.66, 192.0.2.1", 1), seen("192.0.2.1"))  # Only what our own proxy adds counts.
+        self.assertEqual(seen("192.0.2.1", "192.0.2.66"), seen("192.0.2.1"))
+        self.assertNotIn("192", seen("192.0.2.1"))
+
+
 class SignIn(Web):
     def test_a_link_works_once(self):
         link = self.client().post("/api/v1/login", {"email": "ana@example.com"}).json["link"].split("#")[1]

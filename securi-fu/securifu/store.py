@@ -3,6 +3,7 @@
 import contextlib
 import datetime
 import json
+import os
 import pathlib
 import secrets
 import sqlite3
@@ -55,7 +56,7 @@ CREATE TRIGGER IF NOT EXISTS ledger_no_delete BEFORE DELETE ON ledger BEGIN SELE
 CREATE TABLE IF NOT EXISTS book(
   seq INTEGER PRIMARY KEY, teacher TEXT NOT NULL, edition INTEGER NOT NULL, content TEXT NOT NULL, entry TEXT NOT NULL, signatures TEXT NOT NULL,
   hash TEXT NOT NULL UNIQUE, doc TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'live' CHECK(state IN('live','past','withdrawn')), UNIQUE(teacher, edition));
-CREATE TRIGGER IF NOT EXISTS book_no_edit BEFORE UPDATE OF seq, teacher, edition, content, entry, signatures, hash, doc ON book
+CREATE TRIGGER IF NOT EXISTS book_no_edit BEFORE UPDATE OF seq, teacher, edition, content, entry, hash, doc ON book
   BEGIN SELECT RAISE(ABORT, 'The prompt book is append only.'); END;
 CREATE TRIGGER IF NOT EXISTS book_no_delete BEFORE DELETE ON book BEGIN SELECT RAISE(ABORT, 'The prompt book is append only.'); END;
 CREATE TABLE IF NOT EXISTS news(
@@ -128,7 +129,8 @@ class Store:
     def __init__(self, path):
         self.path = str(path)
         if self.path != ":memory:":
-            pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(path).parent.mkdir(0o700, parents=True, exist_ok=True)
+            os.close(os.open(path, os.O_WRONLY | os.O_CREAT, 0o600))  # Nobody else on this machine reads it.
         self._local = threading.local()
         self._shared = None
         if self.path == ":memory:":
@@ -246,6 +248,16 @@ class Store:
 
     def backup(self, target):
         """A consistent copy while the server runs."""
-        copy = sqlite3.connect(target)
-        with contextlib.closing(copy):
+        os.close(os.open(target, os.O_WRONLY | os.O_CREAT, 0o600))
+        with contextlib.closing(sqlite3.connect(target)) as copy:
             self.db.backup(copy)
+
+    def restore(self, source):
+        """Put a copy in the place of the database, while the server runs. A damaged copy, or a file of another kind, changes nothing."""
+        try:
+            with contextlib.closing(sqlite3.connect(pathlib.Path(source).resolve(strict=True).as_uri() + "?mode=ro&immutable=1", uri=True)) as copy:
+                if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or not copy.execute("SELECT value FROM meta WHERE key='schema'").fetchone():
+                    raise sqlite3.DatabaseError("the copy is damaged")
+                copy.backup(self.db)
+        except (OSError, sqlite3.Error) as problem:
+            raise ValueError(f"{source} cannot be used: {problem}") from None

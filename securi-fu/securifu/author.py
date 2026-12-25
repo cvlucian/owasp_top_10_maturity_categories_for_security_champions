@@ -75,8 +75,8 @@ class Author:
                 model=self.model, max_tokens=limit, betas=BETAS, fallbacks="default", output_config=output,
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                 messages=[{"role": "user", "content": prompt}])
-        except self.api.AuthenticationError:
-            raise Unavailable("The key for the author model is missing or wrong.") from None
+        except (self.api.AuthenticationError, TypeError):  # Without any key, the package raises a TypeError.
+            raise Unavailable("The key for the author model is missing or wrong, or the package anthropic is too old.") from None
         except self.api.RateLimitError:
             raise Unavailable("The author model is busy. Try again later.") from None
         except self.api.APIStatusError as problem:

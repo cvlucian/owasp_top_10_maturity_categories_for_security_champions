@@ -1,3 +1,4 @@
+import dataclasses
 import datetime
 import json
 import pathlib
@@ -351,6 +352,37 @@ class ManyProcesses(Academy):
             with moved(minutes=2):
                 self.assertEqual((mail.send(self.store, config), sent[-1]), (1, "cy@example.com"))
 
+    def test_one_bad_mail_does_not_hold_up_the_others(self):
+        import contextlib
+        import io
+        import smtplib
+        from unittest import mock
+
+        from securifu import launch, mail
+
+        class Line:
+            def __init__(self, *_, **__):
+                pass
+
+            __enter__, __exit__ = lambda self: self, lambda *_: None
+
+            def login(self, *_):
+                raise smtplib.SMTPAuthenticationError(535, b"no")
+
+            def send_message(self, message):
+                if message["Subject"] == "Bad":
+                    raise smtplib.SMTPDataError(554, b"refused")
+        config, log = Config(site=SITE, smtp_host="mail.example", mail_from="house@securi.foo"), io.StringIO()
+        with mock.patch("smtplib.SMTP_SSL", Line), contextlib.redirect_stderr(log):
+            for subject in ("Bad", "Good"):
+                mail.queue(self.store, f"{subject}@example.com", subject, "x")
+            self.assertEqual(mail.send(self.store, config), 1)
+            self.assertEqual(self.store.one("SELECT error FROM outbox WHERE sent IS NULL")["error"], "SMTPDataError 554")
+            self.assertNotIn("@", log.getvalue())
+            self.assertEqual(mail.knock(config), "")
+            closed = dataclasses.replace(config, smtp_user="house", smtp_password="wrong")
+            self.assertTrue(any("does not let us in" in text and "535" in text and "wrong" not in text for _, text in launch.check(closed)))
+
     def test_the_daily_round_is_due_once_a_day(self):
         from securifu.cli import due
         clock = datetime.datetime(2026, 12, 25, 4, 0, tzinfo=datetime.timezone.utc)
@@ -359,6 +391,63 @@ class ManyProcesses(Academy):
         self.assertTrue(due("2026-12-24T05:01:00Z", 5, clock.replace(hour=5)))
         self.assertFalse(due("2026-12-25T05:00:30Z", 5, clock.replace(hour=23)))
         self.assertTrue(due("2026-12-22T05:00:30Z", 5, clock))
+
+
+class TheAuthorModel(Academy):
+    """The real package is not needed here: a stand-in takes its place and notes every request."""
+
+    def setUp(self):
+        import sys
+        import types
+        from unittest import mock
+
+        from securifu import author
+        super().setUp()
+        errors = {name: type(name, (Exception,), {"status_code": 529}) for name in ("AuthenticationError", "RateLimitError", "APIStatusError", "APIConnectionError")}
+        patch = mock.patch.dict(sys.modules, {"anthropic": types.SimpleNamespace(**errors)})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.errors, self.asked, self.answers = errors, [], []
+
+        def create(**request):
+            self.asked.append(request)
+            answer = self.answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            text, stop = answer if isinstance(answer, tuple) else (answer, "end_turn")
+            return types.SimpleNamespace(stop_reason=stop, content=[types.SimpleNamespace(type="thinking"), types.SimpleNamespace(type="text", text=text if isinstance(text, str) else json.dumps(text))])
+        self.author = author.Author(types.SimpleNamespace(beta=types.SimpleNamespace(messages=types.SimpleNamespace(create=create))))
+        self.growth.author = self.academy.author = self.author
+
+    DRAFT = {"propose": True, "why": "A new way to hurry people.", "sources": ["https://evil.example/x"], "add_lure": ["It is only a small change."], "add_scare": [], "teach": ""}
+
+    def test_a_draft_is_read_twice_and_waits_for_a_person(self):
+        self.answers += [self.DRAFT, {"ok": True, "problems": []}]
+        proposal = self.store.one("SELECT * FROM proposals WHERE id=?", self.growth.study("puck"))
+        self.assertEqual((proposal["state"], proposal["author"], json.loads(proposal["changed"]), json.loads(proposal["sources"])), ("waiting", "the author model", ["scene.lure"], []))
+        draft, second = self.asked
+        self.assertEqual((draft["fallbacks"], draft["output_config"]["effort"], second["output_config"]["effort"]), ("default", "medium", "high"))
+        self.assertNotIn("temperature", draft)
+        self.assertIn("<material>", draft["messages"][0]["content"])
+        self.assertEqual(self.company.teachers["puck"]["edition"]["number"], 1)
+
+    def test_a_free_teacher_still_needs_the_yes_of_the_examiner(self):
+        self.growth.set_level("puck", 2, "owner")
+        for verdict, number in ((False, 1), (True, 2)):
+            self.answers += [self.DRAFT, {"ok": verdict, "problems": [] if verdict else ["The line decides the case."]}]
+            self.growth.study("puck")
+            self.assertEqual(self.company.teachers["puck"]["edition"]["number"], number)
+
+    def test_a_silent_model_stops_nothing(self):
+        puck = self.company.teachers["puck"]
+        self.answers.append("Read the record first.")
+        self.assertEqual(self.academy.ask(puck, "What should I read?"), {"answer": "Read the record first.", "from": "model"})
+        for trouble in (*(kind() for kind in self.errors.values()), TypeError("Could not resolve authentication method."), ("", "refusal"), ("half", "max_tokens")):
+            self.answers.append(trouble)
+            self.assertEqual(self.academy.ask(puck, "What should I read?")["from"], "lesson")
+        self.academy.config = dataclasses.replace(self.academy.config, answers=len(self.asked) + 1)
+        self.answers += ["The last one of the day.", "One too many."]
+        self.assertEqual([self.academy.ask(puck, "What should I read?")["from"] for _ in range(2)], ["model", "lesson"])
 
 
 class Reading(Academy):

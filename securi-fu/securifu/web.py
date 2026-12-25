@@ -4,9 +4,11 @@ Every answer goes through `Site.__call__`, so the checks on host, origin, size a
 headers that protect a page, are in one place.
 """
 
+import contextlib
 import dataclasses
 import datetime
 import hashlib
+import ipaddress
 import json
 import mimetypes
 import re
@@ -205,8 +207,9 @@ class Site:
         if self.config.proxies:
             chain = [part.strip() for part in headers.get("x-forwarded-for", "").split(",") if part.strip()]
             peer = chain[-self.config.proxies] if len(chain) >= self.config.proxies else peer
-        if ":" in peer:  # One household or office usually has a whole /64.
-            peer = ":".join(peer.split(":")[:4])
+        with contextlib.suppress(ValueError):  # One household or office usually has a whole /64.
+            address = ipaddress.ip_address(peer)
+            peer = str(ipaddress.ip_network((address, 64), strict=False) if address.version == 6 and not address.ipv4_mapped else address)
         return hashlib.sha256(f"{self.academy.keys.pepper}{stamp()[:10]}{peer}".encode()).hexdigest()[:20]
 
     def _cookies(self, headers):
@@ -1027,8 +1030,6 @@ class _Quiet(WSGIRequestHandler):
 
 def serve(academy, host="127.0.0.1", port=8140):
     """The small server for your own machine. In public, gunicorn runs `securifu.wsgi:app` behind Caddy."""
-    if academy.config.live:
-        raise SystemExit("For a live site use gunicorn: gunicorn securifu.wsgi:app. See deploy/.")
     with make_server(host, port, Site(academy), _Server, _Quiet) as server:
         print(f"Securi Fu is open at http://{'localhost' if host == '127.0.0.1' else host}:{port}\nThe data live in {academy.config.data}. Stop with Ctrl+C.")
         try:

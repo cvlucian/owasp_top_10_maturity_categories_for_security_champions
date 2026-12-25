@@ -34,9 +34,14 @@ def _hash(document, proof):
 
 def sign(document, keys, created=None):
     proof = {"@context": document["@context"], "type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022",
-             "created": created or stamp(), "verificationMethod": f"{keys.did}#badge-1", "proofPurpose": "assertionMethod"}
+             "created": created or stamp(), "verificationMethod": keys.badge_id, "proofPurpose": "assertionMethod"}
     value = keys.badge.sign(_hash(document, proof))
     return {**document, "proof": {**proof, "proofValue": "z" + b58(value)}}
+
+
+def sign_again(document, keys):
+    """The same certificate with a new signature."""
+    return sign({key: value for key, value in document.items() if key != "proof"}, keys, document["proof"]["created"])
 
 
 def verify(document, did_document):

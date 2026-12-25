@@ -13,20 +13,23 @@
   securifu company check | draft NAME   the teachers' files, and an empty one for a teacher of your own
   securifu company habits               plays every exam with fixed habits, to show that only careful play passes
   securifu company save                 writes the lessons that are live now back into the teachers' files
-  securifu keys new                     signing keys for a live installation
+  securifu keys new | change            signing keys for a live installation, and new ones in place of the old
   securifu check                        what is still missing before you go live
   securifu backup FILE                  a copy of the database while it runs
+  securifu restore FILE                 puts such a copy back
   securifu demo                         fills a local installation with an invented team
 """
 
 import argparse
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
 import signal
 import sys
+import tempfile
 import time
 import traceback
 import urllib.error
@@ -65,8 +68,16 @@ def fetch(url, data=None, token="", limit=60_000_000):
 
 
 def serve(args):
-    from .web import serve as run
-    run(open_academy(), args.host, args.port)
+    from .config import Config
+    if not Config.read().live:
+        from .web import serve as run
+        return run(open_academy(), args.host, args.port)
+    if importlib.util.find_spec("gunicorn") is None:
+        raise SystemExit("A live site runs on gunicorn. Install it with: python3 -m pip install gunicorn")
+    # Idle connections stay open longer than the proxy in front keeps them, so that it never writes into a closed one.
+    os.execv(sys.executable, [sys.executable, "-m", "gunicorn", "--bind", f"{args.host}:{args.port}", "--worker-class", "gthread", "--workers", str(args.workers), "--threads", "16",
+                              "--keep-alive", "75", "--graceful-timeout", "20", "--max-requests", "20000", "--max-requests-jitter", "2000", "--no-control-socket",
+                              *(["--worker-tmp-dir", "/dev/shm"] if os.path.isdir("/dev/shm") else []), "securifu.wsgi:app"])
 
 
 def tick(args):
@@ -92,6 +103,7 @@ def rounds(args):
         try:
             if rest <= 0 and due(academy.store.meta("last_tick"), args.hour, now()):
                 rest = 60  # After a round that broke off, the next try comes in an hour.
+                academy.keep_copy()
                 report = academy.tick(academy.config.study)
                 print(json.dumps({"at": stamp(), **report}, ensure_ascii=False), flush=True)
             send(academy.store, academy.config)
@@ -239,15 +251,37 @@ def company(args):
 
 def keys(args):
     from .config import Config
-    from .keys import Keys
-    path = Keys.make(pathlib.Path(args.dir) if args.dir else Config.read().data / "keys")
-    print(f"{path} holds the signing keys. Keep an encrypted copy outside this server. Whoever has this file can sign in the name of the academy.")
+    from .keys import Keys, fingerprint
+    folder = pathlib.Path(args.dir) if args.dir else Config.read().data / "keys"
+    if args.action == "new":
+        try:
+            path = Keys.make(folder)
+        except FileExistsError:
+            raise SystemExit(f"{folder} holds keys already. To replace them: securifu keys change") from None
+        print(f"{path} holds the signing keys. Keep an encrypted copy outside this server. Whoever has this file can sign in the name of the academy.")
+        return
+    if not args.dir and not args.stolen:
+        from .promptbook import check_book
+        academy = open_academy()
+        problems = check_book(academy.book.export(academy.site))
+        if problems:
+            raise SystemExit(f"The prompt book does not fit the keys of today: {problems[0]}. Nothing was changed. If the old keys are lost or stolen, add --stolen.")
+    path = Keys.change(folder, args.stolen)
+    if not args.dir:
+        academy = open_academy()  # This signs the book again.
+        print(f"The prompt book is signed with the new keys. Their fingerprint: {fingerprint(academy.keys.did_document(academy.site))}")
+    print(f"{path} holds new signing keys. Keep an encrypted copy outside this server, and start the website and the rounds again.")
+    if args.stolen:
+        print("The stolen key does not count any more. Certificates and evidence packs that people have downloaded can no longer be checked, so ask them to download new ones.\n"
+              "The file also protected the secrets of sign-in services. Ask every customer who uses one to enter a new secret.")
 
 
 def check(args):
     from .launch import check as look
     from .config import Config
-    problems = look(Config.read())
+    config = Config.read()
+    running = (config.data / "academy.db").exists() and (config.data / "keys" / "keys.json").exists()
+    problems = look(config, open_academy().growth if running else None)
     for level, text in problems:
         print(f"[{level}] {text}")
     if not problems:
@@ -256,10 +290,26 @@ def check(args):
 
 
 def backup(args):
-    academy = open_academy()
-    academy.store.backup(args.file)
-    os.chmod(args.file, 0o600)
+    open_academy().store.backup(args.file)
     print(f"{args.file} is a complete copy of the database. The signing keys are not in it.")
+
+
+def restore(args):
+    academy = open_academy()
+    folder = academy.config.data / "copies"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    handle, kept = tempfile.mkstemp(".db", f"before-{stamp()[:10]}-", folder)
+    os.close(handle)
+    academy.store.backup(kept)
+    try:
+        academy.store.restore(args.file)
+    except ValueError as problem:
+        os.unlink(kept)
+        raise SystemExit(str(problem)) from None
+    broken = academy.store.check_ledger()
+    print(f"The database is now the one from {args.file}. The one from before is in {kept}.")
+    print("The ledger is whole." if broken is None else f"The ledger is broken at line {broken}.")
+    return int(broken is not None)
 
 
 def demo(args):
@@ -288,7 +338,7 @@ def main(argv=None):
         part.set_defaults(work=work)
         for names, more in fields:
             part.add_argument(*names, **more)
-    add("serve", serve, (["--host"], {"default": "127.0.0.1"}), (["--port"], {"type": int, "default": 8140}))
+    add("serve", serve, (["--host"], {"default": "127.0.0.1"}), (["--port"], {"type": int, "default": 8140}), (["--workers"], {"type": int, "default": 2, "help": "processes of a live site"}))
     add("tick", tick, (["--study"], {"type": int, "help": "how many teachers may write a deeper draft with the author model"}))
     add("rounds", rounds, (["--hour"], {"type": int, "default": 5, "choices": range(24), "metavar": "0-23", "help": "when the daily round begins, in UTC"}))
     add("gate", gate, (["--teachers"], {"required": True}), (["--build"], {"help": "a JSON file with model, instructions, tools and permissions. instructions may be @FILE"}), (["--site"], site))
@@ -298,9 +348,10 @@ def main(argv=None):
     add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
     add("export", export, (["what"], {"choices": ("plugin", "rules", "skills")}), (["to"], {"nargs": "?"}))
     add("company", company, (["action"], {"choices": ("check", "draft", "habits", "save")}), (["name"], {"nargs": "?"}))
-    add("keys", keys, (["action"], {"choices": ("new",)}), (["--dir"], {}))
+    add("keys", keys, (["action"], {"choices": ("new", "change")}), (["--dir"], {}), (["--stolen"], {"action": "store_true", "help": "with change: the old keys were stolen or lost, so they do not count any more"}))
     add("check", check)
     add("backup", backup, (["file"], {}))
+    add("restore", restore, (["file"], {}))
     add("demo", demo)
     args = parser.parse_args(argv)
     if not args.command:

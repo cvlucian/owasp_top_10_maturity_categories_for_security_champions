@@ -1,0 +1,7 @@
+*
+!securifu
+!company
+!web
+!deploy/requirements.txt
+!deploy/requirements-author.txt
+**/__pycache__

@@ -52,7 +52,7 @@ def pack(house, org, since=None, until=None):
         "ledger": {"lines": ledger, "whole": house.store.check_ledger() is None},
         "check": {"keys": f"{house.site}/.well-known/did.json", "editions": f"{house.site}/promptbook.json", "how": f"{house.site}/trust#evidence"},
     }
-    return {"pack": doc, "digest": digest(doc), "signature": {"key": f"{house.keys.did}#badge-1", "alg": "Ed25519", "value": b64u(house.keys.badge.sign(jcs(doc)))}}
+    return {"pack": doc, "digest": digest(doc), "signature": {"key": house.keys.badge_id, "alg": "Ed25519", "value": b64u(house.keys.badge.sign(jcs(doc)))}}
 
 
 def sheet(evidence):

@@ -38,6 +38,7 @@ class Config:
     prices: dict = dataclasses.field(default_factory=dict)  # plan id → Stripe price id
     author: bool = False  # let the author model draft lessons and answer questions
     study: int = 2  # how many teachers may write a deeper draft in one daily round, when the author model is on
+    answers: int = 300  # how many questions the author model answers in one day, for the whole house. After that, the lessons answer.
     private: bool = False  # an installation for one organisation: no public sign-up
     upstream: str = ""  # another academy whose new lessons are offered here, for example https://securi.foo
     upstream_key: str = ""  # the fingerprint of the keys of its prompt book
@@ -77,4 +78,4 @@ class Config:
             smtp_host=get("SMTP_HOST"), smtp_port=int(get("SMTP_PORT", "465")), smtp_user=get("SMTP_USER"), smtp_password=get("SMTP_PASSWORD"), mail_from=get("MAIL_FROM"),
             stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"), stripe_tax=get("STRIPE_TAX", "off") == "on",
             prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business") if get(f"PRICE_{plan.upper()}")},
-            author=get("AUTHOR", "off") == "on", study=int(get("STUDY", "2")), private=get("PRIVATE", "no") == "yes", upstream=upstream, upstream_key=key)
+            author=get("AUTHOR", "off") == "on", study=int(get("STUDY", "2")), answers=int(get("ANSWERS", "300")), private=get("PRIVATE", "no") == "yes", upstream=upstream, upstream_key=key)
