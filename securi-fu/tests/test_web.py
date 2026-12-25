@@ -1101,6 +1101,15 @@ class Pages(Web):
                     self.assertEqual(end.exception.code, 0, line)
         self.assertGreater(seen, 12)
 
+    def test_what_the_house_says_about_the_author_model(self):
+        """Without it no page claims that a model writes something."""
+        def said():
+            return "".join([*self.site.pages.home(), *self.site.pages.trust(), *self.site.pages.privacy()])
+        claims = "they draft a new edition of their lesson", "Some drafts and the answers to free questions come from an AI model", "is sent to Anthropic"
+        self.assertEqual([claim in said() for claim in claims], [False] * 3)
+        self.academy.author = object()
+        self.assertEqual([claim in said() for claim in claims], [True] * 3)
+
     def test_the_launch_list(self):
         found = dict((text, level) for level, text in launch.check(self.academy.config, self.growth))
         self.assertTrue(any("company number" in text for text in found))

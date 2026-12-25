@@ -286,10 +286,12 @@ class Pages:
         rules = [rule for rule in crosswalk["rules"] if rule["id"] in ("aiact-4", "nis2-20", "dora-13", "pci-12-6", "iso-27001", "soc2")]
         microsoft = "https://www.microsoft.com/en-us/security/blog/2026"
         own = self.company.teacher("F6")
+        grows = "When something changes, they draft a new edition of their lesson. An examiner plays it with good and bad habits before anyone sees it." if self.academy.author else \
+            "What they find goes into their next edition. A person signs off every change to a lesson, and an examiner plays every new scene with good and bad habits before anyone sees it."
         yours = "" if own else f"""<section class="yours"><img src="{self.asset('/art/stage.webp')}" alt="" width="1923" height="818" loading="lazy"><div class="wrap"><h2>The last seat is yours</h2><p class="lead">Seat F6 stays empty until you fill it. Take your own last incident, change the names, and turn it into a scene that nobody in your team will forget.</p><p class="acts"><a class="btn big" href="/empty-chair">Fill the empty chair</a></p></div></section>"""
         body = f"""<section class="hero"><img src="{self.asset('/art/stage.webp')}" alt="A red theatre chair in a spotlight on an empty stage" width="1923" height="818" fetchpriority="high">
 <div class="wrap"><h1>{count} teachers. {"One of them is ours." if own else "One empty chair."}</h1>
-<p class="lead">Short security scenes for people and for AI agents. Open the records, feel the pressure, decide. The teachers follow the news and keep rewriting their lessons.</p>
+<p class="lead">Short security scenes for people and for AI agents. Open the records, feel the pressure, decide. The teachers read the news every day and learn from what you miss.</p>
 <p class="acts"><a class="btn big" href="#tonight">Take the chair</a><a class="btn big quiet" href="/agents">Connect an agent</a></p></div></section>
 
 <section class="wrap tonight" id="tonight" tabindex="-1"><div class="stub paper">{self.prop(tonight["id"], 150, False)}<p class="who">{e(tonight["name"])}</p><h2>{e(tonight["cue"])}</h2><p class="meta">Tonight, {date(day.isoformat())} · one minute</p></div>
@@ -300,10 +302,10 @@ class Pages:
 
 <section class="wrap split" id="learning"><div><h2>They keep learning</h2>
 <p class="lead">A lesson that was right in spring can be wrong in autumn. So the teachers work on themselves.</p>
-<p>Every day they read {len(self.company.feeds)} security feeds and look at the records that players miss. When something changes, they write a new edition of their lesson. An examiner plays it with good and bad habits before anyone sees it.</p>
+<p>Every day they read {len(self.company.feeds)} security feeds and look at the records that players miss. {grows}</p>
 <table class="powers"><caption class="hide">What a teacher may change</caption><tbody>
-<tr><th scope="row">On their own</th><td>Add a headline from a trusted source. Say which record most players miss.</td></tr>
-<tr><th scope="row">Only with a person</th><td>The case, the rule, the questions, the scene and the sources.</td></tr>
+<tr><th scope="row">On their own</th><td>Add a headline from a trusted source. Say which record most players miss. If we trust them with more, change the names and the pressure in a scene.</td></tr>
+<tr><th scope="row">Only with a person</th><td>The case, the rule, the questions, the records and the sources.</td></tr>
 <tr><th scope="row">Always</th><td>Sign the edition and write it into a public book that nobody can edit.</td></tr></tbody></table>
 <p><a class="more" href="/trust">How we keep the teachers honest</a></p></div>
 <div class="backstage-door"><h3>Backstage this week</h3>{self.diary(count=6)}<p><a class="more" href="/promptbook">Open the prompt book</a></p></div></section>
