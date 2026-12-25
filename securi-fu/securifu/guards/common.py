@@ -1,5 +1,6 @@
 """What the guards share: findings, reports and careful output."""
 
+import argparse
 import base64
 import collections
 import contextlib
@@ -51,6 +52,8 @@ class Finding:
     line: int = 0
     fix: str = ""
     cwe: str = ""
+    ticket: str = ""
+    detail: str = ""  # What tells it from the same words elsewhere in this file. Never printed.
 
     def place(self):
         return f"{self.where}:{self.line}" if self.line else self.where
@@ -68,9 +71,45 @@ def count(number, one, many=""):
     return f"{number} {one if number == 1 else many or one + 's'}"
 
 
+def ticket(*parts):
+    """A short name for a finding. It stays when the finding moves to another line, and changes when the finding says something else."""
+    return hashlib.sha256("\0".join(parts).encode("utf-8", "replace")).hexdigest()[:12]
+
+
+class Accepted:
+    """The findings that somebody has accepted. The caller names the list. One that lies in what a guard examines never counts by itself, because a stranger could have put it there."""
+
+    def __init__(self, path=None):
+        self.path, self.entries = path, []
+        if path is None:
+            return
+        try:
+            with open(path, encoding="utf-8") as stream:
+                items = json.load(stream)["accept"]
+            for item in items:
+                if not set(item) <= {"ticket", "rule", "in", "why", "until"} or ("ticket" in item) == ("rule" in item) or not all(isinstance(value, str) and value.strip() for value in item.values()) or "why" not in item:
+                    raise ValueError
+                until = str(datetime.date.fromisoformat(item["until"])) if "until" in item else ""
+                self.entries.append({**item, "in": os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(path)), item["in"])), "until": until})
+        except OSError as problem:
+            raise argparse.ArgumentTypeError(f"{plain(path)} could not be read: {problem.strerror}") from None
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            raise argparse.ArgumentTypeError(f"{plain(path)} is not a list that I can use. It needs a list called accept. Every entry has a ticket or a rule, a place called in and a reason called why. It can also have a last day called until, such as 2027-06-30.") from None
+
+    def find(self, name, rule, place):
+        """The entry that accepts a finding in a place, or None. The second value is the last day of an entry that no longer counts."""
+        here = pathlib.Path(os.path.realpath(place))
+        fits = [entry for entry in self.entries if (entry.get("ticket") == name or rule and entry.get("rule") == rule) and here.is_relative_to(entry["in"])]
+        entry = max(fits, key=lambda entry: entry["until"] or "9", default=None)
+        if entry and entry["until"] and entry["until"] < str(datetime.date.today()):
+            return None, entry["until"]
+        return entry, ""
+
+
 class Report:
     def __init__(self, guard, name):
         self.guard, self.name, self.findings, self.notes, self.unread, self.looked = guard, name, [], [], [], 0
+        self.accepted = None  # A list, once the guard has looked for accepted findings
 
     def add(self, rule, level, text, where="", line=0, fix="", cwe=""):
         self.findings.append(Finding(rule, level, plain(text, 300), plain(where, 300), line, plain(fix, 300), cwe))
@@ -83,6 +122,32 @@ class Report:
         """Something that could not be read. The report names it, and the exit code is not 0."""
         self.unread.append((plain(where, 300), plain(why, 300)))
 
+    def accept(self, item, entry):
+        self.accepted = (self.accepted or []) + [{"rule": item.rule, "level": item.level, "text": item.text, "where": item.where, "line": item.line, "ticket": item.ticket, "why": plain(entry["why"], 300), "until": entry["until"]}]
+
+    def sort_out(self, accepted):
+        """Give every finding a ticket and put aside what somebody has accepted. A guard that sets a ticket itself has looked at the list already."""
+        findings, unread, twins, self.findings, self.unread, self.accepted = self.findings, self.unread, collections.Counter(), [], [], self.accepted or []
+        for item in findings + [Finding("not-read", "", why, where) for where, why in unread]:
+            if not item.ticket:
+                same = (item.where, item.rule, item.text, item.detail)
+                item.ticket = ticket(self.guard, *same[1:], *[str(twins[same])] * bool(twins[same]))  # The same words again in one file are a finding of their own.
+                twins[same] += bool(item.level)
+                entry, over = accepted.find(item.ticket, item.rule, item.where)
+                if entry:
+                    self.accept(item, entry)
+                    continue
+                if over and item.level:
+                    item.text += f" It was accepted until {over}."
+                elif over:
+                    self.note(f"{item.where} was accepted until {over}.")
+            if item.level:
+                self.findings.append(item)
+            else:
+                self.unread.append((item.where, item.text))
+        if self.accepted:
+            self.note(f"{count(len(self.accepted), 'finding')} accepted in {shown(accepted.path)}.")
+
     def worst(self):
         return max((LEVELS[f.level] for f in self.findings), default=0)
 
@@ -92,19 +157,22 @@ class Report:
 
     def text(self):
         order = sorted(self.findings, key=lambda f: (-LEVELS[f.level], f.where, f.line))
+        tail = lambda *words: "".join(f" · {word}" for word in words if self.accepted is not None)
         lines = [f"{self.name} looked at {count(self.looked, 'item')} and found {len(order) or 'nothing'}." + (f" {count(len(self.unread), 'place')} could not be read." if self.unread else "")]
         for item in order:
-            lines.append(f"\n[{item.level}] {item.place() or self.guard}\n  {item.text}")
+            lines.append(f"\n[{item.level}] {item.place() or self.guard}{tail(item.rule, item.ticket)}\n  {item.text}")
             if item.fix:
                 lines.append(f"  Do this: {item.fix}")
-        lines += [f"\n[not read] {where}\n  {why}" for where, why in self.unread[:50]]
+        lines += [f"\n[not read] {where}{tail(ticket(self.guard, 'not-read', why, ''))}\n  {why}" for where, why in self.unread[:50]]
         lines += [f"\nNote: {note}" for note in self.notes]
         return "\n".join(lines) + "\n"
 
     def json(self):
         notes = [f"{count(len(self.unread), 'place')} could not be read, so this report says nothing about them: " + ", ".join(f"{where} ({why})" for where, why in self.unread[:5]) + ("." if len(self.unread) < 6 else " and more.")] if self.unread else []
-        return json.dumps({"guard": self.guard, "looked": self.looked, "findings": [dataclasses.asdict(f) for f in self.findings], "notes": self.notes + notes,
-                           "unread": [{"where": where, "why": why} for where, why in self.unread]}, ensure_ascii=False, indent=2) + "\n"
+        tickets = self.accepted is not None
+        return json.dumps({"guard": self.guard, "looked": self.looked, "findings": [{name: value for name, value in dataclasses.asdict(f).items() if name != "detail" and (tickets or name != "ticket")} for f in self.findings],
+                           "notes": self.notes + notes, "unread": [{"where": where, "why": why} | ({"ticket": ticket(self.guard, "not-read", why, "")} if tickets else {}) for where, why in self.unread],
+                           **({"accepted": self.accepted} if tickets else {})}, ensure_ascii=False, indent=2) + "\n"
 
     def sarif(self):
         rules = {}
@@ -119,6 +187,8 @@ class Report:
                 if item.line:
                     place["region"] = {"startLine": item.line}
                 result["locations"] = [{"physicalLocation": place}]
+            if item.ticket:
+                result["partialFingerprints"] = {"securifuTicket/v1": item.ticket}
             results.append(result)
         return json.dumps({"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [{
             "tool": {"driver": {"name": f"securifu-{self.guard}", "informationUri": "https://securi.foo/guards", "rules": list(rules.values())}},
@@ -265,12 +335,16 @@ def end_all(process, wait=2):
             process.wait(wait)
 
 
-def common_options(parser, fail_on="medium"):
+def common_options(parser, fail_on="medium", accept=False):
     parser.add_argument("--format", choices=("text", "json", "sarif"), default="text", help="how to print the report")
     parser.add_argument("--fail-on", choices=("low", "medium", "high", "never"), default=fail_on, help="the lowest level that gives exit code 1")
+    if accept:
+        parser.add_argument("--accept", type=Accepted, default=Accepted(), metavar="FILE", help="your list of findings that you have looked at and accept, each with a reason")
 
 
 def finish(report, args):
+    if hasattr(args, "accept"):
+        report.sort_out(args.accept)
     sys.stdout.write(report.show(args.format))
     return report.code(args.fail_on)
 

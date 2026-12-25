@@ -175,7 +175,8 @@ def two_registries(name, number, report):
 
 def script(rows, name, report, who="The step", known=()):
     """What some lines of a script take from outside. `rows` holds (number, line)."""
-    whole = [(number, SAYS.sub("echo", listed(line))) for number, line in joined(rows)]
+    commands, first, said = list(joined(rows)), len(report.findings), collections.defaultdict(list)
+    whole = [(number, SAYS.sub("echo", listed(line))) for number, line in commands]
     single = [(number, part) for number, line in whole for part in re.split(r"&&|\|\||;", line)]
     text = "\n".join(line for _, line in whole)
     checked, fixed, words = CHECKED.search(text), COMMIT.search(text), collections.Counter(WORD.findall(text))
@@ -202,6 +203,10 @@ def script(rows, name, report, who="The step", known=()):
                 report.add("moving-source", "medium", f"{who} clones {address(found[1])} {f'at {branch[1]}, a name that its owner can move' if branch else 'as it is on that day'}.", name, number, "Check out a full commit id after cloning.", "CWE-829")
             if re.match(r"kubectl\s+(?:apply|create|replace)\s", command) and address(command):
                 report.add("moving-source", "medium", f"{who} applies {address(command)} as it is on that day.", name, number, "Keep a copy in your repository and review its changes.", "CWE-829")
+    for number, line in commands:
+        said[number].append(line)
+    for item in report.findings[first:]:
+        item.detail = "\n".join(said[item.line])
 
 
 # ---- images and YAML
@@ -502,11 +507,11 @@ def package_lock(path, text, report):
             bare.append(item)
     if scripts:
         report.add("install-scripts", "low" if quiet else "medium", f"{count(len(scripts), 'package brings its', 'packages bring their')} own install script: {', '.join(scripts[:8])}{' and more' if len(scripts) > 8 else ''}", name, 0,
-                   "Scripts are switched off in .npmrc. Good." if quiet else "Read the scripts and set ignore-scripts=true for all others.", "CWE-506")
+                   "Scripts are switched off in .npmrc. Good." if quiet else "Read the scripts and set ignore-scripts=true for all others.", "CWE-506").detail = " ".join(scripts)
     if bare:
-        report.add("no-digest", "medium", f"{count(len(bare), 'package has', 'packages have')} no digest: {', '.join(bare[:8])}", name, 0, "Create the lock file again with the current npm.", "CWE-494")
+        report.add("no-digest", "medium", f"{count(len(bare), 'package has', 'packages have')} no digest: {', '.join(bare[:8])}", name, 0, "Create the lock file again with the current npm.", "CWE-494").detail = " ".join(bare)
     for host, items in hosts.items():
-        report.add("other-registry", "medium", f"{count(len(items), 'package comes', 'packages come')} from {host}: {', '.join(items[:6])}", name, 0, "Check that this is a registry that you chose.", "CWE-829")
+        report.add("other-registry", "medium", f"{count(len(items), 'package comes', 'packages come')} from {host}: {', '.join(items[:6])}", name, 0, "Check that this is a registry that you chose.", "CWE-829").detail = " ".join(items)
     own = table(table(doc.get("packages")).get(""))
     direct = {**table(own.get("dependencies")), **table(own.get("devDependencies"))} if own else table(doc.get("dependencies"))
     return [("npm", item, str(facts.get("version"))) for item, facts in packages if item in direct and facts.get("version") and str(facts.get("resolved")).startswith(("https://registry.npmjs.org/", "https://registry.yarnpkg.com/"))]
@@ -545,9 +550,9 @@ def requirements(path, text, report):
         else:
             loose.append(item)
     if loose:
-        report.add("moving-dependency", "medium", f"{count(len(loose), 'package has', 'packages have')} no exact version: {', '.join(loose[:8])}{' and more' if len(loose) > 8 else ''}", name, 0, "Pin the exact versions with their digests.", "CWE-829")
+        report.add("moving-dependency", "medium", f"{count(len(loose), 'package has', 'packages have')} no exact version: {', '.join(loose[:8])}{' and more' if len(loose) > 8 else ''}", name, 0, "Pin the exact versions with their digests.", "CWE-829").detail = " ".join(loose)
     if bare:
-        report.add("no-digest", "low", f"{count(len(bare), 'package has', 'packages have')} a version and no digest.", name, 0, "Use pip-compile --generate-hashes and install with --require-hashes.", "CWE-494")
+        report.add("no-digest", "low", f"{count(len(bare), 'package has', 'packages have')} a version and no digest.", name, 0, "Use pip-compile --generate-hashes and install with --require-hashes.", "CWE-494").detail = " ".join(bare)
     return [] if private else exact
 
 
@@ -564,7 +569,7 @@ def project(path, text, report):
         report.add("no-lock-file", "low", "There is no lock file, so every build may take other versions. For a library this is usual.", name, 0, "For a program, commit a lock file, for example from uv or Poetry, and build from it.", "CWE-1357")
     needs = [str(item) for item in table(doc.get("build-system")).get("requires") or [] if not re.search(r"==\s*[\w.!+]+\s*$", str(item))]
     if needs:
-        report.add("moving-dependency", "low", f"The build itself takes the newest version of {', '.join(needs[:6])}.", name, 0, "Pin what builds the package, or build with --build-constraint.", "CWE-829")
+        report.add("moving-dependency", "low", f"The build itself takes the newest version of {', '.join(needs[:6])}.", name, 0, "Pin what builds the package, or build with --build-constraint.", "CWE-829").detail = " ".join(needs)
 
 
 def hooks_in(value):
@@ -587,7 +592,7 @@ def servers(path, text, report):
     for server, item in table(doc.get("mcpServers") or doc.get("mcp_servers") or doc.get("servers")).items():
         item = table(item)
         args, place = item.get("args") or [], str(item.get("url") or item.get("serverUrl") or "")
-        words, line = [str(word) for word in (args if isinstance(args, list) else [args])], line_of(text, server)
+        words, line, first = [str(word) for word in (args if isinstance(args, list) else [args])], line_of(text, server), len(report.findings)
         command = bare(one_line([item.get("command") or "", *words]))
         if moving := newest(command, True):
             report.add("moving-server", "high", f"The server {server} starts whatever version of {', '.join(moving)} is newest today.", name, line, "Name the exact version.", "CWE-829")
@@ -596,6 +601,8 @@ def servers(path, text, report):
             report.add("download-and-run", "high", f"The server {server} downloads code and runs it at once.", name, line, "Download, compare the digest, then run.", "CWE-494")
         if place.startswith("http://") and not HOME.match(place):
             report.add("open-line", "high", f"The server {server} is reached without encryption.", name, line, "Use https.", "CWE-319")
+        for finding in report.findings[first:]:
+            finding.detail = " ".join([command, *words, place])
 
 
 def program(path, text, report):
@@ -648,7 +655,7 @@ CLUSTER = re.compile(r"^apiVersion[ \t]*:", re.M)
 def options(parser):
     parser.add_argument("path", nargs="?", default=".", help="a repository, a folder or one file")
     parser.add_argument("--age", type=int, metavar="DAYS", help="also ask npm and PyPI for dependencies that are younger than this")
-    common_options(parser)
+    common_options(parser, accept=True)
 
 
 def starts_with_shell(path):
@@ -683,13 +690,17 @@ def run(args):
             continue
         seen[kind] += 1
         report.looked += 1
+        text, first = text.replace("\r\n", "\n").replace("\0", ""), len(report.findings)
         try:
             with at_most(PATIENCE):
-                wanted += work(path, text.replace("\r\n", "\n").replace("\0", ""), report) or ()
+                wanted += work(path, text, report) or ()
         except (Strange, RecursionError):
             report.missed(shown(path), "It does not have the form that its name promises.")
         except CannotRun as problem:
             report.missed(shown(path), problem)
+        rows = text.split("\n")
+        for item in report.findings[first:]:  # A ticket stands for this line and not for others with the same finding.
+            item.detail += rows[item.line - 1].strip() if 0 < item.line <= len(rows) else ""
     if args.age:
         ages(wanted, args.age, report)
     report.note(f"Read: {', '.join(count(number, kind) for kind, number in seen.items())}." if seen else "There is no file here that she knows.")

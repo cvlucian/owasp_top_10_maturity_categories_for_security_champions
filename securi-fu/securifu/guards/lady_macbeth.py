@@ -107,9 +107,9 @@ def found_in(pieces, path, number=1):
             yield rule, level, secret, where, number
 
 
-def ticket(rule, place, secret):
-    """A name for one finding. Another key in the same place gets another name. It takes a moment to make, so that nobody finds a weak password by trying."""
-    return hashlib.scrypt(secret.encode(), salt=f"{rule}\0{place}".encode(), n=2**13, r=8, p=1).hex()[:12]
+def ticket(rule, secret):
+    """A name for one key, the same wherever it lies. It takes a moment to make, so that trying many words is slow work."""
+    return hashlib.scrypt(secret.encode(), salt=rule.encode(), n=2**13, r=8, p=1).hex()[:12]
 
 
 def without_keys(path):
@@ -180,29 +180,19 @@ def change(stream, old, new):
             line = stream.readline(BLOCK)
 
 
-def allowed(folder):
-    path = pathlib.Path(folder, ".lady-macbeth.json")
-    if not path.is_file():
-        return {}
-    try:
-        items = json.loads(path.read_text("utf-8"))["allow"]
-        return {item["ticket"]: item["why"] for item in items if item.get("why")}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        raise CannotRun(".lady-macbeth.json needs a list called allow, with a ticket and a reason for each entry.") from None
-
-
 def options(parser):
     parser.add_argument("path", nargs="?", default=".", help="a folder or repository")
     parser.add_argument("--history", action="store_true", help="read every commit of every branch and tag as well")
     parser.add_argument("--staged", action="store_true", help="read only what is about to be committed")
-    common_options(parser)
+    common_options(parser, accept=True)
 
 
 def run(args):
     folder, report, seen = pathlib.Path(args.path), Report("lady-macbeth", "Lady Macbeth"), {}
     if not folder.exists():
         raise CannotRun(f"{folder} does not exist.")
-    allow, home = allowed(folder if folder.is_dir() else folder.parent), folder if folder.is_dir() else folder.parent
+    home = pathlib.Path(os.path.abspath(folder if folder.is_dir() else folder.parent))
+    top = next((place for place in (home, *home.parents) if (place / ".git").exists()), home)  # Git names every file as seen from there.
 
     def keep(rule, level, secret, where, line, path, commit="", day=""):
         entry = seen.setdefault((rule, secret), {"level": level, "where": where, "places": {}, "commits": []})
@@ -250,23 +240,22 @@ def run(args):
             report.looked += len(commits)
             if (home / ".gitmodules").exists():
                 report.note("Submodules have a history of their own. Run her in each of them.")
-    skipped = 0
     for (rule, secret), entry in seen.items():
-        path, line = next(iter(entry["places"])) if entry["places"] else entry["commits"][-1][2:]
-        name = ticket(rule, path, secret)
-        if name in allow:
-            skipped += 1
-            continue
-        text = f"{rule.replace('-', ' ')}{'' if rule == 'private-key' else f', {len(secret)} characters'}."
+        name, start = ticket(rule, secret), top if args.staged else pathlib.Path.cwd()
+        spots = [(start / path, path, line) for path, line in entry["places"]] + [(top / path, path, 0) for _, _, path, _ in reversed(entry["commits"])]
+        found = [(args.accept.find(name, "", spot), path, line) for spot, path, line in spots]
+        first = next((number for number, ((accepted, _), *_) in enumerate(found) if not accepted), 0)  # A key is accepted only when every place of it is.
+        (accepted, over), path, line = found[first]
+        still, text = first < len(entry["places"]), f"{rule.replace('-', ' ')}{'' if rule == 'private-key' else f', {len(secret)} characters'}."
         if entry["commits"]:
             day, commit = min(entry["commits"])[:2]
             text += f" In the history since {day} (commit {commit[:9]})."
-            text += "" if entry["places"] else " The latest version no longer shows it. The key still works until someone revokes it."
-        others = len(entry["places"]) - 1
+            text += "" if still else " The latest version no longer shows it there. The key still works until someone revokes it."
+        others = len(entry["places"]) - still
         text += f" Also in {count(others, 'other place')}." if others > 0 else ""
-        report.add(rule, entry["level"], f"{text} Ticket {name}.", without_keys(path), line if entry["places"] else 0, f"Revoke it first: {entry['where']}. Then read the sign-in log since that day.", "CWE-798")
-    if skipped:
-        report.note(f"{skipped} accepted by .lady-macbeth.json")
+        report.add(rule, entry["level"], text + (f" It was accepted until {over}." if over else ""), without_keys(path), line, f"Revoke it first: {entry['where']}. Then read the sign-in log since that day.", "CWE-798").ticket = name
+        if accepted:
+            report.accept(report.findings.pop(), accepted)
     if not args.history and not args.staged and (home / ".git").exists():
         report.note("Only the latest version was read. Use --history to read every commit.")
     return finish(report, args)

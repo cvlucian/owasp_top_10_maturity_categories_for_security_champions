@@ -25,6 +25,37 @@ All guards print text, JSON or SARIF (`--format`), so their results fit into cod
 
 `python3 securifu.pyz guard NAME --help` shows every option.
 
+## When a finding is fine
+
+Sooner or later a guard reports something that you know and want to keep, for example a made-up password in a test. Lady Macbeth, Titania and Vasantasena take a list of such findings, each with a reason. One list can serve all three:
+
+```
+{
+  "accept": [
+    {"ticket": "97fa9d648e71", "in": "tests", "why": "Made up for a test."},
+    {"rule": "moving-image", "in": "examples", "why": "Nobody deploys the examples.", "until": "2027-06-30"}
+  ]
+}
+```
+
+```
+python3 securifu.pyz guard vasantasena . --accept accepted.json
+```
+
+- `ticket` is the last word in the first line of a finding. It means exactly this finding. When the finding changes, it comes back with a new ticket.
+- `rule` is the word before it. It means every finding of this kind in that place, also a new one. Lady Macbeth takes no rule, because every key needs a look of its own.
+- `in` is a file or a folder, seen from the folder where the list lies. The same key in any other place is a finding again.
+- `until` is the last day on which the entry counts. You may leave it out.
+- A file that a guard could not read has a ticket as well. Its rule is called `not-read`.
+
+The list counts only when you name it. A guard takes none from the files that it reads, because a stranger could send one together with the document. The report says how many findings were accepted, and with `--format json` it shows each of them with its reason. Let a second person look at every change of the list, and never let an agent write it. The academy has such a list for its own code: [tests/accepted.json](../tests/accepted.json).
+
+In a pipeline, a pull request can change the list together with the code, and then it accepts itself. So take the list from your main branch first:
+
+```
+git fetch origin main && git checkout FETCH_HEAD -- accepted.json
+```
+
 ## Meeting AI driven attack tools
 
 Platforms such as ARTEX let one person run many attack steps at once. Microsoft found no new techniques in it, and advises defenders to look at behaviour, because names and addresses are easy to change. Four guards follow this advice.

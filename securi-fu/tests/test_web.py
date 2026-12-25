@@ -1,5 +1,6 @@
 """The website: who may open which door, and what the other side is allowed to say."""
 
+import contextlib
 import csv
 import dataclasses
 import hashlib
@@ -1076,6 +1077,8 @@ class Pages(Web):
         def only_read(parser, given):
             real(parser, given)
             raise SystemExit(0)
+        self.enterContext(contextlib.chdir(self.enterContext(tempfile.TemporaryDirectory())))
+        pathlib.Path("accepted.json").write_text(re.search(r'^```\n(\{\n  "accept".*?)^```', (root / "docs" / "guards.md").read_text("utf-8"), re.M | re.S)[1])  # The list that the guide shows
         for path in (root / "README.md", *(root / "docs").glob("*.md")):
             text = path.read_text("utf-8")
             plain = re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)
