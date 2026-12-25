@@ -68,7 +68,7 @@ def build(command, env, start, write, show, keep):
     plan = {"start": str(start), "write": sorted({str(folder) for folder in (start, *write)}), "show": [str(path) for path in show], "keep": [str(path) for path in keep]}
     here, there = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
     with there:
-        process = subprocess.Popen([sys.executable, "-I", "-c", BOOT, str(HOME), __name__, str(there.fileno()), json.dumps(plan), *command],
+        process = subprocess.Popen([sys.executable, "-I", "-B", "-c", BOOT, str(HOME), __name__, str(there.fileno()), json.dumps(plan), *command],
                                    env=env, cwd=start, pass_fds=[there.fileno()], start_new_session=True)
     here.settimeout(30)
     doors = []

@@ -1283,9 +1283,10 @@ json.dump(out, open("out.json", "w"))
             self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r1", "--", "nosuch-program"), 2)
             self.assertIn("nosuch-program could not be started", self.out)
         self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r2", "--no-wall", "--", "nosuch-program"), 2)
-        self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r3", "--no-wall", "--", "sh", "-c", "exit 3"), 0)
+        self.assertEqual(self.run_guard("laertes", "run", "b.json", *self.trust, *self.root, "--record", "r3", "--no-wall", "--", "sh", "-c", "exit 3", "x", "--password=S3cretWord"), 0)
         self.assertIn("exit code 3", self.out)
         self.assertIn("There was no wall", self.out)
+        self.assertRegex(pathlib.Path("r3").read_text(), r"^(?!.*S3cretWord).*--password=\*\*\*")
 
     @unittest.skipUnless(HAS_WALL, "this system does not let us build the wall")
     def test_the_wall_stands_wherever_the_program_lies(self):
