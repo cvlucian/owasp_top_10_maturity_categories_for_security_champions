@@ -200,7 +200,7 @@
   ],
   "guard": {
     "command": "lady-macbeth",
-    "does": "Finds keys and passwords in your files and in the whole git history. Shows where they are and never prints them.",
+    "does": "Finds keys and passwords in your files and in the git history. Shows where they are and never prints them.",
     "runs": "Before each commit, in the pipeline, once over old repositories"
   },
   "edition": {

@@ -333,12 +333,7 @@ class Bell:
     def __init__(self, guard, webhook=""):
         self.guard, self.webhook, self.waiting = guard, webhook, queue.Queue(1000)
         if webhook:
-            try:
-                parts = urllib.parse.urlsplit(webhook)
-                good = parts.hostname and "@" not in parts.netloc and (parts.scheme == "https" or parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1"))
-            except ValueError:
-                good = False
-            if not good or not webhook.isascii() or not webhook.isprintable() or " " in webhook or "\\" in webhook:
+            if not proper(webhook):
                 raise CannotRun("The address of the webhook has to begin with https:// and may not hold a name, a password or odd letters.")
             threading.Thread(target=self._send, daemon=True).start()
 
@@ -388,10 +383,20 @@ class Bell:
 
 
 class Stay(urllib.request.HTTPRedirectHandler):
-    """An alarm goes to the address that you named and to no other."""
+    """What we send goes to the address that you named and to no other."""
 
     def redirect_request(self, *_):
         return None
+
+
+def proper(address):
+    """Whether this is a plain https address, without a name, a password or odd letters. On this machine http counts as well."""
+    try:
+        parts = urllib.parse.urlsplit(address)
+        good = parts.hostname and parts.port != 0 and "@" not in parts.netloc and (parts.scheme == "https" or parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1"))
+    except ValueError:
+        return False
+    return bool(good) and address.isascii() and address.isprintable() and " " not in address and "\\" not in address
 
 
 def stamp(moment=None):

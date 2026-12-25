@@ -1,6 +1,7 @@
 """What agents and pipelines see: MCP, A2A, the plugin and the command line."""
 
 import contextlib
+import http.server
 import io
 import json
 import os
@@ -8,6 +9,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import threading
 import urllib.error
 import zipfile
 from unittest import mock
@@ -177,6 +179,7 @@ class Files(Academy):
             self.assertTrue({".claude-plugin/plugin.json", ".mcp.json", "hooks/hooks.json", "skills/security-rules/SKILL.md", "agents/titania.md"} <= names)
             self.assertEqual(len([n for n in names if n.startswith("skills/security-rules/references/")]), 35)
             self.assertEqual(pack.read(".claude-plugin/icon.png")[:24], b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\2\0\0\0\2\0")  # 512 by 512
+            self.assertEqual(json.loads(pack.read(".claude-plugin/plugin.json"))["network"], {"hosts": [SITE.partition("://")[2], "registry.npmjs.org", "pypi.org"]})
             out = json.loads(subprocess.run([sys.executable, f"{folder}/scripts/bell.py"], capture_output=True, text=True, check=True).stdout)
             self.assertIn("Security reminder", out["hookSpecificOutput"]["additionalContext"])
             guard = subprocess.run([sys.executable, f"{folder}/scripts/guard.py", "titania", "--format", "json", f"{folder}/README.md"], capture_output=True, text=True, check=False)
@@ -265,12 +268,41 @@ class CommandLine(Academy):
     def test_a_busy_house_is_asked_again(self):
         busy = lambda: urllib.error.HTTPError("https://securi.foo/x", 503, "Busy", {}, io.BytesIO(b'{"error": "Please try again."}'))  # noqa: E731
         for answers, wanted in (([busy(), busy(), io.BytesIO(b'{"ok": true}')], {"ok": True}), ([busy() for _ in range(4)], "The academy answered 503: Please try again.")):
-            with mock.patch("urllib.request.urlopen", side_effect=answers) as asked, mock.patch("time.sleep") as pause:
+            with mock.patch("urllib.request.OpenerDirector.open", side_effect=answers) as asked, mock.patch("time.sleep") as pause:
                 try:
                     got = cli.fetch("https://securi.foo/x")
                 except SystemExit as problem:
                     got = str(problem)
             self.assertEqual((got, asked.call_count, pause.call_count), (wanted, len(answers), len(answers) - 1))
+
+    def test_the_key_goes_to_one_address(self):
+        """No redirect takes it elsewhere, and no address looks like one that it is not."""
+        seen = []
+
+        class Desk(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append((self.path, self.headers["Authorization"]))
+                self.send_response(302 if self.path == "/moved" else 200)
+                self.send_header("Location", "/other")
+                self.end_headers()
+                self.wfile.write(b'{"ok": true}')
+
+            def log_message(self, *_):
+                pass
+        with http.server.HTTPServer(("127.0.0.1", 0), Desk) as desk:
+            threading.Thread(target=desk.serve_forever, daemon=True).start()
+            self.addCleanup(desk.shutdown)
+            here = f"http://127.0.0.1:{desk.server_port}"
+            self.assertEqual(cli.fetch(f"{here}/right", b"{}", "key"), {"ok": True})
+            with self.assertRaisesRegex(SystemExit, "leads on to /other"):
+                cli.fetch(f"{here}/moved", b"{}", "key")
+            desk.shutdown()
+        self.assertEqual(seen, [("/right", "Bearer key"), ("/moved", "Bearer key")])
+        with mock.patch("urllib.request.OpenerDirector.open") as asked:
+            for address in ("http://securi.foo/", "http://localhost:x@example.com/", "http://localhost.example.com/", "http://127.0.0.1:80@example.com/", "https://me:word@securi.foo/", "https://", "https://securi.foo:x/", "ftp://securi.foo/", "https://securi.foo\\@example.com/", "https://securi.foo/a b", "securi.foo"):
+                with self.assertRaisesRegex(SystemExit, "Use an address", msg=address):
+                    cli.fetch(address, b"{}", "key")
+            asked.assert_not_called()
 
     def test_the_gate_opens_only_for_a_clear_yes(self):
         folder = pathlib.Path(self.folder.name)

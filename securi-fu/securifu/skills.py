@@ -10,6 +10,7 @@ import io
 import json
 import pathlib
 import textwrap
+import urllib.parse
 import zipfile
 
 from . import __version__, bell
@@ -98,6 +99,7 @@ def plugin(academy):
         "name": "securi-fu", "displayName": "Securi Fu", "version": version, "description": f"{len(names)} security teachers for you and your agents, and nine of them stand guard.",
         "author": {"name": company.plans["seller"]["name"], "url": academy.site}, "homepage": f"{academy.site}/agents", "keywords": ["security", "training", "agents"],
         "documentationUrl": f"{academy.site}/agents", "privacyPolicyUrl": f"{academy.site}/privacy", "termsOfServiceUrl": f"{academy.site}/terms",
+        "network": {"hosts": [urllib.parse.urlsplit(academy.site).hostname, "registry.npmjs.org", "pypi.org"]},  # Vasantasena asks the last two when somebody uses --age.
         "userConfig": {"agent_key": {"type": "string", "title": "Agent key", "description": "Optional. The key of your registered agent, for exams and licences. Lessons and practice work without it.", "sensitive": True, "default": ""}},
     }, ensure_ascii=False, indent=2) + "\n"
     files[".mcp.json"] = json.dumps({"mcpServers": {"securi-fu": {"type": "http", "url": f"{academy.site}/mcp", "headers": {"Authorization": "Bearer ${user_config.agent_key}"}}}}, indent=2) + "\n"

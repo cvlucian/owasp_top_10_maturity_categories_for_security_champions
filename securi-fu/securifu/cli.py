@@ -24,6 +24,7 @@ import argparse
 import contextlib
 import datetime
 import hashlib
+import http.client
 import importlib.util
 import json
 import os
@@ -53,29 +54,32 @@ def open_academy():
 
 
 def fetch(url, data=None, token="", limit=60_000_000, pauses=(2, 6, 12)):
-    """One request to an academy. https only, except on this machine. When it is busy, we ask again after a pause."""
-    if not url.startswith("https://") and not url.startswith(("http://localhost:", "http://127.0.0.1:")):
-        raise SystemExit("Use an https address.")
+    """One request to an academy. https only, except on this machine. When it is busy, we ask again after a pause. The key goes to no other address."""
+    from .guards.common import Stay, plain, proper
+    if not proper(url):
+        raise SystemExit("Use an address that begins with https:// and holds no name, password or odd letters.")
     headers = {"User-Agent": f"securifu/{__version__}", "Accept": "application/json", **({"Authorization": f"Bearer {token}"} if token else {}), **({"Content-Type": "application/json"} if data else {})}
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=30) as answer:
+        with urllib.request.build_opener(Stay).open(urllib.request.Request(url, data, headers), timeout=30) as answer:
             return loads(answer.read(limit + 1), limit)
     except urllib.error.HTTPError as problem:
         if problem.code == 503 and pauses:
             time.sleep(pauses[0])
             return fetch(url, data, token, limit, pauses[1:])
+        if 300 < problem.code < 400:
+            raise SystemExit(f"This address leads on to {plain(problem.headers.get('Location'), 300)}. Check that one and name it yourself.") from None
         try:
             text = loads(problem.read(20_000))["error"]
         except (ValueError, KeyError, TypeError):
             text = problem.reason
-        raise SystemExit(f"The academy answered {problem.code}: {text}") from None
-    except (OSError, ValueError) as problem:
+        raise SystemExit(f"The academy answered {problem.code}: {plain(text, 300)}") from None
+    except (OSError, ValueError, http.client.HTTPException) as problem:
         raise SystemExit(f"The academy could not be reached: {getattr(problem, 'reason', problem)}") from None
 
 
 def read(source):
     """A JSON document from an address or a file."""
-    if source.startswith("http"):
+    if source.startswith(("http://", "https://")):
         return fetch(source)
     try:
         return loads(pathlib.Path(source).read_bytes(), 60_000_000)

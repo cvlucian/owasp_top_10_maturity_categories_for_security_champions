@@ -1043,6 +1043,11 @@ class Pages(Web):
             self.assertNotIn("—", text, path)
             self.assertNotRegex(re.sub(r"<[^>]*>", "", text), r"\bNone\b|\{[a-z_]+\}", path)
 
+    def test_the_page_about_seals_names_every_field(self):
+        from securifu.guards.rosencrantz import FIELDS
+        page = self.client().get("/ns/approval/v1").body.decode()
+        self.assertEqual(set(re.findall(r"<dt><code>(\w+)</code></dt>", page)), FIELDS)
+
     def test_the_example_lines_work(self):
         """Every line that the website tells people to type is understood by the guard that it names."""
         import argparse
