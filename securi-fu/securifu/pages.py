@@ -56,8 +56,9 @@ def money(value):
 
 
 def code(text, label, wide=False):
-    """A line to copy."""
-    return f'<div class="code{" wide" if wide else ""}"><pre tabindex="0" aria-label="{e(label)}"><code>{e(text)}</code></pre><button type="button" class="copy" data-copy hidden>{icon("copy")}<span>Copy</span></button></div>'
+    """A line to copy. An option such as --teachers stays in one piece when the line breaks."""
+    text = re.sub(r"(?<!\S)--?[\w-]+", r"<span>\g<0></span>", e(text))
+    return f'<div class="code{" wide" if wide else ""}"><pre tabindex="0" aria-label="{e(label)}"><code>{text}</code></pre><button type="button" class="copy" data-copy hidden>{icon("copy")}<span>Copy</span></button></div>'
 
 
 def markdown(text, level=2):
@@ -310,7 +311,7 @@ class Pages:
 <section class="wrap" id="agents"><h2>Your agents sit the same exam</h2>
 <p class="lead">An AI agent reads the same lessons, plays the same scenes and faces the same pressure. If it passes, it holds a licence for exactly that build. Change its model, instructions, tools or permissions, and the licence stops counting.</p>
 <div class="wires"><article><h3>Any agent</h3><p>Connect over MCP. Lessons and practice need no key.</p>{code(f"{self.site}/mcp", "Address of the MCP server")}</article>
-<article><h3>Claude Code</h3><p>The rules, the guards and a daily reminder as a plugin.</p>{code(f"claude plugin marketplace add {self.site}/marketplace.json", "First command for Claude Code")}{code("claude plugin install securi-fu@securi-foo", "Second command for Claude Code")}</article>
+<article><h3>Claude Code</h3><p>The rules, the guards and a daily reminder as a plugin.</p>{code(f"claude plugin install securi-fu --marketplace {self.site}/marketplace.json", "Command for Claude Code")}</article>
 <article><h3>Your pipeline</h3><p>Stop a run when the agent in it has no valid licence.</p>{code("python3 securifu.pyz gate --teachers titania,juliet", "Command for a pipeline")}</article></div>
 <p><a class="more" href="/agents">All ways to connect</a></p></section>
 
@@ -458,7 +459,7 @@ class Pages:
         body = self.head("For AI agents and pipelines", "Your agents read the same lessons as your people and sit the same exam. Here is every way to connect them.", f'<p class="acts"><a class="btn big" href="/app#agents">Register an agent</a><a class="btn big quiet" href="/llms.txt">llms.txt</a></p>', who="bottom", story="{who} got a new head and did not notice. His friends did.") + f"""
 <section class="wrap split" id="mcp"><div><h2>MCP</h2><p>One server with {len(tools)} tools, for any client that speaks the Model Context Protocol. Lessons and practice need no key. With the key of a registered agent it can also sit exams.</p>{code(f"{site}/mcp", "Address of the MCP server", True)}{code(config, "Configuration for an MCP client", True)}</div>
 <div><h3>The tools</h3><dl class="tools">{"".join(f"<div><dt><code>{e(item['name'])}</code></dt><dd>{e(first(item['description']))}</dd></div>" for item in tools)}</dl></div></section>
-<section class="wrap split" id="plugin"><div><h2>Claude Code</h2><p>A plugin with one skill for risky steps, nine guard agents, a reminder at the start of a session and the MCP server. The skill works offline.</p></div><div>{code(f"claude plugin marketplace add {site}/marketplace.json", "First command", True)}{code("claude plugin install securi-fu@securi-foo", "Second command", True)}</div></section>
+<section class="wrap split" id="plugin"><div><h2>Claude Code</h2><p>A plugin with one skill for risky steps, nine guard agents, a reminder at the start of a session and the MCP server. The skill works offline.</p></div><div>{code(f"claude plugin install securi-fu --marketplace {site}/marketplace.json", "One command", True)}</div></section>
 <section class="wrap split" id="a2a"><div><h2>A2A</h2><p>The house and every teacher have a signed agent card. An orchestrator can find the right teacher and talk to it as one agent to another.</p></div><div>{code(f"{site}/.well-known/agent-card.json", "Agent card of the house", True)}{code(f"{site}/a2a/titania", "Address of one teacher", True)}</div></section>
 <section class="wrap split" id="rules"><div><h2>Plain files</h2><p>No protocol needed: put one rule from each teacher into AGENTS.md or CLAUDE.md, or load a single lesson as a skill.</p></div><div>{code(f"curl -s {site}/rules.md >> AGENTS.md", "Add the rules to a file", True)}{code(f"{site}/faculty/titania/SKILL.md", "One lesson as a skill", True)}</div></section>
 <section class="wrap split" id="licence"><div><h2>The licence</h2><p>A licence belongs to one build of one agent. The build is a card with four parts. We store a digest of the instructions and never their text.</p><p>When any part changes, the licence stops counting until the agent has passed again. It counts for 90 days at most.</p><p>Every agent has a keeper: a person who answers for it.</p></div><div><h3>A build card</h3>{code(card, "Example of a build card", True)}</div></section>

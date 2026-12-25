@@ -66,7 +66,8 @@ def verify(document, did_document):
         bad.append("The issuer is not this academy.")
     if not method or method["id"] not in did_document.get("assertionMethod", []):
         return bad + ["The key is not one of the academy's keys."]
-    if proof.get("@context") != body.get("@context")[:len(proof.get("@context", []))]:
+    whole, part = body.get("@context"), proof.get("@context")
+    if not isinstance(whole, list) or not isinstance(part, list) or whole[:len(part)] != part:
         bad.append("The signature covers another context.")
     try:
         public_key(method["publicKeyMultibase"]).verify(unb58(value[1:]) if value.startswith("z") else b"", _hash(body, proof))

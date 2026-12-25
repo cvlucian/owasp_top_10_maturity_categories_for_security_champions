@@ -12,6 +12,10 @@ Use the repository’s **Security** tab to report privately if GitHub offers tha
 
 Give the edition, browser or spreadsheet application, the affected component and a minimal fictional example. Avoid attachments containing production information.
 
+## A security issue in Securi Fu (version 4)
+
+Read [how the house is protected and what can still go wrong](securi-fu/docs/security.md) first, and do not test somebody else’s academy or a server that is not yours. Your own copy on your own machine is always fine. Report in the same way as above. A running academy names its own contact in `/.well-known/security.txt`.
+
 ## Using the tools
 
 - Public Academy workshops use fictional data. The hosted [optional profile](academy/docs/ai-native.md#optional-github-profile) checks a one-use code in a temporary GitHub Gist. A secret Gist is readable by anyone with its URL. Delete it after the check. Never supply passwords, access tokens or company material. A profile label on a local export provides no access rights. Keep downloaded notes, learner evidence and incident records private. For a self-hosted pilot, follow the [deployment guide](academy/docs/deployment.md) and keep the identity service, company context and evidence store separate from the public site.

@@ -478,7 +478,8 @@ class TheHouse(Academy):
         self.assertEqual(credentials.verify(doc, did), [])
         self.assertNotIn("ana@example.com", row["doc"])
         for spoil in (lambda d: d.update(validUntil="2099-01-01T00:00:00Z"), lambda d: d["issuer"].update(id="did:web:evil.example"),
-                      lambda d: d["proof"].update(verificationMethod="did:web:securi.foo#book-1"), lambda d: d["proof"].update(proofPurpose="authentication")):
+                      lambda d: d["proof"].update(verificationMethod="did:web:securi.foo#book-1"), lambda d: d["proof"].update(proofPurpose="authentication"),
+                      lambda d: d.pop("@context"), lambda d: d.update({"@context": {"a": "b"}}), lambda d: d["proof"].pop("@context")):
             changed = json.loads(row["doc"])
             spoil(changed)
             self.assertTrue(credentials.verify(changed, did))

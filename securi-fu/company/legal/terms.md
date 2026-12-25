@@ -9,6 +9,7 @@ These terms are between you and {seller}, which runs Securi Fu at {host}.
 - Lessons, practice, exams, signed records, tools for AI agents and nine guards that run on your own machines.
 - What each plan contains is on the page [Plans]({site}/plans). The free plan stays free of charge and can change in size.
 - Teachers change. A new edition can replace an old one at any time. Every edition stays in the prompt book.
+- You may use the lessons, the guards, the plugin and the skills inside your own organisation. [Whether you may also change them or pass them on: to be decided]
 
 ## The teachers are AI
 

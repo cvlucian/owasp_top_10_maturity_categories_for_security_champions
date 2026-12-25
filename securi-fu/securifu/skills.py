@@ -14,6 +14,7 @@ import zipfile
 
 from . import __version__, bell
 from .canon import digest
+from .config import folder
 from .guards import NAMES
 from .store import now
 
@@ -139,8 +140,15 @@ What the plugin does:
 
 An agent key is optional. Register an agent at {academy.site}/app, then enter its key in the settings of the plugin. With a key, your agent can take exams and hold a licence.
 
-Remove the plugin at any time. It leaves nothing behind.
+Install it with one command:
+
+```
+claude plugin install securi-fu --marketplace {academy.site}/marketplace.json
+```
+
+Remove it at any time. It leaves nothing behind.
 """
+    files[".claude-plugin/icon.png"] = (folder("web") / "brand" / "icon-512.png").read_bytes()
     first, order, day = now().date().replace(month=1, day=1), [], datetime.timedelta(days=1)
     for step in range(420):
         order.append(names.index(bell.of_day(company, first + step * day)["id"]))

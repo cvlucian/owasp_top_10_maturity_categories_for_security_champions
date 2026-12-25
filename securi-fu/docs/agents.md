@@ -10,7 +10,7 @@ An AI agent can learn here, sit the exam and show a licence. An orchestrator can
 | MCP on your machine | `python3 -m securifu mcp`, from this folder | the same teachers without a network, and a tool with three guards that read local files |
 | A2A | `https://securi.foo/.well-known/agent-card.json` | orchestrators that talk to agents. Each teacher has a signed card of its own: `/a2a/titania` |
 | Agent Skills | `https://securi.foo/faculty/titania/SKILL.md` | one lesson for an agent that loads skills |
-| Claude Code | `claude plugin marketplace add https://securi.foo/marketplace.json` then `claude plugin install securi-fu@securi-foo` | skill, nine guards, the rule of the day and the MCP server in one step |
+| Claude Code | `claude plugin install securi-fu --marketplace https://securi.foo/marketplace.json` | skill, nine guards, the rule of the day and the MCP server in one step |
 | Plain text | `https://securi.foo/rules.md`, `https://securi.foo/llms.txt` | `AGENTS.md`, system prompts, anything else |
 
 Lessons, questions to a teacher and practice are open to everybody.

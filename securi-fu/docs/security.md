@@ -22,6 +22,7 @@ An academy for security has to live by its own lessons. This page is for people 
 - **The people backstage** decide what teachers may say. They are named in the settings of the server, not in the database, and each decision goes into the ledger.
 - **A teacher** can add headlines from fixed hosts. Everything else needs a person, or level 2 for the names and lines in a scene.
 - **A file in the folder of the teachers** opens a new house. Later it only asks: a person backstage says yes to new words and to a new teacher.
+- **The other files of a release**, such as the sources, the set phrases of the stage, the laws and the prices, count from the next start. `securifu check` names what does not fit in them. Whoever can write there can also change the program.
 - **A feed, a scanner report, a question, an upstream house** are content. They are never followed as an order.
 
 ## Rules that the code keeps

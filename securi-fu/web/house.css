@@ -218,6 +218,7 @@ main>.tonight.first{margin-top:clamp(2rem,5vw,4rem)}
 .code{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid var(--line);border-radius:.65rem;background:#07080c;overflow:hidden}
 .code pre{margin:0;padding:.85rem 1rem;overflow-x:auto;font:.9375rem/1.6 var(--mono);color:var(--ink);scrollbar-width:thin;white-space:pre-wrap;overflow-wrap:anywhere}
 .code code{overflow-wrap:inherit;font:inherit}
+.code code span{white-space:nowrap}
 .copy{display:flex;align-items:center;gap:.4rem;min-width:2.75rem;min-height:2.75rem;padding:.5rem .9rem;border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--soft);font-size:.9375rem;cursor:pointer}
 .copy:hover{color:var(--ink);background:var(--raised)}
 .wires .copy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

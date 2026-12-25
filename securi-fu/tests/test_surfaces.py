@@ -175,6 +175,7 @@ class Files(Academy):
             names = set(pack.namelist())
             self.assertTrue({".claude-plugin/plugin.json", ".mcp.json", "hooks/hooks.json", "skills/security-rules/SKILL.md", "agents/titania.md"} <= names)
             self.assertEqual(len([n for n in names if n.startswith("skills/security-rules/references/")]), 35)
+            self.assertEqual(pack.read(".claude-plugin/icon.png")[:24], b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\2\0\0\0\2\0")  # 512 by 512
             out = json.loads(subprocess.run([sys.executable, f"{folder}/scripts/bell.py"], capture_output=True, text=True, check=True).stdout)
             self.assertIn("Security reminder", out["hookSpecificOutput"]["additionalContext"])
             guard = subprocess.run([sys.executable, f"{folder}/scripts/guard.py", "titania", "--format", "json", f"{folder}/README.md"], capture_output=True, text=True, check=False)

@@ -5,6 +5,7 @@ What only the owner can decide or do. `securifu check` watches over most of it a
 ## Decide
 
 - [ ] **Who may see the code.** This repository is public. The paid features are in it for everybody to read. Move `securi-fu/` to a private repository, or choose a licence that fits a commercial product. Whatever was public once may have been copied.
+- [ ] **What people may do with what they take home:** the lessons, the guards in `securifu.pyz`, the skills and the plugin. The terms have a gap for it. A plugin directory also asks for a licence in the plugin itself.
 - [ ] **The name.** Have “Securi Fu” checked against registered trade marks before you print or advertise it. There are older names in security that sound close to it.
 - [ ] **The prices** in `company/plans.json`, and whether they include VAT.
 - [ ] **What you promise people who report a weakness.** Many companies say that they take no legal steps against testers who keep to the rules. It brings better reports, and it is your promise to make.
