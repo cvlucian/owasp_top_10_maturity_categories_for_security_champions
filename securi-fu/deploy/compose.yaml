@@ -9,7 +9,7 @@ x-house: &house
     args:
       WITH_AUTHOR: ${WITH_AUTHOR:-no}
   env_file: .env
-  environment:
+  environment: &address
     SECURIFU_SITE: https://${HOST:?Copy env.example to .env and set HOST}
     SECURIFU_PROXIES: "1"
   volumes:
@@ -19,10 +19,11 @@ x-house: &house
   stop_grace_period: 30s
   read_only: true
   tmpfs:
-    - /tmp
+    - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   pids_limit: 200
+  mem_limit: 1g
   logging: &small
     driver: local
     options: {max-size: 10m, max-file: "3"}
@@ -37,10 +38,16 @@ services:
       start_period: 30s
       start_interval: 1s
 
-  # Sends mail every minute and makes the daily round once a day.
+  # Sends mail every minute and makes the daily round once a day. Visitors come first.
+  # It reads the news from outside, so it does not get the keys for payments.
   rounds:
     <<: *house
     command: ["rounds"]
+    environment:
+      <<: *address
+      SECURIFU_STRIPE_KEY: ""
+      SECURIFU_STRIPE_HOOK: ""
+    cpu_shares: 256
     depends_on:
       web: {condition: service_healthy}
 
@@ -60,6 +67,8 @@ services:
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]
     security_opt: ["no-new-privileges:true"]
+    pids_limit: 200
+    mem_limit: 256m
     logging: *small
 
 volumes:

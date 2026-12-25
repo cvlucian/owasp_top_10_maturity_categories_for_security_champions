@@ -92,8 +92,8 @@ class Academy:
         folder = self.config.data / "copies"
         folder.mkdir(mode=0o700, exist_ok=True)
         self.store.backup(folder / f"academy-{stamp()[:10]}.db")
-        for old in sorted(folder.glob("academy-*.db"))[:-days]:
-            old.unlink()
+        for old in [*sorted(folder.glob("academy-*.db"))[:-days], *(file for file in folder.glob("before-*.db") if file.name[7:17] < stamp(now() - datetime.timedelta(days=30))[:10])]:
+            old.unlink()  # A copy holds personal data, also the one that was made before another one was put back.
 
     def remind(self):
         """Queue one mail for each person with an open lesson that is due in a week, tomorrow or since yesterday."""

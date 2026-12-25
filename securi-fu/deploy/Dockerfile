@@ -15,8 +15,9 @@ COPY . /app
 RUN python -m compileall -q /app/securifu \
  && useradd --uid 10001 --home-dir /data --no-create-home --shell /usr/sbin/nologin house \
  && install -d -o house -g house -m 700 /data
-ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 SECURIFU_MODE=live SECURIFU_DATA=/data
-WORKDIR /data
+# Python loads code only from /app, which nobody can write to, and never from the folder with the data.
+ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/app PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 SECURIFU_MODE=live SECURIFU_DATA=/data
+WORKDIR /app
 USER 10001:10001
 EXPOSE 8000
 ENTRYPOINT ["python", "-m", "securifu"]

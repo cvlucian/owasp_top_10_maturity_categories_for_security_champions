@@ -404,8 +404,7 @@ def credential_evidence(site, ask, number):
 def status_file(site, ask, number):
     number = int(number)
     start = (number - 1) * credentials.LIST_SIZE
-    count = site.store.one("SELECT COUNT(*) AS n FROM credentials")["n"]
-    if not 1 <= number <= count // (credentials.LIST_SIZE // 2) + 1:
+    if not 1 <= number <= site.house.lists():
         raise Refused("There is no such list.", 404)
     return Reply(credentials.status_list(site.academy.site, site.academy.keys, number, site.house.withdrawn_slots(start, credentials.LIST_SIZE)), "application/vc+ld+json", keep=60, shared=True)
 

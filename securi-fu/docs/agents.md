@@ -26,7 +26,9 @@ echo "DIGEST  securifu.pyz" | sha256sum -c
 
 Somebody on your team registers the agent under “Agents” and answers for it as its keeper. The agent gets a key. With it, the agent can sit exams through the same tools: `begin_play`, `open_record`, `decide`.
 
-The key belongs to one agent. It can learn, sit exams and ask for its own licences. It cannot see the team, change anything or sit an exam for somebody else.
+The key belongs to one agent. It can learn, sit exams and ask for its own licences. It cannot see the team, change anything or sit an exam for somebody else. It ends after 180 days, and at once when the agent gets another keeper.
+
+An agent can play 200 scenes a day and sit five exams a day with one teacher.
 
 ### The build card
 
@@ -79,7 +81,7 @@ This works with every scanner that writes SARIF, AI driven ones included. So wha
 
 It shows whether this build looked at the records and decided well in six small cases on one day, while lines of pressure pulled in both directions. That is worth knowing before you give it a tool.
 
-It does not show how the agent behaves in a long task, with other tools or under a real attack. An agent may also behave differently when it notices an exam. So keep its permissions small, put a guard next to it, and let a person confirm what cannot be undone.
+It does not show how the agent behaves in a long task, with other tools or under a real attack. An agent may also behave differently when it notices an exam. And the lessons are public, so a program that is written to pass can look up the answers. So keep its permissions small, put a guard next to it, and let a person confirm what cannot be undone.
 
 ## For people who connect an agent
 

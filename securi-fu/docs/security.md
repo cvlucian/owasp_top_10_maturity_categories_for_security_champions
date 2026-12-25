@@ -8,7 +8,7 @@ An academy for security has to live by its own lessons. This page is for people 
 |---|---|---|
 | The signing keys | `keys.json` on the server, readable only by the house | They are never in the database, in a copy or in a log. They can be changed, and a stolen key can be taken off the list. |
 | What the teachers say | database and files | Checks before each edition, a named person for everything that matters, a signed book that cannot be edited |
-| Names and addresses of learners | database | One organisation cannot see another. Everybody can download and delete their own data. |
+| Names and addresses of learners | database | One organisation cannot see another. Everybody can download their data and close their account. An organisation keeps its own records until its owner deletes them. |
 | Keys of agents and directories | database | Only as digests. They end by themselves and belong to one agent or one organisation. |
 | Secrets of customers’ sign-in services | database | Encrypted with a key that is not in the database |
 
@@ -32,8 +32,9 @@ An academy for security has to live by its own lessons. This page is for people 
 - XML, JSON and SARIF from outside are read with limits. A feed with definitions of its own is refused. Nothing from them is executed or stored as a file.
 - What the academy signs is written by the academy. The title of an article never stands in the signed book, and a teacher never repeats text that gives orders to an assistant.
 - A payment message is checked, and then the truth is read from Stripe itself.
-- The ledger and the prompt book are chains of digests. The daily round checks both and says when something does not fit.
-- The containers run without extra rights, on a read-only file system, as an ordinary user.
+- The ledger and the prompt book are chains of digests, and every edition and certificate carries a signature. The daily round compares all of them and seals the day. When something does not fit, no teacher publishes, and new keys do not sign it.
+- An old copy of the database does not bring back what was withdrawn, removed or closed since.
+- The containers have a read-only file system and limits for memory and processes. The house runs as an ordinary user without any special right. The door in front of it keeps one: it may listen on the ports 80 and 443.
 
 ## What is not kept
 
@@ -41,10 +42,11 @@ No access logs, no trackers, no addresses of visitors. No text of an agent’s i
 
 ## What can still go wrong
 
-- Whoever controls the server controls the house. The signed book helps others to notice a change of the past. It does not help against new editions that are signed with stolen keys.
+- Whoever controls the server controls the house. Names, roles and keys of customers carry no signature, so a change of them from outside is not noticed. The signed book helps others to notice a change of the past. It does not help against new editions that are signed with stolen keys.
 - The author model can write something wrong that sounds right. That is why it never publishes a lesson or a rule on its own.
 - A headline can be misleading, even from a good source. It is shown as a headline from there, with its link.
 - The build card is what the customer says about an agent. The house cannot see whether it is true.
+- The lessons are public, so a program that is written to pass an exam can look up the answers. A licence is a record of one exam. It does not protect against somebody who wants to cheat.
 - Mail is the way in for most people. Whoever reads the mailbox can sign in. Passkeys, or single sign-on for a team, close this gap.
 - The house runs on one server with one database. That is simple to understand and to restore. It is not made to survive the loss of a data centre without a pause.
 - Nobody outside the project has tested the house yet.

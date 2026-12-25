@@ -21,6 +21,24 @@ def words(doc):
     return {key: value for key, value in doc.items() if key not in ("news", "missed", "edition")}
 
 
+def sound(row, did_document):
+    """The text of an edition, but only when it is the one that we signed."""
+    if not row:
+        return None
+    doc, entry = json.loads(row["doc"]), json.loads(row["entry"])
+    same = (digest(doc), doc["id"], doc["edition"]["number"]) == (entry["content"], entry["teacher"], entry["edition"]) == (row["content"], row["teacher"], row["edition"])
+    return doc if same and verify_book_entry(entry, json.loads(row["signatures"]), did_document) else None
+
+
+def write(db, doc, entry, signatures):
+    """Put one signed entry at the end of the book. The edition before it is past, and what the entry withdraws is withdrawn."""
+    db.execute("UPDATE book SET state='past' WHERE teacher=? AND state='live'", (doc["id"],))
+    if entry["withdraws"] is not None:
+        db.execute("UPDATE book SET state='withdrawn' WHERE teacher=? AND edition>=?", (doc["id"], entry["withdraws"]))
+    db.execute("INSERT INTO book VALUES(?,?,?,?,?,?,?,?,'live')",
+               (entry["seq"], doc["id"], entry["edition"], entry["content"], json.dumps(entry, ensure_ascii=False), json.dumps(signatures), digest(entry), json.dumps(doc, ensure_ascii=False)))
+
+
 class PromptBook:
     def __init__(self, store, keys, company):
         self.store, self.keys, self.company = store, keys, company
@@ -65,12 +83,7 @@ class PromptBook:
         return None
 
     def _sound(self, row):
-        """The text of an edition, but only when it is the one that we signed."""
-        if not row:
-            return None
-        doc, entry = json.loads(row["doc"]), json.loads(row["entry"])
-        same = (digest(doc), doc["id"], doc["edition"]["number"]) == (entry["content"], entry["teacher"], entry["edition"]) == (row["content"], row["teacher"], row["edition"])
-        return doc if same and verify_book_entry(entry, json.loads(row["signatures"]), self.keys.did_document("")) else None
+        return sound(row, self.keys.did_document(""))
 
     def publish(self, *entry, **more):
         """Add an edition and seat it."""
@@ -89,13 +102,7 @@ class PromptBook:
                 "content": digest(doc), "words": digest(words(doc)), "replaces": before["content"] if before else None, "withdraws": withdraws,
                 "kind": kind, "note": note, "by": by, "prev": last["hash"] if last else ZERO,
             }
-            signatures = self.keys.sign_book(entry)
-            db.execute("UPDATE book SET state='past' WHERE teacher=? AND state='live'", (doc["id"],))
-            if withdraws is not None:
-                db.execute("UPDATE book SET state='withdrawn' WHERE teacher=? AND edition>=?", (doc["id"], withdraws))
-            db.execute("INSERT INTO book VALUES(?,?,?,?,?,?,?,?,'live')",
-                       (entry["seq"], doc["id"], entry["edition"], entry["content"], json.dumps(entry, ensure_ascii=False), json.dumps(signatures),
-                        digest(entry), json.dumps(doc, ensure_ascii=False)))
+            write(db, doc, entry, self.keys.sign_book(entry))
         return entry
 
     def first(self, teacher):

@@ -16,7 +16,7 @@
   securifu keys new | change            signing keys for a live installation, and new ones in place of the old
   securifu check                        what is still missing before you go live
   securifu backup FILE                  a copy of the database while it runs
-  securifu restore FILE                 puts such a copy back
+  securifu restore FILE                 puts such a copy back. What was withdrawn or removed since stays so
   securifu demo                         fills a local installation with an invented team
 """
 
@@ -28,6 +28,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import signal
 import sys
 import tempfile
@@ -306,26 +307,34 @@ def check(args):
 
 
 def backup(args):
-    open_academy().store.backup(args.file)
+    from .config import Config
+    from .store import Store
+    with contextlib.closing(Store(Config.read().data / "academy.db")) as store:
+        store.backup(args.file)
     print(f"{args.file} is a complete copy of the database. The signing keys are not in it.")
 
 
 def restore(args):
-    academy = open_academy()
-    folder = academy.config.data / "copies"
-    folder.mkdir(mode=0o700, exist_ok=True)
-    handle, kept = tempfile.mkstemp(".db", f"before-{stamp()[:10]}-", folder)
-    os.close(handle)
-    academy.store.backup(kept)
-    try:
-        academy.store.restore(args.file)
-    except ValueError as problem:
-        os.unlink(kept)
-        raise SystemExit(str(problem)) from None
-    broken = academy.store.check_ledger()
-    print(f"The database is now the one from {args.file}. The one from before is in {kept}.")
-    print("The ledger is whole." if broken is None else f"The ledger is broken at line {broken}.")
-    return int(broken is not None)
+    """It needs only the keys and the file of the database. The academy itself may be in no state to open."""
+    from .audit import look
+    from .config import Config
+    from .copies import put_back
+    from .keys import Keys
+    from .store import Store
+    config = Config.read()
+    folder, keys = config.data / "copies", Keys.load(config.data / "keys", config.did, create_trial=not config.live)
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with contextlib.closing(Store(config.data / "academy.db")) as store, tempfile.NamedTemporaryFile(dir=folder) as sent:
+        if args.file == "-":
+            shutil.copyfileobj(sys.stdin.buffer, sent)
+            sent.flush()
+        try:
+            said = put_back(store, keys, config.site, sent.name if args.file == "-" else args.file, folder, args.exactly)
+        except ValueError as problem:
+            raise SystemExit(str(problem)) from None
+        wrong = look(store, keys, config.site)
+    print("\n".join([*said, *(["This does not fit:", *wrong[:5]] if wrong else ["Everything fits its signatures. Now start the website and the rounds again, so they begin with this database."])]))
+    return int(bool(wrong))
 
 
 def demo(args):
@@ -379,7 +388,7 @@ def run(argv):
     add("keys", keys, (["action"], {"choices": ("new", "change")}), (["--dir"], {"help": "with new: another folder for the file"}), (["--stolen"], {"action": "store_true", "help": "with change: the old keys were stolen or lost, so they do not count any more"}))
     add("check", check)
     add("backup", backup, (["file"], {}))
-    add("restore", restore, (["file"], {}))
+    add("restore", restore, (["file"], {"help": "the copy, or - for one that comes through the pipe"}), (["--exactly"], {"action": "store_true", "help": "also bring back what was withdrawn, removed or closed since the copy"}))
     add("demo", demo)
     args = parser.parse_args(argv)
     if not args.command:

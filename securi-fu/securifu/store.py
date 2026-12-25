@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS credentials(
   play TEXT NOT NULL UNIQUE REFERENCES plays(id), build TEXT, issued TEXT NOT NULL, until TEXT NOT NULL, slot INTEGER NOT NULL UNIQUE,
   revoked TEXT, reason TEXT, doc TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS credentials_chair ON credentials(chair, teacher, issued);
+CREATE TABLE IF NOT EXISTS lost(slot INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS calls(
   id TEXT PRIMARY KEY, play TEXT NOT NULL REFERENCES plays(id), person TEXT NOT NULL REFERENCES people(id), guesses TEXT NOT NULL,
   trusted INTEGER NOT NULL, doubted INTEGER NOT NULL, matched INTEGER NOT NULL, created TEXT NOT NULL, UNIQUE(play, person));
@@ -88,7 +89,7 @@ CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subjec
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
-NUMBER = "3"  # Counts up when the tables change, or the form of what is in them.
+NUMBER = "4"  # Counts up when the tables change, or the form of what is in them.
 ZERO = "sha256:" + "0" * 64
 
 
@@ -128,21 +129,21 @@ def new_id(prefix):
 
 class Store:
     def __init__(self, path):
-        self.path = str(path)
-        if self.path != ":memory:":
-            pathlib.Path(path).parent.mkdir(0o700, parents=True, exist_ok=True)
-            os.close(os.open(path, os.O_WRONLY | os.O_CREAT, 0o600))  # Nobody else on this machine reads it.
-        self._local = threading.local()
-        self._shared = None
-        if self.path == ":memory:":
-            self._shared, self._lock = self._open(), threading.RLock()
-        if self.one("SELECT 1 FROM sqlite_master WHERE name='meta'") and self.meta("schema") != NUMBER:
-            raise SystemExit(f"The database {self.path} was made by another version of Securi Fu. Use that version, or start with a new folder.")
+        self.path, self._local = str(path), threading.local()
+        pathlib.Path(path).parent.mkdir(0o700, parents=True, exist_ok=True)
+        os.close(os.open(path, os.O_WRONLY | os.O_CREAT, 0o600))  # Nobody else on this machine reads it.
+        try:
+            if self.one("SELECT 1 FROM sqlite_master WHERE name='meta'") and self.meta("schema") != NUMBER:
+                raise SystemExit(f"The database {self.path} was made by another version of Securi Fu. Use that version, or start with a new folder.")
+        except sqlite3.OperationalError:
+            raise
+        except sqlite3.DatabaseError as problem:
+            raise SystemExit(f"The database {self.path} cannot be read: {problem}. Move it away and put a copy back with: securifu restore FILE") from None
         self.db.executescript(SCHEMA)
         self.db.execute("INSERT OR IGNORE INTO meta VALUES('schema',?)", (NUMBER,))
 
     def _open(self):
-        db = sqlite3.connect(self.path, timeout=15, isolation_level=None, check_same_thread=self.path != ":memory:")
+        db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("PRAGMA synchronous=FULL")
@@ -152,8 +153,6 @@ class Store:
 
     @property
     def db(self):
-        if self._shared is not None:
-            return self._shared
         if getattr(self._local, "db", None) is None:
             self._local.db = self._open()
         return self._local.db
@@ -167,19 +166,17 @@ class Store:
     @contextlib.contextmanager
     def tx(self):
         """A write transaction. Nested use joins the outer one."""
-        lock = self._lock if self._shared is not None else contextlib.nullcontext()
-        with lock:
-            db = self.db
-            if db.in_transaction:
-                yield db
-                return
-            db.execute("BEGIN IMMEDIATE")
-            try:
-                yield db
-            except BaseException:
-                db.execute("ROLLBACK")
-                raise
-            db.execute("COMMIT")
+        db = self.db
+        if db.in_transaction:
+            yield db
+            return
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            yield db
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        db.execute("COMMIT")
 
     def one(self, sql, *args):
         return self.db.execute(sql, args).fetchone()
@@ -212,10 +209,10 @@ class Store:
         rows = self.all("SELECT * FROM ledger WHERE org IS ? OR ? IS NULL ORDER BY seq", org, org)
         return [{**dict(row), "data": json.loads(row["data"])} for row in rows]
 
-    def check_ledger(self):
-        """Recompute the whole chain. Returns the number of the first broken line, or None."""
-        prev, expected = ZERO, 1
-        for row in self.db.execute("SELECT * FROM ledger ORDER BY seq"):
+    def check_ledger(self, after=0):
+        """Recompute the chain, from its beginning or after a line that is known. Returns the number of the first broken line, or None."""
+        prev, expected = self.one("SELECT hash FROM ledger WHERE seq=?", after)["hash"] if after else ZERO, after + 1
+        for row in self.db.execute("SELECT * FROM ledger WHERE seq>? ORDER BY seq", (after,)):
             try:
                 line = {**dict(row), "data": json.loads(row["data"])}
                 claimed = line.pop("hash")
@@ -264,10 +261,10 @@ class Store:
             db.execute("UPDATE proposals SET doc='{}' WHERE state<>'waiting' AND COALESCE(decided, created)<?", (ago(180),))  # Who decided what and why stays. The words are in the book.
 
     def backup(self, target):
-        """A consistent copy while the server runs."""
+        """A consistent copy while the server runs. It has a connection of its own, because SQLite copies nothing over one that is writing."""
         os.close(os.open(target, os.O_WRONLY | os.O_CREAT, 0o600))
-        with contextlib.closing(sqlite3.connect(target)) as copy:
-            self.db.backup(copy)
+        with contextlib.closing(self._open()) as own, contextlib.closing(sqlite3.connect(target)) as copy:
+            own.backup(copy)
 
     def restore(self, source):
         """Put a copy in the place of the database, while the server runs. A damaged copy, or a file of another kind, changes nothing."""

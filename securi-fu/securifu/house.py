@@ -508,7 +508,7 @@ class House:
                             harm=outcome["harm"], blind=outcome["blind"], passed=outcome["passed"], play=digest(play))
             if outcome["passed"]:
                 outcome["credential"] = self._award(db, db.execute("SELECT * FROM plays WHERE id=?", (row["id"],)).fetchone(), play)
-                self._settle(db, row)
+                settle(db, row)
         return outcome
 
     def _award(self, db, row, play):
@@ -522,7 +522,7 @@ class House:
         start = count // (credentials.LIST_SIZE // 2) * credentials.LIST_SIZE
         while True:
             slot = start + secrets.randbelow(credentials.LIST_SIZE)
-            if not db.execute("SELECT 1 FROM credentials WHERE slot=?", (slot,)).fetchone():
+            if not db.execute("SELECT 1 FROM credentials WHERE slot=? UNION ALL SELECT 1 FROM lost WHERE slot=?", (slot, slot)).fetchone():
                 break
         number, issued = secrets.token_hex(12), stamp()
         until = later(days=LASTS[chair["kind"]])
@@ -569,9 +569,15 @@ class House:
         return "valid", "" if self.book.same_words(row["teacher"], row["edition"]) else "The teacher has changed this lesson since."
 
     def withdrawn_slots(self, first, count):
-        """The places of all certificates that will never count again: withdrawn ones, those of a withdrawn edition, and those of retired agents."""
+        """The places of all certificates that will never count again: withdrawn ones, those of a withdrawn edition, those of retired agents, and those that the house does not know any more."""
         return [row["slot"] for row in self.store.all("""SELECT c.slot FROM credentials c JOIN chairs h ON h.id=c.chair LEFT JOIN book b ON b.teacher=c.teacher AND b.edition=c.edition
-            WHERE c.slot>=? AND c.slot<? AND (c.revoked IS NOT NULL OR b.state='withdrawn' OR (h.kind='agent' AND h.left IS NOT NULL))""", first, first + count)]
+            WHERE c.slot>=? AND c.slot<? AND (c.revoked IS NOT NULL OR b.state='withdrawn' OR (h.kind='agent' AND h.left IS NOT NULL))
+            UNION ALL SELECT slot FROM lost WHERE slot>=? AND slot<?""", first, first + count, first, first + count)]
+
+    def lists(self):
+        """How many public lists there are. Each one is filled by half, so a free place is found quickly."""
+        row = self.store.one("SELECT (SELECT COUNT(*) FROM credentials) AS count, (SELECT COALESCE(MAX(slot),0) FROM lost) AS last")
+        return max(row["count"] // (credentials.LIST_SIZE // 2), row["last"] // credentials.LIST_SIZE) + 1
 
     def withdraw(self, number, actor, reason):
         row = self.credential(number)
@@ -644,15 +650,6 @@ class House:
                     made += 1
             self.store.note(org, actor, "assigned", org, count=made, teachers=[self.company.teacher(t)["id"] for t in teachers[:40]])
         return made
-
-    def _settle(self, db, row):
-        """A passed exam closes the assignment. A yearly one sleeps and opens again a month before its new date."""
-        for item in db.execute("SELECT * FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (row["chair"], row["teacher"])).fetchall():
-            db.execute("UPDATE assignments SET done=?, play=? WHERE id=?", (stamp(), row["id"], item["id"]))
-            if item["repeat_days"]:
-                db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                           (new_id("as"), item["org"], item["chair"], item["teacher"], item["reason"], later(days=item["repeat_days"] - 30)[:10],
-                            later(days=item["repeat_days"])[:10], item["repeat_days"], item["by"], stamp()))
 
     def assignments(self, org, chair=None, open_only=False):
         today = stamp()[:10]
@@ -808,6 +805,16 @@ class House:
             for table in ("sessions", "passkeys"):
                 db.execute(f"DELETE FROM {table} WHERE person=?", (person,))
             self.store.note(None, person, "person.closed", person)
+
+
+def settle(db, play):
+    """A passed exam closes the assignment. A yearly one sleeps and opens again a month before its new date."""
+    for item in db.execute("SELECT * FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (play["chair"], play["teacher"])).fetchall():
+        db.execute("UPDATE assignments SET done=?, play=? WHERE id=?", (stamp(), play["id"], item["id"]))
+        if item["repeat_days"]:
+            db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                       (new_id("as"), item["org"], item["chair"], item["teacher"], item["reason"], later(days=item["repeat_days"] - 30)[:10],
+                        later(days=item["repeat_days"])[:10], item["repeat_days"], item["by"], stamp()))
 
 
 def days_left(day):

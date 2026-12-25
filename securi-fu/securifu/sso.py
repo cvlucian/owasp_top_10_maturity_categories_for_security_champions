@@ -87,7 +87,10 @@ class Sso:
         if not found or not query.get("code"):
             raise Refused("The sign-in service said no.", 403)
         about = self._about(found["issuer"])
-        name, secret = quote(found["client"], safe=""), quote(self.keys.unlock(found["secret"], f"sso:{org}:{found['issuer']}"), safe="")
+        try:
+            name, secret = quote(found["client"], safe=""), quote(self.keys.unlock(found["secret"], f"sso:{org}:{found['issuer']}"), safe="")
+        except ValueError:  # Our keys were lost, and with them the key to this secret.
+            raise Refused("We cannot use the secret of this sign-in service any more. An owner of the organisation has to enter it again in the settings.", 503) from None
         answer = ask(about["token_endpoint"], urlencode({"grant_type": "authorization_code", "code": query["code"], "redirect_uri": self.back, "code_verifier": saved["verifier"]}).encode(),
                      {"Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + base64.b64encode(f"{name}:{secret}".encode()).decode()}, self.inside)
         claims = self._claims(answer.get("id_token"), found, saved["nonce"], ask(about["jwks_uri"], inside=self.inside))

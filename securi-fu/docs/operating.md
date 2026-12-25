@@ -34,7 +34,7 @@ Whoever has this file can sign certificates in your name. If you lose it, you ne
 | `rounds` | sends mail every minute, makes the daily round at 05:00 UTC and keeps a copy of the database |
 | `door` | Caddy. Gets the certificate for https and passes everything on to `web` |
 
-All three run without extra rights, with a read-only file system. The data live in the volume `house`. No service keeps a log of visitors.
+All three have a read-only file system, limits for memory and processes, and almost none of the rights that a container usually has. The data live in the volume `house`. No service keeps a log of visitors.
 
 Secrets can also come from files: every setting has a twin that ends in `_FILE` and names the file to read, for example `SECURIFU_SMTP_PASSWORD_FILE`.
 
@@ -48,11 +48,11 @@ Sign in with an address from `SECURIFU_OWNERS` and open `/backstage`. There you
 - set a plan by hand, for example for an Enterprise customer who pays by invoice,
 - see what `check` would say.
 
-Every decision needs a recent sign-in and goes into the ledger with your name.
+Every decision needs a recent sign-in and goes into the ledger with the number of your account.
 
 ## The daily round
 
-`docker compose logs rounds` shows one line a day: which feeds were read, what was published, what waits for you, how many reminders went out. The entry `wrong` is empty as long as the ledger and the prompt book hold together. To start a round by hand, use the button backstage.
+`docker compose logs rounds` shows one line a day: which feeds were read, what was published, what waits for you, how many reminders went out. The entry `wrong` is empty as long as every edition, every certificate and the ledger fit their signatures. If it is not, no teacher publishes on that day: see [when something does not fit](#when-something-does-not-fit). To start a round by hand, use the button backstage.
 
 A lesson is never published from a feed alone. A feed can only bring a headline, and only from a host on the list in `company/feeds.json`.
 
@@ -96,16 +96,24 @@ Look at the difference with `git diff`, then commit it.
 docker compose cp web:/data/copies ./copies
 ```
 
-The copies hold personal data and no signing keys. Store them encrypted. The privacy text has to say how long you keep them.
+The copies hold personal data and no signing keys. Store them encrypted, and delete them after the time that the privacy text names.
 
 To put one back:
 
 ```
-docker compose exec -T web sh -c 'cat > /data/copies/back.db' < copies/academy-2027-01-10.db
-docker compose exec web python -m securifu restore /data/copies/back.db
+docker compose exec -T web python -m securifu restore - < copies/academy-2027-01-10.db
+docker compose restart web rounds
 ```
 
-The house may stay open. The state from before is kept next to the copy. Certificates that were issued after the copy are then unknown to the house.
+The house may stay open. First the command looks whether the copy fits its signatures. Then it takes from today what a copy must not undo:
+
+- What was withdrawn, removed or closed stays so: keys, certificates, editions, members, agents, accounts.
+- What changed through the house stays as it is today: addresses, roles, keepers, plans, sign-in services.
+- What the house has signed since stays: the editions of the teachers, and each certificate with the exam behind it.
+
+Everything else is as it was in the copy. What came later is gone, for example new accounts, new keys and assignments. The command says how much that is, and it names customers who pay and are not in the copy. The database from before stays in `/data/copies` for 30 days.
+
+Sometimes the removals were the mistake. With `--exactly` the copy comes back as it is. Then withdrawn keys work again and closed accounts are back, so take away once more what has to go.
 
 ### When the server is lost
 
@@ -115,23 +123,27 @@ You need the signing keys from your safe, the last copy and your `.env`. On the 
 docker compose build
 docker compose run --rm -T --entrypoint sh web -c 'umask 077; mkdir -p /data/keys; cat > /data/keys/keys.json' < keys.json
 docker compose up -d
-docker compose exec -T web sh -c 'umask 077; mkdir -p /data/copies; cat > /data/copies/back.db' < academy-2027-01-10.db
-docker compose exec web python -m securifu restore /data/copies/back.db
+docker compose exec -T web python -m securifu restore - < academy-2027-01-10.db
+docker compose restart web rounds
 ```
 
-Then point the names to the new server. Rehearse this once before you open.
+The new server cannot know what was withdrawn or removed after that copy, so do that once more by hand. Then point the names to the new server. Rehearse all this once before you open.
 
 ## New signing keys
 
 Change the keys once a year, when somebody with access leaves, and at once when a key may be stolen.
 
 ```
-docker compose stop web rounds
-docker compose run --rm web keys change      # add --stolen when the old keys were stolen or lost
-docker compose start web rounds
+docker compose exec web python -m securifu keys change      # add --stolen when the old keys were stolen or lost
 ```
 
-The prompt book is signed again. Without `--stolen`, older certificates stay valid, because the old public key stays on the list. With `--stolen` the old key comes off the list: the house signs its certificates again, and everybody who downloaded one needs a new download. The same file protects the secrets of your customers’ sign-in services, so ask them for new ones. Houses that follow yours need the new fingerprint, which the command prints.
+The house may stay open. The website and the rounds take the new keys by themselves. Copy the new file to your safe place, like the first one.
+
+The command first looks whether everything fits its old signatures. If something does not, it changes nothing, because new keys would only sign the mistake as well. Then it signs the prompt book again.
+
+Without `--stolen`, older certificates stay valid, because the old public key stays on the list. With `--stolen` the old key comes off the list. The house signs its certificates again, and everybody who downloaded one needs a new download. The same file protects the secrets of your customers’ sign-in services, so ask them for new ones.
+
+Houses that follow yours need the new fingerprint, which the command prints.
 
 ## Mail
 
@@ -196,5 +208,21 @@ For teachers of your own, see [the teachers](teachers.md#a-teacher-of-your-own).
 | A certificate went to the wrong person | Backstage, “Withdraw a certificate”. Its page and the public status list say so at once. |
 | A signing key is out | `keys change --stolen`, then tell your customers and the houses that follow you. |
 | Nobody gets mail | `docker compose exec web python -m securifu check` shows the answer of the mail server. |
-| The entry `wrong` in the daily line is not empty | Somebody changed the database from outside. Keep a copy for the investigation, then restore the last good one. |
+| The entry `wrong` in the daily line is not empty | [When something does not fit](#when-something-does-not-fit) |
+| A teacher’s page says that the chair is empty today | The same. Its lesson is not the one that the house signed. |
 | The server is gone | [When the server is lost](#when-the-server-is-lost) |
+
+### When something does not fit
+
+The house compares its records with their signatures once a day. If they differ, somebody or something changed the database from outside: a person with access, a script or a damaged disk. Until it fits again, no teacher publishes. A teacher whose lesson was changed goes back to the last edition with a good signature. If there is none, its page says that the chair is empty.
+
+1. Keep the database for the investigation, and fetch the file:
+
+   ```
+   docker compose exec web python -m securifu backup /data/copies/strange.db
+   docker compose cp web:/data/copies/strange.db .
+   ```
+
+2. Find out who can reach the server, and close that way first. Whoever could read the signing keys may have them: `keys change --stolen`, after step 3.
+3. Put the last good copy back, as above. The command refuses a copy that does not fit. Read its report. A changed address or role that nobody can explain is a sign of an attack too.
+4. Delete `strange.db` when nobody needs it any more. It holds personal data.
