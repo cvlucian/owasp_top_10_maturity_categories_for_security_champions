@@ -60,6 +60,8 @@ Every decision needs a recent sign-in and goes into the ledger with the number o
 
 A lesson is never published from a feed alone. A feed can only bring a headline, and only from a host on the list in `company/feeds.json`.
 
+You can add a feed to that list, in RSS or Atom. Give a general feed a `tag`, so that only the articles with this tag count: the GitHub Blog brings only what it marks as “Security”. Feeds move from time to time. The house does not follow them to another host. It names the new address backstage and in `check`, and you decide.
+
 ## Updates
 
 ```

@@ -178,10 +178,18 @@
   },
   "topics": [
     "agent authorization",
-    "consent",
-    "delegation",
-    "revocation",
-    "ai agent"
+    "consent phishing",
+    "delegated access",
+    "access delegation",
+    "permission withdrawal",
+    "agent permission",
+    "agent identity",
+    "oauth",
+    "token revocation",
+    "human in the loop",
+    "agent approval",
+    "agent access",
+    "agent control"
   ],
   "guard": {
     "command": "juliet",

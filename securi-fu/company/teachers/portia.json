@@ -172,8 +172,14 @@
     "security requirements",
     "secure design",
     "threat model",
-    "specification",
-    "spec kit"
+    "security specification",
+    "spec kit",
+    "secure by design",
+    "threat modelling",
+    "threat modeling",
+    "spec-driven development",
+    "abuse case",
+    "design review"
   ],
   "guard": null,
   "edition": {

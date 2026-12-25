@@ -34,7 +34,7 @@ The exam has a limit, and we say so on the website. The lessons, their wordings 
 Once a day the house makes its round.
 
 1. **Read.** It fetches the feeds in `company/feeds.json`, over https and only from the hosts on the list.
-2. **Choose.** Each headline goes to the teachers whose `topics` fit. A headline that gives orders, holds code or leads to a place outside the list reaches nobody. The same goes for a link that carries an order. You can see these items backstage.
+2. **Choose.** Each article goes to the teachers whose `topics` stand in its title or its tags, or to those who teach its CWE number. One passing word in the text is not enough. A teacher shows three headlines, new ones before old ones and from more than one source where possible. A headline that gives orders, holds code or leads to a place outside the list reaches nobody. The same goes for a link that carries an order. You can see these items backstage.
 3. **Reflect.** When a teacher has seen enough exams and practice, it names the record that most players miss.
 4. **Draft.** With the author model switched on, some teachers also draft a deeper change, and a second request looks for mistakes in it.
 5. **Check.** Form, style, sources, no links or commands, no orders, no hidden characters, fair play on stage. A field that the academy does not know is refused.
@@ -90,7 +90,7 @@ This writes a file with a hint in every field. Fill it in, run `company check` u
 
 A teacher in the book keeps its seat. If you want more teachers of your own, take the files of others out of the folder before the first start of your house.
 
-A teacher of your own learns like the others. Give it `topics` if it should read the news, and a level backstage.
+A teacher of your own learns like the others. Give it a level backstage, and `topics` if it should read the news: up to 20 subjects, in lower case and in the singular. Choose words that stand in headlines about this lesson and in few others. “Session token” is good, and “security” would bring everything. Agents see the first eight as tags of the teacher.
 
 ## Sources and dates
 

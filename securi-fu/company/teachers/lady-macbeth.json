@@ -196,7 +196,17 @@
     "secret scanning",
     "credential theft",
     "token leak",
-    "hardcoded credentials"
+    "hardcoded credentials",
+    "hard-coded credentials",
+    "leaked secret",
+    "stolen credential",
+    "exposed credential",
+    "push protection",
+    "infostealer",
+    "credential stealer",
+    "secret sprawl",
+    "stored credentials",
+    "access token"
   ],
   "guard": {
     "command": "lady-macbeth",

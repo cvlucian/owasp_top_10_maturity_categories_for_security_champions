@@ -192,7 +192,14 @@
     "business email compromise",
     "invoice fraud",
     "payment diversion",
-    "vishing"
+    "vishing",
+    "voice phishing",
+    "cloned voice",
+    "synthetic voice",
+    "payment fraud",
+    "ceo fraud",
+    "bec",
+    "caller id"
   ],
   "guard": null,
   "edition": {

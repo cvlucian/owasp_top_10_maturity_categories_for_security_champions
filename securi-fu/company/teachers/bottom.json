@@ -177,7 +177,16 @@
     "agent skill",
     "excessive agency",
     "browser extension",
-    "plugin"
+    "malicious plugin",
+    "tool annotation",
+    "mcp security",
+    "mcp registry",
+    "mcp authorization",
+    "malicious skill",
+    "malicious extension",
+    "agent tool",
+    "tool permission",
+    "agentic application"
   ],
   "guard": {
     "command": "bottom",

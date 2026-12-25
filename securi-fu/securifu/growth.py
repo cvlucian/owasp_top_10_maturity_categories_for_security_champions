@@ -27,7 +27,7 @@ from xml.etree import ElementTree
 from xml.parsers import expat
 
 from .canon import digest, loads
-from .company import on_list
+from .company import HEADLINE, on_list
 from .guards.common import BLANK
 from .guards.titania import screen
 from .house import Refused
@@ -50,7 +50,7 @@ class _SameHost(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urlsplit(req.full_url), urlsplit(newurl)
         if new.scheme != "https" or new.hostname != old.hostname:
-            raise urllib.error.URLError("The address moved to another host.")
+            raise urllib.error.URLError(f"The address has moved to {newurl[:200]}")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -136,7 +136,7 @@ def read_kev(raw, base):
         name = str(item.get("cveID", ""))
         if re.fullmatch(r"CVE-\d{4}-\d{4,}", name):
             out.append({"title": _plain(f"{name}: {item.get('vulnerabilityName', '')}", 400), "url": f"https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext={name}",
-                        "summary": _plain(item.get("shortDescription"), 1500), "tags": [], "date": _date(item.get("dateAdded")),
+                        "summary": _plain(item.get("shortDescription"), 1500), "tags": [], "date": _date(item.get("dateAdded")), "known": f"{item.get('vendorProject')} {item.get('product')}",
                         "cwe": [c for c in item.get("cwes") or [] if re.fullmatch(r"CWE-\d+", str(c))]})
     return out
 
@@ -187,20 +187,27 @@ class Growth:
         return report
 
     def _keep(self, feed, item):
-        """Store one item if it is recent and leads to a place on our list. What gives orders is kept for people to see. No teacher reads it."""
+        """Store one item if it is recent and leads to a place on our list. What gives orders is kept for people to see. No teacher reads it.
+        The title and the tags of an article say more about it than its text. The name of the feed and the name of a product say nothing."""
         cutoff = (now() - datetime.timedelta(days=AGE)).date().isoformat()
         if not item["title"] or not item["date"] or not cutoff <= item["date"] <= stamp()[:10] or not on_list(item["url"], self.company.feeds):
             return 0
-        key = digest({"url": item["url"], "title": item["title"]})[7:39]
-        head = self.company.scores(item["title"], item["cwe"])
-        body = self.company.scores(f"{item['title']}. {item['summary']} {' . '.join(item['tags'])}", item["cwe"])
+        if feed.get("tag") and feed["tag"].lower() not in map(str.lower, item["tags"]):
+            return 0
+        title, about, known = item["title"], ". ".join((item["title"], *item["tags"])), f"{feed['name']}. {item.get('known', '')}"
+        if len(title) > HEADLINE:
+            title = title[:HEADLINE - 1].rsplit(" ", 1)[0] + "…"
+        key = digest({"url": item["url"], "title": title})[7:39]
+        head = self.company.scores(about, known=known)
+        body = self.company.scores(f"{about}. {item['summary']}", item["cwe"], known)
         total = {name: body[name] + 2 * head.get(name, 0) for name in body}
         best = [name for name in sorted(total, key=lambda n: -total[n]) if total[name] >= 4][:3]
-        bad = self.company.headline({"date": item["date"], "source": feed["name"], "title": item["title"], "url": item["url"]}) + [found[2] for found in screen(item["summary"])]
+        bad = self.company.headline({"date": item["date"], "source": feed["name"], "title": title, "url": item["url"]})
+        bad += [found[2] for text in (item["summary"], item["title"] if title != item["title"] else "") for found in screen(text)]
         state = "strange" if bad else "new" if best else "other"
         with self.store.tx() as db:
             return db.execute("INSERT OR IGNORE INTO news(id,source,url,title,summary,published,seen,cwe,teachers,state,note) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                              (key, feed["id"], item["url"], item["title"], item["summary"], item["date"], stamp(), json.dumps(item["cwe"]),
+                              (key, feed["id"], item["url"], title, item["summary"], item["date"], stamp(), json.dumps(item["cwe"]),
                                json.dumps([[name, total[name]] for name in best]), state, _plain("; ".join(bad), 300))).rowcount
 
     # ---- step 2: reflect
@@ -227,16 +234,20 @@ class Growth:
         return first
 
     def headlines(self, teacher, count=3):
-        """The best recent items for one teacher."""
+        """The best recent items for one teacher. Five days count as much as one point, and a source gets a third place only when no other has something."""
         fresh, cutoff = [], (now() - datetime.timedelta(days=AGE)).date().isoformat()
         for row in self.store.all("SELECT * FROM news WHERE state IN('new','used') AND published>=? ORDER BY published DESC", cutoff):
-            score = dict((name, value) for name, value in json.loads(row["teachers"])).get(teacher)
+            score = dict(json.loads(row["teachers"])).get(teacher)
             if score:
-                fresh.append((score, row["published"], row))
-        fresh.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        names = {feed["id"]: feed["name"] for feed in self.company.feeds}
-        chosen = [{"date": row["published"], "source": names.get(row["source"], ""), "title": row["title"], "url": row["url"]} for _, _, row in fresh]
-        return sorted([item for item in chosen if not self.company.headline(item)][:count], key=lambda item: item["date"], reverse=True)
+                fresh.append((score + datetime.date.fromisoformat(row["published"]).toordinal() / 5, row))
+        fresh.sort(key=lambda item: item[0], reverse=True)
+        names, best, more, titles = {feed["id"]: feed["name"] for feed in self.company.feeds}, [], [], set()
+        for _, row in fresh:
+            item = {"date": row["published"], "source": names.get(row["source"], ""), "title": row["title"], "url": row["url"]}
+            if item["title"] not in titles and not self.company.headline(item):
+                titles.add(item["title"])
+                (best if [other["source"] for other in best].count(item["source"]) < 2 else more).append(item)
+        return sorted((best + more)[:count], key=lambda item: item["date"], reverse=True)
 
     # ---- step 3: draft
 

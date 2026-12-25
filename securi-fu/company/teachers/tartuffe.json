@@ -181,7 +181,14 @@
     "fake it worker",
     "remote hiring fraud",
     "impersonation",
-    "account recovery"
+    "account recovery",
+    "social engineering",
+    "help desk",
+    "remote it worker",
+    "identity proofing",
+    "fake recruiter",
+    "job interview",
+    "password reset"
   ],
   "guard": null,
   "edition": {

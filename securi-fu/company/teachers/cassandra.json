@@ -179,9 +179,21 @@
     "audit finding",
     "known exploited vulnerabilities",
     "patching",
-    "remediation",
+    "vulnerability remediation",
     "risk acceptance",
-    "kev"
+    "kev",
+    "active exploitation",
+    "actively exploited",
+    "exploited in the wild",
+    "emergency directive",
+    "binding operational directive",
+    "vulnerability management",
+    "patch management",
+    "zero-day",
+    "security update",
+    "remote code execution",
+    "critical vulnerability",
+    "critical security issue"
   ],
   "guard": null,
   "edition": {

@@ -203,7 +203,13 @@
     "template injection",
     "path traversal",
     "ssrf",
-    "server-side request forgery"
+    "server-side request forgery",
+    "cross-site scripting",
+    "deserialization",
+    "directory traversal",
+    "xml external entity",
+    "input validation",
+    "injection vulnerability"
   ],
   "guard": null,
   "edition": {

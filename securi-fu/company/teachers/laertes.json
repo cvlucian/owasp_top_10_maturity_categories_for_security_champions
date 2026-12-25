@@ -183,7 +183,14 @@
     "trojanized tool",
     "cyberstrikeai",
     "hexstrike",
-    "pentagi"
+    "pentagi",
+    "pen testing",
+    "pentest",
+    "adversary simulation",
+    "cyber adversary simulation",
+    "security testing",
+    "offensive security",
+    "bug bounty"
   ],
   "guard": {
     "command": "laertes",

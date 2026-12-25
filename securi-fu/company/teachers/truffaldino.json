@@ -185,10 +185,14 @@
   "topics": [
     "agent memory",
     "memory poisoning",
-    "cross-tenant",
+    "cross-tenant leak",
     "rag",
     "vector database",
-    "cache leak"
+    "cache leak",
+    "context poisoning",
+    "memory context poisoning",
+    "retrieval-augmented generation",
+    "ai memory"
   ],
   "guard": null,
   "edition": {

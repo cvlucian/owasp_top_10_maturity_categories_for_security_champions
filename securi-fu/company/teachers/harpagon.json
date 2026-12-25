@@ -189,7 +189,12 @@
     "race condition",
     "idempotency",
     "payment api",
-    "business logic"
+    "business logic",
+    "duplicate payment",
+    "toctou",
+    "replay attack",
+    "agentic payment",
+    "payment protocol"
   ],
   "guard": null,
   "edition": {

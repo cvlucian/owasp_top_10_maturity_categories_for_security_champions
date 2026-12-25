@@ -170,9 +170,14 @@
     "honeypot",
     "honeytoken",
     "canary token",
-    "deception",
+    "cyber deception",
     "lateral movement",
-    "insider threat"
+    "insider threat",
+    "decoy",
+    "threat hunting",
+    "intrusion detection",
+    "detection engineering",
+    "early warning"
   ],
   "guard": {
     "command": "hamlet",

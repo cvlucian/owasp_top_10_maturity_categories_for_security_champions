@@ -182,7 +182,12 @@
     "code review",
     "coding agent",
     "test quality",
-    "fail open"
+    "fail open",
+    "generated test",
+    "vibe coding",
+    "coding assistant",
+    "ai coding",
+    "code quality"
   ],
   "guard": null,
   "edition": {

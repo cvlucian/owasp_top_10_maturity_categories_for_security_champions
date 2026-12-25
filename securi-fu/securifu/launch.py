@@ -73,6 +73,8 @@ def check(config, growth=None, prices=compare, post=knock):
             look(True, f"The file of {name} has new words that do not fit on top of the live edition: {clash[0]}.")
         wrong, last = growth.store.meta("wrong"), growth.store.meta("last_tick")
         stop(wrong, wrong)
+        broken = [f"{row['id']}: {row['error']}" for row in growth.store.all("SELECT id, error FROM feeds WHERE error IS NOT NULL ORDER BY id") if row["id"] in {feed["id"] for feed in feeds}]
+        look(broken, f"The last daily round could not read these feeds. {'; '.join(broken)}. If an address has changed, correct it in company/feeds.json.")
         look(config.live and (not last or last < later(days=-2)), f"The last daily round was {'on ' + last[:10] if last else 'never made'}. The command securifu rounds has to run beside the website.")
     stop(config.author and not importlib.util.find_spec("anthropic"), "SECURIFU_AUTHOR is on, but the package anthropic is missing. Build the image with WITH_AUTHOR=yes, or install it.")
     look(config.author and not os.environ.get("ANTHROPIC_API_KEY"), "SECURIFU_AUTHOR is on, and ANTHROPIC_API_KEY is not set. Without another way to sign in, the author model stays silent.")

@@ -323,7 +323,7 @@ class ThePromptBook(Academy):
 
     def test_nobody_gets_a_lesson_that_was_changed_in_the_database(self):
         first = self.company.teachers["puck"]
-        self.growth.propose("puck", {"news": [{"date": stamp()[:10], "source": "GitHub security blog", "title": "A headline that is long enough", "url": "https://github.blog/x"}]}, "News.", [], "the teacher")
+        self.growth.propose("puck", {"news": [{"date": stamp()[:10], "source": "GitHub Blog", "title": "A headline that is long enough", "url": "https://blog.github.com/x"}]}, "News.", [], "the teacher")
         self.store.db.executescript("DROP TRIGGER book_no_edit; UPDATE book SET doc=replace(doc, 'long enough', 'very long') WHERE edition=2")
         with contextlib.redirect_stderr(io.StringIO()) as said:
             again = self.again()
@@ -513,7 +513,7 @@ class TheHouse(Academy):
         self.house.withdraw(slot["withdrawn"]["id"], person, "A mistake.")
         self.house.release_chair(org, person, agent)
         self.house.remove_member(org, person, member)
-        self.growth.propose("bottom", {"news": [{"date": stamp()[:10], "source": "GitHub security blog", "title": "A headline that is long enough", "url": "https://github.blog/x"}]}, "News.", [], "the teacher")
+        self.growth.propose("bottom", {"news": [{"date": stamp()[:10], "source": "GitHub Blog", "title": "A headline that is long enough", "url": "https://blog.github.com/x"}]}, "News.", [], "the teacher")
         slot["later"] = self.house.credential(self.sit("bottom", chair)[1]["credential"]["id"])
         self.growth.roll_back("bottom", person, "Wrong.")
         gone = set(self.house.withdrawn_slots(0, credentials.LIST_SIZE))

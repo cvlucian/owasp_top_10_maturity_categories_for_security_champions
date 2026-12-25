@@ -177,7 +177,14 @@
     "workspace trust",
     "coding agent",
     "repository instructions",
-    "mcp server"
+    "mcp server",
+    "vs code extension",
+    "visual studio code",
+    "coding assistant",
+    "malicious repository",
+    "rules file",
+    "agents.md",
+    "cloned repository"
   ],
   "guard": null,
   "edition": {

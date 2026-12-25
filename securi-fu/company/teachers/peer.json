@@ -183,7 +183,17 @@
     "kubernetes",
     "service account token",
     "sidecar",
-    "docker"
+    "docker",
+    "container security",
+    "seccomp",
+    "pod security",
+    "user namespace",
+    "rootless",
+    "container image",
+    "container runtime",
+    "network policy",
+    "admission policy",
+    "kubernetes cve"
   ],
   "guard": null,
   "edition": {

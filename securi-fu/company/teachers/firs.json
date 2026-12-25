@@ -182,7 +182,13 @@
     "malicious package",
     "vulnerable dependency",
     "sbom",
-    "artifact"
+    "build artifact",
+    "software bill of materials",
+    "aibom",
+    "dependency update",
+    "unmaintained package",
+    "third-party component",
+    "end of life"
   ],
   "guard": null,
   "edition": {

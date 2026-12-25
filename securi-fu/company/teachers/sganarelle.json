@@ -168,11 +168,15 @@
     "maturity": "CODE-05"
   },
   "topics": [
-    "regression",
+    "regression test",
     "bug fix",
     "patch bypass",
     "incomplete fix",
-    "coding agent"
+    "incomplete patch",
+    "test-driven development",
+    "security regression",
+    "automated patch",
+    "ai-generated patch"
   ],
   "guard": null,
   "edition": {

@@ -32,7 +32,7 @@ What only the owner can decide or do. `securifu check` watches over most of it a
 
 - [ ] Each of the 35 lessons. They were written with care and checked by rules, but the sources and the wording need the eye of a person who answers for them.
 - [ ] The compliance map in `company/crosswalk.json`, with somebody who knows the laws and standards that your customers care about.
-- [ ] The first daily round. Six of the eight feeds could not be reached where this version was built, so their addresses are not confirmed yet.
+- [ ] The headlines after the first daily round. All eight feeds were read on 25 December 2026, and 19 of the 35 teachers found something that day.
 - [ ] One full exam as a person, and one with an agent of your own.
 
 ## Then

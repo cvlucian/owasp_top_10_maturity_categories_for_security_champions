@@ -171,10 +171,17 @@
   },
   "topics": [
     "ai evaluation",
-    "benchmark",
+    "security benchmark",
     "ai code review",
     "static analysis",
-    "false positives"
+    "false positives",
+    "codeql",
+    "code scanning",
+    "sast",
+    "semgrep",
+    "vulnerability detection",
+    "vulnerability discovery",
+    "ai bug finding"
   ],
   "guard": null,
   "edition": {

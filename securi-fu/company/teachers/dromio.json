@@ -195,7 +195,14 @@
     "broken access control",
     "tenant isolation",
     "bola",
-    "authorization bypass"
+    "authorization bypass",
+    "missing authorization",
+    "incorrect authorization",
+    "improper authorization",
+    "missing authentication",
+    "authentication bypass",
+    "cross-tenant access",
+    "access control"
   ],
   "guard": null,
   "edition": {

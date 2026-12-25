@@ -181,7 +181,16 @@
     "hidden text",
     "agent hijack",
     "zero-click",
-    "ai agent exfiltration"
+    "ai agent exfiltration",
+    "hidden instruction",
+    "agent hijacking",
+    "untrusted content",
+    "poisoned content",
+    "malicious document",
+    "ai browser",
+    "browser agent",
+    "llm application",
+    "agentic ai exploit"
   ],
   "guard": {
     "command": "titania",

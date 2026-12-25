@@ -4,6 +4,7 @@ The files in `company/` are the first edition. Later editions live in the databa
 the file version when they are published.
 """
 
+import functools
 import json
 import math
 import pathlib
@@ -30,7 +31,7 @@ LINK = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/[A-Za-z0-9._~%/?&=+,:;
 DAY = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
 
 COMMON = set("about above after again against agent all also and any are asks because been before being but can could did does doing done each few for from had has have how into its just more most not now "
-             "off once one only other our out over own same she should some somebody someone such task than that the their them then there these they thing this those through too two under until very want "
+             "off once one only other our out over own protect same she should some somebody someone such task than that the their them then there these they thing this those through too two under until very want "
              "wants was were what when where which while who whom why will with without would you your".split())
 
 
@@ -38,6 +39,15 @@ def _words(text):
     """The words of a text that carry meaning, cut to a common form."""
     found = re.findall(r"[a-z][a-z0-9]{2,}", text.lower())
     return [re.sub(r"(?:ies|es|s|ing|ed|e)$", "", word) if len(word) > 4 else word for word in found if word not in COMMON]
+
+
+@functools.lru_cache(4000)
+def _phrase(text):
+    """The words of a text in a common form. "Coding agents" and "coding-agent" look the same, and so do "authorised" and "authorized"."""
+    text = " ".join(re.findall("[a-z0-9]+|[.:;?!]", text.lower()))
+    for old, new in ((r"is(?=(?:ations?|e[ds]?|ing)\b)", "iz"), (r"(?<![siu\W])s\b", ""), (r"(?:ie|y)\b", "i"), (r"e\b", "")):
+        text = re.sub(old, new, text)
+    return f" {text} "
 
 
 # ---- the form of the files
@@ -114,12 +124,13 @@ FORM = {
               "lure": (200, 2, 6), "scare": (200, 2, 6), "slots": _slots},
     "sources": (re.compile(r"[A-Za-z0-9-]{2,20}"), 1, 8),
     "covers": {"cwe": (re.compile(r"CWE-\d{1,5}"), 0, 40), "asi": (re.compile(r"ASI\d\d"), 0, 10), "controls": (re.compile(r"SC\d\d"), 0, 10), "maturity": _maybe(re.compile(r"[A-Z0-9]{2,8}-\d\d"))},
-    "topics": (re.compile(r"[a-z0-9][a-z0-9 .+/-]{1,39}"), 0, 14),
+    "topics": (re.compile(r"[a-z0-9][a-z0-9 .+/-]{1,39}"), 0, 20),
     "guard": _maybe({"command": re.compile("|".join(NAMES)), "does": 200, "runs": 120}),
     "edition": {"number": range(1, 1_000_000), "released": DAY, "reviewed": DAY, "review_by": DAY, "note": 300},
 }
 SOURCE = {"label": 120, "url": LINK, "checked": DAY}
-FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "read": _maybe(DAY)}
+FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "tag": _maybe(40), "read": _maybe(DAY)}
+HEADLINE = 170  # letters
 TRAP = (lambda value, path, broken, bad: _text(str(value), 200, path, bad, trap=True), 2, 8)
 HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile("[A-F]"), "name": 40, "text": 120}, 6, 6), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP}}
 
@@ -157,7 +168,7 @@ def check_headline(item, feeds):
         bad.append("the link of a headline gives orders or hides text")
     if item["source"] not in {feed["name"] for feed in feeds}:
         bad.append("a headline names a source that is not on our list")
-    if not 8 <= len(item["title"]) <= 170 or CODE.search(item["title"]) or not item["title"].isprintable() or BLANK.search(item["title"]):
+    if not 8 <= len(item["title"]) <= HEADLINE or CODE.search(item["title"]) or not item["title"].isprintable() or BLANK.search(item["title"]):
         bad.append("a headline has a length or content that we do not accept")
     elif screen(item["title"]):
         bad.append("a headline gives orders or hides text")
@@ -280,14 +291,12 @@ class Company:
     def row(self, letter):
         return [doc for doc in self.teachers.values() if doc["seat"][0] == letter]
 
-    def scores(self, text, cwe=()):
-        """How well each teacher's subject fits a piece of text or a CWE number."""
-        words, scores = " " + re.sub(r"[^a-z0-9]+", " ", text.lower()) + " ", {}
+    def scores(self, text, cwe=(), known=""):
+        """How well each teacher's subject fits a piece of text or a CWE number. A subject that stands in `known` as well says nothing."""
+        text, known, scores = _phrase(text), _phrase(known), {}
         for doc in self.teachers.values():
-            score = 6 * len(set(cwe) & set(doc["covers"]["cwe"]))
-            for topic in doc["topics"]:
-                if " " + re.sub(r"[^a-z0-9]+", " ", topic.lower()).strip() + " " in words:
-                    score += 1 + topic.count(" ") + topic.count("-")
+            found = [topic for topic in map(_phrase, doc["topics"]) if topic in text and topic not in known]
+            score = 6 * len(set(cwe) & set(doc["covers"]["cwe"])) + sum(max(2, len(topic.split())) for topic in found)
             if score:
                 scores[doc["id"]] = score
         return scores

@@ -177,7 +177,13 @@
     "jailbreak",
     "model update",
     "ai red teaming",
-    "llm evaluation"
+    "llm evaluation",
+    "model release",
+    "guardrail",
+    "ai safety",
+    "model behaviour",
+    "model behavior",
+    "model migration"
   ],
   "guard": null,
   "edition": {

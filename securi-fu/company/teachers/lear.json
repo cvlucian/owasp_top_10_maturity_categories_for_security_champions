@@ -191,9 +191,14 @@
   "topics": [
     "multi-agent",
     "agent to agent",
-    "delegation",
+    "agent delegation",
     "confused deputy",
-    "orchestrator"
+    "agent orchestration",
+    "a2a",
+    "subagent",
+    "multiple agents",
+    "agentic workflow",
+    "agent swarm"
   ],
   "guard": null,
   "edition": {

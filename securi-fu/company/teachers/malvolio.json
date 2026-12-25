@@ -185,7 +185,16 @@
     "phishing",
     "credential theft",
     "session hijacking",
-    "adversary in the middle"
+    "adversary in the middle",
+    "passkey",
+    "multi-factor authentication",
+    "mfa",
+    "sim swap",
+    "one-time code",
+    "device code",
+    "session token",
+    "account takeover",
+    "password manager"
   ],
   "guard": null,
   "edition": {

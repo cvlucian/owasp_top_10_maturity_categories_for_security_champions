@@ -181,11 +181,19 @@
   },
   "topics": [
     "code signing",
-    "provenance",
-    "pull request",
+    "build provenance",
+    "pull request approval",
     "approval bypass",
-    "tampering",
-    "integrity"
+    "code tampering",
+    "build integrity",
+    "artifact attestation",
+    "signed commit",
+    "branch protection",
+    "slsa",
+    "sigstore",
+    "malicious pull request",
+    "signature verification",
+    "checksum"
   ],
   "guard": {
     "command": "rosencrantz",

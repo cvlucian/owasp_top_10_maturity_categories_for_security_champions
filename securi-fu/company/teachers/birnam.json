@@ -183,8 +183,16 @@
     "cloud misconfiguration",
     "public bucket",
     "exposed storage",
-    "drift",
-    "terraform"
+    "configuration drift",
+    "terraform",
+    "infrastructure as code",
+    "misconfiguration",
+    "misconfigured",
+    "cloud configuration",
+    "storage bucket",
+    "external attack surface",
+    "attack surface management",
+    "cloud security posture"
   ],
   "guard": null,
   "edition": {

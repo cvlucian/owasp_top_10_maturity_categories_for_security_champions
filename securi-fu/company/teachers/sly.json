@@ -190,7 +190,14 @@
     "non-human identity",
     "iam role",
     "oidc trust",
-    "workload identity"
+    "workload identity",
+    "least privilege",
+    "managed identity",
+    "machine identity",
+    "service principal",
+    "elevation of privilege",
+    "app registration",
+    "overprivileged"
   ],
   "guard": null,
   "edition": {

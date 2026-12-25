@@ -194,7 +194,13 @@
     "github actions",
     "compromised update",
     "typosquatting",
-    "install script"
+    "install script",
+    "software supply chain",
+    "supply chain compromise",
+    "compromised package",
+    "malicious update",
+    "trojanized",
+    "package manager"
   ],
   "guard": {
     "command": "vasantasena",

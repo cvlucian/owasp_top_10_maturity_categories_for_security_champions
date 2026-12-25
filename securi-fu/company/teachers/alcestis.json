@@ -180,7 +180,13 @@
     "incident recovery",
     "backup restore",
     "ransomware recovery",
-    "model rollback"
+    "model rollback",
+    "ransomware",
+    "disaster recovery",
+    "business continuity",
+    "recovery plan",
+    "data recovery",
+    "immutable backup"
   ],
   "guard": null,
   "edition": {

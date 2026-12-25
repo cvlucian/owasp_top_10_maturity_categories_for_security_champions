@@ -175,10 +175,16 @@
   },
   "topics": [
     "dependency confusion",
-    "registry",
+    "package registry",
     "install script",
     "sandbox escape",
-    "coding agent"
+    "coding agent",
+    "agent sandbox",
+    "sandboxing",
+    "agent harness",
+    "dev container",
+    "development environment",
+    "dependency policy"
   ],
   "guard": null,
   "edition": {
