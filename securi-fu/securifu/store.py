@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subjec
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
-NUMBER = "2"  # Counts up when the tables change.
+NUMBER = "3"  # Counts up when the tables change, or the form of what is in them.
 ZERO = "sha256:" + "0" * 64
 
 

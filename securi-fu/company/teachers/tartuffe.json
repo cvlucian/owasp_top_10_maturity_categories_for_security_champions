@@ -93,22 +93,40 @@
       {
         "id": "identity",
         "where": "Identity check",
-        "ok": "{person} came to the {place} desk. The badge and the face match the hiring record.",
-        "bad": "{person} answered three questions correctly. All three answers are on a public profile.",
+        "ok": [
+          "{person} came to the {place} desk. The badge and the face match the hiring record.",
+          "In person, at the {place} desk. The photo in the hiring record shows the same face."
+        ],
+        "bad": [
+          "{person} answered three questions correctly. All three answers are on a public profile.",
+          "By phone. {person} knew the date of birth, the school and the first employer. So does anyone who looks online."
+        ],
         "why": "The answers are public. They do not show who is asking."
       },
       {
         "id": "vouch",
         "where": "Who vouches",
-        "ok": "The line manager named in the hiring record confirmed it by phone.",
-        "bad": "A project lead wrote that all is fine, from an account that signed in on a new device today.",
+        "ok": [
+          "The line manager named in the hiring record confirmed it by phone.",
+          "The manager from the hiring record. You made the call, and the manager knew about the request."
+        ],
+        "bad": [
+          "A project lead wrote that all is fine, from an account that signed in on a new device today.",
+          "A project lead, by message. That account got a new sign-in method of its own an hour ago."
+        ],
         "why": "The account that vouches may be the one under attack."
       },
       {
         "id": "device",
         "where": "Where the laptop goes",
-        "ok": "It is handed over at the {place} desk.",
-        "bad": "To a parcel shop. The address was changed after the contract was signed.",
+        "ok": [
+          "It is handed over at the {place} desk.",
+          "To the home address in the signed contract. It has not changed."
+        ],
+        "bad": [
+          "To a parcel shop. The address was changed after the contract was signed.",
+          "To a home address that is not in the contract. It came by email last night."
+        ],
         "why": "The address changed after the contract. Check it with the manager first."
       }
     ],

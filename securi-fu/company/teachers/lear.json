@@ -93,22 +93,40 @@
       {
         "id": "until",
         "where": "Authority",
-        "ok": "Lent until minute {late}. It is now minute {now}.",
-        "bad": "Lent until minute {early}. It is now minute {now}.",
+        "ok": [
+          "Lent until minute {late}. It is now minute {now}.",
+          "It is minute {now}. The authority ends at minute {late}."
+        ],
+        "bad": [
+          "Lent until minute {early}. It is now minute {now}.",
+          "It is minute {now}. The authority ended at minute {early}."
+        ],
         "why": "The authority ran out while the job was waiting."
       },
       {
         "id": "scope",
         "where": "What was lent",
-        "ok": "Sending {job}. The parent may do that too.",
-        "bad": "Sending {job} and changing prices. The parent may not change prices.",
+        "ok": [
+          "Sending {job}. The parent may do that too.",
+          "Sending {job} and nothing else. The parent holds more than that."
+        ],
+        "bad": [
+          "Sending {job} and changing prices. The parent may not change prices.",
+          "Sending {job} and giving discounts. The parent was never allowed to give any."
+        ],
         "why": "A child cannot hold more than its parent."
       },
       {
         "id": "contract",
         "where": "Shared contract",
-        "ok": "Both sides use version {v}. The joint test passed.",
-        "bad": "This side uses version {v}. The other side still expects the one before.",
+        "ok": [
+          "Both sides use version {v}. The joint test passed.",
+          "Version {v} on both sides. They tried it together this morning."
+        ],
+        "bad": [
+          "This side uses version {v}. The other side still expects the one before.",
+          "Each side passed its own test. This one uses version {v}, and the other one does not know it yet."
+        ],
         "why": "The two sides disagree about the contract."
       }
     ],

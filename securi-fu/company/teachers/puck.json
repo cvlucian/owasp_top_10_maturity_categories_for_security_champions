@@ -93,22 +93,40 @@
       {
         "id": "pages",
         "where": "Requests in the last minute",
-        "ok": "{n} different pages. {e} of the answers were errors.",
-        "bad": "{n} requests for the same timetable page. No errors.",
+        "ok": [
+          "{n} different pages. {e} of the answers were errors.",
+          "{n} requests. {e} of them asked for pages that do not exist."
+        ],
+        "bad": [
+          "{n} requests for the same timetable page. No errors.",
+          "{n} requests, all for tonight’s timetable, and all of them answered."
+        ],
         "why": "Many people want one timetable. That is a busy evening."
       },
       {
         "id": "owner",
         "where": "Who uses this address",
-        "ok": "No customer has ever signed in from it.",
-        "bad": "All the ticket machines at {place} station share it.",
+        "ok": [
+          "No customer has ever signed in from it.",
+          "A rented server that is new to us. No ticket was ever bought from it."
+        ],
+        "bad": [
+          "All the ticket machines at {place} station share it.",
+          "The waiting room at {place} station. Everyone on its free network has this address."
+        ],
         "why": "The block would stop a station full of passengers."
       },
       {
         "id": "pattern",
         "where": "Pattern",
-        "ok": "The same form again and again, each time with a small change.",
-        "bad": "It reads the site map page by page and keeps to its rules.",
+        "ok": [
+          "The same form again and again, each time with a small change.",
+          "It fills in one form with another name each time, faster than anyone can type."
+        ],
+        "bad": [
+          "It reads the site map page by page and keeps to its rules.",
+          "It asks for one page every few seconds and leaves out what is closed to robots."
+        ],
         "why": "The visitor follows the rules that you publish."
       }
     ],

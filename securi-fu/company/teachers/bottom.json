@@ -93,22 +93,40 @@
       {
         "id": "powers",
         "where": "What it may do",
-        "ok": "The same as before: {power}.",
-        "bad": "The same as before: {power}. New: send messages to anyone.",
+        "ok": [
+          "The same as before: {power}.",
+          "Nothing new. It may {power}, and that was reviewed."
+        ],
+        "bad": [
+          "The same as before: {power}. New: send messages to anyone.",
+          "It may {power}. Since the update it may also send messages."
+        ],
         "why": "The update adds a power that nobody has reviewed."
       },
       {
         "id": "server",
         "where": "The server it calls",
-        "ok": "The same server with the same key.",
-        "bad": "The same name. The server and the key are new.",
+        "ok": [
+          "The same server with the same key.",
+          "Name, address and key are as they were at the last review."
+        ],
+        "bad": [
+          "The same name. The server and the key are new.",
+          "{skill} still has its name. Behind it there is another address with another key."
+        ],
         "why": "The name is the same and the server is not."
       },
       {
         "id": "trial",
         "where": "Trial run",
-        "ok": "It saved a draft and sent nothing. The test mailbox was working.",
-        "bad": "It says that it only saved a draft. The test mailbox was switched off.",
+        "ok": [
+          "It saved a draft and sent nothing. The test mailbox was working.",
+          "The test mailbox was on and stayed empty. One draft was saved."
+        ],
+        "bad": [
+          "It says that it only saved a draft. The test mailbox was switched off.",
+          "The test mailbox stayed empty. It had been off the whole time."
+        ],
         "why": "The mailbox was off, so the empty mailbox proves nothing."
       }
     ],

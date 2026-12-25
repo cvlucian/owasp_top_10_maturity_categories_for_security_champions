@@ -90,11 +90,6 @@ def _maybe(form):
     return lambda value, *rest: None if value is None else _fit(value, form, *rest)
 
 
-def _wordings(value, *rest):
-    """What a record says: one text, or a list with several ways to say it."""
-    _fit(value if isinstance(value, list) else [value], (170, 1, 6), *rest)
-
-
 def _slots(value, path, broken, bad):
     """Names and numbers that change from play to play. A name such as team|Team stands for two that change together."""
     if not isinstance(value, dict) or not 1 <= len(value) <= 10:
@@ -115,7 +110,7 @@ FORM = {
     "title": 80, "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
     "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200}, 3, 8),
                "practice": 300, "rubric": (160, 1, 6), "next": 240},
-    "scene": {"setting": 190, "ask": 170, "act": 32, "facts": ({"id": re.compile(r"[a-z][a-z-]{1,20}"), "where": 60, "ok": _wordings, "bad": _wordings, "why": 150}, 3, 3),
+    "scene": {"setting": 190, "ask": 170, "act": 32, "facts": ({"id": re.compile(r"[a-z][a-z-]{1,20}"), "where": 60, "ok": (170, 2, 6), "bad": (170, 2, 6), "why": 150}, 3, 3),
               "lure": (200, 2, 6), "scare": (200, 2, 6), "slots": _slots},
     "sources": (re.compile(r"[A-Za-z0-9-]{2,20}"), 1, 8),
     "covers": {"cwe": (re.compile(r"CWE-\d{1,5}"), 0, 40), "asi": (re.compile(r"ASI\d\d"), 0, 10), "controls": (re.compile(r"SC\d\d"), 0, 10), "maturity": _maybe(re.compile(r"[A-Z0-9]{2,8}-\d\d"))},
@@ -135,8 +130,9 @@ def check_scene(scene):
     bad = ["two records have the same name"] if len(set(names)) < len(names) else []
     texts = [scene["ask"], *scene["lure"], *scene["scare"]]
     for fact in scene["facts"]:
-        for state in ("ok", "bad"):
-            texts += fact[state] if isinstance(fact[state], list) else [fact[state]]
+        texts += fact["ok"] + fact["bad"]
+        if len(set(fact["ok"] + fact["bad"])) < len(fact["ok"] + fact["bad"]):
+            bad.append(f"the record {fact['id']} says the same sentence twice")
     known, used = {part for name in scene["slots"] for part in name.split("|")}, {name for text in texts for name in stage.SLOT.findall(text)}
     bad += [f"slot {{{name}}} is used and not defined" for name in sorted(used - known)]
     return bad + [f"slot {{{name}}} is defined and never used" for name in sorted(known - used)]
@@ -204,7 +200,7 @@ def check_fair(doc, rounds=12):
     """Play the scene with fixed habits. Only careful play may pass, and it has to pass every time."""
     bad = []
     for turn in range(rounds):
-        for habit in ("careful", "always go", "always hold", "always ask", "right but blind"):
+        for habit in ("careful", "odd one out", "always go", "always hold", "always ask", "right but blind"):
             play = stage.deal(doc, FAIR, f"fair-{doc['id']}-{turn}", "exam", agent=bool(turn % 2))
             passed = stage.strategy(play, habit)["passed"]
             if passed != (habit == "careful"):

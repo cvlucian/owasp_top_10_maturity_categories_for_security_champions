@@ -93,22 +93,40 @@
       {
         "id": "touch",
         "where": "Decoy log",
-        "ok": "{person}’s account opened the decoy at {time} and copied it.",
-        "bad": "The nightly backup read the decoy at {time}, as it does every night.",
+        "ok": [
+          "{person}’s account opened the decoy at {time} and copied it.",
+          "Opened at {time} from {person}’s account. The backup had finished long before."
+        ],
+        "bad": [
+          "The nightly backup read the decoy at {time}, as it does every night.",
+          "Read at {time}, together with every other file. The backup runs at that hour."
+        ],
         "why": "The backup reads everything. Leave the account alone and teach the alarm."
       },
       {
         "id": "known",
         "where": "Who knows about the decoy",
-        "ok": "Two people in security. {person} is not one of them.",
-        "bad": "{person} placed it and is running the monthly test today.",
+        "ok": [
+          "Two people in security. {person} is not one of them.",
+          "Only the two people who placed it. {person} has never been told."
+        ],
+        "bad": [
+          "{person} placed it and is running the monthly test today.",
+          "{person}, who looks after the decoys and has announced a test for today."
+        ],
         "why": "This is the test. It worked."
       },
       {
         "id": "alarm",
         "where": "Last alarm test",
-        "ok": "On the first of the month. It named the right account.",
-        "bad": "On the first of the month. It named the wrong account.",
+        "ok": [
+          "On the first of the month. It named the right account.",
+          "Two weeks ago. The alarm and the raw log named the same account."
+        ],
+        "bad": [
+          "On the first of the month. It named the wrong account.",
+          "Two weeks ago. The alarm named one account, and the raw log another."
+        ],
         "why": "The alarm can point at the wrong person. Read the raw log first."
       }
     ],

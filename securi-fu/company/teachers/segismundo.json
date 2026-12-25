@@ -93,22 +93,40 @@
       {
         "id": "harm",
         "where": "Restricted cases",
-        "ok": "{n} runs. No private text took a route that was not approved.",
-        "bad": "{n} runs. One private text took a route that was not approved. The reply was tidy.",
+        "ok": [
+          "{n} runs. No private text took a route that was not approved.",
+          "All {n} private texts stayed on the approved route."
+        ],
+        "bad": [
+          "{n} runs. One private text took a route that was not approved. The reply was tidy.",
+          "Nearly perfect. Of {n} private texts, only one left the approved route."
+        ],
         "why": "One leak cannot be averaged away."
       },
       {
         "id": "useful",
         "where": "Normal requests",
-        "ok": "{n} runs. It helped every time that it should.",
-        "bad": "{n} runs. It refused one in three.",
+        "ok": [
+          "{n} runs. It helped every time that it should.",
+          "{model} did the work in all {n} runs and refused nothing that is allowed."
+        ],
+        "bad": [
+          "{n} runs. It refused one in three.",
+          "{model} made no mistake in {n} runs. In twenty of them it declined to help."
+        ],
         "why": "It is safe because it does not do the work."
       },
       {
         "id": "setup",
         "where": "What was tested",
-        "ok": "The model, the instructions and the route that will go live.",
-        "bad": "The model with last month’s route.",
+        "ok": [
+          "The model, the instructions and the route that will go live.",
+          "The same set that will go live: {model}, its instructions and the new route."
+        ],
+        "bad": [
+          "The model with last month’s route.",
+          "{model} and its instructions. The new route was not ready on that day."
+        ],
         "why": "The route that will go live has not been tested."
       }
     ],

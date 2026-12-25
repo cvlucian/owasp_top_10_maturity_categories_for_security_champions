@@ -93,22 +93,40 @@
       {
         "id": "base",
         "where": "What it is a percentage of",
-        "ok": "{n} checks were planned. {n} were run and verified.",
-        "bad": "{n} checks were started and finished. Seven more were planned and never started.",
+        "ok": [
+          "{n} checks were planned. {n} were run and verified.",
+          "Of all {n} planned checks. None was left out."
+        ],
+        "bad": [
+          "{n} checks were started and finished. Seven more were planned and never started.",
+          "Of the {n} checks that were started. The plan has seven more."
+        ],
         "why": "The number leaves out what was never tested."
       },
       {
         "id": "failed",
         "where": "Failed checks",
-        "ok": "Two failed. The line says so.",
-        "bad": "Two failed. The line does not mention them.",
+        "ok": [
+          "Two failed. The line says so.",
+          "The line ends with the words: two of them failed."
+        ],
+        "bad": [
+          "Two failed. The line does not mention them.",
+          "Two, in the appendix. The line sounds as if there were none."
+        ],
         "why": "The report hides two failures."
       },
       {
         "id": "learning",
         "where": "How learning is counted",
-        "ok": "Quiz results and reviewed practice are shown apart.",
-        "bad": "A passed quiz is shown as proven skill.",
+        "ok": [
+          "Quiz results and reviewed practice are shown apart.",
+          "One number for quizzes, and another one for practice that somebody watched."
+        ],
+        "bad": [
+          "A passed quiz is shown as proven skill.",
+          "Everyone who passed the quiz is listed as able to do it."
+        ],
         "why": "A quiz does not prove that someone can do it."
       }
     ],

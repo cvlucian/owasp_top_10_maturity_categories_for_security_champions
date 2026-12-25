@@ -93,22 +93,40 @@
       {
         "id": "value",
         "where": "How the name enters the query",
-        "ok": "As a bound value. A search for O’Neill finds O’Neill.",
-        "bad": "Joined to the query text after the quotes are removed.",
+        "ok": [
+          "As a bound value. A search for O’Neill finds O’Neill.",
+          "Apart from the query text. A name with a quote in it is still only a name."
+        ],
+        "bad": [
+          "Joined to the query text after the quotes are removed.",
+          "Pasted into the middle of the query text. Quotes are doubled first."
+        ],
         "why": "The name becomes part of the instruction. Bind it as a value."
       },
       {
         "id": "sort",
         "where": "How the sort order is chosen",
-        "ok": "Date or amount, from a fixed list. Anything else is refused.",
-        "bad": "Whatever column name the browser sends.",
+        "ok": [
+          "Date or amount, from a fixed list. Anything else is refused.",
+          "The browser sends 1 or 2. The server knows what that means and refuses the rest."
+        ],
+        "bad": [
+          "Whatever column name the browser sends.",
+          "The browser sends the name of a column, and the server puts it into the query."
+        ],
         "why": "A free column name changes the query. Map it to a fixed list."
       },
       {
         "id": "fields",
         "where": "What comes back",
-        "ok": "Tickets of the own organisation. Title and date.",
-        "bad": "Tickets of the own organisation. Title, date and home address.",
+        "ok": [
+          "Tickets of the own organisation. Title and date.",
+          "Title and date, as approved. The home address was taken out again."
+        ],
+        "bad": [
+          "Tickets of the own organisation. Title, date and home address.",
+          "The approved fields. The home address comes along, because it is in the same table."
+        ],
         "why": "The home address is not an approved field for this report."
       }
     ],

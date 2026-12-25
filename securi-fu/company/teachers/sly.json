@@ -93,22 +93,40 @@
       {
         "id": "identity",
         "where": "Identity it will use",
-        "ok": "A role of its own that lasts fifteen minutes.",
-        "bad": "{person}’s personal account, because that already works.",
+        "ok": [
+          "A role of its own that lasts fifteen minutes.",
+          "A role that only {job} can take. It ends with the job."
+        ],
+        "bad": [
+          "{person}’s personal account, because that already works.",
+          "The saved sign-in of {person}, who knows about it."
+        ],
         "why": "A job must not act as a person."
       },
       {
         "id": "reach",
         "where": "What the role can reach",
-        "ok": "{Env} and nothing else.",
-        "bad": "{Env} and production, under the same trust rule.",
+        "ok": [
+          "{Env} and nothing else.",
+          "Only {env}. A test against production was refused."
+        ],
+        "bad": [
+          "{Env} and production, under the same trust rule.",
+          "Everything that the team publishes, {env} included."
+        ],
         "why": "The role reaches further than the job."
       },
       {
         "id": "old",
         "where": "The old way in",
-        "ok": "Closed. A test sign-in with it was refused.",
-        "bad": "Still open, as a fallback.",
+        "ok": [
+          "Closed. A test sign-in with it was refused.",
+          "The old key was deleted yesterday. Nothing has asked for it since."
+        ],
+        "bad": [
+          "Still open, as a fallback.",
+          "The old key works until somebody finds the time to delete it."
+        ],
         "why": "The job can quietly go back to the old identity."
       }
     ],

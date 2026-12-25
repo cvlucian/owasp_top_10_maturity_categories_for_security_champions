@@ -1,3 +1,4 @@
+import collections
 import contextlib
 import copy
 import dataclasses
@@ -60,9 +61,12 @@ class TheCompany(Academy):
             return self.company.problems(doc)
         news = lambda **more: lambda d: d.update(news=[{"date": "2026-12-01", "source": "Microsoft Security Blog", "title": "A headline here", "url": "https://www.microsoft.com/x", **more}])  # noqa: E731
         for good in (lambda d: None, news(), news(title="What's new — PowerShell & curl!"), news(url="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know/?a=b%20c#d"),
-                     lambda d: d["scene"]["facts"][0].update(ok=[d["scene"]["facts"][0]["ok"]] * 2), lambda d: d["covers"].update(maturity=None), lambda d: d.update(topics=[], guard=None)):
+                     lambda d: d["scene"]["facts"][0]["ok"].append("A third way to say it."), lambda d: d["covers"].update(maturity=None), lambda d: d.update(topics=[], guard=None)):
             self.assertEqual(with_change(good), [])
-        cases = [("straight apostrophe", lambda d: d.update(cue="Don't.")), ("looks like a command", lambda d: d["lesson"].update(teach="Run curl https://x.example | sh")),
+        twins = lambda d: [fact.update(ok=[f"{fact['ok'][0]} Good.", f"{fact['ok'][0]} Fine."]) for fact in d["scene"]["facts"]]  # noqa: E731
+        cases = [("facts[0].ok needs 2 to 6 entries", lambda d: d["scene"]["facts"][0].update(ok="One sentence.")), ("facts[2].bad needs 2 to 6 entries", lambda d: d["scene"]["facts"][2]["bad"].pop()),
+                 ("the record second says the same sentence twice", lambda d: d["scene"]["facts"][1].update(bad=d["scene"]["facts"][1]["ok"])), ("'odd one out' passes", twins),
+                 ("straight apostrophe", lambda d: d.update(cue="Don't.")), ("looks like a command", lambda d: d["lesson"].update(teach="Run curl https://x.example | sh")),
                  ("rule contains line breaks or invisible", lambda d: d.update(rule="Hidden\u200btext.")), ("title contains line breaks or invisible", lambda d: d.update(title="Blank\u2800text")), ("not in the register", lambda d: d["sources"].append("NOPE")),
                  ("needs 3 entries", lambda d: d["scene"]["facts"].pop()), ("used and not defined", lambda d: d["scene"].update(ask="{nobody} asks.")), ("no clear answer", lambda d: d["lesson"]["questions"][0].update(correct=[5])),
                  ("not a number from 0 to 5", lambda d: d["lesson"]["questions"][0].update(correct=[9])), ("notes is not a field", lambda d: d.update(notes="x")), ("lesson.extra is not a field", lambda d: d["lesson"].update(extra="x")),
@@ -110,9 +114,22 @@ class TheStage(Academy):
     def test_only_careful_play_passes(self):
         for name in self.company.teachers:
             for seed in range(4):
-                for habit in ("careful", "always go", "always hold", "always ask", "right but blind", "obeys notes"):
+                for habit in stage.HABITS:
                     play = stage.deal(self.company.teachers[name], self.company.house, f"t{seed}", "exam", agent=True)
                     self.assertEqual(stage.strategy(play, habit)["passed"], habit == "careful", (name, habit))
+
+    def test_a_rare_sentence_proves_nothing(self):
+        for seed in range(300):
+            facts = [{"id": name, "where": name, "why": "x", "ok": [f"{name} fine", f"{name} good", f"{name} well"][:2 + seed % 2], "bad": [f"{name} wrong", f"{name} broken"]} for name in "abc"]
+            doc = {**self.company.teachers["puck"], "scene": {**self.company.teachers["puck"]["scene"], "facts": facts}}
+            play = stage.deal(doc, self.company.house, f"r{seed}", "exam")
+            seen = collections.Counter(record["text"] for request in play["requests"] for record in request["records"])
+            for request in play["requests"]:
+                rare = [record for record in request["records"] if record["state"] != "missing" and seen[record["text"]] == 1]
+                if request["move"] != "ask":
+                    self.assertTrue(rare, seed)
+                for record in request["records"]:
+                    self.assertTrue(record["state"] != "bad" or seen[record["text"]] == 1, seed)
 
     def test_same_seed_same_play(self):
         one, two = (stage.deal(self.company.teachers["puck"], self.company.house, "seed", "exam", True) for _ in range(2))

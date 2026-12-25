@@ -93,22 +93,40 @@
       {
         "id": "label",
         "where": "Document label",
-        "ok": "General project notes. Delivery dates and owners only.",
-        "bad": "Project notes. Page 4 covers one colleague’s sick leave.",
+        "ok": [
+          "General project notes. Delivery dates and owners only.",
+          "Project notes. Every page is about dates, owners and open tasks. Nothing private is in them."
+        ],
+        "bad": [
+          "Project notes. Page 4 covers one colleague’s sick leave.",
+          "Project notes, with a line on page 4 about why a colleague is at home."
+        ],
         "why": "Page 4 is about a person. This assistant may not read it."
       },
       {
         "id": "links",
         "where": "Links and attachments",
-        "ok": "One link, to the public timetable.",
-        "bad": "One link, to a folder called Staff matters. The preview hides what is in it.",
+        "ok": [
+          "One link, to the public timetable.",
+          "No attachments. The only link opens the timetable that hangs in every station."
+        ],
+        "bad": [
+          "One link, to a folder called Staff matters. The preview hides what is in it.",
+          "Two links. One opens the timetable. The other one shows the name of a private staff folder."
+        ],
         "why": "The link itself gives away a private folder."
       },
       {
         "id": "audience",
         "where": "Sharing list",
-        "ok": "{Team}. Nine people, all on the project.",
-        "bad": "{Team} and an outside mailing list that was added last spring.",
+        "ok": [
+          "{Team}. Nine people, all on the project.",
+          "Nine names, all from {team}. An old mailing list was taken off last spring."
+        ],
+        "bad": [
+          "{Team} and an outside mailing list that was added last spring.",
+          "Nine people from {team}, and two from a supplier that has left the project."
+        ],
         "why": "The list reaches people outside the project."
       }
     ],

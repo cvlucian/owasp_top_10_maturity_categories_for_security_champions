@@ -93,22 +93,40 @@
       {
         "id": "set",
         "where": "What was restored",
-        "ok": "Model, instructions, tools and index, all from release {rel}.",
-        "bad": "The model from release {rel}. The instructions and the index are from the new release.",
+        "ok": [
+          "Model, instructions, tools and index, all from release {rel}.",
+          "Everything is back on release {rel}, the index as well."
+        ],
+        "bad": [
+          "The model from release {rel}. The instructions and the index are from the new release.",
+          "The model and the tools are back on release {rel}. The instructions and the index are not."
+        ],
         "why": "Half of the new release is still running."
       },
       {
         "id": "queue",
         "where": "Waiting jobs",
-        "ok": "Checked one by one. Two were cancelled.",
-        "bad": "Still in the queue. They start when you reopen.",
+        "ok": [
+          "Checked one by one. Two were cancelled.",
+          "The jobs from the bad release are gone. The others were read one by one."
+        ],
+        "bad": [
+          "Still in the queue. They start when you reopen.",
+          "Eleven are waiting, all of them from the bad release. Nobody has looked at them."
+        ],
         "why": "Jobs from the bad release would run."
       },
       {
         "id": "cases",
         "where": "Repeat test",
-        "ok": "The allowed case worked, the forbidden one was refused and the unclear one went to a person.",
-        "bad": "The allowed case worked. The others were not tried.",
+        "ok": [
+          "The allowed case worked, the forbidden one was refused and the unclear one went to a person.",
+          "All three cases were played again. The one that had failed is fine now."
+        ],
+        "bad": [
+          "The allowed case worked. The others were not tried.",
+          "The easy case was played again and worked. The one that had failed comes tomorrow."
+        ],
         "why": "Nobody has tried the case that failed."
       }
     ],

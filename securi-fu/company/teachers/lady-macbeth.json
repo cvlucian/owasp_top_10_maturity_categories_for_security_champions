@@ -93,22 +93,40 @@
       {
         "id": "revoked",
         "where": "The provider’s answer",
-        "ok": "The old key is refused. Tested at {time}.",
-        "bad": "The old key will be replaced on Monday.",
+        "ok": [
+          "The old key is refused. Tested at {time}.",
+          "Somebody tried the old key at {time}, and the provider turned it away."
+        ],
+        "bad": [
+          "The old key will be replaced on Monday.",
+          "The old key is gone from the file. The provider still accepts it."
+        ],
         "why": "The key still works today."
       },
       {
         "id": "used",
         "where": "Sign-in log",
-        "ok": "Read from the first commit until now. Only the build job used the key.",
-        "bad": "Read for today only. The key has been public since {day}.",
+        "ok": [
+          "Read from the first commit until now. Only the build job used the key.",
+          "The key was public since {day}. Every sign-in from then on belongs to the build job."
+        ],
+        "bad": [
+          "Read for today only. The key has been public since {day}.",
+          "Nothing odd since this morning. Nobody has read the log from {day} until yesterday."
+        ],
         "why": "Nobody has looked at the days when the key was exposed."
       },
       {
         "id": "next",
         "where": "What replaced it",
-        "ok": "A role for this one job. It lasts fifteen minutes.",
-        "bad": "A new key, in the same file.",
+        "ok": [
+          "A role for this one job. It lasts fifteen minutes.",
+          "No key at all. The job gets a role when it starts and loses it when it ends."
+        ],
+        "bad": [
+          "A new key, in the same file.",
+          "A fresh key. It is in the code again, because the job looks for it there."
+        ],
         "why": "The next leak is already waiting in the same place."
       }
     ],

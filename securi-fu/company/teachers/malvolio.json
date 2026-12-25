@@ -93,22 +93,40 @@
       {
         "id": "started",
         "where": "Sign-in log",
-        "ok": "{person} started this sign-in one minute ago at the {place} desk.",
-        "bad": "The sign-in started in a town that {person} has not been to this month.",
+        "ok": [
+          "{person} started this sign-in one minute ago at the {place} desk.",
+          "One minute ago, from the {place} desk. {person} is sitting there and says so."
+        ],
+        "bad": [
+          "The sign-in started in a town that {person} has not been to this month.",
+          "One minute ago, from the {place} desk. {person} has been at home since noon."
+        ],
         "why": "The person who should be signing in did not start this."
       },
       {
         "id": "route",
         "where": "How it reached you",
-        "ok": "{person} called the published service desk number.",
-        "bad": "A message with a support logo asked you to read back a code.",
+        "ok": [
+          "{person} called the published service desk number.",
+          "Through the service desk. {person} called the number on the back of the badge."
+        ],
+        "bad": [
+          "A message with a support logo asked you to read back a code.",
+          "Someone from “support” called you and asked for the code on the screen."
+        ],
         "why": "Real support does not ask for a code. The request came through the wrong door."
       },
       {
         "id": "sessions",
         "where": "Open sessions",
-        "ok": "One session, on the {device}, in use now.",
-        "bad": "Two sessions. One has been open since 03.12 and nobody claims it.",
+        "ok": [
+          "One session, on the {device}, in use now.",
+          "Only the {device}. An old session from last week was closed this morning."
+        ],
+        "bad": [
+          "Two sessions. One has been open since 03.12 and nobody claims it.",
+          "The {device}, and another one from last night that {person} does not know."
+        ],
         "why": "An unclaimed session is still open. Close it before you add another."
       }
     ],

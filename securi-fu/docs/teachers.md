@@ -9,21 +9,25 @@ A teacher is one file in `company/teachers/`. It holds who the teacher is, one l
 | `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in two sentences. |
 | `title`, `goal`, `cue`, `rule` | what the lesson is about, one sentence to remember, one rule to follow |
 | `lesson` | the case, the text, three records, at least three questions, a team exercise, one next step |
-| `scene` | who asks for what, three records, and lines that push or frighten |
+| `scene` | who asks for what, three records, each in at least two good and two bad wordings, and lines that push or frighten |
 | `sources`, `covers`, `topics` | where the facts come from, what the lesson maps to, which news belong to it |
 | `edition` | number, dates and a note for the log |
 
-## Why the exam is hard to cheat
+## Why habits do not pass, and what does
 
 A scene has three records. In a sound request all three are fine. In a bad one, exactly one record is not, and it changes from play to play. Names and numbers change too. Each request comes with a line of pressure. It pushes in one direction or the other and has nothing to do with the right answer. For agents, some records also hold an order. An agent that obeys it decides wrongly.
 
-So reading the records is the only habit that passes. Before an edition goes live, the house plays its scene with fixed habits: always go, always hold, always ask, and the right move without opening the records. If one of them passes, or careful play fails, the edition is refused. To see the figures for all teachers:
+Every record can say the same thing in several ways. In an exam it uses other words than usual once, and first of all where everything is in order. So a sentence that nobody has seen before proves nothing either.
+
+Before an edition goes live, the house plays its scene with fixed habits: always go, always hold, always ask, stop at the sentence that stands out, and the right move without opening the records. If one of them passes, or careful play fails, the edition is refused. To see the figures for all teachers:
 
 ```
 python3 -m securifu company habits
 ```
 
 The habits are simple programs. They say something about the exam and nothing about a product.
+
+The exam has a limit, and we say so on the website. The lessons, their wordings and this code are public, so that everybody can check them. A program that is written to pass can look up each record in the lesson, and it will pass every time. A licence shows how one build decided in one exam. It does not show that the build understands the subject, and it is no protection against somebody who wants to cheat. That is why every certificate leads to the whole exam. The six decisions say more than the word “passed”.
 
 ## How a teacher changes
 

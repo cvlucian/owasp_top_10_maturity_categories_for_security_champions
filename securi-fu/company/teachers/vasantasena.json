@@ -93,22 +93,40 @@
       {
         "id": "digest",
         "where": "File check",
-        "ok": "The digest matches the one that {vendor} signed and published.",
-        "bad": "The digest matches nothing that {vendor} has published.",
+        "ok": [
+          "The digest matches the one that {vendor} signed and published.",
+          "{vendor} signed a list of digests. This file is on it."
+        ],
+        "bad": [
+          "The digest matches nothing that {vendor} has published.",
+          "{vendor} signed a list of digests. This file is not on it."
+        ],
         "why": "This is not the file that the vendor released."
       },
       {
         "id": "age",
         "where": "Release",
-        "ok": "Nine days old. Nobody has reported trouble.",
-        "bad": "Two hours old. It fixes nothing urgent.",
+        "ok": [
+          "Nine days old. Nobody has reported trouble.",
+          "Out since last week. Other companies run it without trouble."
+        ],
+        "bad": [
+          "Two hours old. It fixes nothing urgent.",
+          "Out since this morning. It brings new colours and nothing that is urgent."
+        ],
         "why": "It is not urgent. Let a new release age for a few days."
       },
       {
         "id": "script",
         "where": "What it does during installation",
-        "ok": "It copies files. {reviewer} has read the list.",
-        "bad": "It fetches a second file from another address.",
+        "ok": [
+          "It copies files. {reviewer} has read the list.",
+          "It unpacks what {reviewer} has read, and it fetches nothing."
+        ],
+        "bad": [
+          "It fetches a second file from another address.",
+          "It unpacks what {reviewer} has read, and then it loads something more from the network."
+        ],
         "why": "It brings in something that nobody has checked."
       }
     ],

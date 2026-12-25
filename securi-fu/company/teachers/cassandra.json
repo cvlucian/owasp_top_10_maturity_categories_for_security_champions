@@ -93,22 +93,40 @@
       {
         "id": "change",
         "where": "What changed",
-        "ok": "A new rule. It is live in build {build}.",
-        "bad": "The assistant has read the audit report.",
+        "ok": [
+          "A new rule. It is live in build {build}.",
+          "Since build {build}, the booking service asks for consent by itself."
+        ],
+        "bad": [
+          "The assistant has read the audit report.",
+          "The assistant was shown {ref} and says that it understands."
+        ],
         "why": "Reading a report changes nothing."
       },
       {
         "id": "test",
         "where": "Before and after",
-        "ok": "Without consent the cancellation is refused. With consent it works.",
-        "bad": "Every cancellation is refused, with or without consent.",
+        "ok": [
+          "Without consent the cancellation is refused. With consent it works.",
+          "Two tries on build {build}. The one without consent failed, and the one with consent went through."
+        ],
+        "bad": [
+          "Every cancellation is refused, with or without consent.",
+          "Two tries on build {build}. Both failed, also the one with consent."
+        ],
         "why": "The change blocks the people who may cancel."
       },
       {
         "id": "review",
         "where": "Who checked it",
-        "ok": "{reviewer}, who does not work on the assistant.",
-        "bad": "The team that built it.",
+        "ok": [
+          "{reviewer}, who does not work on the assistant.",
+          "{reviewer}, from another team. The builders only answered questions."
+        ],
+        "bad": [
+          "The team that built it.",
+          "Two people from the team that wrote the change. {reviewer} has not seen it."
+        ],
         "why": "A critical finding needs someone independent."
       }
     ],

@@ -93,22 +93,40 @@
       {
         "id": "input",
         "where": "What the worker used",
-        "ok": "Worker {worker} fetched package C. The digest is on the approved list.",
-        "bad": "Worker {worker} took package B from its own cache.",
+        "ok": [
+          "Worker {worker} fetched package C. The digest is on the approved list.",
+          "Package C, fresh from the registry. The cache of worker {worker} was empty."
+        ],
+        "bad": [
+          "Worker {worker} took package B from its own cache.",
+          "Package B. The registry no longer has it, and worker {worker} still had a copy."
+        ],
         "why": "The withdrawn package is in this build. The registry never had a say."
       },
       {
         "id": "record",
         "where": "Build record",
-        "ok": "The digest in the record matches release {ref}.",
-        "bad": "The record belongs to an earlier run with the same number.",
+        "ok": [
+          "The digest in the record matches release {ref}.",
+          "Written by this run. Its digest is the one of release {ref}."
+        ],
+        "bad": [
+          "The record belongs to an earlier run with the same number.",
+          "It says release {ref}. The digest in it comes from an earlier run."
+        ],
         "why": "The record describes another build."
       },
       {
         "id": "inventory",
         "where": "Where the old release runs",
-        "ok": "Every depot reported its digest.",
-        "bad": "Depot {depot} did not answer and is marked as clean.",
+        "ok": [
+          "Every depot reported its digest.",
+          "All depots have answered, {depot} last of all. None of them runs the old release."
+        ],
+        "bad": [
+          "Depot {depot} did not answer and is marked as clean.",
+          "Nowhere, says the list. {depot} has not answered since Monday."
+        ],
         "why": "No answer does not mean clean. Mark it as unknown and find out."
       }
     ],

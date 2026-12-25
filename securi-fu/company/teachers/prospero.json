@@ -93,22 +93,40 @@
       {
         "id": "source",
         "where": "Where it comes from",
-        "ok": "The approved registry. The digest matches the lock file.",
-        "bad": "Another registry. The version number is the same.",
+        "ok": [
+          "The approved registry. The digest matches the lock file.",
+          "Our own registry. The file has the digest that the lock file asks for."
+        ],
+        "bad": [
+          "Another registry. The version number is the same.",
+          "A public mirror. It has {package} as well, and it answered first."
+        ],
         "why": "The version number is the same and the source is not."
       },
       {
         "id": "hook",
         "where": "Install steps",
-        "ok": "None. The package only copies files.",
-        "bad": "One new script runs during the installation.",
+        "ok": [
+          "None. The package only copies files.",
+          "It copies its files and runs nothing."
+        ],
+        "bad": [
+          "One new script runs during the installation.",
+          "It copies its files and then runs a script. The version before had none."
+        ],
         "why": "New code would run during the installation, and nobody has read it."
       },
       {
         "id": "rule",
         "where": "Where the rule is enforced",
-        "ok": "In the build tool. A test with a wrong source was refused.",
-        "bad": "In the agent’s instructions. The build tool accepts any source.",
+        "ok": [
+          "In the build tool. A test with a wrong source was refused.",
+          "The build tool refuses every other source. Runner {runner} tried one today."
+        ],
+        "bad": [
+          "In the agent’s instructions. The build tool accepts any source.",
+          "The agent on runner {runner} was told which source to use. So far it has always listened."
+        ],
         "why": "An instruction is a request. The tool has to enforce it."
       }
     ],

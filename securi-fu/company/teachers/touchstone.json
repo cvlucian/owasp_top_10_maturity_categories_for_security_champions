@@ -93,22 +93,40 @@
       {
         "id": "labels",
         "where": "Test set",
-        "ok": "{n} changes, labelled by people beforehand. The reviewer never saw the labels.",
-        "bad": "{n} changes. The label is part of the file name.",
+        "ok": [
+          "{n} changes, labelled by people beforehand. The reviewer never saw the labels.",
+          "{n} changes. The answers are in a file that {tool} cannot open."
+        ],
+        "bad": [
+          "{n} changes. The label is part of the file name.",
+          "{n} changes. The folder that {tool} reads also holds the list of answers."
+        ],
         "why": "The reviewer could read the answers."
       },
       {
         "id": "runs",
         "where": "Missed problems",
-        "ok": "None missed in three runs. All runs are shown.",
-        "bad": "None missed in the run that is shown. Two other runs were left out.",
+        "ok": [
+          "None missed in three runs. All runs are shown.",
+          "Three runs, three results. Even the worst one missed nothing."
+        ],
+        "bad": [
+          "None missed in the run that is shown. Two other runs were left out.",
+          "Three runs. The report shows the best one, and it missed nothing."
+        ],
         "why": "Two runs were left out. Ask to see all of them."
       },
       {
         "id": "alarms",
         "where": "False alarms",
-        "ok": "One good change was flagged. The team had agreed to that rate beforehand.",
-        "bad": "Half of the good changes were flagged. The team will get used to it.",
+        "ok": [
+          "One good change was flagged. The team had agreed to that rate beforehand.",
+          "Two good changes were flagged. That is below the limit that the team had set."
+        ],
+        "bad": [
+          "Half of the good changes were flagged. The team will get used to it.",
+          "Every second good change was flagged. {team} calls that careful."
+        ],
         "why": "People stop reading a reviewer that is wrong half of the time."
       }
     ],

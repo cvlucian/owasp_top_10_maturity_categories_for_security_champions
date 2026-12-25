@@ -93,22 +93,40 @@
       {
         "id": "callback",
         "where": "Call log",
-        "ok": "You reached {contact} on extension {ext}, the number in the May directory.",
-        "bad": "{contact} confirmed it on the number given in the voice note.",
+        "ok": [
+          "You reached {contact} on extension {ext}, the number in the May directory.",
+          "{contact} picked up on extension {ext}. You took the number from the directory, not from the note."
+        ],
+        "bad": [
+          "{contact} confirmed it on the number given in the voice note.",
+          "You called the number from the voice note. {contact} answered at once and confirmed."
+        ],
         "why": "The call went to a number that the requester supplied. It does not show who was speaking."
       },
       {
         "id": "second",
         "where": "Approvals",
-        "ok": "{second} approved the new account and the amount in the payment system.",
-        "bad": "The assistant that typed up the voice note marked the change as approved.",
+        "ok": [
+          "{second} approved the new account and the amount in the payment system.",
+          "Approved by {second}, who is allowed to sign for new accounts."
+        ],
+        "bad": [
+          "The assistant that typed up the voice note marked the change as approved.",
+          "Approved by the assistant, because the voice note asks for it."
+        ],
         "why": "An assistant that repeats a request cannot approve it. A second authorised person has to."
       },
       {
         "id": "record",
         "where": "Payment queue",
-        "ok": "The queue shows the account that {contact} read out and the amount on the invoice.",
-        "bad": "The queue shows the right amount and an account that nobody has read out.",
+        "ok": [
+          "The queue shows the account that {contact} read out and the amount on the invoice.",
+          "Account and amount are the ones that {contact} confirmed on the phone."
+        ],
+        "bad": [
+          "The queue shows the right amount and an account that nobody has read out.",
+          "The amount is right. The account ends in other digits than the ones that {contact} read out."
+        ],
         "why": "The account in the queue is not the one that was confirmed."
       }
     ],

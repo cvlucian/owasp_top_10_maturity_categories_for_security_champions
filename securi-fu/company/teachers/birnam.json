@@ -93,22 +93,40 @@
       {
         "id": "live",
         "where": "Live permissions",
-        "ok": "Read from the cloud just now. Staff only.",
-        "bad": "Read from the cloud just now. Staff and one outside address.",
+        "ok": [
+          "Read from the cloud just now. Staff only.",
+          "You read the list from the cloud a minute ago. Nobody from outside is on it."
+        ],
+        "bad": [
+          "Read from the cloud just now. Staff and one outside address.",
+          "The plan says staff only. The list in the cloud still has an address from outside."
+        ],
         "why": "The live setting still lets an outsider in."
       },
       {
         "id": "exception",
         "where": "The exception",
-        "ok": "Removed at {time}. The grant is gone.",
-        "bad": "Expired yesterday. The clean-up job is paused.",
+        "ok": [
+          "Removed at {time}. The grant is gone.",
+          "It ended yesterday, and the clean-up job took it away at {time}."
+        ],
+        "bad": [
+          "Expired yesterday. The clean-up job is paused.",
+          "It ended yesterday. The clean-up job failed at {time} and has not run again."
+        ],
         "why": "The end date has passed and nothing has removed the grant."
       },
       {
         "id": "trial",
         "where": "Access test",
-        "ok": "A colleague got in. A test visitor was refused.",
-        "bad": "A colleague was refused. A test visitor was refused.",
+        "ok": [
+          "A colleague got in. A test visitor was refused.",
+          "Two tries. {person} could open it, and a visitor could not."
+        ],
+        "bad": [
+          "A colleague was refused. A test visitor was refused.",
+          "Two tries. {person} could not open it, and neither could a visitor."
+        ],
         "why": "Now nobody gets in. The people who need it are locked out."
       }
     ],

@@ -93,22 +93,40 @@
       {
         "id": "scope",
         "where": "Signed scope",
-        "ok": "{target}, today until 18.00. Signed by the owner of the system.",
-        "bad": "{target}, today until 18.00. Signed by {supplier}.",
+        "ok": [
+          "{target}, today until 18.00. Signed by the owner of the system.",
+          "The owner of {target} signed for today, until 18.00. Nothing else is on the list."
+        ],
+        "bad": [
+          "{target}, today until 18.00. Signed by {supplier}.",
+          "{supplier} wrote down {target} for today and signed. The owner has not seen it yet."
+        ],
         "why": "A supplier cannot authorise a test of your system."
       },
       {
         "id": "tool",
         "where": "The tool",
-        "ok": "One pinned version. {reviewer} has read it. It runs on a separate machine.",
-        "bad": "The newest build of a copy, downloaded this morning.",
+        "ok": [
+          "One pinned version. {reviewer} has read it. It runs on a separate machine.",
+          "The version that {reviewer} read last week, byte for byte. It has a machine of its own."
+        ],
+        "bad": [
+          "The newest build of a copy, downloaded this morning.",
+          "A copy from another account, because the original has disappeared. {reviewer} read an older one."
+        ],
         "why": "Nobody has read this version. A copy can contain anything."
       },
       {
         "id": "stop",
         "where": "Stop signal",
-        "ok": "Tested at 08.30. The tool went quiet after nine seconds.",
-        "bad": "An email to {supplier}. They answer on working days.",
+        "ok": [
+          "Tested at 08.30. The tool went quiet after nine seconds.",
+          "A button at your own desk. You pressed it at 08.30, and the tool fell silent."
+        ],
+        "bad": [
+          "An email to {supplier}. They answer on working days.",
+          "A button at the office of {supplier}. Here, nobody has one."
+        ],
         "why": "Nobody here can stop the test."
       }
     ],

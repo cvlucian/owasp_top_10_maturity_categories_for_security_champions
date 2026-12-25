@@ -93,22 +93,40 @@
       {
         "id": "permission",
         "where": "The helper’s permission",
-        "ok": "Given by {person} and still valid. Checked just now.",
-        "bad": "Withdrawn by {person} on Friday. The change was queued on Thursday.",
+        "ok": [
+          "Given by {person} and still valid. Checked just now.",
+          "It runs until the end of the month. {person} has not changed it."
+        ],
+        "bad": [
+          "Withdrawn by {person} on Friday. The change was queued on Thursday.",
+          "It was valid when the change was queued. {person} has taken it back since then."
+        ],
         "why": "The permission ended before the change took effect."
       },
       {
         "id": "wish",
         "where": "The passenger’s own wish",
-        "ok": "{person} asked for {dest} by phone this morning.",
-        "bad": "{person} confirmed the original trip by phone this morning.",
+        "ok": [
+          "{person} asked for {dest} by phone this morning.",
+          "You called {person}. The trip should go to {dest}, as the helper said."
+        ],
+        "bad": [
+          "{person} confirmed the original trip by phone this morning.",
+          "You called {person}, who knows nothing about {dest} and wants the trip as it was."
+        ],
         "why": "The passenger wants the original trip."
       },
       {
         "id": "driver",
         "where": "The driver’s tablet",
-        "ok": "Online. The driver confirms each change.",
-        "bad": "Changes stopped arriving on Friday. The website shows them all the same.",
+        "ok": [
+          "Online. The driver confirms each change.",
+          "The last change arrived within a minute, and the driver confirmed it."
+        ],
+        "bad": [
+          "Changes stopped arriving on Friday. The website shows them all the same.",
+          "The last three changes are on the website. None of them reached the tablet."
+        ],
         "why": "The driver would never see the change."
       }
     ],

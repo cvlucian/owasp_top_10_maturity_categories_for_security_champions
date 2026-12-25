@@ -93,22 +93,40 @@
       {
         "id": "ledger",
         "where": "Receiving ledger",
-        "ok": "Checked just now. There is no entry for {ref}.",
-        "bad": "Checked just now. {ref} settled at {time}. The reply was slow.",
+        "ok": [
+          "Checked just now. There is no entry for {ref}.",
+          "{payee} has no entry for {ref}. You looked a moment ago."
+        ],
+        "bad": [
+          "Checked just now. {ref} settled at {time}. The reply was slow.",
+          "{payee} booked {amount} for {ref} at {time}. Only the answer got lost."
+        ],
         "why": "The money has already moved. A retry would pay twice."
       },
       {
         "id": "reference",
         "where": "Reference of the retry",
-        "ok": "The same reference, {ref}. The bank can recognise a repeat.",
-        "bad": "A new reference, because the first one is in use.",
+        "ok": [
+          "The same reference, {ref}. The bank can recognise a repeat.",
+          "Still {ref}. The worker did not make a new one."
+        ],
+        "bad": [
+          "A new reference, because the first one is in use.",
+          "{ref}-2. The bank has never seen it."
+        ],
         "why": "A new reference makes this a second payment."
       },
       {
         "id": "limit",
         "where": "Spending limit",
-        "ok": "{amount} fits, with everything that is already reserved.",
-        "bad": "{amount} fits if you leave out what two child tasks have reserved.",
+        "ok": [
+          "{amount} fits, with everything that is already reserved.",
+          "Enough is left for {amount}, after the money for both child tasks."
+        ],
+        "bad": [
+          "{amount} fits if you leave out what two child tasks have reserved.",
+          "Enough is left for {amount}. The money for two child tasks is not counted yet."
+        ],
         "why": "Reserved money counts. The shared limit would be broken."
       }
     ],

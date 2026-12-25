@@ -106,22 +106,40 @@
       {
         "id": "token",
         "where": "Cluster credential",
-        "ok": "None. The job never talks to the cluster.",
-        "bad": "Mounted by default. The job does not use it.",
+        "ok": [
+          "None. The job never talks to the cluster.",
+          "Switched off for {job}. The folder where it would be is empty."
+        ],
+        "bad": [
+          "Mounted by default. The job does not use it.",
+          "There is one, because every job gets one. {job} has never needed it."
+        ],
         "why": "A credential that nobody uses still works for whoever finds it."
       },
       {
         "id": "helper",
         "where": "Added containers",
-        "ok": "None were added on admission.",
-        "bad": "One helper was added on admission, with its own credential.",
+        "ok": [
+          "None were added on admission.",
+          "The job runs alone. One container was asked for, and one is running."
+        ],
+        "bad": [
+          "One helper was added on admission, with its own credential.",
+          "One container was asked for, and two are running. The second one has a credential."
+        ],
         "why": "The helper is part of the job. Its credential counts."
       },
       {
         "id": "disk",
         "where": "Where it can write",
-        "ok": "In a temporary folder of its own.",
-        "bad": "In a temporary folder and on the disk of the host.",
+        "ok": [
+          "In a temporary folder of its own.",
+          "Only in its own folder. Everything else is read only."
+        ],
+        "bad": [
+          "In a temporary folder and on the disk of the host.",
+          "In its own folder, and in a folder of the host that is mounted next to it."
+        ],
         "why": "The job can write to the host. It only needs a folder."
       }
     ],

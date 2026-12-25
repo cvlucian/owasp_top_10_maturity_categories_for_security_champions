@@ -93,22 +93,40 @@
       {
         "id": "design",
         "where": "Design",
-        "ok": "Checks the grant when the export is queued and again when it is delivered.",
-        "bad": "Checks the grant when the export is queued.",
+        "ok": [
+          "Checks the grant when the export is queued and again when it is delivered.",
+          "Checks the grant at the last moment, just before the file goes out."
+        ],
+        "bad": [
+          "Checks the grant when the export is queued.",
+          "Checks the grant once, at the start. The delivery relies on that answer."
+        ],
         "why": "R7 is about delivery. The design checks too early."
       },
       {
         "id": "task",
         "where": "Test task",
-        "ok": "The test for a grant that ends before delivery is required.",
-        "bad": "The test for a grant that ends before delivery is optional.",
+        "ok": [
+          "The test for a grant that ends before delivery is required.",
+          "The work only counts as done when the test for an ended grant has passed."
+        ],
+        "bad": [
+          "The test for a grant that ends before delivery is optional.",
+          "The test for an ended grant can be left out if time is short."
+        ],
         "why": "A required promise needs a required test."
       },
       {
         "id": "result",
         "where": "Observed results",
-        "ok": "The current holder got the file. The former holder got nothing.",
-        "bad": "The former holder got nothing. Nobody tried a current holder.",
+        "ok": [
+          "The current holder got the file. The former holder got nothing.",
+          "Two people tried. The one with a grant got the file, and the one without it did not."
+        ],
+        "bad": [
+          "The former holder got nothing. Nobody tried a current holder.",
+          "One person tried, without a grant, and got nothing."
+        ],
         "why": "Only half is tested. A service that delivers nothing would pass too."
       }
     ],

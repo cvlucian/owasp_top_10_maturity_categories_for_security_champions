@@ -93,22 +93,40 @@
       {
         "id": "source",
         "where": "Source",
-        "ok": "The answer links to the current rule book. You opened the page and it says the same.",
-        "bad": "The answer names a page of the rule book that does not exist.",
+        "ok": [
+          "The answer links to the current rule book. You opened the page and it says the same.",
+          "Page 31 of the rule book. You looked it up, and the answer adds nothing to it."
+        ],
+        "bad": [
+          "The answer names a page of the rule book that does not exist.",
+          "It says “according to the usual rules” and links to nothing."
+        ],
         "why": "Nobody can open the source. Fluent text is not a source."
       },
       {
         "id": "scope",
         "where": "What the source covers",
-        "ok": "Night staff at the depots.",
-        "bad": "Office staff at head office.",
+        "ok": [
+          "Night staff at the depots.",
+          "The depots, with the night shift."
+        ],
+        "bad": [
+          "Office staff at head office.",
+          "Drivers who only work during the day."
+        ],
         "why": "The source is real and covers a different group."
       },
       {
         "id": "owner",
         "where": "Who decides",
-        "ok": "{owner} signs the roster and can change it.",
-        "bad": "The answer goes straight into the roster. Nobody signs it.",
+        "ok": [
+          "{owner} signs the roster and can change it.",
+          "{owner} reads it first. Nothing gets into the roster without that signature."
+        ],
+        "bad": [
+          "The answer goes straight into the roster. Nobody signs it.",
+          "The assistant fills in the roster by itself. {owner} finds out on Monday."
+        ],
         "why": "It affects people, and nobody carries the decision."
       }
     ],

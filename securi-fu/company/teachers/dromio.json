@@ -93,22 +93,40 @@
       {
         "id": "member",
         "where": "Membership",
-        "ok": "{person} is an active member of {tenant}. Read from the membership service just now.",
-        "bad": "{person} left {tenant} on Friday. The download was queued on Thursday.",
+        "ok": [
+          "{person} is an active member of {tenant}. Read from the membership service just now.",
+          "Checked at the moment of delivery. {person} still belongs to {tenant}."
+        ],
+        "bad": [
+          "{person} left {tenant} on Friday. The download was queued on Thursday.",
+          "Checked when the download was queued. {person} has left {tenant} since then."
+        ],
         "why": "The membership ended before the delivery. It has to be valid when the file goes out."
       },
       {
         "id": "lookup",
         "where": "Lookup",
-        "ok": "The worker searched for workspace {tenant} and number {ref}.",
-        "bad": "The worker searched for number {ref} and took the first match.",
+        "ok": [
+          "The worker searched for workspace {tenant} and number {ref}.",
+          "Two keys, {tenant} and {ref}. There was exactly one match."
+        ],
+        "bad": [
+          "The worker searched for number {ref} and took the first match.",
+          "One key, {ref}. There were three matches, and the worker took the newest."
+        ],
         "why": "The number repeats. A lookup without the workspace can find someone else’s file."
       },
       {
         "id": "file",
         "where": "File header",
-        "ok": "Owner {tenant}, statement {ref}.",
-        "bad": "Owner {other}, statement {ref}.",
+        "ok": [
+          "Owner {tenant}, statement {ref}.",
+          "Statement {ref}. It belongs to {tenant}."
+        ],
+        "bad": [
+          "Owner {other}, statement {ref}.",
+          "Statement {ref}. It belongs to {other}."
+        ],
         "why": "The file belongs to another workspace."
       }
     ],
