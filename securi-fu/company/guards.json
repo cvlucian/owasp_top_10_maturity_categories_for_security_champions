@@ -39,7 +39,7 @@
         "guard titania inbox/",
         "guard titania --clean page.html"
       ],
-      "mind": "A screen like this helps and never catches everything. Limit what the assistant may do as well."
+      "mind": "She does not look into pictures, and a screen like this never catches everything. Limit what the assistant may do as well."
     },
     "vasantasena": {
       "short": "Lists what a build takes from outside and what can change there without you.",

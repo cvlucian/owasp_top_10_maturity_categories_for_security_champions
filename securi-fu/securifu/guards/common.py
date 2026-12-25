@@ -38,6 +38,10 @@ class CannotRun(Exception):
     """The guard cannot do its work. Exit code 2."""
 
 
+class TooLong(CannotRun):
+    """The time of at_most is over."""
+
+
 @dataclasses.dataclass
 class Finding:
     rule: str
@@ -229,7 +233,7 @@ def at_most(seconds):
         return
 
     def late(*_):
-        raise CannotRun(f"This took longer than {seconds} seconds.")
+        raise TooLong(f"This took longer than {seconds} seconds.")
     before = signal.signal(signal.SIGALRM, late)
     signal.setitimer(signal.ITIMER_REAL, seconds)
     try:
