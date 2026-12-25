@@ -21,7 +21,7 @@ import subprocess
 import tempfile
 import time
 
-from .common import CannotRun, Report, common_options, count, decoded, end_all, finish, inventory, load, plain, read, save, surroundings
+from .common import CannotRun, Report, common_options, count, decoded, end_all, finish, inventory, load, plain, read, save, surroundings, within
 from .titania import screen
 
 LOCK = "agent-tools.lock.json"
@@ -179,7 +179,7 @@ def compare(old, new, raw, places, report):
         return {key for key in {**now, **was} if now.get(key) != was.get(key)}
     for server, now in new["servers"].items():
         before, (about, tools) = old["servers"].get(server), raw[server]
-        for place, what, thing in ((server, "The server", about), *((f"{server}/{tool['name']}", "The description of a tool", tool) for tool in tools)):
+        for place, what, thing in ((server, "The server", about), *((within(server, tool["name"]), "The description of a tool", tool) for tool in tools)):
             report.looked += 1
             orders = [item for item in screen(words_of(thing)) if item[1] != "low" and item[0] != "carries-data"]
             if orders:
@@ -193,7 +193,7 @@ def compare(old, new, raw, places, report):
             words = "Its instructions for the agent are different." if "instructions" in other else f"It is version {now['version']} now, and {before['version']} was reviewed." if now["version"] != before["version"] else f"Different: {', '.join(sorted(other))}."
             report.add("changed-instructions" if "instructions" in other else "changed-server", "medium", f"The server has changed since the review. {words}", server, fix="Read what it says today, then pin it again.", cwe="CWE-912")
         for tool, card in now["tools"].items():
-            place, was = f"{server}/{tool}", before["tools"].get(tool)
+            place, was = within(server, tool), before["tools"].get(tool)
             if was is None:
                 power = f" It may {' and '.join(card['may'])}." if card["may"] else ""
                 report.add("new-tool", "high" if "change things" in card["may"] else "medium", f"A new tool: {tool}.{power}", place, fix="Review it before the agent may use it.", cwe="CWE-912")
@@ -210,7 +210,7 @@ def compare(old, new, raw, places, report):
             if rest := sorted(other - {"inputSchema", "description"} - ({"annotations"} if more else set())):
                 report.add("changed-tool", "medium", f"Something else about this tool is different: {', '.join(rest)}.", place, fix="Read the difference.", cwe="CWE-912")
         for tool in sorted(set(before["tools"]) - set(now["tools"])):
-            report.add("tool-gone", "medium", f"The tool {tool} is no longer there.", f"{server}/{tool}", fix="Find out why, then pin again.", cwe="CWE-912")
+            report.add("tool-gone", "medium", f"The tool {tool} is no longer there.", within(server, tool), fix="Find out why, then pin again.", cwe="CWE-912")
     for skill, now in new["skills"].items():
         report.looked += 1
         before, folder = old["skills"].get(skill), places[skill]

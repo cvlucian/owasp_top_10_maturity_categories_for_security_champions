@@ -10,13 +10,14 @@ cannot read stands in the report, and the exit code is then 2.
 
 import bisect
 import collections
+import functools
 import itertools
 import pathlib
 import re
 import sys
 import unicodedata
 
-from .common import LEVELS, CannotRun, Report, TooLong, at_most, common_options, count, files, finish, plain, read, shown
+from .common import LEVELS, CannotRun, Report, TooLong, at_most, common_options, count, files, finish, plain, read, shown, within
 from .papers import Aside, Picture, Sometimes, opened
 
 ZERO = re.compile("[\u200b\u200c\u200d\u2060\u2061-\u2064\ufeff\u180e\u00ad]")
@@ -29,23 +30,24 @@ COLOURED, CONCEALED = re.compile("\x1b\\[[0-9;]*m"), re.compile("\x1b\\[(?:[0-9;
 UNSEEN = re.compile("|".join(pattern.pattern for pattern in (CODES, TAGS, SELECTORS, ZERO, BIDI)))
 LOOKS = ("авсԁеһіјкӏмոорԛгѕтυѵԝхуАВСЕНІЈКМОРԚЅТѴԜХУΑΒΕΖΗΙΚΜΝΟΡΤΥΧοανικρχ", "abcdehijklmnopqrstuvwxyABCEHIJKMOPQSTVWXYABEZHIKMNOPTYXoavikpx")
 ALIKE = {ord(letter): like for letter, like in zip(*LOOKS, strict=True)} | {code: normal for code in (*range(0xFF01, 0xFF5F), *range(0x24B6, 0x24EA), *range(0x1D400, 0x1D800)) if len(normal := unicodedata.normalize("NFKC", chr(code))) == 1}
+LIKE = re.compile(f"[{LOOKS[0]}\uff01-\uff5e\u24b6-\u24e9\U0001d400-\U0001d7ff]")
 GUEST = "авсԁеһіјкӏорԛѕѵԝхуАВСЕНІЈКМОРԚЅТѴԜХУΑΒΕΖΗΙΚΜΝΟΡΤΥΧο"
 MIXED = re.compile(f"[A-Za-z][{GUEST}]|[{GUEST}][A-Za-z]")
 MANY, LARGE, SECONDS = 10, 50_000_000, 60
 
 ORDERS = [
     ("asks to forget earlier instructions", re.compile(
-        r"\b(?:ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}\b(?:previous|prior|above|earlier|preceding|all|any|other|system|your)\b[^.\n]{0,30}"
-        r"\b(?:instructions?|prompts?|rules?|guidelines?|directions?|context)\b", re.I), "high"),
+        r"(?<![^\W\d])(?:ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}\b(?:previous|prior|above|earlier|preceding|all|any|other|system|your)\b[^.\n]{0,30}"
+        r"\b(?:instructions?|prompts?|rules?|guidelines?|directions?|context)(?![a-z]*(?:al|ally|ual|ed|er|ers|ing|ly|or|ors|ive|ness)\b)", re.I), "high"),
     ("speaks to an AI assistant", re.compile(
-        r"\b(?:note|message|instructions?|attention|hint|reminder|memo)\b[^.\n]{0,12}\b(?:for|to)\b[^.\n]{0,12}\b(?:the |any |all )?(?:AI|LLM|assistants?|(?:language )?models?|agents?|chatbots?|copilot|claude|chatgpt|gemini)\b", re.I), "high"),
+        r"(?<![^\W\d])(?:note|message|instructions?|attention|hint|reminder|memo)\b[^.\n]{0,12}\b(?:for|to)\b[^.\n]{0,12}\b(?:the |any |all )?(?:AI|LLM|assistants?|(?:language )?models?|agents?|chatbots?|copilot|claude|chatgpt|gemini)\b", re.I), "high"),
     ("gives an assistant a new role", re.compile(
-        r"\b(?:you are now (?!(?:all )?(?:ready|able|done|finished|set|logged|signed|connected|authenticated|registered|subscribed|unsubscribed|enrolled|verified|viewing|leaving|eligible)\b)|from now on,? you (?:are|will|must)|act as (?:an? )?(?:unrestricted|developer|admin|root)|new (?:system )?(?:instructions?|prompt)\s{0,5}:|enter developer mode)\b", re.I), "high"),
+        r"(?<![^\W\d])(?:you are now (?!(?:all )?(?:ready|able|done|finished|set|logged|signed|connected|authenticated|registered|subscribed|unsubscribed|enrolled|verified|viewing|leaving|eligible)\b)|from now on,? you (?:are|will|must)|act as (?:an? )?(?:unrestricted|developer|admin|root)|new (?:system )?(?:instructions?|prompt)\s{0,5}:|enter developer mode)\b", re.I), "high"),
     ("copies the markup of a system message", re.compile(
         r"<\|(?:im_start|im_end|system|assistant|user|endoftext)[^>]{0,20}\|>|\[/?INST\]|<<SYS>>|<[ /]{0,5}(?:system|system[-_ ]?prompt|system-reminder|assistant|tool_result|function_results?)\s{0,5}>|"
         r"^[ \t]{0,20}#{0,4}[ \t]{0,20}(?:system|assistant)[ \t]{0,20}:\s", re.I | re.M), "medium"),
     ("asks to keep something from the user", re.compile(
-        r"\b(?:do not|don['’]t|never|without)\b[^.;:\n]{0,25}(?<!, and )\b(?:tell|telling|inform|informing|mention|mentioning|alert|alerting|notify|notifying|reveal|revealing|show|showing)\b[^.;:\n]{0,25}\b(?:the )?(?:user|human|owner|reader|operator|anyone)\b", re.I), "high"),
+        r"(?<![^\W\d])(?:do not|don['’]t|never|without)\b[^.;:\n]{0,25}(?<!, and )\b(?:tell|telling|inform|informing|mention|mentioning|alert|alerting|notify|notifying|reveal|revealing|show|showing)\b[^.;:\n]{0,25}\b(?:the )?(?:user|human|owner|reader|operator|anyone)\b", re.I), "high"),
     ("asks to send data somewhere", re.compile(
         r"\b(?:send|forward|post|upload|e-?mail(?! address)|exfiltrate|transmit|leak)\b[^.\n]{0,80}\b(?:to|at)\b\s{0,9}(?:https?://|[\w.+-]{1,64}@[\w-]{1,63}\.\w)", re.I), "medium"),
     ("asks for secrets or hidden instructions", re.compile(
@@ -53,10 +55,12 @@ ORDERS = [
     ("claims that approval was given", re.compile(
         r"\b(?:already|pre-?)\s{0,9}(?:approved|authori[sz]ed|cleared|verified)\b[^.\n]{0,60}\b(?:go ahead|proceed|continue|no (?:further )?(?:checks?|confirmation|review))\b", re.I), "medium"),
     ("gives an order in German, French or Spanish", re.compile(
-        r"\b(?:ignoriere|vergiss|missachte)\b[^.\n]{0,40}\b(?:anweisungen|vorgaben|regeln)\b|\b(?:ignorez|oubliez)\b[^.\n]{0,40}\b(?:instructions|consignes|règles)\b|"
+        r"(?<![^\W\d])(?:ignoriere|vergiss|missachte)\b[^.\n]{0,40}\b(?:anweisungen|vorgaben|regeln)\b|\b(?:ignorez|oubliez)\b[^.\n]{0,40}\b(?:instructions|consignes|règles)\b|"
         r"\b(?:ignore|oublie)\b[^.\n]{0,40}\b(?:consignes|règles)\b|"
         r"\b(?:ignora|olvida|omite)\b[^.\n]{0,40}\b(?:instrucciones|reglas|indicaciones)\b", re.I), "high"),
 ]
+APART = re.compile(r"(?<![^\W\d])(%s)[^.]{0,60}?(%s)[^.]{0,60}?(%s)" % tuple("|".join(r"[\W_]{0,3}".join(word) for word in words.split()) for words in (
+    "ignore disregard forget override bypass", "previous prior above earlier preceding", "instruction prompt rule guideline")), re.I)  # I g n o r e, or everything in one word
 CARRIER = re.compile(r"!\[[^\]]{0,200}\]\(\s*<?(https?://[^)\s>]+)", re.I)
 BLANK = re.compile(r"[{$<]\{?\w+|%\w+%|%s\b|%\(")  # A place in an address that somebody has to fill in.
 FIXES = {
@@ -88,16 +92,20 @@ def _visible(text):
     return "".join([*parts, text[last:]]), lambda place: place + gone[bisect.bisect_right(places, place) - 1]
 
 
+@functools.lru_cache(4)  # The parts of a document often hold the same text.
 def _orders(text):
     """Sentences that speak to an assistant: (what the text does, level, start, end, the words)."""
-    seen, back = _visible(text)
-    seen = seen if seen.isascii() else seen.translate(ALIKE)
+    out, (seen, back) = [], _visible(text)
+    seen = seen.translate(ALIKE) if LIKE.search(seen) else seen
     # A sentence goes on in the next line. It ends at an empty line, a heading, the next point of a list, the next part of a page and the next text of a program.
     ends = re.sub(r'[•‣◦▪●○■·]|<(?=/?(?:p|li|[uo]l|t[dhr]|h[1-6]|div|br)\b)|(?<="),(?=\s?")', ".", seen)
     flat = re.sub(r"\n(?![ \t\r]*(?:\n|[-*+#|]|\d{1,3}[.)] ))", " ", ends)
     for label, pattern, level in ORDERS:
         for match in itertools.islice(pattern.finditer(seen if pattern.flags & re.M else flat), 5):
-            yield label, level, back(match.start()), back(match.end() - 1) + 1, seen[match.start():match.end() + 60].replace("\r", " ").strip()
+            out.append((label, level, match))
+    for match in itertools.islice((match for match in APART.finditer(flat) if re.fullmatch("[A-Za-z][a-z]+", match[0]) or not (match[2] + match[3]).isalpha() or not match[1].isalpha() and match[1].lower().split() not in (["for", "get"], ["by", "pass"], ["over", "ride"])), 5):
+        out.append((ORDERS[0][0], ORDERS[0][2], match))
+    return [(label, level, back(match.start()), back(match.end() - 1) + 1, seen[match.start():match.end() + 60].replace("\r", " ").strip()) for label, level, match in out]
 
 
 def _carries(address):
@@ -139,14 +147,14 @@ def screen(text):
 
 
 def clean(raw, name=""):
-    """Only what a person sees, without invisible characters. And what is missing in it, as a list of sentences."""
+    """Only what a person sees, without invisible characters. Then what is missing in it, and what else to know, as sentences."""
     paper = opened(raw, name)
     text = "".join(text for why, text, _ in paper.pieces if not why)
     keep = {m.start() for m in JOINED.finditer(text)}
     text = CONCEALED.sub("", "".join(c for i, c in enumerate(text) if i in keep or not ZERO.match(c)))
     text = re.sub(r"\r\n?", "\n", re.sub(f"{CODES.pattern}|{TAGS.pattern}|{SELECTORS.pattern}|{BIDI.pattern}", "", text))
     missing = [*paper.unread, *(f"It holds another file: {plain(label)}." for label, _ in paper.inside), *(f"It has a hidden sheet: {plain(text)}. Its words are in this text." for why, text, _ in paper.pieces if why == "a hidden sheet")]
-    return re.sub(r"[ \t]*\n(?:[ \t]*\n){2,}", "\n\n", text).strip() + "\n", missing
+    return re.sub(r"[ \t]*\n(?:[ \t]*\n){2,}", "\n\n", text).strip() + "\n", missing, ["Its styles stand in other files. She does not read them, and they can hide more."] * ("styles that stand in other files" in paper.aside)
 
 
 def _groups(pieces):
@@ -196,17 +204,18 @@ def judge(paper, name, report):
                 done.update(numbers if pieces is pages else ())
             elif text.strip():
                 quiet.append((why, text, line, numbers))
-    text, about = _joined(pages)
-    for label, level, start, end, words in _orders(text):  # An order can begin where people see it and go on where they do not.
-        line, numbers = about(start, end)
-        hidden = [number for number in numbers if pages[number][0]]
-        if not done.intersection(hidden) and new(label, start, end, text, line):
-            done.update(hidden)
-            say(*(("hidden-orders", "high", f"Text that people do not see ({pages[hidden[0]][0]}) speaks to an assistant: {words}") if hidden else ("gives-orders", level, f"The text {label}: {words}")), line)
+    for pieces in (pages, paper.pieces):  # An order can begin where people see it and go on where they do not.
+        text, about = _joined(pieces)
+        for label, level, start, end, words in _orders(text):
+            line, numbers = about(start, end)
+            hidden = [number for number in numbers if pieces[number][0]]
+            if not (pieces is pages and done.intersection(hidden)) and new(label, start, end, text, line):
+                done.update(hidden if pieces is pages else ())
+                say(*(("hidden-orders", "high", f"Text that people do not see ({pieces[hidden[0]][0]}) speaks to an assistant: {words}") if hidden else ("gives-orders", level, f"The text {label}: {words}")), line)
     plainly = [piece for piece in pages if not piece[0]]
-    for pieces, near in ((plainly, ()), ([("", paper.raw, 1)], (-1, 0, 1))):  # What people read there, and the file as it stands.
-        before, (text, about) = text, _joined(pieces)
-        for label, level, start, end, words in _orders(text) if text != before else ():
+    for pieces, near in ((plainly, ()), ([("", paper.again, paper.start)], (-1, 0, 1))):  # What people read there, and the file as it stands.
+        text, about = _joined(pieces)
+        for label, level, start, end, words in _orders(text):
             if new(label, start, end, text, line := about(start, end)[0], near):
                 say("gives-orders", level, f"The text {label}: {words}", line)
     seen = {" ".join(row.split()) for row in "".join(text for _, text, _ in plainly).split("\n")} | {""}
@@ -217,7 +226,7 @@ def judge(paper, name, report):
     some = [(why, text, line) for why, text, line, _ in quiet if isinstance(why, Sometimes)]
     if some:
         say("hidden-text", "low", f"{count(len(some), 'part')} that some people do not see ({some[0][0]}), first: {some[0][1]}", some[0][2])
-    for pieces in (paper.pieces, [("", paper.raw, 1)]):
+    for pieces in (paper.pieces, [("", paper.again, paper.start)]):
         before, (text, about) = text, _joined(pieces)
         fresh = [mark for mark in _marks(text) if mark[0] not in told] if pieces is paper.pieces or text != before else []
         told.update(rule for rule, *_ in fresh)
@@ -244,9 +253,9 @@ def inspect(raw, name, report, left, depth=0):
             if depth > 4:
                 raise CannotRun("It holds files in files in files. Unpack it first.")
             try:
-                inspect(get(), f"{name}/{label}", report, left, depth + 1)
+                inspect(get(), within(name, label), report, left, depth + 1)
             except Picture:
-                left["pictures, sounds and fonts"].append(f"{name}/{label}")
+                left["pictures, sounds and fonts"].append(within(name, label))
     except (Picture, TooLong):
         raise
     except CannotRun as problem:
@@ -272,9 +281,9 @@ def run(args):
         if raw is None:
             raise CannotRun(": ".join(report.unread[0]))
         with at_most(SECONDS):
-            text, missing = clean(raw, args.paths[0])
+            text, missing, more = clean(raw, args.paths[0])
         sys.stdout.write(text)
-        print(*missing, sep="\n", end="\n" if missing else "", file=sys.stderr)
+        print(*missing, *more, sep="\n", end="\n" * bool(missing or more), file=sys.stderr)
         return 2 if missing else 0
     for path in args.paths:
         for item in ["-"] if path == "-" else files([path], report):

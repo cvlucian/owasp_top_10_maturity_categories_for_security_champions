@@ -18,8 +18,10 @@ from .common import CannotRun, TooLong, decoded, plain
 from .papers import LARGE, WHITE, Aside, near
 
 EVENT = re.compile(rb"(?<!\d)(\d{1,9})\s+\d{1,5}\s+obj(?![a-z])|>>\s*stream\r?\n?|endstream|endobj")
-TOKEN = re.compile(rb"\((?:[^\\()]|\\.)*+\)|<[0-9A-Fa-f\s]*+>|/[^\s()<>\[\]{}/%]*+|[+-]?(?:\d{1,20}(?:\.\d{0,20})?|\.\d{1,20})|[A-Za-z'\"][A-Za-z0-9*]*+|[\[\](]|<<|>>|%[^\r\n]*+", re.S)
+TOKEN = re.compile(rb"\((?:[^\\()]|\\.)*+\)|<(?!<)[^>]*+>|/[^\s()<>\[\]{}/%]*+|[+-]?(?:\d{1,20}(?:\.\d{0,20})?|\.\d{1,20})|[A-Za-z'\"][A-Za-z0-9*]*+|[\[\](]|<<|>>|%[^\r\n]*+", re.S)
 BRACKET, ESCAPE, PICTURE = re.compile(rb"\\.|[()]", re.S), re.compile(rb"\\(?:([0-7]{1,3})|\r?\n|(.))", re.S), re.compile(rb"\sEI(?=\s|$)")
+CODE = r"\s*+<[0-9A-Fa-f\s]*+>"
+CHARS, RANGES = (re.compile(rf"(?:{item})*+\s*+".encode()) for item in (CODE * 2, rf"{CODE * 2}(?:{CODE}|\s*+\[(?:{CODE})*+\s*+\])"))
 NAMES = "space exclam quotedbl numbersign dollar percent ampersand quotesingle parenleft parenright asterisk plus comma hyphen period slash zero one two three four five six seven eight nine colon semicolon less equal greater question at"
 SIGNS = {**dict(zip(NAMES.split(), map(chr, range(32, 65)), strict=True)), "underscore": "_", "bar": "|", "quoteright": "’", "quoteleft": "‘", "quotedblleft": "“", "quotedblright": "”", "endash": "–", "emdash": "—", "bullet": "•", "germandbls": "ß", "oslash": "ø", "Oslash": "Ø", "ae": "æ", "AE": "Æ", **{name: name for name in ("ff", "fi", "fl", "ffi", "ffl")}}
 ACCENTS = {"grave": "\u0300", "acute": "\u0301", "circumflex": "\u0302", "tilde": "\u0303", "macron": "\u0304", "breve": "\u0306", "dotaccent": "\u0307", "dieresis": "\u0308", "ring": "\u030a", "hungarumlaut": "\u030b", "caron": "\u030c", "cedilla": "\u0327", "ogonek": "\u0328"}
@@ -47,8 +49,8 @@ def _tokens(body):
             yield token, at
 
 
-def _value(body, texts):
-    """The first value in some bytes. Every text on the way goes into a list as well."""
+def _value(body, texts=None):
+    """The first value in some bytes. With a list it goes on to the end, and every text on the way goes into the list as well."""
     stack = [[]]
     for token, _ in _tokens(body):
         top = stack[-1]
@@ -58,13 +60,20 @@ def _value(body, texts):
             if len(stack) > 1:
                 stack.pop()
                 stack[-1].append(top if token == b"]" else {key: value for key, value in zip(top[::2], top[1::2]) if isinstance(key, bytes)})
-        elif token == b"R" and len(top) > 1:
+        elif token == b"R" and len(top) > 1 and isinstance(top[-2], bytes) and top[-2].isdigit():
             top[-2:] = [int(top[-2])]
         else:
             top.append(token)
-            if token[:1] in b"(<" and len(token) > 3:
+            if texts is not None and token[:1] in b"(<" and len(token) > 3:
                 texts.append(token)
+        if texts is None and stack[0]:
+            break
     return stack[0][0] if stack[0] else None
+
+
+def _written(token):
+    """Whether this token is a text."""
+    return token[:1] in (b"(", b"<") and token != b"<<"
 
 
 def _bytes(token):
@@ -151,13 +160,13 @@ class Pdf:
     """Reads the objects of a file and draws its pages without a canvas."""
 
     def __init__(self, raw, paper):
-        self.paper, self.heads, self.streams, self.every, self.fonts, self.used, self.texts, self.size, self.row = paper, {}, {}, [], {}, set(), [], 0, 0
+        self.paper, self.heads, self.streams, self.every, self.fonts, self.used, self.texts, self.spots, self.size, self.row, self.known, self.lost = paper, {}, {}, [], {}, set(), [], [], 0, 0, 0, 0
         if re.search(rb"/Encrypt\s*(?:<<|\d+\s+\d+\s+R)", raw):
             raise CannotRun("It is encrypted. Save it without a password first.")
         for number, inner, head, data in _objects(raw):
             with self.care():
                 self.keep(number, inner, _value(head, self.texts), data)
-        ends = (_value(raw[match.end():match.end() + 5000], []) for match in re.finditer(rb"\btrailer\b", raw))
+        ends = (_value(raw[match.end():match.end() + 5000]) for match in re.finditer(rb"\btrailer\b", raw))
         tops = [head for head in (*ends, *(head for _, head, _ in self.every)) if isinstance(head, dict)]
         self.off, shared = set(), {}
         for layers in (self.at(head[b"/OCProperties"], {}) for head in tops if b"/OCProperties" in head):
@@ -172,6 +181,7 @@ class Pdf:
                 self.draw(b"\n".join(map(self.stream, parts if isinstance(parts, list) else [parts])), resources, {**START, "clip": _area(box, ONE) if len(box) == 4 else None})
             paper.gap()
             paper.add("\n")
+            paper.again += self.by_place() + "\n\n"
         self.rest({b"/Font": shared})
 
     def keep(self, number, inner, head, data):
@@ -260,6 +270,19 @@ class Pdf:
         if not seen:
             yield from (head for head in self.heads.values() if isinstance(head, dict) and head.get(b"/Type") == b"/Page")
 
+    def by_place(self):
+        """The letters of a page from top to bottom and from left to right, because a file can draw them in any order."""
+        rows, self.spots = [], sorted(self.spots, key=lambda spot: -spot[0])
+        for spot in self.spots:
+            if not rows or rows[-1][0][0] - spot[0] > 0.3 * spot[3]:
+                rows.append([])
+            rows[-1].append(spot)
+        self.spots, out = [], []
+        for row in rows:
+            row.sort(key=lambda spot: spot[1])
+            out += [" " * (at > 0 and left - row[at - 1][2] > 0.1 * height) + letters for at, (_, left, _, height, letters) in enumerate(row)] + ["\n"]
+        return "".join(out)
+
     def rest(self, resources):
         """What stands on no page: forms, files, notes, properties, and parts that nobody uses."""
         books = {self.at(head[b"/EF"], {}).get(b"/F"): self.at(head.get(b"/UF") or head.get(b"/F")) for head in self.heads.values() if isinstance(head, dict) and b"/EF" in head}
@@ -314,11 +337,14 @@ class Pdf:
                     code = int(item)
         if isinstance(head.get(b"/ToUnicode"), int):
             table = self.stream(head[b"/ToUnicode"])
-            for part in table.split(b"beginbfchar")[1:]:
-                codes = re.findall(rb"<([0-9A-Fa-f\s]*)>", part.partition(b"endbfchar")[0])
+            chars, ranges = ([part.partition(b"endbf")[0] for part in table.split(word)[1:]] for word in (b"beginbfchar", b"beginbfrange"))
+            if not all(map(CHARS.fullmatch, chars)) or not all(map(RANGES.fullmatch, ranges)):
+                self.missing("The list of letters of one of its fonts is damaged.")
+            for part in chars:
+                codes = re.findall(rb"<([0-9A-Fa-f\s]*)>", part)
                 letters.update((int(code, 16), _utf16(text)) for code, text in zip(codes[::2], codes[1::2]))
-            for part in table.split(b"beginbfrange")[1:]:
-                for low, high, text, several in re.findall(rb"<([0-9A-Fa-f]{1,8})>\s*<([0-9A-Fa-f]{1,8})>\s*(?:<([0-9A-Fa-f\s]*)>|\[([^\]]*)\])", part.partition(b"endbfrange")[0]):
+            for part in ranges:
+                for low, high, text, several in re.findall(rb"<([0-9A-Fa-f]{1,8})>\s*<([0-9A-Fa-f]{1,8})>\s*(?:<([0-9A-Fa-f\s]*)>|\[([^\]]*)\])", part):
                     low, start, texts = int(low, 16), _utf16(text), [_utf16(item) for item in re.findall(rb"<([0-9A-Fa-f\s]*)>", several)]
                     letters.update(enumerate(texts, low) if several else ((low + step, start[:-1] + chr(min(ord(start[-1]) + step, 0x10FFFF))) for step in range(min(int(high, 16) - low + 1, 65536))))
         self.fonts[id(head)] = 2 if kind == b"/Type0" else 1, letters, widths, usual, kind != b"/Type3"
@@ -335,17 +361,19 @@ class Pdf:
             self.boxes, self.layers, self.end = [], [], None
         if depth > 20:
             raise CannotRun("Its drawing commands make no sense.")
-        state, saved, stack, path, clip, small, skip = dict(state), [], [], [], False, False, 0
+        state, saved, stack, path, clip, small, skip, inside, last = dict(state), [], [], [], False, False, 0, False, body.rfind(b"]")
 
         def named(group, name):
             value = self.at(resources.get(group), {}).get(name)
             if value is None and not why:
                 self.missing("One of its pages points to a part that is not there.")
             return value
-        for token, end in _tokens(body):
+        for token, end in itertools.chain(_tokens(body), [(b"end", math.inf)]):
             if end <= skip:
                 continue
-            if not (token[:1].isalpha() or token in (b"'", b'"')):
+            if token in (b"[", b"]"):
+                inside = token == b"[" and end <= last
+            if end < math.inf and (inside or not (token[:1].isalpha() or token in (b"'", b'"'))):  # A word in a list is no command.
                 stack.append(token)
                 if len(stack) > 100_000:
                     raise CannotRun("Its drawing commands make no sense.")
@@ -353,13 +381,12 @@ class Pdf:
             if token in (b"Tj", b"TJ", b"'", b'"'):
                 if token in (b"'", b'"'):
                     state["line"] = state["place"] = _times((1, 0, 0, 1, 0, -state["lead"]), state["line"])
-                self.show(stack if token == b"TJ" else stack[-1:], state, why)
-                stack = []
-                continue
+                first = 0 if token == b"TJ" else max((at for at, item in enumerate(stack) if _written(item)), default=0)
+                self.show(stack[first:], state, why)
+                stack = stack[:first]
             numbers = [float(item) for item in stack if item[:1] in b"+-.0123456789"]
-            for item in stack:  # Every text counts, also one that no command shows.
-                if item[:1] in (b"(", b"<") and item != b"<<":
-                    self.paper.add(_words(item) + "\n", Aside("a text that stands beside the letters"))
+            for item in filter(_written, stack):  # Every text counts, also one that no command shows.
+                self.paper.add(_words(item) + "\n", Aside("a text that stands beside the letters"))
             if token in (b"m", b"l", b"c", b"v", b"y", b"re"):
                 points = (*numbers[:2], numbers[0] + numbers[2], numbers[1] + numbers[3]) if token == b"re" else numbers
                 area = min(points[::2]), min(points[1::2]), max(points[::2]), max(points[1::2])
@@ -431,14 +458,18 @@ class Pdf:
         """Write down the letters of one command, with a space where the hand moved on and a new line where it moved down."""
         (size, letters, widths, usual, tall), scale, out, far, first = state["font"], state["wide"] / 100, [], 0, 0
         for item in items:
-            if item[:1] in (b"(", b"<"):
+            if _written(item):
                 raw = _bytes(item)
+                if item[:1] == b"<" and re.search(rb"[^0-9A-Fa-f\s\0]", item[1:-1]):
+                    self.missing("One of its texts is damaged, and programs read it in different ways.")
                 first = first if out else far
                 for at in range(0, len(raw), size):
                     code = int.from_bytes(raw[at:at + size], "big")
                     letter, width = letters.get(code) or "\ufffd", widths.get(code, usual)
                     self.row = self.row + 1 if letter in "\0\ufffd" else 0 if letter != " " else self.row
-                    if self.row == 12 and not isinstance(why, Aside):
+                    if not isinstance(why, Aside):
+                        self.lost, self.known = self.lost + (letter in "\0\ufffd"), self.known + (letter not in "\0\ufffd ")
+                    if not isinstance(why, Aside) and (self.row == 12 or self.lost > 12 and self.lost > self.known / 5):
                         self.missing("One of its fonts does not say which letters it draws.")
                     if width is None:  # The usual fonts come without a list. A guess is near enough.
                         width = 270 if letter in "ijltfrI.,:;'!|()[]/- " else 850 if letter in "mwMW@%" else 540
@@ -469,3 +500,4 @@ class Pdf:
                 self.paper.add(" ", why)
         self.end = right, top
         self.paper.add("".join(out), why)
+        self.spots.append((y, min(x, right), max(x, right), height, "".join(out)))

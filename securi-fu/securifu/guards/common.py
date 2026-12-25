@@ -115,7 +115,7 @@ class Report:
         for item in self.findings:
             result = {"ruleId": item.rule, "level": SARIF_LEVEL[item.level], "message": {"text": item.text + (f" Do this: {item.fix}" if item.fix else "")}}
             if item.where:
-                place = {"artifactLocation": {"uri": item.where.replace(os.sep, "/")}}
+                place = {"artifactLocation": {"uri": urllib.parse.quote(item.where.replace(os.sep, "/"))}}
                 if item.line:
                     place["region"] = {"startLine": item.line}
                 result["locations"] = [{"physicalLocation": place}]
@@ -223,6 +223,11 @@ def shown(path):
         return str(pathlib.Path(os.path.abspath(path)).relative_to(pathlib.Path.cwd()))
     except ValueError:
         return str(path)
+
+
+def within(outer, name):
+    """The place of something in a file or on a server. Somebody else chose its name, so the name must not lead to another file."""
+    return "/".join([outer, *("(..)" if part == ".." else part for part in name.split("/"))])
 
 
 @contextlib.contextmanager
