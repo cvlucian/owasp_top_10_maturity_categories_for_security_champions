@@ -223,7 +223,12 @@
     "device code",
     "session token",
     "account takeover",
-    "password manager"
+    "password manager",
+    "smishing",
+    "vishing",
+    "quishing",
+    "suspicious email",
+    "login page"
   ],
   "guard": null,
   "edition": {

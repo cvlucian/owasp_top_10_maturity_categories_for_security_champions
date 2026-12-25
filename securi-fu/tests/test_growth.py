@@ -120,9 +120,9 @@ class TheLoop(Academy):
         self.assertEqual(best("quince"), [f"CVE-2026-100{n}: SQL Injection" for n in range(3)])
         self.article("ncsc", "An SQL injection in a school", days=9)
         self.assertEqual(best("quince"), ["CVE-2026-1000: SQL Injection", "CVE-2026-1001: SQL Injection", "An SQL injection in a school"])
-        for feed, title, days in (("cisa", "Phishing by phone", 50), ("ncsc", "Phishing by phone", 2), ("microsoft", "Phishing by post", 20), ("microsoft", "Phishing, vishing and passkeys", 55)):
+        for feed, title, days in (("cisa", "Phishing by phone", 50), ("ncsc", "Phishing by phone", 2), ("microsoft", "Phishing by post", 20), ("microsoft", "Phishing, parrots and passkeys", 55)):
             self.article(feed, title, days=days)
-        self.assertEqual(best("malvolio"), ["Phishing by phone", "Phishing by post", "Phishing, vishing and passkeys"])
+        self.assertEqual(best("malvolio"), ["Phishing by phone", "Phishing by post", "Phishing, parrots and passkeys"])
         self.article("microsoft", "Passkeys at last", days=20)  # It names one subject less, which weighs 30 days. It is 35 days younger.
         self.assertEqual(best("malvolio"), ["Phishing by phone", "Phishing by post", "Passkeys at last"])
 
