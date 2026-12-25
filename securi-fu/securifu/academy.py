@@ -5,14 +5,14 @@ import functools
 import hashlib
 import json
 
-from . import audit, bell, skills
+from . import audit, bell, skills, stage
 from . import author as writing
 from .company import Company
 from .growth import Growth
 from .house import House
 from .keys import Keys
 from .mail import queue
-from .promptbook import PromptBook
+from .promptbook import PromptBook, digest
 from .store import Store, now, stamp
 
 
@@ -46,6 +46,16 @@ class Academy:
                 pass
         return {"answer": writing.recall(teacher, question), "from": "lesson"}
 
+    def habits(self):
+        """How fixed habits do in the exams of today. Counting takes about a second, so it happens once for each set of scenes, for all processes together."""
+        teachers, house = list(self.company.teachers.values()), self.company.house
+        key = digest([stage.RULES, house["missing"], house["heckles"], [[doc["id"], doc["scene"]] for doc in teachers]])
+        kept = json.loads(self.store.meta("habits") or "{}")
+        if kept.get("key") != key:
+            kept = {"key": key, "rows": stage.habits(teachers, house)}
+            self.store.meta("habits", json.dumps(kept))
+        return kept["rows"]
+
     def reminder(self, chair=None, day=None):
         """The card of the day, and for a known chair the rules that are getting old."""
         item = bell.card(self.company, self.site, day)
@@ -77,8 +87,11 @@ class Academy:
 
     def tick(self, study=0):
         """The daily round: a look at all records, then feeds, reflection, reminders by mail and housekeeping. When something does not fit, no teacher publishes anything."""
-        wrong = audit.look(self.store, self.keys, self.site)
+        with self.store.still():
+            self.book.refresh()  # Since the last round, somebody may have published an edition or changed the keys.
+            wrong = audit.look(self.store, self.keys, self.site)
         report = {} if wrong else self.growth.tick(study)
+        self.habits()  # Counted here, so that no visitor has to wait for it after a new edition.
         report["reminders"] = self.remind()
         self.store.sweep()
         self.store.meta("wrong", " ".join(wrong[:3]))

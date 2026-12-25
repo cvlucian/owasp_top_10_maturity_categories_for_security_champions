@@ -178,6 +178,19 @@ class Store:
             raise
         db.execute("COMMIT")
 
+    @contextlib.contextmanager
+    def still(self):
+        """Everything that is read inside comes from one moment, while others go on writing."""
+        db = self.db
+        if db.in_transaction:
+            yield db
+            return
+        db.execute("BEGIN")
+        try:
+            yield db
+        finally:
+            db.execute("ROLLBACK")
+
     def one(self, sql, *args):
         return self.db.execute(sql, args).fetchone()
 

@@ -27,6 +27,11 @@ def _number(name):
 
 def look(store, keys, site, moving=False):
     """Returns what does not fit, as plain sentences. `moving` is for a change of keys: then a former key counts for everything that it signed in its time."""
+    with store.still():
+        return _look(store, keys, site, moving)
+
+
+def _look(store, keys, site, moving):
     did, past = keys.did_document(site, moving), {item["number"]: item for item in keys.past if moving}
     lost = max((number for number, item in past.items() if not item["keys"]), default=0)  # Nobody can check what lost keys signed. A person said yes to that.
 

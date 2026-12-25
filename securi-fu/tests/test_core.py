@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 
 from securifu import audit, canon, credentials, findings, stage
 from securifu.canon import digest
@@ -203,8 +204,8 @@ class ThePromptBook(Academy):
             self.assertEqual(again.tick()["wrong"], [])
         self.assertEqual((again.keys.number, sorted(again.keys.multikeys())), (3, ["badge-3", "book-3", "book-pq-3"]))
         self.assertIsNone(again.store.check_ledger())
-        self.assertEqual(self.keys.number, 1)  # A website that ran all the time takes the new keys at the next request.
-        self.book.refresh()
+        self.assertEqual(self.keys.number, 1)  # The rounds that ran all the time take the new keys at the next round, before they look at the records.
+        self.assertEqual(self.academy.tick()["wrong"], [])
         self.assertEqual(self.keys.badge_id, again.keys.badge_id)
         self.assertEqual(credentials.verify(json.loads(self.house.credential(self.sit("juliet", chair)[1]["credential"]["id"])["doc"]), did), [])
 
@@ -238,6 +239,26 @@ class ThePromptBook(Academy):
             self.store.restore(copy)
             self.assertEqual(self.academy.tick()["wrong"], [], change)
         self.assertEqual(json.loads((self.academy.config.data / "keys" / "keys.json").read_text())["number"], 1)
+
+    def test_someone_passes_while_the_records_are_checked(self):
+        _, _, chair = self.team()
+        self.sit("puck", chair)
+        threads = []
+
+        def sit():
+            try:
+                self.sit("juliet", chair)
+            finally:
+                self.store.close()
+
+        def meanwhile(statement):
+            if statement == "SELECT * FROM credentials" and not threads:  # The ledger has been read, the certificates have not.
+                threads.append(threading.Thread(target=sit))
+                threads[0].start()
+                threads[0].join()
+        self.store.db.set_trace_callback(meanwhile)
+        self.assertEqual(self.academy.tick()["wrong"], [])
+        self.assertEqual((len(threads), self.store.one("SELECT COUNT(*) AS n FROM credentials")["n"]), (1, 2))
 
     def test_a_past_that_was_written_again_is_noticed(self):
         for number in range(3):
@@ -729,7 +750,6 @@ class TheHouse(Academy):
             self.house.call(play, person, guesses)
 
     def test_two_exams_at_the_same_moment(self):
-        import threading
         _, _, chair = self.team()
         for _ in range(4):
             self.house.begin("puck", "exam", chair)
@@ -778,7 +798,6 @@ class TheHouse(Academy):
         self.assertIsNone(self.store.check_ledger())
 
     def test_parallel_requests_cannot_decide_twice(self):
-        import threading
         _, _, chair = self.team()
         play, wins = self.house.begin("puck", "exam", chair)["play"], []
 

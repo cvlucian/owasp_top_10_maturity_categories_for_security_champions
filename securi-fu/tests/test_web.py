@@ -14,17 +14,19 @@ import shlex
 import tempfile
 import threading
 import time
+from unittest import mock
 from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
-from securifu import bell, billing, findings, launch, net, web
+from securifu import audit, bell, billing, findings, launch, net, stage, web
 from securifu.academy import Academy as Building
 from securifu.canon import b64u
 from securifu.config import Config
 from securifu.keys import Keys
+from securifu.promptbook import check_book
 from securifu.store import moved, now, stamp
 
 from .base import CARD, SITE, Academy, own
@@ -148,6 +150,17 @@ class Door(Web):
         rows = [str(tuple(row)) for row in self.store.all("SELECT * FROM hits")]
         self.assertTrue(rows)
         self.assertFalse([row for row in rows if "198.51.100" in row or "eve@" in row])
+
+    def test_new_keys_on_a_running_site(self):
+        """Somebody reports a stolen key. From the next request on, nothing that we hand out leads to the old one."""
+        visitor, paths = self.client(), ("/.well-known/did.json", "/.well-known/jwks.json", "/.well-known/agent-card.json", "/faculty/puck/agent-card.json", "/promptbook.json", "/promptbook")
+        before = {path: visitor.get(path).body for path in paths}
+        audit.change_keys(self.store, self.academy.config.data / "keys", self.keys.did, SITE, stolen=True)
+        after = {path: visitor.get(path).body for path in paths}
+        self.assertEqual([path for path in paths if before[path] == after[path]], [])
+        did = json.loads(after["/.well-known/did.json"])
+        self.assertEqual([item["id"].split("#")[1] for item in did["verificationMethod"]], ["badge-2", "book-2", "book-pq-2"])
+        self.assertEqual((check_book(after["/promptbook.json"], did), len(check_book(before["/promptbook.json"], did))), ([], 35))
 
     def test_errors_tell_visitors_nothing(self):
         self.site.pages.plans = lambda: 1 / 0
@@ -973,6 +986,45 @@ class Pages(Web):
                     self.assertIn(target.fragment, pages[where].ids, f"{path} links to {link}")
         return pages
 
+    def test_many_visitors_and_one_count(self):
+        """The front page shows how habits do in the exam. Counting is work, so one visitor does it for all, also for the other processes."""
+        with mock.patch("securifu.academy.stage.habits", wraps=stage.habits) as count:
+            seen = self.crowd(self.site)
+            self.assertEqual(({answer.status for answer in seen}, len({answer.body for answer in seen}), count.call_count), ({200}, 1, 1))
+            self.assertIn("700 of 700", seen[0].body.decode())
+            building = Building(self.academy.config)
+            self.addCleanup(building.store.close)
+            other = web.Site(building)
+            self.crowd(other)
+            self.growth.decide(self.growth.propose("puck", {"cue": "Count what they do."}, "x", [], "a person"), "owner", True)
+            self.crowd(self.site)
+            self.assertEqual(count.call_count, 1)  # The scene is the same.
+            scene = self.company.teachers["puck"]["scene"]
+            self.growth.decide(self.growth.propose("puck", {"scene": {**scene, "lure": scene["lure"][::-1]}}, "x", [], "a person"), "owner", True)
+            started, go_on = threading.Event(), threading.Event()
+            count.side_effect = lambda *_: (started.set(), go_on.wait(5)) and mock.DEFAULT
+            first = threading.Thread(target=self.visit, args=(self.site, []))
+            first.start()
+            self.assertTrue(started.wait(5))
+            self.assertEqual({answer.status for answer in self.crowd(self.site)}, {200})  # The others do not wait. They see the figures from before.
+            go_on.set()
+            first.join()
+            self.crowd(other)
+            self.assertEqual(count.call_count, 2)
+
+    def visit(self, site, answers):
+        answers.append(Client(site).get("/"))
+        site.store.close()
+
+    def crowd(self, site):
+        """What eight visitors see who come at the same time."""
+        answers = []
+        threads = [threading.Thread(target=self.visit, args=(site, answers)) for _ in range(8)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(len(answers), 8)
+        return answers
+
     def test_the_words_on_the_pages(self):
         visitor = self.client()
         for path in ("/", "/faculty", "/exam", "/guards", "/agents", "/compliance", "/plans", "/trust", "/verify", "/bell", "/empty-chair", "/promptbook", "/privacy", "/terms", "/faculty/bottom", "/enter"):
@@ -1001,7 +1053,6 @@ class Pages(Web):
         """Links lead somewhere, the examples fit the program, and the style is the one of the house."""
         import argparse
         import importlib
-        from unittest import mock
 
         from securifu import cli
         root, seen, real = pathlib.Path(cli.__file__).parent.parent, 0, argparse.ArgumentParser.parse_args

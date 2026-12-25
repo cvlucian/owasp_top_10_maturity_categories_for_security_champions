@@ -134,11 +134,11 @@ class Site:
         return out
 
     def made(self, name, build):
-        """Files that depend on the faculty only: made once for each state of the prompt book."""
-        head = self.academy.book.head()[1]
+        """Files that depend on the faculty and on our keys only: made once for each state of both."""
+        state = self.academy.book.seated, self.academy.keys.number
         with self._lock:
-            if self._made.get("head") != head:
-                self._made = {"head": head}
+            if self._made.get("state") != state:
+                self._made = {"state": state}
             if name not in self._made:
                 self._made[name] = build()
             return self._made[name]

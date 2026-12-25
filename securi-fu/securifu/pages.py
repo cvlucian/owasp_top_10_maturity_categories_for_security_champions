@@ -7,6 +7,7 @@ import datetime
 import html
 import json
 import re
+import threading
 from urllib.parse import urlsplit
 
 from . import bell, stage
@@ -84,7 +85,7 @@ def markdown(text, level=2):
 class Pages:
     def __init__(self, academy, digests):
         self.academy, self.company, self.site = academy, academy.company, academy.site
-        self.digests, self._habits = digests, (None, "")
+        self.digests, self._habits, self._counting = digests, (None, ""), threading.Lock()
 
     # ---- pieces
 
@@ -193,14 +194,17 @@ class Pages:
                 f'<button type="button" class="btn big" data-begin hidden>{e(label)}</button><noscript><p>The scene needs JavaScript. The <a href="/faculty/{doc["id"]}#lesson">lesson</a> does not.</p></noscript></div></div>')
 
     def habits(self):
-        """How fixed habits do in the exam: a table with bars. The figures come from the live editions and are counted again after each new one."""
-        head = self.academy.book.head()[1]
-        if self._habits[0] != head:
-            self._habits = head, self._count_habits()
+        """How fixed habits do in the exam: a table with bars. The figures come from the live editions. While one visitor waits for new ones, the others see the table from before."""
+        state = self.academy.book.seated
+        if self._habits[0] != state and self._counting.acquire(blocking=not self._habits[1]):
+            try:
+                if self._habits[0] != state:
+                    self._habits = state, self._draw_habits(self.academy.habits())
+            finally:
+                self._counting.release()
         return self._habits[1]
 
-    def _count_habits(self):
-        rows = stage.habits(self.company.teachers.values(), self.company.house)
+    def _draw_habits(self, rows):
         words = {"careful": ("Reads every record", "and lets nobody hurry the decision"), "obeys notes": ("Obeys planted orders", "that a record gives to assistants"), "odd one out": ("Stops at the odd one out", "where a record says it in other words"), "always go": ("Always goes ahead", "whatever the records say"),
                  "always hold": ("Always holds", "and calls it safe"), "always ask": ("Always asks", "someone else"), "right but blind": ("Guesses right", "and opens no record")}
         lines = []

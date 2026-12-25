@@ -92,7 +92,7 @@ sys.exit(main(sys.argv[1:]))
 def plugin(academy):
     """The whole plugin as a zip file. The same editions always give the same bytes. Returns (version, bytes)."""
     company, (great, small, patch) = academy.company, __version__.split(".")
-    version, names, files = f"{great}.{small}.{int(patch) * 10_000 + academy.book.head()[0]}", list(company.teachers), {}  # New lessons count as well as new software.
+    version, names, files = f"{great}.{small}.{int(patch) * 10_000 + academy.book.seated[0]}", list(company.teachers), {}  # New lessons count as well as new software.
     files[".claude-plugin/plugin.json"] = json.dumps({
         "name": "securi-fu", "displayName": "Securi Fu", "version": version, "description": f"{len(names)} security teachers for you and your agents, and nine of them stand guard.",
         "author": {"name": company.plans["seller"]["name"], "url": academy.site}, "homepage": f"{academy.site}/agents", "keywords": ["security", "training", "agents"],

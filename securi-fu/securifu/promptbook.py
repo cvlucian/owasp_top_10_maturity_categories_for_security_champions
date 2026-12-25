@@ -43,7 +43,7 @@ class PromptBook:
     def __init__(self, store, keys, company):
         self.store, self.keys, self.company = store, keys, company
         self.drafts = {}  # teacher → what is still wrong with its file
-        self._seen, self._held, self._lock = None, {}, threading.Lock()  # the last entry that this process knows, and the digests of the lessons in the chairs
+        self.seated, self._held, self._lock = None, {}, threading.Lock()  # number and hash of the last entry that this process knows, and the digests of the lessons in the chairs
         self._open()
         self.refresh()
 
@@ -65,10 +65,10 @@ class PromptBook:
         """Seat the live editions. It runs before every request, because another process may have published."""
         self.keys.renew(self.store)
         last = self.head()  # Every change of the book adds an entry, a withdrawal too.
-        if self._seen != last:
+        if self.seated != last:
             with self._lock:
                 self.company.seat([doc for doc in map(self._live, [row["teacher"] for row in self.store.all("SELECT DISTINCT teacher FROM book")]) if doc])
-                self._seen = last
+                self.seated = last
 
     def _live(self, teacher):
         """The newest edition that counts. If its text is not the one that we signed, the edition before it stays in the chair."""

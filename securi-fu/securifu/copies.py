@@ -73,7 +73,7 @@ def put_back(store, keys, site, source, folder, exactly=False):
                 raise ValueError(f"Nothing was changed, because today's database gave no good answer: {problem}.\nIf it is damaged, move {store.path} away and run the command again. "
                                  "Then nobody can tell what was withdrawn or removed since the copy, so do that once more by hand.") from None
             raise
-    return [f"The database is now the one from {source}." + (f" Its ledger ends at {ends['at']}." if ends else ""), *said,
+    return ["The copy is in its place." + (f" The last line of its ledger is from {ends['at']}." if ends else ""), *said,
             f"The database from before is in {before}. It is deleted after 30 days."]
 
 
