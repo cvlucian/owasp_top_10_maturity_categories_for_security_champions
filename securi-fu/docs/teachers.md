@@ -30,10 +30,10 @@ The habits are simple programs. They say something about the exam and nothing ab
 Once a day the house makes its round.
 
 1. **Read.** It fetches the feeds in `company/feeds.json`, over https and only from the hosts on the list.
-2. **Choose.** Each headline goes to the teachers whose `topics` fit. Headlines that give orders, hide text or carry links are dropped.
+2. **Choose.** Each headline goes to the teachers whose `topics` fit. A headline that gives orders, holds code or leads to a place outside the list reaches nobody. The same goes for a link that carries an order. You can see these items backstage.
 3. **Reflect.** When a teacher has seen enough exams and practice, it names the record that most players miss.
 4. **Draft.** With the author model switched on, some teachers also draft a deeper change, and a second request looks for mistakes in it.
-5. **Check.** Form, style, sources, no links or commands, no hidden characters, fair play on stage.
+5. **Check.** Form, style, sources, no links or commands, no orders, no hidden characters, fair play on stage. A field that the academy does not know is refused.
 6. **Settle.** The house compares the new file with the old one, field by field.
 
 | Level | May go live after the checks | Waits for a person |
@@ -50,6 +50,8 @@ What went live gets a number and a line in the **prompt book**: who, when, what 
 curl -fsSO https://securi.foo/promptbook.json
 python3 securifu.pyz book verify promptbook.json
 ```
+
+The note in the book is always in our own words, because our signature covers it. The title of an article stands in the diary of the teacher, with its link.
 
 A new headline leaves certificates alone. A change to the lesson itself is shown on them, and learners can see what is new.
 
@@ -80,7 +82,9 @@ The seat F6 is empty on purpose. It belongs to the case that only your organisat
 python3 -m securifu company draft night-shift
 ```
 
-This writes a file with a hint in every field. Fill it in, run `company check` until it is quiet, and start the house again. An unfinished teacher stays outside. If all 36 seats are taken, move a file out of the folder first.
+This writes a file with a hint in every field. Fill it in, run `company check` until it is quiet, and start the house again. Your teacher then asks for the chair backstage, where you see the whole file once more. With your yes the first edition goes into the prompt book. An unfinished teacher stays outside.
+
+A teacher in the book keeps its seat. If you want more teachers of your own, take the files of others out of the folder before the first start of your house.
 
 A teacher of your own learns like the others. Give it `topics` if it should read the news, and a level backstage.
 

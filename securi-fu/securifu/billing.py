@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlencode
 
+from .canon import loads
 from .house import Refused
 from .store import now, stamp
 
@@ -123,7 +124,7 @@ class Billing:
         wanted = hmac.new(self.config.stripe_hook.encode(), f"{moment}.".encode() + raw, hashlib.sha256).hexdigest()
         if not moment or abs(now().timestamp() - int(moment)) > 300 or not any(hmac.compare_digest(value, wanted) for key, value in parts if key.strip() == "v1"):
             raise Refused("This message is not from Stripe.", 400)
-        event = json.loads(raw)
+        event = loads(raw)
         if self.store.one("SELECT 1 FROM events WHERE id=?", event["id"]):
             return "seen"
         thing, kind = event["data"]["object"], event["type"]

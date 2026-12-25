@@ -7,7 +7,9 @@ nothing we sign needs them, and number formatting is where implementations disag
 import base64
 import hashlib
 import json
+import re
 
+SURROGATE = re.compile(r"[\ud800-\udfff]|\\u[dD][89a-fA-F]")
 ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -93,7 +95,7 @@ def unb58(text):
 
 
 def loads(raw, limit=2_000_000):
-    """Read JSON from outside. Refuses doubled keys, NaN and oversized input."""
+    """Read JSON from outside. Refuses doubled keys, NaN, text that is not Unicode and oversized input."""
     if len(raw) > limit:
         raise ValueError("Too large.")
 
@@ -109,6 +111,12 @@ def loads(raw, limit=2_000_000):
         raise ValueError(f"{name} is not JSON.")
 
     try:
-        return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+        text = raw if isinstance(raw, str) else str(raw, "utf-8-sig")
+        value = json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+        if SURROGATE.search(text):  # Half a character has no UTF-8 form. Later it would break whoever writes it down.
+            json.dumps(value, ensure_ascii=False).encode("utf-8")
+        return value
     except RecursionError:
         raise ValueError("Nested too deeply.") from None
+    except UnicodeError:
+        raise ValueError("The text is not valid UTF-8.") from None

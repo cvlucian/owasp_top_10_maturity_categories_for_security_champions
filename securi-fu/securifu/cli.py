@@ -37,6 +37,7 @@ import urllib.error
 import urllib.request
 
 from . import __version__
+from .canon import loads
 from .store import now, stamp
 
 
@@ -57,15 +58,25 @@ def fetch(url, data=None, token="", limit=60_000_000):
     headers = {"User-Agent": f"securifu/{__version__}", "Accept": "application/json", **({"Authorization": f"Bearer {token}"} if token else {}), **({"Content-Type": "application/json"} if data else {})}
     try:
         with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=30) as answer:
-            return json.loads(answer.read(limit))
+            return loads(answer.read(limit + 1), limit)
     except urllib.error.HTTPError as problem:
         try:
-            text = json.loads(problem.read(20_000))["error"]
+            text = loads(problem.read(20_000))["error"]
         except (ValueError, KeyError, TypeError):
             text = problem.reason
         raise SystemExit(f"The academy answered {problem.code}: {text}") from None
     except (OSError, ValueError) as problem:
         raise SystemExit(f"The academy could not be reached: {getattr(problem, 'reason', problem)}") from None
+
+
+def read(source):
+    """A JSON document from an address or a file."""
+    if source.startswith("http"):
+        return fetch(source)
+    try:
+        return loads(pathlib.Path(source).read_bytes(), 60_000_000)
+    except (OSError, ValueError) as problem:
+        raise SystemExit(f"{source} cannot be read: {problem}") from None
 
 
 def serve(args):
@@ -123,7 +134,7 @@ def gate(args):
             raise SystemExit("Set SECURIFU_KEY to the key of the registered agent." if wanted else "Name at least one teacher.")
         body = {"teachers": wanted}
         if args.build:
-            body["build"] = json.loads(pathlib.Path(args.build).read_text("utf-8"))
+            body["build"] = read(args.build)
             text = body["build"].get("instructions", "")
             if text.startswith("@"):  # @file: send only the digest of the instructions and never their text.
                 text = (pathlib.Path(args.build).parent / text[1:]).read_text("utf-8")
@@ -160,8 +171,7 @@ def book(args):
         return 0
     from .keys import fingerprint
     from .promptbook import check_book
-    source = args.file or f"{args.site.rstrip('/')}/promptbook.json"
-    doc = fetch(source) if source.startswith("http") else json.loads(pathlib.Path(source).read_text("utf-8"))
+    doc = read(args.file or f"{args.site.rstrip('/')}/promptbook.json")
     did = fetch(f"{args.site.rstrip('/')}/.well-known/did.json") if args.site_keys else None
     problems = check_book(doc, did)
     print("\n".join(problems) or f"The book is whole: {len(doc['entries'])} editions, every signature fits.")
@@ -177,9 +187,6 @@ def replay(args):
     from . import credentials, stage
     from .canon import digest
     from .promptbook import check_book
-
-    def read(source):
-        return fetch(source) if source.startswith("http") else json.loads(pathlib.Path(source).read_text("utf-8"))
     site = args.site.rstrip("/")
     evidence, book = read(args.file), read(args.book or f"{site}/promptbook.json")
     play, teacher = evidence["play"], evidence["doc"]
@@ -385,6 +392,10 @@ def run(argv):
             raise
         print("This command checks signatures and needs one package: python3 -m pip install cryptography", file=sys.stderr)
         return 2
+    except (LookupError, TypeError, ValueError, AttributeError) as problem:
+        if args.work not in (book, replay):
+            raise
+        raise SystemExit(f"The file does not have the form that we expect: {type(problem).__name__}, {problem}") from None
     finally:
         while OPEN:
             OPEN.pop().store.close()

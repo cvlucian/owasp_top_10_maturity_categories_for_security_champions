@@ -12,7 +12,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 
-from .canon import b64u, unb64u
+from .canon import b64u, loads, unb64u
 from .house import Refused, email
 from .mail import queue
 from .store import later, stamp
@@ -212,7 +212,7 @@ class Auth:
     def _client(self, answer, kind):
         """The part that the browser vouches for: which action, on which site. Returns our challenge."""
         try:
-            data = json.loads(unb64u(answer["response"]["clientDataJSON"]))
+            data = loads(unb64u(answer["response"]["clientDataJSON"]))
             challenge = unb64u(data["challenge"]).decode()
         except (KeyError, TypeError, ValueError):
             raise Refused("The answer of the browser could not be read.") from None

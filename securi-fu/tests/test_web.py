@@ -27,7 +27,7 @@ from securifu.config import Config
 from securifu.keys import Keys
 from securifu.store import moved, now, stamp
 
-from .base import CARD, SITE, Academy
+from .base import CARD, SITE, Academy, own
 
 HOST = "securi.foo"
 
@@ -167,7 +167,7 @@ class Door(Web):
         self.assertNotEqual(seen("192.0.2.1"), seen("192.0.2.2"))
         self.assertEqual(seen("172.18.0.4", "192.0.2.66, 192.0.2.1", 1), seen("192.0.2.1"))  # Only what our own proxy adds counts.
         self.assertEqual(seen("192.0.2.1", "192.0.2.66"), seen("192.0.2.1"))
-        self.assertNotIn("192", seen("192.0.2.1"))
+        self.assertRegex(seen("192.0.2.1"), "^[0-9a-f]{20}$")
 
 
 class SignIn(Web):
@@ -913,6 +913,32 @@ class Pages(Web):
         self.assertEqual(owner.get("/api/v1/backstage").status, 200)
         report = building.tick()
         self.assertTrue(any("titania" in text.lower() for text in report["wrong"]) and "published" not in report, report)
+
+    def test_a_teacher_of_our_own_takes_the_last_seat(self):
+        visitor, owner = self.client(), self.client("owner@example.com")
+        self.assertIn("One empty chair", visitor.get("/").body.decode())
+        self.company.first["our-friday"] = own(topics=["night shift"])
+        self.growth.take_files()
+        self.assertEqual(visitor.get("/faculty/our-friday").status, 404)
+        asked = owner.get("/api/v1/backstage").json["proposals"][0]
+        self.assertEqual((asked["name"], asked["kind"], asked["state"], len(asked["parts"]), asked["parts"][0]["old"], asked["sources"]), ("Friday", "new", "waiting", len(own()), None, []))
+        self.assertEqual(owner.post("/api/v1/backstage/decide", {"proposal": asked["id"], "yes": True}).json["state"], "published")
+        self.assertIn("/faculty/our-friday/editions/1.json", self.walk()["/faculty/our-friday"].links)
+        front, chair = (visitor.get(path).body.decode() for path in ("/", "/empty-chair"))
+        self.assertIn("36 teachers. One of them is ours.", front)
+        self.assertNotIn("Your seat", front)
+        self.assertIn("In this house", chair)
+        self.assertEqual(visitor.get("/api/v1/find?q=night+shift").json["teachers"][0], "our-friday")
+        self.assertIn("our-friday", owner.get("/backstage").body.decode())
+
+    def test_what_a_proposal_is_based_on(self):
+        self.growth.set_level("puck", 0, "owner")
+        with self.store.tx() as db:
+            db.execute("INSERT INTO news VALUES('n1','microsoft','https://www.microsoft.com/x','A title to click on','',?,?,'[]','[[\"puck\", 9]]','new','')", (stamp()[:10], stamp()))
+        self.growth.reflect("puck")
+        self.growth.propose("puck", {"cue": "Count what they do."}, "x", ["https://www.microsoft.com/gone"], "a person")
+        shown = self.client("owner@example.com").get("/api/v1/backstage").json["proposals"]
+        self.assertEqual(sorted(str(item["sources"]) for item in shown), sorted(map(str, ([{"url": "https://www.microsoft.com/x", "title": "A title to click on"}], [{"url": "https://www.microsoft.com/gone", "title": "www.microsoft.com"}]))))
 
     def walk(self, *more, gone=()):
         """Follow every link on every page. Returns the pages. The texts of teachers who are `gone` stay in the drawer."""

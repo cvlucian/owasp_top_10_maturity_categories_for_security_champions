@@ -24,6 +24,7 @@ What only the owner can decide or do. `securifu check` watches over most of it a
 - [ ] Stripe, first with test keys: one purchase, one change of chairs, one failed card, one cancellation.
 - [ ] A place for daily copies outside the server, and one restore as a rehearsal.
 - [ ] The signing keys in a safe place, and a second person who can reach them.
+- [ ] A second place for the digests of `securifu.pyz` and of the plugin, for example the release page of the repository. A digest from the same server as the file proves little.
 
 ## Look at with your own eyes
 

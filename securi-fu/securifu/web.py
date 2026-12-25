@@ -16,7 +16,7 @@ import socketserver
 import threading
 import traceback
 from http.cookies import CookieError, SimpleCookie
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlsplit
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
 from . import bell, compliance, credentials, findings, launch, mail, pages, skills
@@ -964,10 +964,11 @@ def stripe(site, ask):
 def stage_door(site, ask):
     site.backstage(ask)
     growth = site.academy.growth
-    rows = [dict(row) for row in site.store.all("SELECT * FROM proposals ORDER BY state<>'waiting', created DESC LIMIT 60")]
+    rows, titles = [dict(row) for row in site.store.all("SELECT * FROM proposals ORDER BY state<>'waiting', created DESC LIMIT 60")], {row["url"]: row["title"] for row in site.store.all("SELECT url, title FROM news")}
     for row in rows:
         doc, live = json.loads(row.pop("doc")), site.company.teachers.get(row["teacher"])
-        row.update({key: json.loads(row[key]) if row[key] else None for key in ("sources", "changed", "checks", "examiner")})
+        row.update({key: json.loads(row[key]) if row[key] else None for key in ("changed", "checks", "examiner")})
+        row.update(name=doc["name"], sources=[{"url": url, "title": titles.get(url) or urlsplit(url).hostname} for url in json.loads(row["sources"])])
         row["parts"] = [{"path": path, "old": _part(live, path), "new": _part(doc, path)} for path in row["changed"]] if row["state"] == "waiting" else []
     return {"proposals": rows, "levels": {name: growth.level(name) for name in site.company.teachers}, "wanted": growth.wanted(), "author": bool(site.academy.author), "tick": site.store.meta("last_tick"),
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],

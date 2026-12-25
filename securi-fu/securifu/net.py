@@ -2,11 +2,11 @@
 
 import http.client
 import ipaddress
-import json
 import socket
 import ssl
 from urllib.parse import urlsplit
 
+from .canon import loads
 from .house import Refused
 
 
@@ -68,7 +68,7 @@ def ask(url, data=None, headers=None, inside=False, limit=1_000_000):
     if answer.status != 200 or len(raw) > limit:
         raise Refused(f"{parts.hostname} answered with {answer.status}.", 502)
     try:
-        out = json.loads(raw)
+        out = loads(raw, limit)
     except ValueError:
         out = None
     if not isinstance(out, dict):

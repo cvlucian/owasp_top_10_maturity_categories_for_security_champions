@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
-from .canon import b64u, unb64u
+from .canon import b64u, loads, unb64u
 from .house import Refused, clean, email
 from .net import ask, check_url
 from .store import now
@@ -105,7 +105,7 @@ class Sso:
         """Check an ID token: the signature, who made it, for whom, for which request and until when."""
         try:
             head, body, signature = token.split(".")
-            header, claims = json.loads(unb64u(head)), json.loads(unb64u(body))
+            header, claims = loads(unb64u(head)), loads(unb64u(body))
             fits = [key for key in keys["keys"] if key.get("kid") == header.get("kid") and key.get("use", "sig") == "sig"]
             _verify(fits[0], header.get("alg"), unb64u(signature), f"{head}.{body}".encode())
             clock, audience = now().timestamp(), claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]]

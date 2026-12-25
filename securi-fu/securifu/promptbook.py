@@ -30,17 +30,14 @@ class PromptBook:
         self.refresh()
 
     def _open(self):
-        """The first edition of a teacher comes from its file. A file with problems stays outside, and its chair stays empty."""
+        """The files open an empty book. A file with problems stays outside. A teacher who comes later waits for a person, like every other change."""
         with self.store.tx() as db:
             known = {row["teacher"] for row in db.execute("SELECT DISTINCT teacher FROM book")}
-            for name, doc in self.company.first.items():
-                if name not in known:
-                    problems = self.company.problems(doc)
-                    if problems:
-                        self.drafts[name] = problems
-                        self.company.teachers.pop(name)
-                    else:
-                        self._add(doc, "first", doc["edition"]["note"], "the company")
+            others = {name: (doc, self.company.problems(doc)) for name, doc in self.company.first.items() if name not in known}
+            self.drafts = {name: problems for name, (_, problems) in others.items() if problems}
+            for doc, problems in others.values() if not known else ():
+                if not problems:
+                    self._add(doc, "first", doc["edition"]["note"], "the company")
 
     def head(self):
         """Number and hash of the last entry: a short name for the state of the whole faculty."""

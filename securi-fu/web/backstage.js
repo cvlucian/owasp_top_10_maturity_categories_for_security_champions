@@ -4,17 +4,18 @@
   const { $, h, api, day, list } = window.House, { complain, form, press, field, section, plural } = window.Desk, root = $("#backstage");
   const data = JSON.parse(root.dataset.house), faculty = Object.fromEntries(data.teachers.map((item) => [item.id, item]));
   const name = (id) => faculty[id]?.name || id, prop = (id, size = 48) => h("img", { class: "prop", src: faculty[id]?.prop || data.chair, alt: "", width: String(size), height: String(size), loading: "lazy" });
+  const HIDDEN = /(?!\n)[\p{C}\p{Zl}\p{Zp}\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\ufe00-\ufe0f\uffa0\u{e0100}-\u{e01ef}]/gu;
   const LEVELS = [["Asks first", "Every change waits for you."], ["Headlines", "News from the approved sources and the figures about missed records go out alone."], ["Scenes too", "Also the names and the pressure in a scene, after the examiner has agreed."]];
   const STATES = { published: "Published", rejected: "Refused", failed: "Did not pass the checks", stale: "Out of date" };
   const FROM = { "the file": "New words in the file of this teacher", "another academy": data.feeds.other };
   let stage = null, news = "";
 
   const step = (path, body) => api(`/api/v1/backstage/${path}`, body);
-  /** A value from a lesson as plain lines. */
+  /** A value from a lesson as plain lines. A character that nobody would see shows its number. */
   function say(value) {
     if (value === null || value === undefined || (Array.isArray(value) && !value.length)) return "Nothing";
     if (Array.isArray(value)) return value.map(say).join(value.some((item) => typeof item === "object") ? "\n\n" : "\n");
-    return typeof value === "object" ? Object.entries(value).map(([key, item]) => `${key}: ${typeof item === "object" ? `\n${say(item)}` : item}`).join("\n") : String(value);
+    return typeof value === "object" ? Object.entries(value).map(([key, item]) => `${key}: ${typeof item === "object" ? `\n${say(item)}` : item}`).join("\n") : String(value).replace(HIDDEN, (sign) => `[U+${sign.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}]`);
   }
   const teachers = (label = "Choose") => [h("option", { value: "" }, label), data.teachers.map((item) => h("option", { value: item.id }, `${item.name}: ${item.title}`))];
 
@@ -27,10 +28,13 @@
 
   function proposal(item) {
     const reason = h("input", { maxlength: "300", autocomplete: "off" });
-    const answer = (yes) => async () => { await step("decide", { proposal: item.id, yes, reason: reason.value }); await open(yes ? `${name(item.teacher)} has a new edition.` : `${name(item.teacher)} has your answer.`); };
-    return h("li", {}, h("div", { class: "row-of" }, prop(item.teacher, 56), h("div", {}, h("h3", {}, name(item.teacher)), h("p", { class: "meta" }, `${FROM[item.author] || `Written by ${item.author}`}, ${day(item.created)}`))),
-      h("p", {}, item.why), item.sources?.length ? h("p", { class: "meta" }, "Based on: ", item.sources.map((url, index) => [index ? ", " : "", h("a", { href: url, rel: "noopener noreferrer", target: "_blank" }, new URL(url).hostname)])) : null,
-      item.parts.map((part) => h("div", {}, h("p", { class: "meta" }, part.path.replaceAll(".", ", ").replaceAll("_", " ")), h("div", { class: "change" }, h("pre", { "aria-label": "Before" }, say(part.old)), h("pre", { "aria-label": "After" }, say(part.new))))),
+    const fresh = item.kind === "new", answer = (yes) => async () => {
+      await step("decide", { proposal: item.id, yes, reason: reason.value });
+      if (yes && fresh) location.reload(); else await open(yes ? `${item.name} has a new edition.` : `${item.name} has your answer.`);
+    };
+    return h("li", {}, h("div", { class: "row-of" }, prop(item.teacher, 56), h("div", {}, h("h3", {}, item.name), h("p", { class: "meta" }, `${fresh ? "A new teacher asks for a chair" : FROM[item.author] || `Written by ${item.author}`}, ${day(item.created)}`))),
+      h("p", {}, item.why), item.sources.length ? h("div", { class: "meta" }, "Based on:", h("ul", {}, item.sources.map(({ url, title }) => h("li", {}, h("a", { href: url, rel: "noopener noreferrer", target: "_blank" }, title))))) : null,
+      item.parts.map((part) => h("div", {}, h("p", { class: "meta" }, part.path.replaceAll(".", ", ").replaceAll("_", " ")), fresh ? h("pre", {}, say(part.new)) : h("div", { class: "change" }, h("pre", { "aria-label": "Before" }, say(part.old)), h("pre", { "aria-label": "After" }, say(part.new))))),
       item.examiner ? h("p", { class: "note" }, h("b", {}, item.examiner.ok ? "The examiner agrees. " : "The examiner has doubts. "), item.examiner.why || list(item.examiner.problems || [])) : null,
       h("label", {}, h("span", {}, "Your reason"), reason, h("small", {}, "It goes into the record, and a refused teacher repeats it in the diary.")),
       h("p", { class: "row-of" }, press("Publish this edition", answer(true), ""), press("Refuse", answer(false))));
@@ -55,7 +59,7 @@
           try { await step("level", { teacher: item.id, level: Number(box.value) }); stage.levels[item.id] = Number(box.value); } catch (problem) { const note = h("p"); box.value = before; $(".said", root).replaceChildren(note); complain(note, problem); scrollTo(0, 0); }
         } }, LEVELS.map(([label], level) => h("option", { value: String(level), selected: stage.levels[item.id] === level }, label))))))),
       stage.wanted.length ? section("Seats that people ask for", h("p", {}, "Weaknesses in the reports of your customers that no teacher covers."), h("ul", { class: "keys" }, stage.wanted.map((item) => h("li", {}, h("span", {}, item.cwe), h("small", {}, `${plural(item.hits, "finding", "findings")} in ${plural(item.orgs, "house", "houses")}`))))) : null,
-      stage.houses.length ? section("Houses with a plan", h("div", { class: "scroll" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, ["House", "Plan", "Chairs", "Until", "Number"].map((text) => h("th", { scope: "col" }, text)))),
+      stage.houses.length ? section("Houses with a plan", h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Houses with a plan" }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, ["House", "Plan", "Chairs", "Until", "Number"].map((text) => h("th", { scope: "col" }, text)))),
         h("tbody", {}, stage.houses.map((item) => h("tr", {}, h("td", {}, item.name), h("td", {}, item.plan), h("td", {}, `${item.used} of ${item.chairs}`), h("td", {}, item.paid_until ? day(item.paid_until) : "No end"), h("td", {}, h("code", {}, item.id)))))))) : null,
       h("div", { class: "columns" },
         section("Set a plan", h("p", {}, "For customers who pay by invoice. The number of the house stands in its settings."), form([field("Number of the house", h("input", { name: "org", required: true, autocomplete: "off", placeholder: "org_" })), field("Plan", h("select", { name: "plan" }, data.plans.map((item) => h("option", { value: item.id }, item.name)))),
@@ -66,7 +70,7 @@
           await open(`${name(doc.teacher)} is back on the earlier edition. ${plural(credentials, "certificate has", "certificates have")} stopped counting.`);
         }, "danger")),
         section("Withdraw a certificate", form([field("Number", h("input", { name: "credential", required: true, autocomplete: "off" })), field("Reason", h("input", { name: "reason", required: true, maxlength: "200", autocomplete: "off" }))], "Withdraw the certificate", async (doc) => { await step("withdraw", doc); await open("The certificate is withdrawn."); }, "danger"))),
-      past.length ? section("Answered lately", h("ul", { class: "keys" }, past.map((item) => h("li", {}, h("span", {}, h("b", {}, `${name(item.teacher)}: ${STATES[item.state]}`), h("small", {}, item.why), item.checks?.length ? h("small", {}, `The checks say: ${item.checks.slice(0, 3).join(", ")}`) : null, item.reason ? h("small", {}, `The reason: ${item.reason}`) : null), h("small", {}, day(item.decided || item.created)))))) : null,
+      past.length ? section("Answered lately", h("ul", { class: "keys" }, past.map((item) => h("li", {}, h("span", {}, h("b", {}, `${item.name}: ${STATES[item.state]}`), h("small", {}, item.why), item.checks?.length ? h("small", {}, `The checks say: ${item.checks.slice(0, 3).join(", ")}`) : null, item.reason ? h("small", {}, `The reason: ${item.reason}`) : null), h("small", {}, day(item.decided || item.created)))))) : null,
       section("What the teachers read", h("ul", { class: "keys" }, Object.entries(data.feeds).map(([id, title]) => {
         const feed = stage.feeds.find((item) => item.id === id);
         return h("li", {}, h("span", {}, h("b", {}, title), feed ? h("small", { class: feed.error ? "bad" : null }, feed.error || (id === "other" ? plural(feed.found, "offer", "offers") : plural(feed.found, "article", "articles"))) : null), h("small", {}, feed?.checked ? day(feed.checked) : "Not read yet"));

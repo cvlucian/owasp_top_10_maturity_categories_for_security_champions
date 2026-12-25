@@ -13,7 +13,7 @@ def empty_chair(company, name):
     taken = {doc["seat"] for doc in company.first.values()}
     seat = next((s for s in ["F6"] + [f"{row}{number}" for row in "ABCDEF" for number in range(1, 7)] if s not in taken), None)
     if not seat:
-        raise SystemExit("All 36 seats are taken. Move an old teacher's file out of the folder first.")
+        raise SystemExit("All 36 seats are taken. Only a house that has not started yet can free one: take the file of another teacher out of the folder.")
     question = {"ask": "[A question about the case]", "options": ["[The right answer]", "[A wrong answer that sounds good]", "[Another wrong answer]"], "correct": [0], "why": "[Why the first answer is right]"}
     records = [("who", "[First record, for example: Who asks]"), ("what", "[Second record, for example: The change]"), ("when", "[Third record, for example: The log]")]
     today = now().date()

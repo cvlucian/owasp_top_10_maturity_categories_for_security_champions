@@ -12,7 +12,9 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from securifu.academy import Academy as Building  # noqa: E402
+from securifu.company import Company  # noqa: E402
 from securifu.config import Config  # noqa: E402
+from securifu.drafts import empty_chair  # noqa: E402
 from securifu.growth import Growth  # noqa: E402
 
 SITE = "https://securi.foo"
@@ -28,6 +30,20 @@ def fresh():
     building.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     building.store.close()
     return folder
+
+
+def own(key="our-friday", **change):
+    """The draft for the empty chair, with a few words in every field that waits for them."""
+    def finish(value):
+        if isinstance(value, (dict, list)):
+            return {key: finish(item) for key, item in value.items()} if isinstance(value, dict) else [finish(item) for item in value]
+        if not isinstance(value, str) or not value.startswith("["):
+            return value
+        return value.strip("[]").replace("’s", "")[:28].strip() + "".join(f" {{{slot}}}" for slot in ("person", "number") if f"{{{slot}}}" in value)
+    doc = finish(empty_chair(Company(), key))
+    doc["lesson"]["questions"] = [{**question, "options": ["One", "Two", "Three"]} for question in doc["lesson"]["questions"]]
+    doc["scene"]["act"] = "Go on"
+    return {**doc, "name": "Friday", **change}
 
 
 class Academy(unittest.TestCase):

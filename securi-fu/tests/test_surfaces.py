@@ -167,6 +167,9 @@ class Files(Academy):
     def test_the_plugin_is_the_same_every_time_and_works_offline(self):
         version, raw = skills.plugin(self.academy)
         self.assertEqual((version, raw), skills.plugin(self.academy))
+        self.assertEqual(version, f"4.0.{self.academy.book.head()[0]}")
+        with mock.patch.object(skills, "__version__", "4.1.2"):  # A repair of the software counts more than all new lessons before it.
+            self.assertEqual(skills.plugin(self.academy)[0], f"4.1.{20_000 + self.academy.book.head()[0]}")
         with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(io.BytesIO(raw)) as pack:
             pack.extractall(folder)
             names = set(pack.namelist())

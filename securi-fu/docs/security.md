@@ -21,6 +21,7 @@ An academy for security has to live by its own lessons. This page is for people 
 - **A directory** (SCIM) can add and remove members of its organisation. It cannot make owners and cannot change anybody’s address.
 - **The people backstage** decide what teachers may say. They are named in the settings of the server, not in the database, and each decision goes into the ledger.
 - **A teacher** can add headlines from fixed hosts. Everything else needs a person, or level 2 for the names and lines in a scene.
+- **A file in the folder of the teachers** opens a new house. Later it only asks: a person backstage says yes to new words and to a new teacher.
 - **A feed, a scanner report, a question, an upstream house** are content. They are never followed as an order.
 
 ## Rules that the code keeps
@@ -28,7 +29,8 @@ An academy for security has to live by its own lessons. This page is for people 
 - One place checks host, origin, size, session and content type of each request before any page or API runs.
 - Pages load nothing from other websites. A strict content security policy forbids scripts and styles in the page itself.
 - The house fetches only from hosts on its lists, over https, without following a redirect to another host, and with a limit on size and time. Addresses that a customer enters for single sign-on may not lead into the internal network.
-- XML, JSON and SARIF from outside are read with limits. Nothing from them is executed or stored as a file.
+- XML, JSON and SARIF from outside are read with limits. A feed with definitions of its own is refused. Nothing from them is executed or stored as a file.
+- What the academy signs is written by the academy. The title of an article never stands in the signed book, and a teacher never repeats text that gives orders to an assistant.
 - A payment message is checked, and then the truth is read from Stripe itself.
 - The ledger and the prompt book are chains of digests. The daily round checks both and says when something does not fit.
 - The containers run without extra rights, on a read-only file system, as an ordinary user.

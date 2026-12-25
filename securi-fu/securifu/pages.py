@@ -164,7 +164,7 @@ class Pages:
             for doc in self.company.row(row["id"]):
                 seats.append(f'<li><a class="seat" href="/faculty/{doc["id"]}" data-id="{doc["id"]}" data-title="{e(doc["title"])}" data-cue="{e(doc["cue"])}" data-play="{e(doc["play"]["title"])}" data-mins="{doc["mins"]}"'
                              f'{" data-guard" if doc["guard"] else ""}{" data-found" if doc["id"] in chosen else ""}>{self.prop(doc["id"])}<span>{e(doc["name"])}</span></a></li>')
-            if row["id"] == "F" and len(seats) < 6:
+            if row["id"] == "F" and not self.company.teacher("F6"):
                 seats.append(f'<li><a class="seat last" href="/empty-chair" data-id="empty-chair" data-title="This one is yours" data-cue="A teacher made from your own last incident.">{self.prop("empty-chair")}<span>Your seat</span></a></li>')
             rows.append(f'<li class="row"><p><b>{e(row["name"])}</b><span>{e(row["text"])}</span></p><ul>{"".join(seats)}</ul></li>')
         return f'<nav class="plan{" searching" if chosen else ""}" aria-label="Seating plan with all teachers" data-plan><div class="stage-edge" aria-hidden="true"></div><ol>{"".join(rows)}</ol></nav>'
@@ -175,7 +175,11 @@ class Pages:
                 f'placeholder="For example: merge a patch from an assistant"><button class="btn" type="submit">Find a teacher</button></div><p class="ideas" hidden>{ideas}</p><p class="found" role="status"></p></form>')
 
     def ticket(self):
-        """The panel next to the plan. It shows the seat under the pointer and starts with the empty one."""
+        """The panel next to the plan. It shows the seat under the pointer and starts with the last one."""
+        own = self.company.teacher("F6")
+        if own:
+            return (f'<aside class="ticket" data-ticket aria-live="polite">{self.prop(own["id"], 132, False)}<p class="who">{e(own["name"])}</p><h3>{e(own["title"])}</h3><p class="cue">{e(own["cue"])}</p>'
+                    f'<p class="meta">{own["mins"]} minutes · from {e(own["play"]["title"])}</p><p class="acts"><a class="btn" href="/faculty/{own["id"]}#practice">Play a scene</a><a class="btn quiet" href="/faculty/{own["id"]}">Meet {e(own["name"])}</a></p></aside>')
         return (f'<aside class="ticket" data-ticket aria-live="polite">{self.prop("empty-chair", 132, False)}<p class="who">Your seat</p><h3>This one is yours</h3>'
                 '<p class="cue">A teacher made from your own last incident.</p><p class="meta"></p><p class="acts"><a class="btn" href="/empty-chair">See the last seat</a></p></aside>')
 
@@ -276,8 +280,10 @@ class Pages:
         facts = self.company._read("guards.json")["guards"]
         rules = [rule for rule in crosswalk["rules"] if rule["id"] in ("aiact-4", "nis2-20", "dora-13", "pci-12-6", "iso-27001", "soc2")]
         microsoft = "https://www.microsoft.com/en-us/security/blog/2026"
+        own = self.company.teacher("F6")
+        yours = "" if own else f"""<section class="yours"><img src="{self.asset('/art/stage.webp')}" alt="" width="1923" height="818" loading="lazy"><div class="wrap"><h2>The last seat is yours</h2><p class="lead">Seat F6 stays empty until you fill it. Take your own last incident, change the names, and turn it into a scene that nobody in your team will forget.</p><p class="acts"><a class="btn big" href="/empty-chair">Fill the empty chair</a></p></div></section>"""
         body = f"""<section class="hero"><img src="{self.asset('/art/stage.webp')}" alt="A red theatre chair in a spotlight on an empty stage" width="1923" height="818" fetchpriority="high">
-<div class="wrap"><h1>{count} teachers. One empty chair.</h1>
+<div class="wrap"><h1>{count} teachers. {"One of them is ours." if own else "One empty chair."}</h1>
 <p class="lead">Short security scenes for people and for AI agents. Open the records, feel the pressure, decide. The teachers follow the news and keep rewriting their lessons.</p>
 <p class="acts"><a class="btn big" href="#tonight">Take the chair</a><a class="btn big quiet" href="/agents">Connect an agent</a></p></div></section>
 
@@ -318,7 +324,7 @@ class Pages:
 
 <section class="wrap" id="plans"><h2>Free to learn. Paid to prove it.</h2>{self.plans_block()}</section>
 
-<section class="yours"><img src="{self.asset('/art/stage.webp')}" alt="" width="1923" height="818" loading="lazy"><div class="wrap"><h2>The last seat is yours</h2><p class="lead">Seat F6 stays empty until you fill it. Take your own last incident, change the names, and turn it into a scene that nobody in your team will forget.</p><p class="acts"><a class="btn big" href="/empty-chair">Fill the empty chair</a></p></div></section>"""
+{yours}"""
         return self.shell("Securi Fu: security training for people and AI agents", body, path="/", kind="front",
                           about=f"{count} AI teachers for security. Short scenes for people and AI agents, signed records for your auditor, and nine guards for your own machines.")
 
@@ -531,16 +537,17 @@ class Pages:
         return self._legal("terms", "Terms")
 
     def empty_chair(self):
-        example = self.company.teachers.get("dromio") or next(iter(self.company.teachers.values()))
+        example, own = self.company.teachers.get("dromio") or next(iter(self.company.teachers.values())), self.company.teacher("F6")
+        lead = f'In this house {self.link(own["id"], own["name"])} sits here and tells a story that no other house has.' if own else "This one is yours. It waits for the teacher that nobody else can write: the one who tells your own story."
         steps = [("Pick the moment", "Not the whole incident. The one minute in which somebody had to decide."), ("Name three records", "What could they have opened? For each one, write how it looks when all is well and how it looked that day."),
-                 ("Add the pressure", "Two sentences that pushed them to go on, and two that would have made them stop for no reason."), ("Write the rule", "One or two short sentences that would have helped."), ("Let the examiner play it", "The scene is played with good and bad habits. If a trick beats it, it goes back to you.")]
-        body = f"""<header class="entrance"><div class="wrap"><div class="spot">{self.prop("empty-chair", 260, False)}</div><div class="say"><p class="where"><a href="/faculty#row-f">Decide</a>, seat F6</p><h1>The empty chair</h1><p class="lead">This one is yours. It waits for the teacher that nobody else can write: the one who tells your own story.</p>
+                 ("Add the pressure", "Two sentences that pushed them to go on, and two that would have made them stop for no reason."), ("Write the rule", "One or two short sentences that would have helped."), ("Let the examiner play it", "The scene is played with good and bad habits. If a trick beats it, it goes back to you."), ("Open the door", "Your teacher asks for the chair backstage. It sits down when you say yes.")]
+        body = f"""<header class="entrance"><div class="wrap"><div class="spot">{self.prop("empty-chair", 260, False)}</div><div class="say"><p class="where"><a href="/faculty#row-f">Decide</a>, seat F6</p><h1>The empty chair</h1><p class="lead">{lead}</p>
 <blockquote><p>“Here is a place reserved, sir.”</p></blockquote><p class="story"><cite>Macbeth, act 3, scene 4</cite></p></div></div></header>
 <section class="wrap split"><div><h2>Why it works</h2><p>People forget a policy. They remember the Friday when somebody almost paid the wrong supplier. A scene from your own house, with the names changed, is worth more than ten general lessons.</p><p>Your teacher follows the same rules as ours. It has a name, a case, one rule and three records, and it goes into the prompt book of your house.</p></div>
 <div><h2>How to write one</h2><ol class="steps">{"".join(f"<li><b>{e(head)}</b> {e(text)}</li>" for head, text in steps)}</ol></div></section>
 <section class="wrap split"><div><h2>What it looks like</h2><p>This is one of the three records of {e(example["name"])}, who teaches: {e(lower(example["title"]))}.</p><dl class="record-example"><div><dt>Record</dt><dd>{e(example["scene"]["facts"][0]["where"])}</dd></div><div><dt>When all is well</dt><dd>{e(self._first(example, "ok"))}</dd></div><div><dt>On the bad day</dt><dd>{e(self._first(example, "bad"))}</dd></div><div><dt>Why it matters</dt><dd>{e(example["scene"]["facts"][0]["why"])}</dd></div></dl></div>
 <div><h2>Where it lives</h2><p>In your own installation, on your own servers. Your incident never comes to us. One command writes the draft, and one checks it:</p>{code("securifu company draft our-friday", "Write a draft", True)}{code("securifu company check", "Check it", True)}<p>Your own installation is part of the <a href="/plans">Enterprise plan</a>.</p></div></section>"""
-        return self.shell("The empty chair", body, path="/empty-chair", about="Seat F6 is empty. Turn your own last incident into a teacher with a case, a rule and a scene.")
+        return self.shell("The empty chair", body, path="/empty-chair", about="Turn your own last incident into a teacher with a case, a rule and a scene.")
 
     def _first(self, doc, state):
         """One version of the first record as readers would see it, with a sample value in every gap."""

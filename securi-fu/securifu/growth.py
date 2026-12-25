@@ -24,15 +24,17 @@ import urllib.error
 import urllib.request
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
+from xml.parsers import expat
 
 from .canon import digest, loads
+from .company import BLANK, on_list
 from .guards.titania import screen
 from .house import Refused
 from .keys import fingerprint
 from .promptbook import QUIET, SIZE, check_book, words
 from .store import new_id, now, stamp
 
-LIMIT = 8_000_000
+LIMIT, ITEMS = 8_000_000, 300  # bytes, and the newest items of a feed
 AGE = 60  # days
 ENOUGH = 40  # plays before a miss rate says anything
 FREE = {1: {"news", "missed"}, 2: {"news", "missed", "scene.slots", "scene.lure", "scene.scare"}}
@@ -73,8 +75,12 @@ def fetch(url, etag=None, modified=None, limit=LIMIT):
 
 
 def _plain(text, limit):
-    text = re.sub(r"<[^>]{0,2000}>", " ", html.unescape(text or ""))
-    return " ".join("".join(c if c.isprintable() else " " for c in html.unescape(text)).split())[:limit]
+    """Text without tags and without characters that nobody sees. Some feeds escape their tags twice."""
+    text = (text or "")[:20 * limit]
+    for _ in range(5):
+        text = html.unescape(text)
+    text = BLANK.sub("", re.sub(r"<[^<>]*>", " ", text))
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())[:limit]
 
 
 def _cause(problem):
@@ -93,12 +99,17 @@ def _date(text):
         return None
 
 
+def _no_definitions(*_):
+    raise ValueError("The feed contains definitions that feeds do not need.")
+
+
 def read_feed(raw, base):
-    """RSS 2.0 and Atom. A feed never needs a document type, so one with it is refused."""
-    if b"<!DOCTYPE" in raw[:4000] or b"<!ENTITY" in raw:
-        raise ValueError("The feed contains definitions that feeds do not need.")
+    """RSS and Atom. A feed never needs a document type, so one with it is refused, in every encoding."""
+    first = expat.ParserCreate()
+    first.StartDoctypeDeclHandler = _no_definitions
+    first.Parse(raw, True)
     root, out = ElementTree.fromstring(raw), []
-    for item in root.iter():
+    for item in [item for place in (root, *root.iterfind("{*}channel")) for item in place]:
         if item.tag.rpartition("}")[2] not in ("item", "entry"):
             continue
         found = {"link": "", "tags": []}
@@ -163,8 +174,8 @@ class Growth:
                     etag, modified = old["etag"], old["modified"]
                 else:
                     raw, etag, modified = answer
-                    items = (read_kev if feed["kind"] == "kev" else read_feed)(raw, feed["url"])
-                    line["new"] = sum(self._keep(feed, item) for item in items)
+                    items = sorted((read_kev if feed["kind"] == "kev" else read_feed)(raw, feed["url"]), key=lambda item: item["date"] or "", reverse=True)
+                    line["new"] = sum(self._keep(feed, item) for item in items[:ITEMS])
             except Exception as problem:  # The outside world can fail in any way it likes.
                 line["error"] = _cause(problem)
             with self.store.tx() as db:
@@ -175,17 +186,16 @@ class Growth:
         return report
 
     def _keep(self, feed, item):
-        """Store one item if it is recent, comes from the feed's own host and fits a teacher."""
-        host = urlsplit(item["url"]).hostname
+        """Store one item if it is recent and leads to a place on our list. What gives orders is kept for people to see. No teacher reads it."""
         cutoff = (now() - datetime.timedelta(days=AGE)).date().isoformat()
-        if not item["title"] or not item["date"] or not cutoff <= item["date"] <= stamp()[:10] or urlsplit(item["url"]).scheme != "https" or host not in self.company.hosts():
+        if not item["title"] or not item["date"] or not cutoff <= item["date"] <= stamp()[:10] or not on_list(item["url"], self.company.feeds):
             return 0
         key = digest({"url": item["url"], "title": item["title"]})[7:39]
         head = self.company.scores(item["title"], item["cwe"])
         body = self.company.scores(f"{item['title']}. {item['summary']} {' . '.join(item['tags'])}", item["cwe"])
         total = {name: body[name] + 2 * head.get(name, 0) for name in body}
         best = [name for name in sorted(total, key=lambda n: -total[n]) if total[name] >= 4][:3]
-        bad = [p[2] for p in screen(item["title"] + "\n" + item["summary"]) if p[1] != "low"]
+        bad = self.company.headline({"date": item["date"], "source": feed["name"], "title": item["title"], "url": item["url"]}) + [found[2] for found in screen(item["summary"])]
         state = "strange" if bad else "new" if best else "other"
         with self.store.tx() as db:
             return db.execute("INSERT OR IGNORE INTO news(id,source,url,title,summary,published,seen,cwe,teachers,state,note) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -224,9 +234,8 @@ class Growth:
                 fresh.append((score, row["published"], row))
         fresh.sort(key=lambda item: (item[0], item[1]), reverse=True)
         names = {feed["id"]: feed["name"] for feed in self.company.feeds}
-        chosen = sorted(fresh[:count], key=lambda item: item[1], reverse=True)
-        return [{"date": row["published"], "source": names.get(row["source"], row["source"]), "title": row["title"], "url": row["url"]} for _, _, row in chosen
-                if len(row["title"]) <= 170]
+        chosen = [{"date": row["published"], "source": names.get(row["source"], ""), "title": row["title"], "url": row["url"]} for _, _, row in fresh]
+        return sorted([item for item in chosen if not self.company.headline(item)][:count], key=lambda item: item["date"], reverse=True)
 
     # ---- step 3: draft
 
@@ -235,12 +244,12 @@ class Growth:
         doc, made = self.company.teachers[teacher], []
         if self.store.one("SELECT 1 FROM proposals WHERE teacher=? AND state='waiting' AND author='the teacher'", teacher):
             return made
-        news, missed = self.headlines(teacher), self.misses(teacher)
+        news, missed, now_there = self.headlines(teacher), self.misses(teacher), doc.get("news", [])
         change, why, sources = {}, [], []
-        if news and news != doc.get("news", []) and {n["url"] for n in news} - {n["url"] for n in doc.get("news", [])}:
+        if {n["url"] for n in news} - {n["url"] for n in now_there} or any(map(self.company.headline, now_there)):  # Something is new, or a place has left our list.
             change["news"] = news
-            sources = [n["url"] for n in news]
-            why.append(f"New in my field: {news[0]['title']}")
+            sources = [n["url"] for n in news]  # Our signature covers this note, so it holds our own words and not the ones of the article.
+            why.append(f"New headlines from {', '.join(dict.fromkeys(n['source'] for n in news))}." if news else "The old headlines are gone, because we do not read their source any more.")
         old = doc.get("missed")
         if missed and (not old or old["record"] != missed["record"] or abs(old["share"] - missed["share"]) >= 10):
             change["missed"] = missed
@@ -273,26 +282,30 @@ class Growth:
         return self._offer(teacher, doc, why, sources, author, [f"{path} cannot be changed" for path in differences(base, doc) if path.split(".")[0] in IDENTITY])
 
     def _offer(self, teacher, doc, why, sources, author, problems=()):
-        base = self.company.teachers[teacher]
+        """Write a complete edition down as a proposal. A teacher who is not in the book yet asks for a chair this way."""
+        base = self.company.teachers.get(teacher)
         doc["edition"] = {**doc["edition"], "number": self.book.next_number(teacher), "released": stamp()[:10], "note": _plain(why, 300)}
-        changed = [path for path in differences(base, doc) if path not in IGNORED]
+        changed = [path for path in differences(base, doc) if path not in IGNORED] if base else sorted(doc)
         if not changed:
             return None
         problems = [*self.company.problems(doc), *problems]
         examiner = None
         if author == "the author model" and not problems:
             examiner = self.author.examine(base, doc, changed, sources)
-        kind = "review" if all(path.startswith("edition.") for path in changed) else kind_of(changed)
+        free = not problems and self.may_publish(teacher, changed, author, examiner)
+        if free and author == "the author model":  # No person reads this one first, so the signed note does not repeat what the model says.
+            doc["edition"]["note"] = "New words for the scene. The author model wrote them, and a second reading found no fault."
+        kind = "new" if not base else "review" if all(path.startswith("edition.") for path in changed) else kind_of(changed)
         state = "failed" if problems else "waiting"
         key = new_id("pr")
         with self.store.tx() as db:
             db.execute("INSERT INTO proposals(id,teacher,base,kind,why,sources,author,doc,changed,checks,examiner,state,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                       (key, teacher, digest(base), kind, _plain(why, 600), json.dumps(sources), author, json.dumps(doc, ensure_ascii=False), json.dumps(changed),
+                       (key, teacher, digest(base) if base else "", kind, _plain(why, 600), json.dumps(sources), author, json.dumps(doc, ensure_ascii=False), json.dumps(changed),
                         json.dumps(problems, ensure_ascii=False), json.dumps(examiner, ensure_ascii=False) if examiner else None, state, stamp()))
             self.store.note(None, teacher, "teacher.proposed", key, kind=kind, state=state)
-        if state == "failed":
+        if state == "failed" and base:
             self.write(teacher, "failed", "I drafted a change and it did not pass the checks. It stays in the drawer.")
-        elif self.may_publish(teacher, changed, author, examiner):
+        elif free:
             self._publish(key, teacher, None)
         return key
 
@@ -308,17 +321,19 @@ class Growth:
     # ---- words that come from outside
 
     def take_files(self):
-        """Offer what is new in the files of the teachers. An upgrade of the software arrives this way too."""
-        with self.store.tx():
+        """Offer what is new in the folder: other words for a teacher, or a teacher who is not in the book yet. An upgrade of the software arrives this way too."""
+        with self.store.tx() as db:
             for name, doc in self.company.first.items():
-                if name not in self.company.teachers:  # An empty chair has nothing to compare.
-                    continue
-                seen, trail = self.store.meta(f"file:{name}"), json.loads(self.store.meta(f"other:{name}") or '{"words": []}')["words"]
-                old = json.loads(seen) if seen else self.book.first(name)
-                if not old or digest(old) == digest(doc):
-                    continue
-                problems = self.company.problems(doc)
-                if not problems and digest(words(doc)) not in trail:  # What the other academy has had already comes from there.
+                new, old = self.book.next_number(name) == 1, json.loads(self.store.meta(f"file:{name}") or "null") or self.book.first(name)
+                if name in self.book.drafts or not new and (not old or name not in self.company.teachers) or old and digest(old) == digest(doc):
+                    continue  # Not finished yet, an empty chair, or nothing new.
+                problems, trail = self.company.problems(doc), json.loads(self.store.meta(f"other:{name}") or '{"words": []}')["words"]
+                if new:
+                    db.execute("UPDATE proposals SET state='stale', decided=? WHERE teacher=? AND state='waiting'", (stamp(), name))
+                    self._offer(name, copy.deepcopy(doc), doc["edition"]["note"], [], FILE)
+                elif doc["seat"] != old["seat"]:
+                    problems = ["a teacher keeps its seat"]
+                elif not problems and digest(words(doc)) not in trail:  # What the other academy has had already comes from there.
                     note = doc["edition"]["note"]
                     problems = self._bring(name, old, doc, note if note != old["edition"]["note"] else "The file of this teacher has new words.", FILE)[1]
                 if problems:
@@ -379,7 +394,7 @@ class Growth:
     def _bring(self, teacher, old, new, why, source):
         """Put the difference between two versions from outside on top of our own edition and offer the result. What this house changed elsewhere stays.
         Returns the number of offers and what stands in the way."""
-        fixed = ("id", "seat", "row") if source == FILE else ("id", "seat", "row", "guard")  # The guards come with the software.
+        fixed = ("id", "seat") if source == FILE else ("id", "seat", "row", "guard")  # The guards come with the software.
         paths, over = {path for path in differences(words(old), words(new)) if path.split(".")[0] not in fixed}, []
         with self.store.tx() as db:
             for row in db.execute("SELECT id, doc, changed FROM proposals WHERE teacher=? AND author=? AND state='waiting'", (teacher, source)).fetchall():
@@ -406,41 +421,52 @@ class Growth:
         if any(f"{a}.".startswith(f"{b}.") or f"{b}.".startswith(f"{a}.") for a in mine for b in theirs):
             return None
         new = carry(live, doc, mine)
-        new["edition"].update(released=stamp()[:10], note=doc["edition"]["note"])
+        new["edition"]["note"] = doc["edition"]["note"]
         return None if self.company.problems(new) else new
 
     def _publish(self, key, by, reason):
         with self.store.tx() as db:
             self.book.refresh()
-            row = db.execute("SELECT * FROM proposals WHERE id=?", (key,)).fetchone()
-            live, doc = self.company.teachers[row["teacher"]], json.loads(row["doc"])
-            if row["base"] != digest(live):
+            row = db.execute("SELECT * FROM proposals WHERE id=? AND state='waiting'", (key,)).fetchone()
+            if not row:  # Somebody else was faster.
+                raise Refused("This proposal is not waiting any more.", 409)
+            live, doc, new = self.company.teachers.get(row["teacher"]), json.loads(row["doc"]), row["kind"] == "new"
+            if new:
+                doc = None if self.book.next_number(row["teacher"]) > 1 or self.company.problems(doc) else doc
+            elif not live:
+                raise Refused("This chair is empty today, because its lesson is not the one that we signed. Look into that first.", 409)
+            elif row["base"] != digest(live):
                 doc = self._rebase(row, live, doc)
             if not doc:
                 db.execute("UPDATE proposals SET state='stale', decided=? WHERE id=?", (stamp(), key))
                 return None
-            doc["edition"]["number"] = self.book.next_number(row["teacher"])
-            entry = self.book.publish(doc, row["kind"], doc["edition"]["note"], "the teacher" if by == row["teacher"] else "a person")
+            doc["edition"].update(number=self.book.next_number(row["teacher"]), released=stamp()[:10])
+            entry = self.book.publish(doc, "first" if new else row["kind"], doc["edition"]["note"], "the teacher" if by == row["teacher"] else "a person")
             db.execute("UPDATE proposals SET state='published', decided=?, decided_by=?, reason=? WHERE id=?", (stamp(), by, reason, key))
             for item in doc.get("news", []):
                 db.execute("UPDATE news SET state='used' WHERE url=? AND state='new'", (item["url"],))
             self.store.note(None, by, "teacher.published", row["teacher"], edition=entry["edition"], content=entry["content"], proposal=key)
-        self.write(row["teacher"], row["kind"], doc["edition"]["note"], (doc.get("news") or [{}])[0].get("url") if row["kind"] == "news" else None)
+            news = (doc.get("news") or [None])[0] if row["kind"] == "news" else None
+            if news:
+                self.write(row["teacher"], "news", f"New in my field: {news['title']}", news["url"])
+            elif not new:  # The first edition stands in every diary anyway.
+                self.write(row["teacher"], row["kind"], doc["edition"]["note"])
         return entry
 
     def decide(self, key, person, yes, reason=""):
         """A person says yes or no to a waiting proposal."""
-        row = self.store.one("SELECT * FROM proposals WHERE id=?", key)
-        if not row or row["state"] != "waiting":
-            raise Refused("This proposal is not waiting any more.", 409)
         if yes:
             if not self._publish(key, person, reason):
-                raise Refused("The teacher has a newer edition now. The proposal is out of date.", 409)
+                raise Refused("The teacher has a newer edition now, or the proposal does not fit any more. It is out of date.", 409)
             return "published"
         with self.store.tx() as db:
+            row = db.execute("SELECT * FROM proposals WHERE id=? AND state='waiting'", (key,)).fetchone()
+            if not row:
+                raise Refused("This proposal is not waiting any more.", 409)
             db.execute("UPDATE proposals SET state='rejected', decided=?, decided_by=?, reason=? WHERE id=?", (stamp(), person, _plain(reason, 300), key))
             self.store.note(None, person, "teacher.refused", row["teacher"], proposal=key)
-        self.write(row["teacher"], "refused", "I suggested a change and a person said no." + (f" The reason: {_plain(reason, 200)}" if reason else ""))
+            if row["kind"] != "new":
+                self.write(row["teacher"], "refused", "I suggested a change and a person said no." + (f" The reason: {_plain(reason, 200)}" if reason else ""))
         return "rejected"
 
     def roll_back(self, teacher, person, reason, edition=None):

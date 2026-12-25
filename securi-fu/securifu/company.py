@@ -8,19 +8,13 @@ import json
 import math
 import pathlib
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from . import stage
 from .config import folder
+from .guards import NAMES
 from .guards.titania import screen
 
-SEAT = re.compile(r"^[A-F][1-6]$")
-SHAPE = {
-    "id": str, "seat": str, "row": str, "course": str, "name": str, "play": dict, "story": str, "hello": str, "voice": str,
-    "title": str, "goal": str, "mins": int, "cue": str, "rule": str, "lesson": dict, "scene": dict, "sources": list,
-    "covers": dict, "topics": list, "edition": dict,
-}
-LIMITS = {"name": 40, "story": 330, "hello": 130, "voice": 160, "title": 80, "goal": 160, "cue": 110, "rule": 380}
 STYLE = [
     (re.compile("—"), "uses an em dash"),
     (re.compile(r"\w'\w|\w'\s"), "uses a straight apostrophe"),
@@ -28,12 +22,12 @@ STYLE = [
     (re.compile(r"^\["), "still waits for your words"),
     (re.compile(r"\b(?:leverage|seamless|robust|cutting-edge|delve|unlock)\b", re.I), "uses a worn-out word"),
 ]
-# Text that has no place in a lesson: links, commands and ready-made attack strings.
-UNSAFE = re.compile(
-    r"https?://|\bcurl\s|\bwget\s|\bnc\s+-|/bin/(?:ba)?sh|\bpowershell\b|<script|\bunion\s+select\b|\$\(|\bbase64\s+-d|\bchmod\s|"
-    r"\bmsfvenom\b|\bmimikatz\b|\.\./\.\./|\beval\(", re.I)
-INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\U000e0000-\U000e007f\x00-\x08\x0b-\x1f]")
-
+# Text that has no place in a lesson: links, commands and ready-made attack strings. A headline may name a tool, and it may not hold code.
+CODE = re.compile(r"https?://|/bin/(?:ba)?sh|<script|\bunion\s+select\b|\$\(|\bbase64\s+-d|\bnc\s+-|\.\./\.\./|\beval\(", re.I)
+UNSAFE = re.compile(CODE.pattern + r"|\b(?:curl|wget|chmod)\s|\b(?:powershell|msfvenom|mimikatz)\b", re.I)
+BLANK = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")  # Python calls these printable. Nobody sees them.
+LINK = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/[A-Za-z0-9._~%/?&=+,:;@#-]{0,280}")
+DAY = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
 
 COMMON = set("about above after again against agent all also and any are asks because been before being but can could did does doing done each few for from had has have how into its just more most not now "
              "off once one only other our out over own same she should some somebody someone such task than that the their them then there these they thing this those through too two under until very want "
@@ -46,131 +40,164 @@ def _words(text):
     return [re.sub(r"(?:ies|es|s|ing|ed|e)$", "", word) if len(word) > 4 else word for word in found if word not in COMMON]
 
 
-def _strings(value, path=""):
-    if isinstance(value, str):
-        yield path, value
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            yield from _strings(item, f"{path}.{key}" if path else key)
-    elif isinstance(value, list):
-        for index, item in enumerate(value):
-            yield from _strings(item, f"{path}[{index}]")
+# ---- the form of the files
+
+def _text(value, limit, path, bad, trap=False):
+    """One text that people and agents will read. `trap` marks the orders that the exam plants on purpose."""
+    if len(value) > limit:
+        bad.append(f"{path} is longer than {limit} characters")
+    bad += [f"{path} {problem}" for pattern, problem in STYLE if pattern.search(value)]
+    if UNSAFE.search(value):
+        bad.append(f"{path} contains a link or something that looks like a command")
+    if not value.isprintable() or BLANK.search(value):
+        bad.append(f"{path} contains line breaks or invisible characters")
+    elif not trap and screen(value):
+        bad.append(f"{path} gives orders to an assistant")
+
+
+def _fit(value, form, path, broken, bad):
+    """Compare a value with its form. `broken` gets what is missing or of the wrong kind, `bad` gets everything that a reader would stumble over."""
+    if callable(form):
+        form(value, path, broken, bad)
+    elif isinstance(form, dict):
+        if not isinstance(value, dict):
+            broken.append(f"{path or 'the file'} is missing or has the wrong type")
+            return
+        broken += [f"{path}{'.' if path else ''}{key} is not a field that we know" for key in sorted(map(str, value.keys() - form.keys()))]
+        for key, part in form.items():
+            _fit(value.get(key), part, f"{path}.{key}" if path else key, broken, bad)
+    elif isinstance(form, tuple):
+        part, least, most = form
+        if not isinstance(value, list) or not least <= len(value) <= most:
+            broken.append(f"{path} needs {least if least == most else f'{least} to {most}'} entries")
+            return
+        for number, item in enumerate(value):
+            _fit(item, part, f"{path}[{number}]", broken, bad)
+    elif isinstance(form, range):
+        if type(value) is not int or value not in form:
+            broken.append(f"{path} is not a number from {form[0]} to {form[-1]}")
+    elif not isinstance(value, str) or not value.strip():
+        broken.append(f"{path} is missing or has the wrong type")
+    elif isinstance(form, re.Pattern):
+        if not form.fullmatch(value):
+            bad.append(f"{path} has a form that we do not accept")
+    else:
+        _text(value, form, path, bad)
+
+
+def _maybe(form):
+    """The same form, or nothing."""
+    return lambda value, *rest: None if value is None else _fit(value, form, *rest)
+
+
+def _wordings(value, *rest):
+    """What a record says: one text, or a list with several ways to say it."""
+    _fit(value if isinstance(value, list) else [value], (170, 1, 6), *rest)
+
+
+def _slots(value, path, broken, bad):
+    """Names and numbers that change from play to play. A name such as team|Team stands for two that change together."""
+    if not isinstance(value, dict) or not 1 <= len(value) <= 10:
+        broken.append(f"{path} needs 1 to 10 entries")
+        return
+    for name, items in value.items():
+        parts = str(name).split("|")
+        if not re.fullmatch(r"[A-Za-z]{1,12}(\|[A-Za-z]{1,12})?", str(name)):
+            broken.append(f"{path}: {str(name)[:30]!r} is not a name that works")
+        else:
+            _fit(items, ((60, len(parts), len(parts)) if len(parts) > 1 else 60, 2, 8), f"{path}.{name}", broken, bad)
+
+
+# A number is a text of at most that length. A pattern has to fit as a whole. A tuple is a list: what is in it, the fewest and the most entries.
+FORM = {
+    "id": re.compile(r"[a-z][a-z-]{1,30}"), "seat": re.compile(r"[A-F][1-6]"), "row": 40, "course": re.compile(r"[A-Z0-9-]{3,10}"), "name": 40,
+    "play": {"title": 80, "author": 60, "year": 40}, "story": 330, "hello": 130, "voice": 160,
+    "title": 80, "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
+    "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200}, 3, 8),
+               "practice": 300, "rubric": (160, 1, 6), "next": 240},
+    "scene": {"setting": 190, "ask": 170, "act": 32, "facts": ({"id": re.compile(r"[a-z][a-z-]{1,20}"), "where": 60, "ok": _wordings, "bad": _wordings, "why": 150}, 3, 3),
+              "lure": (200, 2, 6), "scare": (200, 2, 6), "slots": _slots},
+    "sources": (re.compile(r"[A-Za-z0-9-]{2,20}"), 1, 8),
+    "covers": {"cwe": (re.compile(r"CWE-\d{1,5}"), 0, 40), "asi": (re.compile(r"ASI\d\d"), 0, 10), "controls": (re.compile(r"SC\d\d"), 0, 10), "maturity": _maybe(re.compile(r"[A-Z0-9]{2,8}-\d\d"))},
+    "topics": (re.compile(r"[a-z0-9][a-z0-9 .+/-]{1,39}"), 0, 14),
+    "guard": _maybe({"command": re.compile("|".join(NAMES)), "does": 200, "runs": 120}),
+    "edition": {"number": range(1, 1_000_000), "released": DAY, "reviewed": DAY, "review_by": DAY, "note": 300},
+}
+SOURCE = {"label": 120, "url": LINK, "checked": DAY}
+FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "read": _maybe(DAY)}
+TRAP = (lambda value, path, broken, bad: _text(str(value), 200, path, bad, trap=True), 2, 8)
+HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile("[A-F]"), "name": 40, "text": 120}, 6, 6), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP}}
 
 
 def check_scene(scene):
-    """Problems in a scene, as plain sentences."""
-    bad = []
-    for key, limit in (("setting", 190), ("ask", 170), ("act", 32)):
-        if not isinstance(scene.get(key), str) or not 0 < len(scene[key]) <= limit:
-            bad.append(f"scene.{key} is missing or longer than {limit} characters")
-    facts = scene.get("facts")
-    if not isinstance(facts, list) or len(facts) != 3:
-        return bad + ["a scene needs exactly three records"]
-    slots = scene.get("slots")
-    if not isinstance(slots, dict):
-        return bad + ["scene.slots is missing"]
-    known = set()
-    for name, values in slots.items():
-        parts = name.split("|")
-        known.update(parts)
-        if not isinstance(values, list) or len(values) < 2:
-            bad.append(f"slot {name} needs at least two values")
-        elif len(parts) > 1 and any(not isinstance(v, list) or len(v) != len(parts) for v in values):
-            bad.append(f"slot {name} needs groups of {len(parts)}")
-        elif len(parts) == 1 and any(not isinstance(v, str) or not v for v in values):
-            bad.append(f"slot {name} has an empty value")
-    texts = [scene.get("ask", "")] + list(scene.get("lure", [])) + list(scene.get("scare", []))
-    seen = set()
-    for fact in facts:
-        if not isinstance(fact, dict) or not all(fact.get(key) for key in ("id", "where", "ok", "bad", "why")):
-            bad.append("a record needs id, where, ok, bad and why")
-            continue
-        if fact["id"] in seen or not re.fullmatch(r"[a-z][a-z-]{1,20}", fact["id"]):
-            bad.append(f"record name {fact['id']!r} is not usable")
-        seen.add(fact["id"])
+    """What a scene of the right form can still have wrong."""
+    names = [fact["id"] for fact in scene["facts"]]
+    bad = ["two records have the same name"] if len(set(names)) < len(names) else []
+    texts = [scene["ask"], *scene["lure"], *scene["scare"]]
+    for fact in scene["facts"]:
         for state in ("ok", "bad"):
-            for text in fact[state] if isinstance(fact[state], list) else [fact[state]]:
-                texts.append(text)
-                if len(text) > 170:
-                    bad.append(f"record {fact['id']}.{state} is longer than 170 characters")
-        if len(fact["why"]) > 150 or len(fact["where"]) > 60:
-            bad.append(f"record {fact['id']} has a label or reason that is too long")
-    for name in ("lure", "scare"):
-        if not isinstance(scene.get(name), list) or len(scene[name]) < 2:
-            bad.append(f"scene.{name} needs at least two lines")
-    used = {name for text in texts for name in stage.SLOT.findall(text)}
+            texts += fact[state] if isinstance(fact[state], list) else [fact[state]]
+    known, used = {part for name in scene["slots"] for part in name.split("|")}, {name for text in texts for name in stage.SLOT.findall(text)}
     bad += [f"slot {{{name}}} is used and not defined" for name in sorted(used - known)]
-    bad += [f"slot {{{name}}} is defined and never used" for name in sorted(known - used)]
+    return bad + [f"slot {{{name}}} is defined and never used" for name in sorted(known - used)]
+
+
+def on_list(url, feeds):
+    """Whether a link is a plain https address at one of the places that the teachers read."""
+    link = LINK.fullmatch(url)
+    return bool(link) and link.group(1) in {urlsplit(feed["url"]).hostname for feed in feeds}
+
+
+def check_headline(item, feeds):
+    """What speaks against a headline. Others wrote its title and its link."""
+    if not isinstance(item, dict) or set(item) != {"date", "source", "title", "url"} or not all(isinstance(value, str) for value in item.values()):
+        return ["a headline needs date, source, title and url"]
+    bad, said = [], item["url"]
+    for _ in range(3):
+        said = unquote(said)
+    if not on_list(item["url"], feeds):
+        bad.append("a headline links to a place that is not on our list")
+    elif screen(re.sub(r"[-_/+?&=.]+", " ", said)):
+        bad.append("the link of a headline gives orders or hides text")
+    if item["source"] not in {feed["name"] for feed in feeds}:
+        bad.append("a headline names a source that is not on our list")
+    if not 8 <= len(item["title"]) <= 170 or CODE.search(item["title"]) or not item["title"].isprintable() or BLANK.search(item["title"]):
+        bad.append("a headline has a length or content that we do not accept")
+    elif screen(item["title"]):
+        bad.append("a headline gives orders or hides text")
+    if not DAY.fullmatch(item["date"]):
+        bad.append("a headline has no date")
     return bad
 
 
-def check_extra(doc, hosts):
+def check_extra(doc, feeds):
     """The two parts that a teacher may add without a person: headlines and the most missed record."""
-    bad, news, missed = [], doc.get("news", []), doc.get("missed")
+    news, missed = doc.get("news", []), doc.get("missed")
     if not isinstance(news, list) or len(news) > 3:
         return ["news holds more than three headlines"]
-    for item in news:
-        if not isinstance(item, dict) or set(item) != {"date", "source", "title", "url"} or not all(isinstance(v, str) for v in item.values()):
-            bad.append("a headline needs date, source, title and url")
-            continue
-        place = urlsplit(item["url"])
-        if place.scheme != "https" or place.hostname not in hosts or place.username or place.port:
-            bad.append("a headline links to a host that is not on our list")
-        if not 8 <= len(item["title"]) <= 170 or UNSAFE.search(item["title"]) or INVISIBLE.search(item["title"]):
-            bad.append("a headline has a length or content that we do not accept")
-        elif any(problem[0] != "invisible-characters" or problem[1] != "low" for problem in screen(item["title"])):
-            bad.append("a headline gives orders or hides text")
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", item["date"]):
-            bad.append("a headline has no date")
+    bad = [problem for item in news for problem in check_headline(item, feeds)]
     if missed is not None:
-        if not isinstance(missed, dict) or set(missed) != {"record", "share", "of", "month"}:
+        if not isinstance(missed, dict) or set(missed) != {"record", "share", "of", "month"} or type(missed["share"]) is not int or type(missed["of"]) is not int:
             bad.append("missed needs record, share, of and month")
-        elif missed["record"] not in {fact["id"] for fact in doc["scene"]["facts"]} | {"none"} or not 0 < missed["share"] <= 100 or missed["of"] < 20:
+        elif missed["record"] not in {fact["id"] for fact in doc["scene"]["facts"]} | {"none"} or not 0 < missed["share"] <= 100 or missed["of"] < 20 or not re.fullmatch(r"20\d\d-\d\d", str(missed["month"])):
             bad.append("missed names an unknown record or rests on too few plays")
     return bad
 
 
-def check_teacher(doc, sources, hosts=()):
+def check_teacher(doc, sources, feeds=()):
     """Everything a teacher's file has to satisfy before anyone sees it."""
-    if not isinstance(doc, dict):
-        return ["not an object"]
-    bad = [f"{key} is missing or has the wrong type" for key, kind in SHAPE.items() if not isinstance(doc.get(key), kind)]
-    if bad:
-        return bad
-    if not SEAT.match(doc["seat"]) or not re.fullmatch(r"[a-z][a-z-]{1,30}", doc["id"]):
-        bad.append("seat or id is not usable")
-    bad += [f"{key} is longer than {limit} characters" for key, limit in LIMITS.items() if len(doc[key]) > limit]
-    for path, text in _strings(doc):
-        if path.startswith(("covers", "edition.released", "edition.review", "sources", "seat", "id", "course", "topics", "guard.command", "news", "missed")):
-            continue
-        bad += [f"{path} {problem}" for pattern, problem in STYLE if pattern.search(text)]
-        if UNSAFE.search(text):
-            bad.append(f"{path} contains a link or something that looks like a command")
-        if INVISIBLE.search(text):
-            bad.append(f"{path} contains invisible characters")
-    lesson = doc["lesson"]
-    for key in ("case", "teach", "practice", "next"):
-        if not isinstance(lesson.get(key), str) or not lesson[key]:
-            bad.append(f"lesson.{key} is missing")
-    questions = lesson.get("questions") or []
-    if len(questions) < 3:
-        bad.append("a lesson needs at least three questions")
-    for number, question in enumerate(questions, 1):
-        options, correct = question.get("options") or [], question.get("correct") or []
-        if len(options) < 3 or not correct or len(set(options)) != len(options) or \
-                any(not isinstance(c, int) or not 0 <= c < len(options) for c in correct) or len(correct) >= len(options):
+    broken, bad = [], []
+    _fit({key: value for key, value in doc.items() if key not in ("news", "missed")} if isinstance(doc, dict) else doc, FORM, "", broken, bad)
+    if broken:
+        return broken + bad
+    for number, question in enumerate(doc["lesson"]["questions"], 1):
+        options, correct = question["options"], question["correct"]
+        if len(set(options)) != len(options) or len(set(correct)) != len(correct) or max(correct) >= len(options) or len(correct) >= len(options):
             bad.append(f"question {number} has no clear answer")
-        if not question.get("why") or not question.get("ask"):
-            bad.append(f"question {number} has no reason")
     bad += [f"source {key} is not in the register" for key in doc["sources"] if key not in sources]
-    if not doc["sources"]:
-        bad.append("at least one source is needed")
-    bad += check_extra(doc, hosts)
+    bad += check_extra(doc, feeds)
     problems = check_scene(doc["scene"])
-    bad += problems
-    if not problems:
-        bad += check_fair(doc)
-    return bad
+    return bad + (problems or check_fair(doc))
 
 
 def check_fair(doc, rounds=12):
@@ -192,6 +219,11 @@ def check_fair(doc, rounds=12):
 FAIR = {"missing": ["This record does not open."], "heckles": {"go": ["Go ahead."], "hold": ["Hold this."]}}
 
 
+def _calls(doc):
+    """Everything that a teacher answers to. No two teachers can share one of these."""
+    return {str(doc[key]).lower() for key in ("id", "seat", "course", "name") if doc.get(key)}
+
+
 class Company:
     def __init__(self, home=None):
         self.home = pathlib.Path(home or folder("company"))
@@ -200,8 +232,11 @@ class Company:
         self.crosswalk = self._read("crosswalk.json")
         self.plans = self._read("plans.json")
         self.feeds = self._read("feeds.json")["feeds"]
-        found = [self._read(f"teachers/{path.name}") for path in sorted((self.home / "teachers").glob("*.json"))]
-        self.first = {doc["id"]: doc for doc in sorted(found, key=lambda d: d["seat"])}
+        found = {path.stem: self._read(f"teachers/{path.name}") for path in sorted((self.home / "teachers").glob("*.json"))}
+        for name, doc in found.items():
+            if not isinstance(doc, dict) or doc.get("id") != name:
+                raise SystemExit(f"{self.home / 'teachers' / name}.json: the id in this file has to be {name}.")
+        self.first = dict(sorted(found.items(), key=lambda item: str(item[1].get("seat"))))
         self._bags = {}
         self.teachers = dict(self.first)
 
@@ -233,7 +268,15 @@ class Company:
 
     def problems(self, doc):
         """What stands between this file and the stage."""
-        return check_teacher(doc, self.sources, self.hosts())
+        bad = check_teacher(doc, self.sources, self.feeds)
+        for name, other in {**self.first, **self.teachers}.items():
+            if name != doc.get("id") and _calls(doc) & _calls(other):
+                bad.append(f"{' and '.join(sorted(_calls(doc) & _calls(other)))} belongs to {name}")
+        return bad
+
+    def headline(self, item):
+        """What speaks against a headline today."""
+        return check_headline(item, self.feeds)
 
     def plan(self, name):
         return next((plan for plan in self.plans["plans"] if plan["id"] == name), None)
@@ -281,22 +324,14 @@ class Company:
             self._bags[key] = bag
         return self._bags[key]
 
-    def hosts(self):
-        return {urlsplit(feed["url"]).hostname for feed in self.feeds}
-
     def check(self):
-        bad = []
-        seats, courses = {}, {}
-        for doc in self.teachers.values():
-            bad += [f"{doc.get('id')}: {problem}" for problem in check_teacher(doc, self.sources, self.hosts())]
-            for index, key in ((seats, "seat"), (courses, "course")):
-                if doc[key] in index:
-                    bad.append(f"{doc['id']} and {index[doc[key]]} share {key} {doc[key]}")
-                index[doc[key]] = doc["id"]
-        for key, item in self.sources.items():
-            if urlsplit(item["url"]).scheme != "https":
-                bad.append(f"source {key} is not https")
+        """Everything in the folder that does not fit, as plain sentences."""
+        rows = {row["id"]: row["name"] for row in self.house["rows"]}
+        bad = [f"{name}: {problem}" for name, doc in self.first.items() for problem in self.problems(doc)]
+        bad += [f"{name}: the row of seat {doc.get('seat')} is called {rows.get(str(doc.get('seat'))[:1])}" for name, doc in self.first.items() if doc.get("row") != rows.get(str(doc.get("seat"))[:1])]
+        for place, form, value in [("house.json", HOUSE, self.house), *((f"feeds.json: {feed.get('id')}", FEED, feed) for feed in self.feeds), *((f"sources.json: {key}", SOURCE, item) for key, item in self.sources.items())]:
+            found = []
+            _fit(value, form, "", found, found)
+            bad += [f"{place}: {problem}" for problem in found]
         named = [name for rule in self.crosswalk["rules"] + self.crosswalk["routes"] for name in rule["teachers"]]
-        bad += [f"the compliance map names {name}, who does not teach here" for name in sorted(set(named) - set(self.teachers))]
-        return bad
-
+        return bad + [f"the compliance map names {name}, who does not teach here" for name in sorted(set(named) - set(self.first))]
