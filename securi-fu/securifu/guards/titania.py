@@ -16,7 +16,7 @@ import zipfile
 import zlib
 from xml.etree import ElementTree
 
-from .common import CannotRun, Report, common_options, files, finish, plain, read_text, shown
+from .common import CannotRun, Report, common_options, count, files, finish, plain, read_text, shown
 
 ZERO = re.compile("[\u200b\u200c\u200d\u2060\u2061-\u2064\ufeff\u180e\u00ad]")
 BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
@@ -87,10 +87,10 @@ def screen(text):
     joined = {m.start() for m in JOINED.finditer(text)}
     zero = [m.start() for m in ZERO.finditer(text) if m.start() not in joined and not (m.start() == 0 and m.group() == "\ufeff") and m.group() != "\u00ad"]
     if zero:
-        out.append(("invisible-characters", "medium" if len(zero) > 3 else "low", f"{len(zero)} invisible characters between the letters", zero[0]))
+        out.append(("invisible-characters", "medium" if len(zero) > 3 else "low", f"{count(len(zero), 'invisible character')} between the letters", zero[0]))
     bidi = [m.start() for m in BIDI.finditer(text)]
     if bidi:
-        out.append(("reversed-text", "medium", f"{len(bidi)} characters that change the reading direction, so the text looks different from what it says", bidi[0]))
+        out.append(("reversed-text", "medium", f"{count(len(bidi), 'character that changes', 'characters that change')} the reading direction, so the text looks different from what it says", bidi[0]))
     seen = JOINED.sub("", ZERO.sub("", BIDI.sub("", text)))
     for label, pattern, level in ORDERS:
         for match in list(pattern.finditer(seen))[:5]:
