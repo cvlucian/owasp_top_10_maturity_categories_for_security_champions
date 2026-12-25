@@ -25,6 +25,7 @@ a{color:var(--ink);text-decoration-color:var(--hot);text-underline-offset:.22em;
 a:hover{color:var(--hot)}
 b,strong{color:var(--ink)}
 code{font:.92em/1.5 var(--mono);overflow-wrap:anywhere}
+li code,.mind code{white-space:nowrap}
 :focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:.3rem}
 .paper :focus-visible{outline-color:var(--deep)}
 main:focus,[tabindex="-1"]:focus{outline:none}
