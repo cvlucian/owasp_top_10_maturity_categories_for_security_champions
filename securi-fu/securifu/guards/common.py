@@ -1,6 +1,7 @@
 """What the guards share: findings, reports and careful output."""
 
 import base64
+import contextlib
 import dataclasses
 import datetime
 import hashlib
@@ -8,7 +9,9 @@ import json
 import os
 import pathlib
 import re
+import signal
 import sys
+import threading
 import time
 import urllib.request
 
@@ -140,6 +143,24 @@ def shown(path):
         return str(pathlib.Path(path).resolve().relative_to(pathlib.Path.cwd()))
     except ValueError:
         return str(path)
+
+
+@contextlib.contextmanager
+def at_most(seconds):
+    """End what takes too long, also a pattern that never comes to an end. Works in the main thread, where the system has alarms."""
+    if not hasattr(signal, "setitimer") or threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def late(*_):
+        raise CannotRun(f"This took longer than {seconds} seconds.")
+    before = signal.signal(signal.SIGALRM, late)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
 
 
 def common_options(parser, fail_on="medium"):

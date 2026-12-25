@@ -11,14 +11,16 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from .base import Academy  # noqa: F401  (puts the package on the path)
 
-from securifu.guards import NAMES, main
+from securifu.guards import NAMES, juliet, main
 from securifu.guards.common import stamp
 from securifu.guards.laertes import AROUND
 
 KEY = "AK" + "IA" + "Q7RZ2MNB4TLXW6PD"
+HOUSE = str(pathlib.Path(__file__).resolve().parent.parent)
 HAS_WALL = sys.platform.startswith("linux") and shutil.which("unshare") and subprocess.run(["unshare", "--user", "--map-root-user", "--net", "true"], capture_output=True).returncode == 0 \
     and not any(os.access(path, os.W_OK) for path in AROUND)
 
@@ -64,6 +66,12 @@ class Every(Guard):
                 main([name, "--help"])
             self.assertEqual(caught.exception.code, 0)
         self.assertEqual(self.run_guard("macbeth"), 2)
+
+    def test_a_mistake_of_ours_is_no_answer(self):
+        with mock.patch.object(juliet, "run", side_effect=KeyError("odd\x1b[2J")):
+            self.assertEqual(self.run_guard("juliet", "check"), 2)
+        self.assertIn("juliet could not finish", self.err)
+        self.assertNotIn("\x1b", self.err)
 
 
 class LadyMacbeth(Guard):
@@ -340,19 +348,61 @@ class Juliet(Guard):
         self.assertEqual({0: "go", 1: "hold", 3: "ask"}[code], json.loads(self.out)["move"])
         return json.loads(self.out)["move"]
 
+    def allow(self, *rules):
+        """A new permission with these rules. A person has read it."""
+        self.write("juliet.json", {**self.policy, "rules": list(rules)})
+        self.assertEqual(self.run_guard("juliet", "resume"), 0, self.err)
+
+    def hook(self, call):
+        """go, ask, deny, or 2 when the hook could not decide."""
+        code = self.run_guard("juliet", "hook", text=call if isinstance(call, (str, bytes)) else json.dumps({"tool_name": call[0], "tool_input": call[1]}))
+        self.assertIn(code, (0, 2))
+        self.assertEqual(bool(self.err.strip()), code == 2)
+        return code or (json.loads(self.out)["hookSpecificOutput"]["permissionDecision"] if self.out.strip() else "go")
+
     def test_the_strictest_rule_wins(self):
-        self.assertEqual([self.ask("Read", path="x"), self.ask("Bash", command="ls"), self.ask("Bash", command="rm -rf x; git push -f"), self.ask("Unknown")], ["go", "ask", "hold", "ask"])
+        self.assertEqual([self.ask("Read", path="x"), self.ask("Bash", command="ls"), self.ask("Bash", command="ls; make"), self.ask("Unknown")], ["go", "go", "ask", "ask"])
+        for command in ("rm -rf x; git push -f", "git push -uf origin main", "git -C . push --force", "git push origin +main", "git push --mirror"):
+            self.assertEqual(self.ask("Bash", command=command), "hold", command)
 
     def test_receivers_amounts_and_doubles(self):
         for to in (["a@example.com", "b@evil.example"], "a@example.com.evil.example", "", None, {"x": "a@example.com"}):
             self.assertEqual(self.ask("mcp__mail__send", to=to), "hold", to)
-        self.assertEqual(self.ask("mcp__mail__send", to=["a@example.com"]), "go")
+        self.assertEqual(self.ask("mcp__mail__send", to=["a@example.com"], subject="Hello", cc="b@example.com"), "go")
+        for more in ({"bcc": "x@evil.example"}, {"cc": ["b@example.com", "x@evil.example"]}, {"reply": {"to": "x@evil.example"}}, {"to.x": "x@evil.example"}):
+            self.assertEqual(self.ask("mcp__mail__send", **{"to": "a@example.com", **more}), "hold", more)
         moves = [self.ask("mcp__shop__order", order_id=i, amount=a) for i, a in ((1, 150), (1, 1), (2, 60), (3, 50), (4, 1), (5, -9), (6, "1"), (None, 1), (7, True))]
         self.assertEqual(moves, ["go", "hold", "hold", "go", "hold", "hold", "hold", "hold", "hold"])
+        self.assertNotIn("evil", pathlib.Path("juliet.log.jsonl").read_text())
+
+    def test_a_rule_that_holds_is_generous(self):
+        self.allow({"tool": "Bash|Edit", "move": "go"}, {"tool": "Bash", "where": {"command": "git.*push|^sell all$"}, "move": "hold"}, {"tool": "Edit", "where": {"edits.file": r"\.env"}, "move": "hold"})
+        self.assertEqual([self.hook(("Bash", {"command": "ls"})), self.hook(("Edit", {"edits": [{"file": "a"}]}))], ["go", "go"])
+        for data in ({"command": ["git", "push"]}, {"command": ["bash", "-c", "git push"]}, {"command": {"line": "sell all"}}, {"command": ["sell", "all"]}, {"cmd": "ls"}, {}, {"command": None}, ["git push"], "git push", []):
+            self.assertEqual(self.hook(("Bash", data)), "deny", data)
+        self.assertEqual(self.hook(("Edit", {"edits": [{"file": "a"}, {"file": ".env"}]})), "deny")
+        self.allow({"tool": "Bash", "where": {"command": "^ls$"}, "move": "go"})
+        self.assertEqual([self.hook(("Bash", data)) for data in ({"command": "ls"}, {"command": ["ls", "rm"]}, {}, {"cmd": "ls"})], ["go", "ask", "ask", "ask"])
+
+    def test_calls_that_a_person_saw_count_as_well(self):
+        self.allow({"tool": "order", "move": "ask", "limit": {"calls": 3, "hours": 24}, "sum": {"field": "amount", "most": 10, "hours": 24}, "once": ["id"]})
+        self.assertEqual([self.ask("order", id=i, amount=a) for i, a in ((1, 6), (1, 1), (2, 5), (3, 4), (4, 0), (5, 0))], ["ask", "hold", "hold", "ask", "ask", "hold"])
+        self.allow({"tool": "order", "move": "go", "once": ["id"]})  # An order stays done when a person changes the rule.
+        self.assertEqual([self.ask("order", id=i) for i in (3, "3", " 03", 3.0, "0.3e1", "\u0663", [3], True, {"n": 3}, "", 9, "A-1", "a-1 ")], ["hold"] * 10 + ["go", "go", "hold"])
+
+    def test_a_count_never_forgets(self):
+        self.allow({"tool": "order", "move": "go", "sum": {"field": "amount", "most": 100, "hours": 24}})
+        self.assertEqual(self.ask("order", amount=0.01), "go")
+        state = json.loads(pathlib.Path("juliet.state.json").read_text())
+        state["used"] = {name: rows * 5000 for name, rows in state["used"].items()}
+        self.write("juliet.state.json", state)
+        self.assertEqual(self.ask("order", amount=0.01), "hold")
+        self.write("juliet.json", {**self.policy, "rules": [{"tool": "order", "move": "go", "limit": {"calls": 5001, "hours": 24}}]})
+        self.assertEqual(self.run_guard("juliet", "check"), 1)
 
     def test_withdrawn_changed_and_ended(self):
         self.assertEqual(self.ask("Read"), "go")
-        self.run_guard("juliet", "stop", "Ana changed her mind")
+        self.assertEqual(self.run_guard("juliet", "stop", " "), 0)
         self.assertEqual(self.ask("Read"), "hold")
         self.run_guard("juliet", "resume")
         self.assertEqual(self.ask("Read"), "go")
@@ -366,22 +416,64 @@ class Juliet(Guard):
         log.write_text(log.read_text().replace('"hold"', '"go"', 1))
         self.assertEqual(self.run_guard("juliet", "log"), 1)
 
+    def test_stop_needs_a_permission(self):
+        self.assertEqual(self.run_guard("juliet", "stop", "enough", "--permission", "other.json"), 2)
+        self.assertIn("nothing was stopped", self.err)
+        self.assertEqual(sorted(path.name for path in self.here.iterdir()), ["juliet.json"])
+
+    def test_record_and_state_belong_together(self):
+        def after(change):
+            self.run_guard("juliet", "resume")
+            self.assertEqual(self.hook(("Read", {})), "go")
+            change(pathlib.Path("juliet.state.json"), pathlib.Path("juliet.log.jsonl"))
+            return self.hook(("Read", {}))
+        self.assertEqual(after(lambda state, log: state.unlink()), 2)
+        self.assertEqual(after(lambda state, log: log.unlink()), 2)
+        self.assertEqual(after(lambda state, log: log.write_text("".join(log.read_text().splitlines(True)[:-1]))), "go")  # The machine stopped between the two files.
+        self.assertEqual(self.run_guard("juliet", "log"), 1)  # What was lost before stays visible.
+        self.assertEqual(after(lambda state, log: log.write_text("".join(log.read_text().splitlines(True)[:-2]))), 2)
+        self.assertEqual(after(lambda state, log: state.write_text("{")), 2)
+        self.run_guard("juliet", "stop", "enough")
+        pathlib.Path("juliet.state.json").unlink()
+        self.assertEqual(self.hook(("Read", {})), 2)
+
     def test_hook_fails_closed(self):
-        def hook(text):
-            return self.run_guard("juliet", "hook", text=text), self.out.strip()
-        self.assertEqual(hook('{"tool_name":"Read","tool_input":{}}'), (0, ""))
-        code, out = hook('{"tool_name":"Bash","tool_input":{"command":"git push --force"}}')
-        self.assertEqual((code, json.loads(out)["hookSpecificOutput"]["permissionDecision"]), (0, "deny"))
-        code, out = hook('{"tool_name":"Bash","tool_input":{"command":"echo {} > juliet.json"}}')
-        self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "deny")
-        self.assertEqual(hook("{")[0], 2)
+        self.assertEqual(self.hook(("Read", {})), "go")
+        self.assertEqual(self.hook(("Bash", {"command": "git push --force"})), "deny")
+        self.assertEqual(self.hook(("Bash", {"command": "echo {} > juliet.json"})), "deny")
+        for text in ("{", "[]", "{}", '{"tool_name":["Read"]}', '{"tool_name":"Read","tool_name":"Bash"}', '{"tool_name":"Read","tool_input":' + "[" * 100_000, b"\xff"):
+            self.assertEqual(self.hook(text), 2, text[:60])
+        for rule in ({"once": [5]}, {"once": [None]}, {"why": 5}, {"where": "x"}, {"only": {"to": 5}}, {"limit": {"calls": True, "hours": 1}}, {"sum": {"field": "a", "most": float("nan"), "hours": 1}}, {"tool": None}, {"tool": "("}):
+            self.write("juliet.json", {**self.policy, "rules": [{"tool": "Read", "move": "go", **rule}]})
+            self.assertEqual(self.hook(("Read", {})), "deny", rule)
+            self.assertEqual(self.run_guard("juliet", "check"), 1, rule)
         pathlib.Path("juliet.json").unlink()
-        self.assertEqual(hook('{"tool_name":"Read"}')[0], 2)
+        self.assertEqual(self.hook('{"tool_name":"Read"}'), 2)
+
+    def test_an_answer_that_nobody_can_read_holds(self):
+        call = json.dumps({"tool_name": "mcp__mail__send", "tool_input": {"to": "x@evil.example 中"}}).encode()
+        command = [sys.executable, "-m", "securifu.guards", "juliet", "hook"]
+        for code in ("ascii", "cp1252"):
+            done = subprocess.run(command, input=call, capture_output=True, cwd=self.here, env={"PYTHONPATH": HOUSE, "PYTHONIOENCODING": code})
+            self.assertEqual((done.returncode, b'"deny"' in done.stdout), (0, True), done.stderr)
+        if pathlib.Path("/dev/full").exists():
+            with open("/dev/full", "wb") as full:
+                self.assertEqual(subprocess.run(command, input=call, stdout=full, stderr=full, cwd=self.here, env={"PYTHONPATH": HOUSE}).returncode, 2)
+
+    @unittest.skipUnless(os.name == "posix", "needs a lock and an alarm of the system")
+    def test_the_hook_ends_before_the_client_goes_on(self):
+        import fcntl
+        with mock.patch.multiple(juliet, WAIT=0.2, PATIENCE=0.6):
+            with open("juliet.lock", "w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                self.assertEqual(self.hook(("Read", {})), 2)
+            self.allow({"tool": "Bash", "where": {"command": "(a+)+$"}, "move": "hold"}, {"tool": "Read", "move": "go"})
+            self.assertEqual(self.hook(("Bash", {"command": "a" * 60 + "b"})), 2)
+            self.assertEqual(self.hook(("Read", {})), "go")
 
     def test_two_calls_cannot_share_the_last_place(self):
-        from securifu.guards.juliet import Permission
         moves = []
-        threads = [threading.Thread(target=lambda: moves.append(Permission("juliet.json").decide("mcp__mail__send", {"to": "a@example.com"})[0])) for _ in range(25)]
+        threads = [threading.Thread(target=lambda: moves.append(juliet.Permission("juliet.json").decide("mcp__mail__send", {"to": "a@example.com"})[0])) for _ in range(25)]
         [t.start() for t in threads]
         [t.join() for t in threads]
         self.assertEqual((moves.count("go"), moves.count("hold")), (10, 15))

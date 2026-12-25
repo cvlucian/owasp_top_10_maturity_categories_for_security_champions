@@ -44,19 +44,47 @@ python3 securifu.pyz guard puck server --service nginx
 
 ## Standing next to an agent
 
-**Juliet** as a hook in Claude Code, for example in `.claude/settings.json`:
+### Juliet as a hook in Claude Code
+
+An agent that can write its own permission has no limits. So Juliet gets a user of her own, and the agent can only ask her. On Linux, with your own user name in place of `you`:
+
+```
+sudo useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin juliet
+sudo install -D -m 0644 securifu.pyz /opt/securifu/securifu.pyz
+sudo install -d -o juliet -g juliet /etc/securifu
+sudo -u juliet python3 -I /opt/securifu/securifu.pyz guard juliet new --permission /etc/securifu/juliet.json
+sudoedit /etc/securifu/juliet.json
+sudo visudo -f /etc/sudoers.d/juliet
+```
+
+The last file gets two lines. They allow the question and the word stop, and nothing else:
+
+```
+you ALL=(juliet) NOPASSWD: /usr/bin/python3 -I /opt/securifu/securifu.pyz guard juliet hook --permission /etc/securifu/juliet.json
+you ALL=(juliet) NOPASSWD: /usr/bin/python3 -I /opt/securifu/securifu.pyz guard juliet stop --permission /etc/securifu/juliet.json
+```
+
+Then the hook. In `/etc/claude-code/managed-settings.json` a project cannot switch it off:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "*", "hooks": [{ "type": "command", "command": "python3 /opt/securifu/securifu.pyz guard juliet hook --permission /etc/securifu/juliet.json" }] }
+      { "matcher": "*", "hooks": [{ "type": "command", "timeout": 30, "command": "sudo -n -u juliet /usr/bin/python3 -I /opt/securifu/securifu.pyz guard juliet hook --permission /etc/securifu/juliet.json || exit 2" }] }
     ]
   }
 }
 ```
 
-She answers go, ask or hold. The strictest rule that fits wins. When the permission is missing, has ended or cannot be read, nothing goes.
+Keep `|| exit 2` at the end. Claude Code goes on after every other exit code, and also when a hook takes longer than its `timeout`. Juliet answers within ten seconds or holds the call.
+
+The same line with `stop` in place of `hook` withdraws the permission at once. `resume` gives it again and needs your password. Type it in another terminal than the one of the agent and close with `sudo -k`, because sudo remembers a password for some minutes.
+
+She answers go, ask or hold. The strictest rule that fits wins. When the permission is missing, has ended, was changed or cannot be read, or when the record does not fit, nothing goes. A rule that asks or holds also fits when its field is missing, so name the tool in it exactly. Calls that a person was asked about count for `limit`, `sum` and `once` as well.
+
+A shell knows many spellings for the same command, so a pattern for forbidden commands can be written around. A short list of allowed commands is better: let these through and ask about all others. The permission that `new` writes does this. For other tools, `only` names every field that a call may have. A field that is not named holds the call, so a hidden copy of a mail does not slip through.
+
+### Bottom, Titania and Vasantasena
 
 **Bottom** in a pipeline, after somebody has reviewed and committed the lock file:
 
@@ -70,7 +98,7 @@ python3 securifu.pyz guard bottom check --skills .claude/skills --server "npx -y
 
 Read this part before you rely on a guard.
 
-- **Juliet**: an agent that can write its own permission file has no limits. Keep the file, the record and `securifu.pyz` where the agent cannot write, for example owned by another user. She sees the tool calls that the client shows her, not what a program does after it has started.
+- **Juliet**: she sees the tool calls that the client shows her, not what a program does after it has started. She holds nothing when the agent can write her files, end her hook or change the settings of its client. The set-up above closes the first way. For the others, let the agent work as a user or on a machine that has little to lose.
 - **Rosencrantz**: take the trusted public keys from outside the branch that you release. Otherwise whoever changes the files can change the keys too. The names in a seal are what the signer wrote. The key is the proof, the name is not.
 - **Laertes**: the wall needs Linux with user namespaces. The tool can still read the files of the user who runs it, so give it a user and a machine of its own. He refuses to start where this user can reach a container service such as Docker, because that is a way around the wall. With `--no-wall` a tool can leave the scope.
 - **Puck**: a patient visitor who stays under the limits is not seen. `server` looks at what runs at this moment and misses commands that live for a blink. On a developer machine, name your web server with `--service`, because `node` and `java` count as servers by default.
