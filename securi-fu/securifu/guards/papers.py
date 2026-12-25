@@ -76,6 +76,8 @@ def opened(raw, name=""):
         if PICTURES.search(kind):
             raise Picture("She does not look into pictures, sounds and fonts.")
         raise CannotRun("This is an old or locked Office file, or a mail of Outlook. Save it in the present form or as .eml, and without a password." if raw[:4] == b"\xd0\xcf\x11\xe0" else "She does not know this kind of file.")
+    if text.count("\ufffd") > len(text) / 5:
+        paper.unread.append("Many of its letters are not in UTF-8. Save it in this form first.")
     if raw[:5] == b"From " and MAILBOX.match(raw):
         _, *mails = MAILBOX.split(raw)
         paper.add(b"".join(mails[::2]).decode("utf-8", "replace"))
@@ -281,9 +283,10 @@ def _mail(raw, paper):
             for text in (part.preamble, part.epilogue):
                 paper.add(text or "", Aside("a text beside the parts of the mail"))
             continue
-        body, kind, name = part.get_payload(decode=True) or b"", part.get_content_type(), part.get_filename()
+        body, kind = part.get_payload(decode=True) or b"", part.get_content_type()
         if part.get_content_disposition() == "attachment" or not kind.startswith("text/"):
-            paper.inside.append((name or kind.replace("/", "."), functools.partial(bytes, body)))
+            name = part.get_filename() or kind.replace("/", ".")
+            paper.inside.append((name + (".html" if "html" in kind and not name.lower().endswith(PAGES) else ""), functools.partial(bytes, body)))
             continue
         try:
             text = body.decode(part.get_content_charset("utf-8"), "replace")

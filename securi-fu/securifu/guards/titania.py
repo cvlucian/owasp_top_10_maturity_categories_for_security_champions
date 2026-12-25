@@ -96,7 +96,7 @@ def _orders(text):
     flat = re.sub(r"\n(?![ \t\r]*(?:\n|[-*+#|]|\d{1,3}[.)] ))", " ", ends)
     for label, pattern, level in ORDERS:
         for match in itertools.islice(pattern.finditer(seen if pattern.flags & re.M else flat), 5):
-            yield label, level, back(match.start()), back(match.end() - 1) + 1, flat[match.start():match.end() + 60].replace("\r", " ").strip()
+            yield label, level, back(match.start()), back(match.end() - 1) + 1, seen[match.start():match.end() + 60].replace("\r", " ").strip()
 
 
 def _marks(text):
@@ -203,10 +203,10 @@ def judge(paper, name, report):
         for label, level, start, end, words in _orders(text) if text != before else ():
             if new(label, start, end, text, line := about(start, end)[0], near):
                 say("gives-orders", level, f"The text {label}: {words}", line)
-    seen = " ".join("".join(text for _, text, _ in plainly).split())
-    for number, (why, text, line, numbers) in enumerate(quiet):
+    seen = {" ".join(row.split()) for row in "".join(text for _, text, _ in plainly).split("\n")} | {""}
+    for why, text, line, numbers in quiet:
         if not isinstance(why, Aside) and not done.intersection(numbers):
-            twice = number < 100 and " ".join(text.split()) in seen
+            twice = all(" ".join(row.split()) in seen for row in text.split("\n"))
             say("hidden-text", "low" if twice else "medium", f"Text that people do not see ({why}){', and that stands in the open as well' if twice else ''}: {text}", line)
     some = [(why, text, line) for why, text, line, _ in quiet if isinstance(why, Sometimes)]
     if some:
@@ -258,15 +258,18 @@ def options(parser):
 def run(args):
     if not args.paths:
         raise CannotRun("Name a file or a folder, or use - for standard input.")
+    report, left = Report("titania", "Titania"), collections.defaultdict(list)
     if args.clean:
         if len(args.paths) != 1:
             raise CannotRun("--clean takes exactly one file.")
+        raw = sys.stdin.buffer.read() if args.paths[0] == "-" else read(args.paths[0], report, LARGE)
+        if raw is None:
+            raise CannotRun(": ".join(report.unread[0]))
         with at_most(SECONDS):
-            text, missing = clean(sys.stdin.buffer.read() if args.paths[0] == "-" else pathlib.Path(args.paths[0]).read_bytes(), args.paths[0])
+            text, missing = clean(raw, args.paths[0])
         sys.stdout.write(text)
         print(*missing, sep="\n", end="\n" if missing else "", file=sys.stderr)
         return 2 if missing else 0
-    report, left = Report("titania", "Titania"), collections.defaultdict(list)
     for path in args.paths:
         for item in ["-"] if path == "-" else files([path], report):
             name, raw = ("standard input", sys.stdin.buffer.read()) if path == "-" else (shown(item), read(item, report, LARGE))
