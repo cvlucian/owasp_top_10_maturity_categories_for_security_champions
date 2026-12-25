@@ -198,7 +198,7 @@
   ],
   "guard": {
     "command": "vasantasena",
-    "does": "Reads build workflows, lock files and install scripts. Lists every step that can change without you.",
+    "does": "Reads pipelines, container files, packages, scripts and the settings of agents. Lists what comes from outside and can change there without you.",
     "runs": "In the pipeline and before you add a dependency"
   },
   "edition": {

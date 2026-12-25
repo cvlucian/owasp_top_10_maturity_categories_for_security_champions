@@ -18,7 +18,7 @@ All guards print text, JSON or SARIF (`--format`), so their results fit into cod
 | Hamlet | puts out decoys and rings when somebody touches one | the decoys and a private list of them |
 | Laertes | keeps an ordered security test inside the scope that the owner signed | a record of the test |
 | Titania | shows what a document hides from people and tells an assistant | nothing |
-| Vasantasena | lists everything in a build that can change without you | nothing |
+| Vasantasena | lists what a build takes from outside and what can change there without you | nothing |
 | Bottom | remembers what your agent’s tools may do and speaks up when that changes | a lock file for you to review |
 | Juliet | asks at every tool call of an agent whether it is still allowed | a permission file and a record |
 | Rosencrantz | seals an approval to one exact version of your files | a seal and a pair of keys |
@@ -126,7 +126,9 @@ python3 securifu.pyz guard bottom check --skills .claude/skills --server "npx -y
 
 The lock file shows what every tool says and what it may do. Read these words when you pin, because Bottom himself knows only some forms of hidden orders. After that, any difference counts.
 
-**Titania** before a document goes to an assistant, and **Vasantasena** once a week over each repository.
+**Titania** before a document goes to an assistant.
+
+**Vasantasena** once a week over each repository, and before you add a dependency. She reads pipelines (GitHub, Gitea, Forgejo, GitLab, CircleCI, Azure and Bitbucket), Dockerfiles, compose and Kubernetes files, npm and Python packages, the hooks of pre-commit, shell scripts, Makefiles, and the MCP servers and hooks in the settings of agents. At the end she says how many files of each kind she read, and she names build files of other kinds, for example `Cargo.lock` or a `Jenkinsfile`, because she does not read them.
 
 ## Before a release
 
@@ -161,6 +163,6 @@ Read this part before you rely on a guard.
 - **Titania**: a screen like this helps and never catches everything. Limit what the assistant may do as well.
 - **Lady Macbeth**: she knows many forms of keys and not all. A password that looks like a normal word stays hidden from her, and so does a key inside an archive or a picture. Folders such as `node_modules` are left out and named in a note, until you name them yourself. `--history` reads every commit that a branch, a tag or the stash still leads to. Submodules, and commits that nothing leads to any more, are not among them.
 - **Bottom**: he compares what a server says about its tools, and every file of a skill. He does not prove that a tool does what it says, and he does not ask for prompts and resources. A server can answer him in another way than your agent. `--server` starts the server with your rights, so do that where there is little to lose, or give him a saved list with `--tools`.
-- **Vasantasena**: with `--age` she asks npm and PyPI for dates, so the names of your direct dependencies leave your machine. Without it she stays offline.
+- **Vasantasena**: she reads files and starts nothing. What a script puts together while it runs, what it calls in another program and what a program fetches by itself stays unseen. Two things are never on her list, because nearly every build has them: the machine that a pipeline service provides, and the packages of the operating system. A bare `npx tool` counts as a tool from your lock file. When a script compares a digest anywhere, she takes all its downloads for checked. For yarn, pnpm, uv and Poetry she sees that a lock file is there and does not read it. With `--age` she asks npm and PyPI for dates, so the names of your direct dependencies leave your machine, 200 at most. Without it she stays offline.
 
 No guard replaces your firewall, your endpoint protection or the people who look at the alarms.

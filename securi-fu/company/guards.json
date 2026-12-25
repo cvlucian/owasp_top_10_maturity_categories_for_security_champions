@@ -42,12 +42,12 @@
       "mind": "A screen like this helps and never catches everything. Limit what the assistant may do as well."
     },
     "vasantasena": {
-      "short": "Lists everything in a build that can change without you.",
+      "short": "Lists what a build takes from outside and what can change there without you.",
       "lines": [
         "guard vasantasena .",
         "guard vasantasena --age 14 ."
       ],
-      "mind": "With --age she asks npm and PyPI for dates. Without it she stays offline."
+      "mind": "She reads files and starts nothing, so what a script fetches in a roundabout way stays unseen. With --age she asks npm and PyPI for dates. Without it she stays offline."
     },
     "bottom": {
       "short": "Writes down what your agent’s tools may do and speaks up when that changes.",

@@ -95,7 +95,7 @@ class Tools:
         if guards:  # Only for an agent on the same machine: these tools read local files.
             from .guards import NAMES
             self.table["stand_guard"] = ("Let a guard look", "Let one of the teachers who also stand guard look at files on this machine. Reads only. "
-                                         "titania: hidden orders in documents. lady-macbeth: keys in files and history. vasantasena: steps in a build that can change without you.",
+                                         "titania: hidden orders in documents. lady-macbeth: keys in files and history. vasantasena: what a build takes from outside and what can change there without you.",
                                          {"type": "object", "properties": {"guard": {"type": "string", "enum": [n for n in NAMES if n in ("titania", "lady-macbeth", "vasantasena")]},
                                                                            "path": {"type": "string", "maxLength": 1000}, "history": {"type": "boolean", "description": "lady-macbeth: read the whole git history"}},
                                           "required": ["guard", "path"], "additionalProperties": False}, read, self.stand_guard)

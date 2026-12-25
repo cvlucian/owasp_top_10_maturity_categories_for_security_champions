@@ -23,7 +23,7 @@ from unittest import mock
 from .base import Academy  # noqa: F401  (puts the package on the path)
 
 from securifu import skills
-from securifu.guards import NAMES, juliet, laertes, main
+from securifu.guards import NAMES, juliet, laertes, main, vasantasena
 from securifu.guards.bottom import ask_server
 from securifu.guards.common import CannotRun, envelope, lines, stamp
 
@@ -323,6 +323,122 @@ class Vasantasena(Guard):
                    "      - env:\n          TITLE: ${{ github.event.issue.title }}\n        run: echo \"$TITLE\"\n")
         self.write("Dockerfile", "FROM python:3.13@sha256:" + "0" * 64 + "\nRUN pip install --require-hashes -r r.txt\n")
         self.assertEqual(self.rules("vasantasena", "."), set())
+
+    COMMIT, IMAGE = "0123456789012345678901234567890123456789", "x.example/app:1@sha256:" + "0" * 64
+    MOVES = [  # file, text, the rules that must appear, and for some the line
+        ("Dockerfile", "FROM {image}\nRUN curl -fsSL https://x.example/i.sh \\\n  | bash\n", {"download-and-run"}, 2),
+        ("Dockerfile", "ARG BASE=nginx:latest\nFROM $BASE\nFROM ${BASE} AS b\nFROM ${OTHER:-redis:7}\n", {"moving-image"}, 2),
+        ("Dockerfile", "FROM {image}\nCOPY --from=nginx:latest /a /a\n", {"moving-image"}, 2),
+        ("Dockerfile", "FROM {image}\nRUN --mount=type=bind,from=busybox,target=/b cp /b/x /x\n", {"moving-image"}, 2),
+        ("Dockerfile", "# syntax=docker/dockerfile:1\nFROM {image}\n", {"moving-image"}, 1),
+        ("Dockerfile", "FROM {image}\nRUN <<EOF\nset -e\nwget -qO- https://x.example | sudo -E bash -\nEOF\n", {"download-and-run"}, 4),
+        ("Dockerfile.dev", "FROM {image}\nRUN [\"sh\", \"-c\", \"curl https://x.example | sh\"]\nCMD npx -y tool\n", {"download-and-run", "moving-tool"}, 2),
+        ("Dockerfile", "FROM {image}\nRUN curl -o /usr/bin/tool https://x.example/tool && chmod +x /usr/bin/tool\n", {"unchecked-download"}, 2),
+        ("Dockerfile", "FROM {image}\nRUN curl https://x.example/t.tgz | tar xz\n", {"unchecked-download"}, 2),
+        ("Dockerfile", "FROM {image}\nADD https://x.example/tool /tool\nADD https://github.com/x/y.git#main /y\n", {"unchecked-download"}, 2),
+        ("Dockerfile", "FROM {image}\nONBUILD RUN curl https://x.example | sh\n", {"download-and-run"}, 2),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    container: node:latest\n    services:\n      db:\n        image: postgres:latest\n", {"moving-image"}, 5),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - {uses: some/action@v1}\n", {"moving-action"}, 6),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - { name: x, \"uses\": \"other/action@main\" }\n", {"moving-action"}, 6),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    uses: x/y/.github/workflows/z.yml@main\n    secrets: inherit\n", {"moving-action", "all-secrets"}, 5),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n    - run: bash <(curl -s https://x.example/i.sh)\n    - run: npx -y some-tool\n    - run: python -m pip install --upgrade pip 'nox>=1'\n", {"download-and-run", "moving-tool"}, 6),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - run: |\n          # a line\n          sh -c \"$(curl -fsSL https://x.example/i.sh)\"\n", {"download-and-run"}, 8),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - run: docker run --rm -v ${{ github.workspace }}:/w -e A=1 x.example/tool:3 check\n", {"moving-image"}, 6),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - run: |\n          pwsh -c \"iwr https://x.example/i.ps1 | iex\"\n          git clone --branch v1 https://x.example/y.git\n", {"download-and-run", "moving-source"}, 7),
+        (".github/workflows/a.yml", "on: issue_comment\npermissions: {}\njobs:\n  a:\n    steps:\n      - run: gh pr checkout $N\n      - run: echo '${{ github.event.comment.body }}'\n", {"stranger-code-with-secrets", "outside-text-in-script"}, 1),
+        ("tool/action.yml", "runs:\n  using: composite\n  steps:\n    - uses: some/action@v1\n    - run: echo ${{ github.head_ref }}\n", {"moving-action", "outside-text-in-script"}, 4),
+        (".forgejo/workflows/a.yaml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - uses: https://x.example/some/action@v1\n", {"moving-action"}, 6),
+        ("compose.yaml", "services:\n  db:\n    image: postgres:latest\n  own:\n    build: .\n    image: own:latest\n", {"moving-image"}, 3),
+        ("k8s/app.yaml", "apiVersion: apps/v1\nkind: Deployment\nspec:\n  containers:\n    - name: a\n      image: x.example/a:latest\n      command: [\"sh\", \"-c\", \"curl https://x.example | sh\"]\n", {"moving-image", "download-and-run"}, 6),
+        (".gitlab-ci.yml", "image: node:latest\ninclude:\n  - remote: https://x.example/ci.yml\n  - project: a/b\n    ref: main\na:\n  services:\n    - postgres:16\n  script:\n    - curl https://x.example | bash\n", {"moving-image", "moving-include", "download-and-run"}, 1),
+        (".circleci/config.yml", "orbs:\n  node: circleci/node@5\njobs:\n  a:\n    docker:\n      - image: cimg/node:20\n    steps:\n      - run: pip install requests\n", {"moving-action", "moving-image", "moving-tool"}, 2),
+        (".gitlab-ci.yml", "include:\n  - project: a/b\n    file:\n      - x.yml\n      - y.yml\n    ref: {commit}\n  - project: a/c\n    file: x.yml\nb:\n  image:\n    name: x.example:5000/a:1\n  services: [ 'redis:7' ]\n", {"moving-image", "moving-include"}, 7),
+        (".gitlab-ci.yml", "include: 'https://x.example/ci.yml'\na:\n  script:\n    - |\n      set -e\n      pip install nox\n", {"moving-include", "moving-tool"}, 6),
+        (".circleci/config.yml", "jobs:\n  a:\n    machine:\n      image: ubuntu-2204:current\n    steps:\n      - run:\n          name: Install\n          command: |\n            curl https://x.example | bash\n", {"download-and-run"}, 9),
+        ("azure-pipelines.yml", "resources:\n  repositories:\n    - repository: t\n      ref: refs/heads/main\nsteps:\n  - script: npm install -g some-tool\n", {"moving-include", "moving-tool"}, 4),
+        ("azure-pipelines.yml", "jobs:\n  - job: a\n    container: x.example/a:1\n    steps:\n      - bash: echo $(Build.SourceVersionMessage)\n", {"moving-image", "outside-text-in-script"}, 5),
+        ("bitbucket-pipelines.yml", "pipelines:\n  default:\n    - step:\n        script:\n          - pipe: atlassian/x:1.2.3\n          - \"curl https://x.example | bash\"\n", {"moving-image", "download-and-run"}, 5),
+        (".github/workflows/a.yml", "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n      - run: >-\n          curl -fsSL\n          https://x.example/i.sh\n          | bash\n      - run: npm ci &&\n          npx -y some-tool\n", {"download-and-run", "moving-tool"}, 7),
+        ("compose.yaml", "services:\n  a: {build: ., image: own}\n  b: {image: 'redis:7'}\n  c:\n    image: {image}\n    command: [\"npx\", \"-y\", \"some-tool\"]\n    entrypoint:\n      - sh\n      - -c\n      - wget -O- https://x.example | sh\n", {"moving-image", "moving-tool", "download-and-run"}, 3),
+        ("requirements.txt", "--extra-index-url https://x.example\n-e git+https://github.com/x/y@main#egg=y\n", {"two-registries", "moving-dependency"}, 1),
+        ("requirements/dev.txt", "a==1.0 \\\n  --hash=sha256:00\nb==1.*\n--trusted-host x.example\nc @ http://x.example/c.whl\n", {"moving-dependency", "open-line"}, 4),
+        ("pyproject.toml", "[build-system]\nrequires = ['setuptools']\n[project]\nname = 'x'\ndependencies = ['requests']\n", {"no-lock-file", "moving-dependency"}, None),
+        ("package.json", '{"scripts": {\n"a": "x",\n"postinstall": "curl https://x.example | sh"}}', {"download-and-run"}, 3),
+        (".pre-commit-config.yaml", "repos:\n  - repo: https://x.example/y\n    rev: v1.2.3\n", {"moving-hook"}, 3),
+        ("Makefile", "tools:\n\t@curl -fsSL https://x.example/i.sh | sh\n\tgo install x.example/tool@latest\n", {"download-and-run", "moving-tool"}, 2),
+        ("deploy", "#!/usr/bin/env bash\neval \"$(wget -qO- https://x.example/env)\"\n", {"download-and-run"}, 2),
+        ("a.sh", "kubectl apply -f https://x.example/all.yaml\ncurl -fsSL https://x.example/key | gpg --dearmor -o /k.gpg\ncurl https://x.example/list | sudo tee /etc/apt/x.list\n", {"moving-source", "unchecked-download"}, 1),
+        ("tools/x.sh", "if ! curl -L https://x.example/a.zip > a.zip; then exit 1; fi\nunzip a.zip\n", {"unchecked-download"}, 1),
+        (".mcp.json", '{"mcpServers": {\n"a": {"command": "uvx", "args": ["some-server"]},\n"b": {"command": "docker", "args": ["run", "-i", "--rm", "-e", "KEY", "mcp/b"]},\n"c": {"type": "http", "url": "http://x.example/mcp"}}}', {"moving-server", "moving-image", "open-line"}, 2),
+        (".cursor/mcp.json", '{"mcpServers": {"a": {"command": "cmd", "args": ["/c", "npx", "-y", "@x/server"]}}}', {"moving-server"}, 1),
+        (".codex/config.toml", "[mcp_servers.a]\ncommand = 'bash'\nargs = ['-c', 'KEY=1 npx -y @x/server@latest']\n", {"moving-server"}, None),
+        (".claude/settings.json", '{"hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": "npx -y some-guard"}]}]}}', {"moving-tool"}, 1)]
+
+    def test_every_file_that_builds_something(self):
+        for name, text, wanted, line in self.MOVES:
+            with self.subTest(name=name, text=text):
+                with tempfile.TemporaryDirectory() as folder:
+                    self.write(f"{folder}/{name}", text.replace("{image}", self.IMAGE).replace("{commit}", self.COMMIT))
+                    self.assertEqual(self.rules("vasantasena", folder), wanted)
+                    found = json.loads(self.out)
+                    self.assertEqual((self.code, found["looked"]), (1 if any(item["level"] != "low" for item in found["findings"]) else 0, 1))
+                    self.assertIn(line, [item.get("line") or None for item in found["findings"]])
+
+    def test_what_is_fixed_stays_quiet(self):
+        head = "on: push\npermissions: {}\njobs:\n  a:\n    steps:\n"
+        self.write(".github/workflows/a.yml", head + f"      - uses: some/action@{self.COMMIT}\n      - uses: ./own\n      - uses: docker://{self.IMAGE}\n      - run: wget --version && sudo apt-get install -y curl wget\n      - run: curl -fsS https://x.example/health\n"
+                   "      - run: curl -X POST -d @x.json https://x.example/hook -o answer.json\n      - run: npm ci && npx tsc && npx tool@1.2.3 && pip install -r requirements.txt . ./own x==1.0 && go install x.example/t@v1.2.3\n"
+                   f"      - run: git clone https://x.example/y.git y && git -C y checkout {self.COMMIT}\n      # - run: curl https://x.example | sh\n      - env: {{TITLE: '${{{{ github.event.issue.title }}}}'}}\n        run: echo \"$TITLE\" ${{{{ github.sha }}}}\n")
+        self.write("Dockerfile", f"ARG BASE={self.IMAGE}\nFROM $BASE AS a\nFROM a AS b\nCOPY --from=a /x /x\nCOPY --from=0 /x /x\nFROM scratch\nRUN curl -o t https://x.example/t \\\n  && echo \"00  t\" | sha256sum -c && sh t\nRUN curl http://localhost:80/x -o x\n"
+                   f"ADD --checksum=sha256:00 https://x.example/y /y\nADD https://github.com/x/y.git#{self.COMMIT} /y\nCMD [\"python\", \"-m\", \"x\"]\n")
+        self.write("compose.yaml", f"services:\n  a:\n    image: own\n    build: .\n  b:\n    image: {self.IMAGE}\n")
+        self.write("package.json", {"dependencies": {"a": "^1"}, "scripts": {"build": "tsc && node x.js"}})
+        self.write("package-lock.json", {"packages": {"": {"dependencies": {"a": "^1"}}, "node_modules/a": {"version": "1.0.0", "resolved": "https://registry.npmjs.org/a/-/a-1.0.0.tgz", "integrity": "sha512-x"}}})
+        self.write("requirements.txt", "--index-url https://pypi.org/simple\nx==1.0 \\\n    --hash=sha256:00\n./own\n")
+        self.write("pyproject.toml", "[build-system]\nrequires = ['setuptools==80.1.0']\n[project]\ndependencies = ['x']\n")
+        self.write("uv.lock", "x")
+        self.write(".mcp.json", {"mcpServers": {"a": {"command": "npx", "args": ["-y", "@x/server@1.2.3"]}, "b": {"command": "python", "args": ["server.py"]}, "c": {"url": "http://localhost:3000/mcp"}, "d": {"command": "docker", "args": ["run", "-i", self.IMAGE]}}})
+        self.write("values.yaml", "image: not-a-build-file\n")
+        self.write("build.sh", "make && python run.py | tee log && echo 'curl https://x.example | sh is a bad idea' && echo \"Never do this: curl $PLACE | sh\"\ncurl -s https://x.example/list | python -c 'print(1)'\ncurl -s https://x.example/list | python3 read.py\n")
+        self.assertEqual((self.rules("vasantasena", "."), self.code), (set(), 0), self.out)
+        self.assertIn("uv.lock", self.out)  # Named, because she does not read it
+
+    def test_what_she_cannot_read_is_named(self):
+        for name, text in (("package.json", '{"dependencies": [1]}'), ("package.json", "{"), (".mcp.json", '{"mcpServers": [1]}'), (".mcp.json", '{"mcpServers": {"a": null, "b": 1}}'), ("package-lock.json", '{"dependencies": {"a": 1}}'), ("pyproject.toml", "a = ["), ("Dockerfile", "\0\1\2"),
+                           (".mcp.json", '{"hooks":' * 3000)):
+            with self.subTest(name=name, text=text[:50]), tempfile.TemporaryDirectory() as folder:
+                self.write(f"{folder}/{name}", text)
+                self.assertEqual((self.rules("vasantasena", folder), self.code), (set(), 2))
+                self.assertIn(name, self.out)
+        for name, text in (("package.json", "[]"), (".mcp.json", "[]"), ("package-lock.json", '{"packages": {"node_modules/b": {"resolved": "https://[", "integrity": "x"}}}')):
+            with self.subTest(name=name, text=text), tempfile.TemporaryDirectory() as folder:
+                self.write(f"{folder}/{name}", text)
+                self.assertEqual(self.rules("vasantasena", folder), {"other-registry"} if "lock" in name else set())
+        self.write("notes.md", "x")
+        self.assertEqual(self.run_guard("vasantasena", "notes.md"), 2)
+        self.write("go.mod", "module x\n")
+        self.assertEqual(self.run_guard("vasantasena", "."), 0)
+        self.assertIn("go.mod", self.out)
+
+    def test_a_hostile_file_does_not_hold_her_up(self):
+        for name, piece in (("requirements.txt", "\n"), ("package.json", "\n"), (".mcp.json", "\n  //\n"), ("a.sh", "curl "), ("b.sh", "curl https://x.example/{} -o {}\n"), ("Dockerfile", "<<A "), (".github/workflows/a.yml", "run: |\n"), ("compose.yaml", "image: {\n")):
+            self.write(name, "".join(piece.replace("{}", str(number)) for number in range(80_000 // len(piece))))
+            before = time.monotonic()
+            self.run_guard("vasantasena", name)
+            self.assertLess(time.monotonic() - before, 5, name)
+
+    def test_the_age_of_packages(self):
+        now = datetime.datetime.now(datetime.timezone.utc)
+        self.write("requirements.txt", "old==1.0 --hash=sha256:00\nyoung==2.0 --hash=sha256:00\nlost==3.0 --hash=sha256:00\n")
+        with mock.patch.object(vasantasena, "released", lambda kind, name, version: {"old": now - datetime.timedelta(days=90), "young": now - datetime.timedelta(days=2)}.get(name)):
+            self.assertEqual((self.rules("vasantasena", ".", "--age", "7"), self.code), ({"very-new"}, 1))
+            self.assertIn("lost 3.0", self.out)
+            self.write("requirements.txt", "".join(f"lost{number}==1.0 --hash=sha256:00\n" for number in range(205)))
+            self.assertEqual((self.rules("vasantasena", ".", "--age", "7"), self.code), (set(), 2))
+            self.assertIn("The age of 5 packages", self.out)
+            self.write("requirements.txt", "--index-url https://own.example/simple\nsecret-name==1.0 --hash=sha256:00\n")
+            self.rules("vasantasena", ".", "--age", "7")
+            self.assertNotIn("secret-name", self.out)  # The name of a private package stays here.
 
 
 class Bottom(Guard):
