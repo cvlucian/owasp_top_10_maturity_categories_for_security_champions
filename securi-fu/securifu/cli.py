@@ -52,8 +52,8 @@ def open_academy():
     return OPEN[-1]
 
 
-def fetch(url, data=None, token="", limit=60_000_000):
-    """One request to an academy. https only, except on this machine."""
+def fetch(url, data=None, token="", limit=60_000_000, pauses=(2, 6, 12)):
+    """One request to an academy. https only, except on this machine. When it is busy, we ask again after a pause."""
     if not url.startswith("https://") and not url.startswith(("http://localhost:", "http://127.0.0.1:")):
         raise SystemExit("Use an https address.")
     headers = {"User-Agent": f"securifu/{__version__}", "Accept": "application/json", **({"Authorization": f"Bearer {token}"} if token else {}), **({"Content-Type": "application/json"} if data else {})}
@@ -61,6 +61,9 @@ def fetch(url, data=None, token="", limit=60_000_000):
         with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=30) as answer:
             return loads(answer.read(limit + 1), limit)
     except urllib.error.HTTPError as problem:
+        if problem.code == 503 and pauses:
+            time.sleep(pauses[0])
+            return fetch(url, data, token, limit, pauses[1:])
         try:
             text = loads(problem.read(20_000))["error"]
         except (ValueError, KeyError, TypeError):

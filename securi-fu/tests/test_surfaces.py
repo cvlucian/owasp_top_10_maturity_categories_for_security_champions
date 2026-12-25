@@ -8,6 +8,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import zipfile
 from unittest import mock
 
@@ -260,6 +261,16 @@ class CommandLine(Academy):
         for words in (["book", "verify", "b.json"], ["replay", "e.json", "--certificate", "c.json", "--book", "b.json"], ["guard", "titania", "b.json"]):
             done = subprocess.run([sys.executable, "-I", "securifu.pyz", *words], cwd=folder, capture_output=True, text=True, timeout=60)
             self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
+
+    def test_a_busy_house_is_asked_again(self):
+        busy = lambda: urllib.error.HTTPError("https://securi.foo/x", 503, "Busy", {}, io.BytesIO(b'{"error": "Please try again."}'))  # noqa: E731
+        for answers, wanted in (([busy(), busy(), io.BytesIO(b'{"ok": true}')], {"ok": True}), ([busy() for _ in range(4)], "The academy answered 503: Please try again.")):
+            with mock.patch("urllib.request.urlopen", side_effect=answers) as asked, mock.patch("time.sleep") as pause:
+                try:
+                    got = cli.fetch("https://securi.foo/x")
+                except SystemExit as problem:
+                    got = str(problem)
+            self.assertEqual((got, asked.call_count, pause.call_count), (wanted, len(answers), len(answers) - 1))
 
     def test_the_gate_opens_only_for_a_clear_yes(self):
         folder = pathlib.Path(self.folder.name)

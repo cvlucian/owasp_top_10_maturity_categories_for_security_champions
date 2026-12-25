@@ -516,7 +516,7 @@ class Rooms(Web):
             self.assertEqual(program.post(path, large).status, 401, path)
             self.assertEqual(program.post(path, large, authorization="Bearer sf_agent_wrong").status, 401, path)
         self.assertEqual((ana.post(inside, large).status, program.post("/api/v1/findings", large, **key).status), (200, 200))
-        with mock.patch.object(self.site._large, "acquire", lambda timeout: False):
+        with mock.patch.object(self.site._large, "acquire", lambda blocking: False):
             self.assertEqual((ana.post(inside, large).status, program.post("/api/v1/findings", large, **key).status), (503, 503))
         self.assertEqual(program.post("/api/v1/findings", {"runs": []}, **key).status, 200)
 

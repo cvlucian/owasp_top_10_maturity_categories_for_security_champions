@@ -207,7 +207,7 @@ class Site:
             return environ["wsgi.input"].read(size) if size > 0 else b""
         if not ask.session and not self.caller(ask).org:
             raise Refused("A large file needs the key of your organisation or of a registered agent.", 401)
-        if not self._large.acquire(timeout=3):
+        if not self._large.acquire(blocking=False):  # Waiting here would keep the thread busy as well.
             raise Refused("Others are sending large files right now. Please try again in a minute.", 503)
         try:
             return environ["wsgi.input"].read(size)
