@@ -6,6 +6,7 @@ signatures: Ed25519 and ML-DSA-65 (FIPS 204), so the log stays checkable if one 
 `vault` encrypts the few secrets that customers give us.
 """
 
+import hmac
 import json
 import os
 import pathlib
@@ -24,7 +25,9 @@ PQ_PREFIX = b"\x91\x24"  # multicodec mldsa-65-pub, 0x1211 as a varint
 class Keys:
     def __init__(self, badge, book, book_pq, did, trial=False, vault=None):
         self.badge, self.book, self.book_pq = badge, book, book_pq
-        self.vault = AESGCM(vault or os.urandom(32))
+        vault = vault or os.urandom(32)
+        self.vault = AESGCM(vault)
+        self.pepper = hmac.new(vault, b"network addresses", "sha256").hexdigest()  # Not in the database, so a copy of it cannot be turned back into addresses.
         self.did, self.trial = did, trial
 
     # ---- making and loading

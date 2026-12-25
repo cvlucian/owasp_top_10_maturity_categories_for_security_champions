@@ -34,7 +34,7 @@ def chair_today(house, org, day=None):
     """Whose turn it is: late people first, then the ones who have not practised for longest. Ties go by the date."""
     day = day or now().date()
     rows = house.store.all("""SELECT c.id, c.kind, COALESCE(NULLIF(p.name,''), NULLIF(c.name,''), 'Someone') AS name,
-        (SELECT MAX(finished) FROM plays WHERE chair=c.id) AS last FROM chairs c LEFT JOIN people p ON p.id=c.person
+        (SELECT MAX(finished) FROM plays WHERE chair=c.id) AS last FROM chairs c LEFT JOIN faces p ON p.org=c.org AND p.person=c.person
         WHERE c.org=? AND c.left IS NULL AND c.kind='person'""", org)
     if not rows:
         return None

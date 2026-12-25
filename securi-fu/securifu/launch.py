@@ -8,10 +8,11 @@ import re
 import shutil
 import stat
 
+from .billing import compare
 from .company import Company
 
 
-def check(config, book=None):
+def check(config, book=None, prices=compare):
     """`book` is the prompt book of the running academy. With it, the check also sees files that were never published."""
     found = []
 
@@ -43,11 +44,16 @@ def check(config, book=None):
         for page in ("privacy", "terms"):
             text = (company.home / "legal" / f"{page}.md").read_text("utf-8")
             stop("Draft" in text.split("\n", 3)[2] if text.count("\n") > 2 else True, f"company/legal/{page}.md is still marked as a draft. Have it checked, then remove the line.")
+            gaps = re.findall(r"\[([^\]]+)\](?!\()", text)
+            stop(gaps, f"company/legal/{page}.md still has gaps to fill: {'; '.join(gaps)}")
         look(not plans["approved"], "The prices are not approved, so nothing is on sale. Set approved to true in company/plans.json when you have decided.")
     if plans["approved"] and not config.private:
         stop(not re.match(r"(sk|rk)_live_", config.stripe_key), "The prices are approved and there is no live key for Stripe.")
         stop(not config.stripe_hook.startswith("whsec_"), "The prices are approved and there is no signing secret for messages from Stripe.")
         stop(set(config.prices) != {"individual", "individual_year", "business"}, "Set the Stripe price ids: SECURIFU_PRICE_INDIVIDUAL, SECURIFU_PRICE_INDIVIDUAL_YEAR and SECURIFU_PRICE_BUSINESS.")
+        stop(not plans["vat_note"], "The plans page does not say whether prices include VAT. Consumers have to see the full price. Fill in vat_note in company/plans.json.")
+        for difference in prices(config, plans) if config.stripe_key else ():
+            stop(True, difference)
     feeds = json.loads((company.home / "feeds.json").read_text("utf-8"))["feeds"]
     unread = [feed["id"] for feed in feeds if not feed.get("read")]
     look(unread, f"These feeds were never read from here: {', '.join(unread)}. The first daily round shows whether their addresses are right.")

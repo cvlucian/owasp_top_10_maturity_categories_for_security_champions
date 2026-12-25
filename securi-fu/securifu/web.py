@@ -20,10 +20,10 @@ from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 from . import bell, compliance, credentials, findings, launch, mail, pages, skills
 from .a2a import Desk
 from .auth import Auth
-from .billing import Billing
+from .billing import Billing, compare
 from .canon import loads
 from .config import folder
-from .house import Refused
+from .house import Refused, clean
 from .mcp import Server
 from .scim import Scim, dump
 from .sso import Sso
@@ -109,15 +109,22 @@ class Site:
         self.files = self._files(folder("web"))
         self.pages = pages.Pages(academy, {name: item[2] for name, item in self.files.items()})
         self.cookie = "__Host-chair" if self.config.live else "chair"
-        self.salt = academy.store.meta("salt") or academy.store.meta("salt", hashlib.sha256(academy.keys.vault.encrypt(b"\0" * 12, b"salt", None)).hexdigest())
-        self._made, self._lock = {}, threading.Lock()
+        self._made, self._lock, self._prices = {}, threading.Lock(), None
+
+    def prices(self, config, plans):
+        """The comparison with Stripe, asked again after ten minutes at most."""
+        if not self._prices or now() - self._prices[0] > datetime.timedelta(minutes=10):
+            self._prices = now(), compare(config, plans)
+        return self._prices[1]
 
     def _files(self, home):
         """Everything below web/ in memory, with its kind and a short digest for its address."""
         out = {}
-        for path in sorted(home.rglob("*")):
+        for path in sorted(home.rglob("*"), key=lambda path: (path.suffix == ".css", path)):
             if path.is_file() and not any(part.startswith(".") for part in path.relative_to(home).parts):
                 raw = path.read_bytes()
+                if path.suffix == ".css":  # Styles name their fonts and pictures with a digest too, so that nothing is loaded twice.
+                    raw = re.sub(rb'url\("(/[^"?]+)"\)', lambda m: b'url("%s?v=%s")' % (m[1], out[m[1].decode()][2].encode()), raw)
                 kind = {".js": "text/javascript", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".webp": "image/webp"}.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
                 out["/" + path.relative_to(home).as_posix()] = (raw, kind + ("; charset=utf-8" if kind.startswith(("text/", "image/svg", "application/manifest")) else ""), hashlib.sha256(raw).hexdigest()[:12])
         return out
@@ -199,7 +206,7 @@ class Site:
             peer = chain[-self.config.proxies] if len(chain) >= self.config.proxies else peer
         if ":" in peer:  # One household or office usually has a whole /64.
             peer = ":".join(peer.split(":")[:4])
-        return hashlib.sha256(f"{self.salt}{stamp()[:10]}{peer}".encode()).hexdigest()[:20]
+        return hashlib.sha256(f"{self.academy.keys.pepper}{stamp()[:10]}{peer}".encode()).hexdigest()[:20]
 
     def _cookies(self, headers):
         try:
@@ -593,7 +600,7 @@ def login(site, ask):
 def enter(site, ask):
     if not site.store.allow(f"enter:{ask.peer}", 60, 600):
         raise Refused("Too many tries. Wait a few minutes.", 429)
-    return Reply({"ok": True}, headers={"Set-Cookie": site.session_cookie(site.auth.enter(ask.json().get("token", "")))})
+    return Reply({"ok": True}, headers={"Set-Cookie": site.session_cookie(site.auth.enter(ask.json().get("token", ""), site.auth.session(ask.cookies.get(site.cookie))))})
 
 
 @route("POST", "/api/v1/leave", browser=True)
@@ -678,11 +685,20 @@ def me_lights(site, ask):
 
 @route("POST", "/api/v1/me", browser=True)
 def me_change(site, ask):
-    from .house import clean
-    name = clean(ask.json().get("name"), 80, "The name")
+    person, name = ask.person(), clean(ask.json().get("name"), 80, "The name")
+    if ask.session.org:
+        raise Refused("Your organisation keeps your name here. Sign in with your own link to change your own.", 403)
     with site.store.tx() as db:
-        db.execute("UPDATE people SET name=? WHERE id=?", (name, ask.person()))
+        db.execute("UPDATE people SET name=? WHERE id=?", (name, person))
     return {"ok": True}
+
+
+@route("POST", "/api/v1/me/address", browser=True)
+def me_address(site, ask):
+    ask.fresh()
+    link = site.auth.move(ask.session, ask.json().get("email"))
+    site.post()
+    return {"sent": True, **({"link": link} if link else {})}
 
 
 @route("GET", r"/api/v1/me\.json")
@@ -754,8 +770,8 @@ def org_show(site, ask, org):
            "calls": [item for item in site.house.to_call(person) if any(chair["id"] == item["chair"] for chair in chairs)]}
     if lead and limits.get("team"):
         out.update(team={key: seen[key] for key in ("assigned", "done", "late", "teachers")}, today=bell.chair_today(site.house, org), findings=findings.summary(site.house, org), map=compliance.coverage(site.house, org),
-                   trust=[{**item, "name": (site.store.one("SELECT name, email FROM people WHERE id=?", item["person"]) or {"name": "", "email": ""})["name"] or "Former member"} for item in site.house.trust(org)],
-                   left=[dict(item) for item in site.store.all("SELECT c.id, c.left, p.name, p.email FROM chairs c JOIN people p ON p.id=c.person WHERE c.org=? AND c.kind='person' AND c.left IS NOT NULL ORDER BY c.left DESC LIMIT 50", org)])
+                   trust=site.house.trust(org),
+                   left=[dict(item) for item in site.store.all("SELECT c.id, c.left, p.name, p.email FROM chairs c JOIN faces p ON p.org=c.org AND p.person=c.person WHERE c.org=? AND c.kind='person' AND c.left IS NOT NULL ORDER BY c.left DESC LIMIT 50", org)])
     if role == "owner":
         out["keys"] = [dict(key) for key in site.store.all("SELECT id, scope, name, created, expires, used FROM apikeys WHERE org=? AND chair IS NULL AND revoked IS NULL AND expires>? ORDER BY created", org, stamp())]
         if limits.get("sso"):
@@ -925,7 +941,7 @@ def stage_door(site, ask):
     return {"proposals": rows, "levels": {name: growth.level(name) for name in site.company.teachers}, "wanted": growth.wanted(), "author": bool(site.academy.author), "tick": site.store.meta("last_tick"),
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],
             "news": [{**dict(row), "teachers": json.loads(row["teachers"])} for row in site.store.all("SELECT source, url, title, published, teachers, state, note FROM news ORDER BY published DESC LIMIT 40")],
-            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.book)],
+            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.book, site.prices)],
             "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.left IS NULL) AS used
                 FROM orgs o WHERE o.plan<>'community' AND o.state='open' ORDER BY o.created DESC LIMIT 200""")],
             "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
@@ -964,7 +980,6 @@ def stage_level(site, ask, person, doc):
 
 @behind("rollback")
 def stage_rollback(site, ask, person, doc):
-    from .house import clean
     return {"credentials": site.academy.growth.roll_back(the_teacher(site, doc.get("teacher"))["id"], person, clean(doc.get("reason"), 200, "The reason"))["credentials"]}
 
 

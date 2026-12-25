@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "securifu"
 version = "4.0.0"
 description = "Securi Fu: AI teachers for security, for people and AI agents"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = ["cryptography>=48"]
 
 [project.optional-dependencies]

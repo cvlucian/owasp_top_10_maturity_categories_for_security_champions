@@ -4,6 +4,8 @@ A message from Stripe only tells us that something changed. What a customer has 
 Stripe itself, so the order and number of messages does not matter.
 """
 
+import datetime
+import functools
 import hashlib
 import hmac
 import json
@@ -19,22 +21,41 @@ API = "https://api.stripe.com/v1/"
 GRACE = 5 * 86400  # Seconds between the end of a paid period and the fall back to the free plan.
 
 
+def talk(config, method, path, fields=None):
+    """One request to Stripe."""
+    request = urllib.request.Request(API + path, urlencode(fields).encode() if fields else None, {"Authorization": f"Bearer {config.stripe_key}", "User-Agent": "securifu/4"}, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            return json.loads(answer.read(2_000_000))
+    except (OSError, ValueError, urllib.error.HTTPError):
+        raise Refused("The payment service did not answer. Nothing was charged. Try again in a few minutes.", 502) from None
+
+
+def compare(config, plans, call=None):
+    """Does Stripe charge what the website says? Returns every difference as a sentence."""
+    out, money = [], lambda pence: "nothing" if pence is None else f"{pence / 100:.2f}"
+    for name, number in sorted(config.prices.items()):
+        plan = next(plan for plan in plans["plans"] if plan["id"] == name.removesuffix("_year"))
+        pounds, every = (plan["year"], "year") if name.endswith("_year") else (plan["price"] * 12, "year") if name == "business" else (plan["price"], "month")
+        try:
+            found = (call or functools.partial(talk, config))("GET", f"prices/{number}")
+        except Refused:
+            out.append(f"Stripe does not know the price for {name}, or it did not answer.")
+            continue
+        have = found.get("unit_amount"), str(found.get("currency", "")).upper(), (found.get("recurring") or {}).get("interval")
+        if have != (pounds * 100, plans["currency"], every) or not found.get("active"):
+            out.append(f"The website asks {pounds}.00 {plans['currency']} a {every} for {name}. Stripe has {money(have[0])} {have[1]} a {have[2]}{'' if found.get('active') else ', switched off'}.")
+    return out
+
+
 class Billing:
     def __init__(self, academy, call=None):
         self.academy, self.config, self.house, self.store = academy, academy.config, academy.house, academy.store
-        self._call = call or self._stripe
+        self._call = call or functools.partial(talk, self.config)
 
     def ready(self):
         """On sale only when the seller approved the prices and everything for a payment is in place."""
         return bool(self.academy.company.plans["approved"] and self.config.stripe_key and self.config.stripe_hook and self.config.prices)
-
-    def _stripe(self, method, path, fields=None):
-        request = urllib.request.Request(API + path, urlencode(fields).encode() if fields else None, {"Authorization": f"Bearer {self.config.stripe_key}", "User-Agent": "securifu/4"}, method=method)
-        try:
-            with urllib.request.urlopen(request, timeout=20) as answer:
-                return json.loads(answer.read(2_000_000))
-        except (OSError, ValueError, urllib.error.HTTPError):
-            raise Refused("The payment service did not answer. Nothing was charged. Try again in a few minutes.", 502) from None
 
     def checkout(self, org, person, address, plan, chairs, yearly=False):
         """Open a payment page for a plan. Returns its address."""
@@ -128,5 +149,4 @@ class Billing:
 
 
 def _moment(seconds):
-    import datetime
     return stamp(datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc))

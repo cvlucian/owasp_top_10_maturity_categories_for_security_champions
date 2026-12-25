@@ -19,7 +19,9 @@ CREATE TABLE IF NOT EXISTS people(
   id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, closed TEXT);
 CREATE TABLE IF NOT EXISTS members(
   org TEXT NOT NULL REFERENCES orgs(id), person TEXT NOT NULL REFERENCES people(id), role TEXT NOT NULL CHECK(role IN('owner','manager','member')),
-  created TEXT NOT NULL, external TEXT, active INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(org, person)) WITHOUT ROWID;
+  created TEXT NOT NULL, external TEXT, active INTEGER NOT NULL DEFAULT 1, name TEXT NOT NULL DEFAULT '', PRIMARY KEY(org, person)) WITHOUT ROWID;
+CREATE VIEW IF NOT EXISTS faces AS SELECT m.org, m.person, m.role, m.created, m.external, m.active, COALESCE(NULLIF(m.name,''), p.name) AS name, p.email
+  FROM members m JOIN people p ON p.id=m.person;
 CREATE TABLE IF NOT EXISTS chairs(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), kind TEXT NOT NULL CHECK(kind IN('person','agent')),
   person TEXT REFERENCES people(id), keeper TEXT REFERENCES people(id), name TEXT NOT NULL DEFAULT '', about TEXT NOT NULL DEFAULT '',
@@ -69,7 +71,7 @@ CREATE TABLE IF NOT EXISTS trust(teacher TEXT PRIMARY KEY, level INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS diary(
   id INTEGER PRIMARY KEY, teacher TEXT NOT NULL, at TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, link TEXT);
 CREATE INDEX IF NOT EXISTS diary_teacher ON diary(teacher, id);
-CREATE TABLE IF NOT EXISTS logins(token TEXT PRIMARY KEY, email TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, used TEXT, invite TEXT) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS logins(token TEXT PRIMARY KEY, email TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, used TEXT, person TEXT) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES people(id), created TEXT NOT NULL, expires TEXT NOT NULL,
   fresh TEXT NOT NULL, method TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES people(id), public TEXT NOT NULL, count INTEGER NOT NULL,

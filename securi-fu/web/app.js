@@ -60,10 +60,11 @@
     const lead = () => ["owner", "manager"].includes(house.role);
     const step = (path, body) => api(`/api/v1/orgs/${house.org.id}/${path}`, body);
     const chairOf = (id) => house.chairs.find((item) => item.id === id);
+    const vacant = !data.teachers.some((item) => item.seat === "F6");
     function mini(lights) {
       const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), count = Object.values(lights).filter((level) => level > 1).length;
       svg.setAttribute("viewBox", "0 0 56 52"); svg.setAttribute("class", "mini"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${count} of ${data.teachers.length} seats are lit`);
-      for (const { id, seat } of [...data.teachers, { id: "", seat: "F6" }]) {
+      for (const { id, seat } of vacant ? [...data.teachers, { id: "", seat: "F6" }] : data.teachers) {
         const rect = document.createElementNS(ns, "rect"), column = Number(seat[1]) - 1;
         rect.setAttribute("x", column * 9 + (column > 2 ? 4 : 0)); rect.setAttribute("y", "ABCDEF".indexOf(seat[0]) * 9);
         rect.setAttribute("width", 7); rect.setAttribute("height", 7); rect.setAttribute("rx", 1.6);
@@ -95,7 +96,7 @@
       const chair = chairOf(mine.chair), exams = house.limits.exams, lit = Object.values(mine.lights).filter((level) => level > 1).length;
       const rows = Object.entries(data.rows).map(([letter, name]) => h("li", { class: "row" }, h("p", {}, h("b", {}, name)), h("ul", {},
         data.teachers.filter((item) => item.seat[0] === letter).map((item) => h("li", {}, h("a", { class: "seat", href: `/faculty/${item.id}`, "data-light": mine.lights[item.id] ? String(mine.lights[item.id]) : null }, prop(item.id, 72), h("span", {}, item.name, h("i", { class: "hide" }, `, ${LIGHTS[mine.lights[item.id] || 0]}`))))),
-        letter === "F" ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "prop", src: data.chair, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null)));
+        letter === "F" && vacant ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "prop", src: data.chair, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null)));
       const route = data.routes[0].teachers.concat(data.teachers.map((item) => item.id)), next = route.find((id) => (mine.lights[id] || 0) < 2);
       const tasks = mine.tasks.map((task) => line(task.teacher, `/faculty/${task.teacher}#exam`, `${task.late ? "Late since" : "Due on"} ${day(task.due)}${task.reason ? ` · ${task.reason}` : ""}`, task.late));
       const changed = mine.changed.map((item) => line(item.teacher, `/faculty/${item.teacher}#exam`, `New edition since your exam: ${item.notes.at(-1)}`));
@@ -131,7 +132,7 @@
           item.keys.length ? h("ul", { class: "keys" }, item.keys.map((key) => h("li", {}, h("span", {}, h("b", {}, key.name), h("small", {}, `${key.used ? `used on ${day(key.used)}` : "not used yet"}, ends on ${day(key.expires)}`)), sure("Withdraw", "The agent stops at once.", "Withdraw the key", async () => { await step("keys/drop", { key: key.id }); await reload("The key is withdrawn."); })))) : h("p", {}, "This agent has no key."),
           h("p", { class: "row-of" }, press("New key", async () => { shownKey = { name: item.name, key: (await step("agents/key", { chair: item.id })).key }; await reload("A new key is ready."); }),
             sure("Give the chair back", `${item.name} loses its keys and licences.`, "Yes, give it back", async () => { await step("agents/release", { chair: item.id }); await reload(`${item.name} has left.`); })),
-          lead() && keepers.length > 1 ? form([field("Keeper", h("select", { name: "keeper" }, keepers.map((person) => h("option", { value: person.person, selected: person.person === item.keeper }, person.name))))], "Hand over", async (doc) => { await step("agents/keeper", { chair: item.id, keeper: doc.keeper }); await reload("The agent has a new keeper."); }, "quiet") : null)))))));
+          lead() && keepers.length > 1 ? form([field("Keeper", h("select", { name: "keeper" }, keepers.map((person) => h("option", { value: person.person, selected: person.person === item.keeper }, person.name))))], "Hand over", async (doc) => { await step("agents/keeper", { chair: item.id, keeper: doc.keeper }); await reload(item.keys?.length ? `${item.name} has a new keeper. ${item.keeper_name} may still know its key: make a new one and withdraw the old one.` : `${item.name} has a new keeper.`); }, "quiet") : null)))))));
       const free = house.room - house.used;
       out.push(section("Give an agent a chair", free > 0 ? form([field("Name", h("input", { name: "name", required: true, maxlength: "60", autocomplete: "off" })), field("What it does", h("input", { name: "about", maxlength: "300", autocomplete: "off" }), "One sentence, so that a colleague understands it."),
         lead() && keepers.length > 1 ? field("Keeper", h("select", { name: "keeper" }, keepers.map((person) => h("option", { value: person.person, selected: person.person === me.id }, person.name))), "The person who answers for this agent.") : null],
@@ -274,22 +275,34 @@
 
     function settings() {
       const { org } = house, owner = house.role === "owner", plan = plans[org.plan];
-      const out = [section("You", form([field("Name", h("input", { name: "name", value: me.name, required: true, maxlength: "80", autocomplete: "name" }))], "Save", async (doc) => { await api("/api/v1/me", doc); me.name = doc.name; await reload("Saved."); }, "quiet"), h("p", { class: "meta" }, `You sign in as ${me.email}.`))];
+      const out = [me.sso ? section("You", h("p", {}, me.name ? h("b", {}, me.name) : null, me.name ? ", " : null, me.email), h("p", { class: "meta" }, "Your organisation keeps your name and your address here."))
+        : section("You", form([field("Your name", h("input", { name: "name", value: me.name, required: true, maxlength: "80", autocomplete: "name" }))], "Save", async (doc) => { await api("/api/v1/me", doc); me.name = doc.name; await reload("Saved."); }, "quiet"),
+          h("p", { class: "meta" }, `You sign in as ${me.email}.`), h("details", { class: "manage" }, h("summary", {}, "Use another address"), h("div", { class: "drawer" }, address())))];
       if (!me.sso) out.push(section("Passkeys", h("p", {}, "Sign in with your fingerprint, your face or the code of your device. A passkey cannot be given away on a false page."),
         me.passkeys.length ? h("ul", { class: "keys" }, me.passkeys.map((key) => h("li", {}, h("span", {}, h("b", {}, key.name), h("small", {}, key.used ? `used on ${day(key.used)}` : `made on ${day(key.created)}`)), sure("Remove", "You can still sign in with a link.", "Yes, remove", async () => { await api("/api/v1/passkeys/drop", { id: key.id }); await refresh("The passkey is removed."); })))) : null,
         window.PublicKeyCredential ? form([field("Name for this device", h("input", { name: "name", maxlength: "40", placeholder: "Work laptop", autocomplete: "off" }))], "Add a passkey", async (doc) => { await passkeyNew(doc.name || "Passkey"); await refresh("Your passkey is ready."); }, "quiet") : h("p", {}, "This browser does not support passkeys.")));
-      out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? `${house.used} of ${house.room} chairs are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${org.until ? ` ${org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`), owner ? buy(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
-      if (owner) out.push(section("This house", form([field("Name", h("input", { name: "name", value: org.name, required: true, maxlength: "80", autocomplete: "organization" }))], "Rename", async (doc) => { await step("rename", doc); await refresh("Renamed."); }, "quiet")));
-      if (owner && house.limits.team) out.push(section("Keys for pipelines", h("p", {}, "For the gate and for reports from scanners. An agent has its own key."), keys("org"), form([field("Name", h("input", { name: "name", maxlength: "60", placeholder: "Release pipeline", autocomplete: "off" }))], "Make a key", async (doc) => { shownKey = null; const made = await step("keys", { scope: "org", name: doc.name }); await reload("You see this key only now.", made.key); }, "quiet")));
+      out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? house.room === 1 ? "One chair, and it is yours." : `${house.used} of ${house.room} chairs are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${org.until ? ` ${org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`), owner ? buy(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
+      if (owner) out.push(section("This house", form([field("Name of the house", h("input", { name: "name", value: org.name, required: true, maxlength: "80", autocomplete: "organization" }))], "Rename", async (doc) => { await step("rename", doc); await refresh("Renamed."); }, "quiet")));
+      if (owner && house.limits.team) out.push(section("Keys for pipelines", h("p", {}, "For the gate and for reports from scanners. An agent has its own key."), keys("org"), form([field("Name of the key", h("input", { name: "name", maxlength: "60", placeholder: "Release pipeline", autocomplete: "off" }))], "Make a key", async (doc) => { shownKey = null; const made = await step("keys", { scope: "org", name: doc.name }); await reload("You see this key only now.", made.key); }, "quiet")));
       if (owner && house.sso) out.push(sign(house.sso));
-      if (!me.sso && !data.private) out.push(section("Another house", h("p", {}, "For a second organisation with its own plan and its own people."), form([field("Name", h("input", { name: "name", required: true, maxlength: "80", autocomplete: "off" }))], "Open it", async (doc) => { const { id } = await api("/api/v1/orgs", doc); memory.write("org", id); await start(); }, "quiet")));
+      if (!me.sso && !data.private) out.push(section("Another house", h("p", {}, "For a second organisation with its own plan and its own people."), form([field("Name of the new house", h("input", { name: "name", required: true, maxlength: "80", autocomplete: "off" }))], "Open it", async (doc) => { const { id } = await api("/api/v1/orgs", doc); memory.write("org", id); await start(); }, "quiet")));
       if (!me.sso) out.push(section("Your data", h("p", { class: "row-of" }, h("a", { class: "btn quiet", href: "/api/v1/me.json", download: "" }, "Download everything about you"), press("Sign out on all devices", () => leave(true))),
           h("details", { class: "manage" }, h("summary", {}, "Close your account"), h("div", { class: "drawer" }, h("p", {}, "Your name and address are deleted. Your certificates stop counting. This cannot be undone."), form([field(`Type ${me.email} to confirm`, h("input", { name: "sure", required: true, autocomplete: "off" }))], "Close my account", async (doc) => { await api("/api/v1/me/close", doc); memory.write("signed", false); location.assign("/"); }, "danger")))));
       return h("div", { class: "columns" }, out);
     }
 
+    /** A new address counts once its owner has opened the link, here in this browser. */
+    function address() {
+      return form([field("New email address", h("input", { type: "email", name: "email", required: true, autocomplete: "email" }), "Your seats, certificates and houses move with you.")], "Send the link", async (doc, place, status) => {
+        const { link } = await api("/api/v1/me/address", doc);
+        status.className = "status";
+        status.replaceChildren(`We sent a link to ${doc.email}. Open it in this browser within 20 minutes.`, link ? h("a", { class: "btn quiet", href: link }, "Open it here") : "");
+      }, "quiet");
+    }
+
     function buy(org) {
       if (org.customer) return h("p", {}, press("Cards, chairs and invoices", async () => location.assign((await step("portal", {})).url)));
+      if (org.plan !== "community") return h("p", { class: "meta" }, "This plan is paid by invoice. ", data.contact.includes("@") ? ["Write to ", h("a", { href: `mailto:${data.contact}` }, data.contact), " to change it."] : null);
       if (!me.sale) return h("p", { class: "note" }, data.note);
       return form([field("Plan", h("select", { name: "plan" }, h("option", { value: "individual" }, `Individual, £${plans.individual.price} a month`), h("option", { value: "individual-year" }, `Individual, £${plans.individual.year} a year`), h("option", { value: "business" }, `Business, £${plans.business.price} per chair a month, billed yearly`))),
         field("Chairs", h("input", { type: "number", name: "chairs", value: "10", min: "1", max: "5000" }), "For Business, at least 10. Each person and each agent needs one.")], "Go to the payment page", async (doc) => {

@@ -62,12 +62,36 @@ class Auth:
               "You did not ask for it? Then you can ignore this mail. Nobody gets in without the link.")
         return None
 
-    def enter(self, token):
+    def move(self, session, address):
+        """Send a link to a new address. Returns the link in local mode. The account moves when its own person opens the link."""
+        address = email(address)
+        if address == session["email"]:
+            raise Refused("This is already your address.")
+        if not self.store.allow(f"move:{session['person']}", 5, 86400):
+            raise Refused("Too many changes for one day. Try again tomorrow.", 429)
+        token = secrets.token_urlsafe(32)
+        with self.store.tx() as db:
+            db.execute("INSERT INTO logins(token,email,created,expires,person) VALUES(?,?,?,?,?)", (hidden(token), address, stamp(), later(minutes=LINK_MINUTES), session["person"]))
+        link = f"{self.config.site}/enter#{token}"
+        if not self.config.live:
+            return link
+        queue(self.store, address, "Your new address", f"Open this link in the browser where you are signed in at {self.config.site}. From then on, this is your address there. It works once and for {LINK_MINUTES} minutes.\n\n{link}\n\n"
+              "You did not ask for it? Then you can ignore this mail. Nothing changes without the link.")
+        return None
+
+    def enter(self, token, session=None):
+        """Open a sign-in link. A link for a new address works only for the person who asked for it, so a typing error hands the account to nobody."""
         with self.store.tx() as db:
             row = db.execute("SELECT * FROM logins WHERE token=?", (hidden(str(token)),)).fetchone()
             if not row or row["used"] or row["expires"] < stamp():
                 raise Refused("This link does not work any more. Ask for a new one.", 410)
+            if row["person"] and (not session or session.org or session["person"] != row["person"]):
+                raise Refused("Open this link in the browser where you are signed in.", 403)
             db.execute("UPDATE logins SET used=? WHERE token=?", (stamp(), row["token"]))
+            if row["person"]:
+                old = self.house.new_address(row["person"], row["email"])
+                queue(self.store, old, "Your address has changed", f"Your account at {self.config.site} uses another email address now. This address does not open it any more.\n\n"
+                      f"Was it not you? Then tell us at once: {self.config.site}/trust#report")
         person = self.house.person_by_email(row["email"], create=not self.config.private)
         if not person:
             raise Refused("This link does not work any more. Ask for a new one.", 410)
@@ -89,8 +113,11 @@ class Auth:
         if not row:
             return None
         session = Session(dict(row))
-        if session.org and not self.house.role(session.org, session["person"]):
-            return None  # Removed from the organisation that vouched for them.
+        if session.org:
+            face = self.store.one("SELECT name FROM faces WHERE org=? AND person=? AND active=1", session.org, session["person"])
+            if not face:
+                return None  # Removed from the organisation that vouched for them.
+            session["name"] = face["name"]
         return session
 
     def leave(self, token, everywhere=False):

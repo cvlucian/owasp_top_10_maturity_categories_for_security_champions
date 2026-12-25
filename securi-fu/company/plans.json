@@ -9,6 +9,7 @@
   "approved": false,
   "currency": "GBP",
   "note": "Proposed prices. Nothing is on sale until the seller approves them.",
+  "vat_note": "",
   "chair": "A chair seats a person or an AI agent. You can move it to someone else at any time.",
   "plans": [
     {
@@ -16,7 +17,7 @@
       "name": "Community",
       "price": 0,
       "per": "",
-      "line": "Learn and practise. No account needed.",
+      "line": "Learn and practise as much as you like.",
       "gets": [
         "All 35 teachers and their lessons",
         "Practice on stage, as often as you like",

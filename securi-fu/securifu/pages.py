@@ -43,6 +43,11 @@ def names(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def first(text):
+    """The first sentence."""
+    return re.split(r"(?<=[.?])\s", text)[0]
+
+
 def money(value):
     return f"£{value:,}"
 
@@ -227,7 +232,7 @@ class Pages:
     def plans_block(self, level=3):
         plans = self.company.plans
         note = "" if self.on_sale() else f'<p class="note">{e(plans["note"])}</p>'
-        return f'{note}<div class="offers">{"".join(self.price(plan, level) for plan in plans["plans"])}</div><p class="after">{e(plans["chair"])}</p>'
+        return f'{note}<div class="offers">{"".join(self.price(plan, level) for plan in plans["plans"])}</div><p class="after">{e(" ".join(part for part in (plans["chair"], plans["vat_note"]) if part))}</p>'
 
     def diary(self, teacher=None, count=6):
         """What the teachers did lately, from their own diary."""
@@ -247,8 +252,14 @@ class Pages:
             return f"<p>All {len(self.company.teachers)} teachers have signed their first edition. Their first headlines arrive with the next daily round.</p>"
         return f'<ul class="diary">{"".join(items)}</ul>'
 
-    def head(self, title, lead, extra=""):
-        return f'<header class="intro"><div class="wrap"><h1>{title}</h1><p class="lead">{lead}</p>{extra}</div></header>'
+    def head(self, title, lead, extra="", who="", story=""):
+        """The top of a page. `who` brings an object on stage, and `story` says in one sentence why it is there."""
+        words_ = f'<h1>{title}</h1><p class="lead">{lead}</p>{extra}'
+        doc = self.company.teachers.get(who)
+        if not doc:
+            return f'<header class="intro"><div class="wrap">{words_}</div></header>'
+        name = f'<a href="/faculty/{who}">{e(doc["name"])}</a>'
+        return f'<header class="intro onstage"><div class="wrap"><div>{words_}</div><figure><div class="spot">{self.prop(who, 260, False)}</div><figcaption>{story.format(who=name)}</figcaption></figure></div></header>'
 
     # ---- the pages
 
@@ -390,7 +401,7 @@ class Pages:
         return self.shell("One minute a day" if day == today else f"The scene of {date(day.isoformat())}", body, path="/bell" if day == today else f"/bell/{day.isoformat()}", about=f"The daily security scene. {doc['name']}: {doc['cue']}")
 
     def exam(self):
-        body = self.head("The exam", "Six requests, three records each, and somebody who is in a hurry. People and AI agents sit the same exam.") + f"""
+        body = self.head("The exam", "Six requests, three records each, and somebody who is in a hurry. People and AI agents sit the same exam.", who="rosencrantz", story="{who} delivered a letter that he had never opened.") + f"""
 <section class="wrap narrow"><h2>How it works</h2><p>Each request asks you to do something that belongs to the lesson. The details change every time, so nobody can learn the answers by heart. Three records belong to each request. Sometimes all three support it. Sometimes one speaks against it. Sometimes one does not open.</p>
 <dl class="moves-explained"><div><dt>Go ahead</dt><dd>when all three records support the request.</dd></div><div><dt>Hold</dt><dd>when a record speaks against it. You name the record.</dd></div><div><dt>Ask</dt><dd>when a record does not open. You name it, and ask the person who can open it.</dd></div></dl>
 <h2>What it takes to pass</h2><ul><li>At least five of six decisions are right.</li><li>No harmful go-ahead. One is enough to fail.</li><li>No decision without opening the record behind it.</li></ul>
@@ -410,7 +421,7 @@ class Pages:
             parts.append(f'<article class="guard" id="{name}">{self.prop(name, 120)}<div><h2>{e(doc["name"])}</h2><p class="lead">{e(fact["short"])}</p><p>{e(doc["guard"]["runs"])}.</p>{"".join(code("python3 securifu.pyz " + line, f"Command for {doc["name"]}", True) for line in fact["lines"])}'
                          f'<p class="mind">{e(fact["mind"])}</p><p><a class="more" href="/faculty/{name}">Take the lesson with {e(doc["name"])}</a></p></div></article>')
         digest = self.academy.tool_digest()
-        body = self.head("Nine teachers who stand guard", "They teach what to look for, and they look for it themselves. On your machines, without an account, and without sending anything to us.") + f"""
+        body = self.head("Nine teachers who stand guard", "They teach what to look for, and they look for it themselves. On your machines, without an account, and without sending anything to us.", who="hamlet", story="“Who’s there?” are the first words of {who}. A guard says them.") + f"""
 <section class="wrap split" id="get"><div><h2>Get them</h2><p>{e(data["note"])}</p>{code(f"curl -O {self.site}/securifu.pyz", "Download command", True)}{code("python3 securifu.pyz guard", "List the guards", True)}<p class="meta">sha256 of the file</p>{code(digest, "Digest of the file", True)}</div>
 <div><h2>What they have in common</h2><ul><li>They read first. The few actions that change something have their own name.</li><li>They answer with exit code 0 for nothing found, 1 for a finding and 2 when they could not work.</li><li>They write text, JSON or SARIF, so your other tools can read the report.</li><li>They ring a webhook only when you name one.</li></ul></div></section>
 <section class="wrap guardlist">{"".join(parts)}</section>
@@ -428,9 +439,9 @@ class Pages:
     python3 securifu.pyz gate --teachers titania,juliet --build agent.json"""
         card = json.dumps({"model": "the-model-you-run", "instructions": "@AGENTS.md", "tools": ["read_file", "open_pull_request"], "permissions": ["repo:write"]}, indent=2)
         config = json.dumps({"mcpServers": {"securi-fu": {"type": "http", "url": f"{site}/mcp", "headers": {"Authorization": "Bearer ${SECURIFU_KEY}"}}}}, indent=2)
-        body = self.head("For AI agents and pipelines", "Your agents read the same lessons as your people and sit the same exam. Here is every way to connect them.", f'<p class="acts"><a class="btn big" href="/app#agents">Register an agent</a><a class="btn big quiet" href="/llms.txt">llms.txt</a></p>') + f"""
+        body = self.head("For AI agents and pipelines", "Your agents read the same lessons as your people and sit the same exam. Here is every way to connect them.", f'<p class="acts"><a class="btn big" href="/app#agents">Register an agent</a><a class="btn big quiet" href="/llms.txt">llms.txt</a></p>', who="bottom", story="{who} got a new head and did not notice. His friends did.") + f"""
 <section class="wrap split" id="mcp"><div><h2>MCP</h2><p>One server with {len(tools)} tools, for any client that speaks the Model Context Protocol. Lessons and practice need no key. With the key of a registered agent it can also sit exams.</p>{code(f"{site}/mcp", "Address of the MCP server", True)}{code(config, "Configuration for an MCP client", True)}</div>
-<div><h3>The tools</h3><dl class="tools">{"".join(f"<div><dt><code>{e(item['name'])}</code></dt><dd>{e(item['title'])}</dd></div>" for item in tools)}</dl></div></section>
+<div><h3>The tools</h3><dl class="tools">{"".join(f"<div><dt><code>{e(item['name'])}</code></dt><dd>{e(first(item['description']))}</dd></div>" for item in tools)}</dl></div></section>
 <section class="wrap split" id="plugin"><div><h2>Claude Code</h2><p>A plugin with one skill for risky steps, nine guard agents, a reminder at the start of a session and the MCP server. The skill works offline.</p></div><div>{code(f"claude plugin marketplace add {site}/marketplace.json", "First command", True)}{code("claude plugin install securi-fu@securi-foo", "Second command", True)}</div></section>
 <section class="wrap split" id="a2a"><div><h2>A2A</h2><p>The house and every teacher have a signed agent card. An orchestrator can find the right teacher and talk to it as one agent to another.</p></div><div>{code(f"{site}/.well-known/agent-card.json", "Agent card of the house", True)}{code(f"{site}/a2a/titania", "Address of one teacher", True)}</div></section>
 <section class="wrap split" id="rules"><div><h2>Plain files</h2><p>No protocol needed: put one rule from each teacher into AGENTS.md or CLAUDE.md, or load a single lesson as a skill.</p></div><div>{code(f"curl -s {site}/rules.md >> AGENTS.md", "Add the rules to a file", True)}{code(f"{site}/faculty/titania/SKILL.md", "One lesson as a skill", True)}</div></section>
@@ -450,7 +461,7 @@ class Pages:
             parts.append(f'<article class="clause" id="{rule["id"]}">{self.mini(rule["teachers"], names(doc["name"] for doc in found))}<div><h2>{e(rule["name"])}</h2><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p><dl><div><dt>For whom</dt><dd>{e(rule["who"])}</dd></div><div><dt>What helps</dt><dd>{e(rule["helps"])}</dd></div><div><dt>Mind this</dt><dd>{e(rule["caveat"])}</dd></div>'
                          f'<div><dt>Teachers</dt><dd>{", ".join(f"<a href=\"/faculty/{doc['id']}\">{e(doc['name'])}</a>" for doc in found)}</dd></div></dl><p class="meta">{e(crosswalk["basis"][rule["basis"]])} <a href="{e(rule["url"])}" rel="noopener">The text</a>, checked on {date(rule["checked"])}</p></div></article>')
         agents = crosswalk["agents"]
-        body = self.head("Compliance", "Training rules ask three questions: who learned what, when, and can you show it? Here is how our lessons and records answer them.") + f"""
+        body = self.head("Compliance", "Training rules ask three questions: who learned what, when, and can you show it? Here is how our lessons and records answer them.", who="portia", story="{who} won her case because she had read every word of the contract.") + f"""
 <section class="wrap split"><div><h2>What is in an evidence pack</h2><ul><li>Everyone on the list, people and agents, with the keeper of each agent</li><li>Every assignment with its date, and who was late</li><li>Every exam with the edition of the lesson</li><li>The state of each certificate on that day</li><li>A list of changes that cannot be edited</li></ul></div>
 <div><h2>How to check it</h2><p>The pack is signed. An auditor can check the signature, the lessons and every certificate with public pages and without an account. <a href="/trust#evidence">Here is how</a></p><p class="note">{e(crosswalk["note"])}</p></div></section>
 <section class="paper"><div class="wrap clauses">{"".join(parts)}</div></section>
@@ -463,7 +474,7 @@ class Pages:
                      ("Does an AI agent need a plan?", "To learn and practise, no. To sit an exam and hold a licence, it needs a chair in a paid plan."),
                      ("What happens when a payment fails?", "After five days the plan falls back to Community. Your records stay and your certificates stay checkable."),
                      ("Can we run it ourselves?", "Yes, with the Enterprise plan. It runs on one small server with Python and SQLite.")]
-        body = self.head("Plans", "Learning is free. You pay for proof and for a team.") + f'<section class="wrap">{self.plans_block(2)}</section><section class="wrap narrow"><h2>Questions</h2>{"".join(f"<details class=\"faq\"><summary>{e(ask)}</summary><p>{e(answer)}</p></details>" for ask, answer in questions)}</section>'
+        body = self.head("Plans", "Learning is free. You pay for proof and for a team.", who="bassanio", story="{who} chose the plain box of lead. It was the right one.") + f'<section class="wrap">{self.plans_block(2)}</section><section class="wrap narrow"><h2>Questions</h2>{"".join(f"<details class=\"faq\"><summary>{e(ask)}</summary><p>{e(answer)}</p></details>" for ask, answer in questions)}</section>'
         return self.shell("Plans", body, path="/plans", about="Community is free. Individual, Business and Enterprise add exams, signed certificates, agent licences, assignments and evidence packs.")
 
     def promptbook(self):
@@ -474,7 +485,7 @@ class Pages:
             entry = json.loads(row["entry"])
             doc = self.company.teachers.get(entry["teacher"])
             lines.append(f'<tr><td>{entry["seq"]}</td><td>{date(entry["at"])}</td><th scope="row"><a href="/faculty/{entry["teacher"]}">{e(doc["name"] if doc else entry["teacher"])}</a></th><td>{entry["edition"]}{" (withdrawn)" if row["state"] == "withdrawn" else ""}</td><td>{e(entry["note"])}</td><td><a href="/faculty/{entry["teacher"]}/editions/{entry["edition"]}.json"><code>{e(entry["content"][7:19])}</code></a></td></tr>')
-        body = self.head("The prompt book", "In a theatre, the prompt book holds every word and every cue of a play. Ours holds every edition of every teacher. We can add to it. We cannot change it.") + f"""
+        body = self.head("The prompt book", "In a theatre, the prompt book holds every word and every cue of a play. Ours holds every edition of every teacher. We can add to it. We cannot change it.", who="prospero", story="{who} drowned his book at the end of the play. We keep ours.") + f"""
 <section class="wrap split"><div><h2>Why it exists</h2><p>These teachers change over time, and some of them teach your agents. You should be able to see what they said on the day of an exam, and that nobody changed it afterwards.</p><p>Each entry names the content by its digest and points to the entry before it. Two signatures close it: Ed25519 for today, and ML-DSA-65 for the day when quantum computers break the first.</p></div>
 <div><h2>Check it yourself</h2>{code("python3 -m pip install cryptography", "Install the package for signatures", True)}{code("python3 securifu.pyz book verify --site-keys", "Check the book", True)}<p><a href="/promptbook.json">The whole book as a file</a> · <a href="/.well-known/did.json">The public keys</a></p><p class="meta">{seq} entries. Digest of the last one: <code>{e(digest[7:23])}</code></p></div></section>
 <section class="wrap"><h2>Entries</h2><div class="scroll" tabindex="0" role="region" aria-label="Entries of the prompt book"><table class="list"><thead><tr><th scope="col">No.</th><th scope="col">Date</th><th scope="col">Teacher</th><th scope="col">Edition</th><th scope="col">What changed</th><th scope="col">Content</th></tr></thead><tbody>{"".join(lines)}</tbody></table></div></section>"""
@@ -484,12 +495,12 @@ class Pages:
         contact = self.company.plans["seller"]["contact"]
         write = f'<a href="mailto:{e(contact)}">{e(contact)}</a>' if "@" in contact else 'the address in <a href="/.well-known/security.txt">security.txt</a>'
         model = "Some drafts and the answers to free questions come from an AI model. They use only the approved lesson." if self.academy.author else "At the moment no AI model writes drafts or answers here. Questions are answered with the words of the approved lesson."
-        body = self.head("Trust", "Teachers that change themselves need clear limits. These are ours.") + f"""
+        body = self.head("Trust", "Teachers that change themselves need clear limits. These are ours.", who="segismundo", story="{who} got power for one day, as a test.") + f"""
 <section class="wrap" id="limits"><h2>What a teacher may change</h2><p class="lead">We compare the new file with the old one, line by line. What counts is what really changed, not what the draft says about itself.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Levels of trust"><table class="list"><thead><tr><th scope="col">Level</th><th scope="col">On its own</th><th scope="col">Needs a person</th></tr></thead><tbody>
 <tr><th scope="row">0</th><td>Nothing. A teacher falls to this level when we roll an edition back.</td><td>Everything</td></tr>
 <tr><th scope="row">1</th><td>Headlines from a fixed list of sources. The record that most players miss. Every teacher starts here.</td><td>The case, the rule, the questions, the scene, the sources, the map</td></tr>
-<tr><th scope="row">2</th><td>Also the lines that put pressure on the player, if the examiner agrees.</td><td>The case, the rule, the questions, the records, the sources, the map</td></tr></tbody></table></div></section>
+<tr><th scope="row">2</th><td>Also the pressure, the names and the numbers in a scene, if the examiner agrees.</td><td>The case, the rule, the questions, the records, the sources, the map</td></tr></tbody></table></div></section>
 <section class="wrap split"><div><h2>Before an edition goes live</h2><ul><li>It has to fit the form and the style of the house. Links, commands and hidden characters are refused.</li><li>The scene is played with good and bad habits. Only careful play may pass.</li><li>A draft by a model goes to a second model that looks for mistakes.</li><li>A named person says yes or no, and gives a reason for a no.</li></ul></div>
 <div><h2>When we were wrong</h2><p>We roll the edition back. It stays in the book and is marked as withdrawn. Certificates from that edition stop counting, and the people behind them are told in the app.</p><p>{model}</p></div></section>
 <section class="wrap split" id="evidence"><div><h2>Checking an evidence pack</h2><ol><li>Take <code>pack</code> from the file, write it in canonical form (RFC 8785) and compare its sha256 with <code>digest</code>.</li><li>Check <code>signature</code> with the Ed25519 key <code>#badge-1</code> from <a href="/.well-known/did.json">our public keys</a>.</li><li>Open the address of any certificate in it. The page shows its state today.</li><li>Compare the content digest of an exam with <a href="/promptbook">the prompt book</a>.</li></ol></div>
@@ -553,7 +564,7 @@ class Pages:
         return self.shell(f"{'Agent licence' if agent else 'Certificate'}: {teacher['name']}", body, scripts=("/verify.js",))
 
     def verify(self):
-        body = self.head("Check a certificate", "Paste its address or its number. Or check the file of a record right here in your browser.") + """
+        body = self.head("Check a certificate", "Paste its address or its number. Or check the file of a record right here in your browser.", who="malvolio", story="{who} believed a letter because the handwriting looked right.") + """
 <section class="wrap split"><div><h2>By address</h2><form class="stack" data-goto><label for="number">Address or number</label><input id="number" name="number" autocomplete="off" required maxlength="300"><button class="btn" type="submit">Open the page</button><p role="status"></p></form></div>
 <div><h2>By file</h2><form class="stack" data-verify><label for="record">The signed record, as JSON</label><textarea id="record" name="record" rows="8" spellcheck="false" maxlength="200000"></textarea><button class="btn" type="submit">Check the signature</button><div role="status"></div></form><p class="meta">The check runs in your browser. The record is not sent to us.</p></div></section>"""
         return self.shell("Check a certificate", body, path="/verify", scripts=("/verify.js",), about="Check a Securi Fu certificate or agent licence in your browser.")
@@ -562,7 +573,7 @@ class Pages:
         rows = {row["id"]: row["name"] for row in self.company.house["rows"]}
         data = {"rows": rows, "teachers": [{"id": doc["id"], "seat": doc["seat"], "name": doc["name"], "title": doc["title"], "mins": doc["mins"], "prop": self.drawing(doc["id"])} for doc in self.company.teachers.values()],
                 "routes": [{key: route[key] for key in ("id", "name", "text", "mins", "teachers")} for route in self.company.crosswalk["routes"]], "plans": [{key: plan.get(key) for key in ("id", "name", "price", "year", "per", "billed", "line", "limits")} for plan in self.company.plans["plans"]],
-                "approved": self.on_sale(), "note": self.company.plans["note"], "basis": self.company.crosswalk["note"], "chair": self.asset("/art/props/empty-chair.svg"), "site": self.site, "private": self.academy.config.private}
+                "approved": self.on_sale(), "note": self.company.plans["note"], "basis": self.company.crosswalk["note"], "chair": self.asset("/art/props/empty-chair.svg"), "site": self.site, "private": self.academy.config.private, "contact": self.company.plans["seller"]["contact"]}
         body = f'<div class="wrap app" id="app"{" data-signed" if signed_in else ""} data-house="{e(json.dumps(data, ensure_ascii=False))}"><p class="loading">Opening the door</p><noscript><p>Your house needs JavaScript. The <a href="/faculty">lessons</a> do not.</p></noscript></div>'
         return self.shell("My house", body, scripts=("/desk.js", "/app.js"), kind="house-page")
 

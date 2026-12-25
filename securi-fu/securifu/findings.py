@@ -4,6 +4,7 @@ A scanner report goes in and a list of teachers comes out. We read the rule, its
 often it was found. File names, code and messages stay out of the database.
 """
 
+import json
 import re
 
 from .canon import loads
@@ -66,10 +67,15 @@ def read(raw):
     """Accept SARIF or a plain list: {"tool": "...", "findings": [{"rule", "title", "cwe": [], "hits"}]}. Returns the findings and the names of the tools."""
     try:
         doc = loads(raw, 30_000_000) if isinstance(raw, (bytes, str)) else raw
+    except json.JSONDecodeError as problem:
+        raise Refused(f"This is not a report that we can read. The JSON breaks off in line {problem.lineno}.") from None
     except ValueError as problem:
         raise Refused(f"This is not a report that we can read. {problem}") from None
     if isinstance(doc, dict) and isinstance(doc.get("runs"), list):
-        return from_sarif(doc)
+        try:
+            return from_sarif(doc)
+        except (AttributeError, TypeError):  # A list where SARIF has an object, or the other way round.
+            raise Refused("This is not a report that we can read. It does not follow SARIF 2.1.0.") from None
     if isinstance(doc, dict) and isinstance(doc.get("findings"), list):
         out, tool = [], clean(str(doc.get("tool") or "scanner"), 60, "The tool")
         for item in doc["findings"][:5000]:
