@@ -490,7 +490,7 @@ class Pages:
 <blockquote><p>“{e(data["quote"])}”</p></blockquote><p class="acts">{out(data["project"], "The open project")}</p></div>
 <div><h2>Ten ways to contribute</h2><ol class="ways">{ways}</ol></div></section>
 <section class="wrap" id="since"><h2>From the first champions to a house full of teachers</h2><ol class="trio four years">{since}</ol></section>
-<section class="pale" id="talks"><div class="wrap"><h2>Talks to watch</h2><ul class="talks">{talks}</ul><p class="after">The talks open on YouTube. This page loads nothing from there.</p></div></section>
+<section class="pale" id="talks"><div class="wrap"><h2>Talks to watch</h2><ul class="talks">{talks}</ul></div></section>
 <section class="wrap" id="work"><h2>Experience</h2><div class="trio four">{work}</div></section>"""
         return self.shell(data["name"], body, path="/about", about=f"{data['name']} created Securi Fu: security champions since 2014, more than 20 years in security, and four talks to watch.")
 
