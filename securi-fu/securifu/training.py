@@ -1,8 +1,11 @@
 """A training with one teacher. People and AI agents follow the page or simply talk, and both ways fill the same list of goals.
 
 The goals are the questions of the lesson, each answered right, and two live requests decided right. When
-all of them are reached, the teacher says so and the training is done. This module decides that. The author
-model may help to understand which answer somebody meant, and it may answer questions about the lesson.
+all of them are reached, the teacher says so and the training is done. This module decides that.
+
+A teacher understands free words by the sentences that belong to its lesson, see ears.py. When it is not sure, it
+offers what comes closest and never guesses. The author model, where it is switched on, may help to understand which
+answer somebody meant, and it answers questions that the lesson does not know.
 
 What somebody writes is read and forgotten. Only the goals stay.
 """
@@ -13,6 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
+from .ears import choice
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -23,8 +27,8 @@ NUMBERS = {word: n for n, pair in enumerate(("first one", "second two", "third t
 ORDINAL = re.compile(r"\b(first|second|third|fourth|fifth|sixth) one\b")
 FILLERS = re.compile(r"\b(?:option|options|answer|answers|number|record|i|would|say|choose|pick|take|it[’']?s|and|or|the|is|my|please|then|both|because of|because)\b|[(),.;:&+\"“”!?-]")
 ASKS = re.compile(r"(?:what|why|how|who|whom|whose|when|where|which|can|could|should|would|is|are|do|does|did|may|must|will|tell me|explain|i have a question|i do not understand|i don[’']t understand)\b", re.I)
-LOST = re.compile(r"\b(?:not sure|no idea|no clue|hint|help me|(?:do not|don[’']?t|dunno) ?(?:know|understand)?)\b", re.I)
-AGAIN = re.compile(r"(?:go on|continue|next|carry on)\W*", re.I)
+AND = re.compile(r"\s*(?:[,;\n&+]|\b(?:and|plus|also|as well as|together with)\b)\s*", re.I)
+GOOD, AHEAD, SURE, NEAR = 0.38, 1.2, 0.58, 0.3  # How well words have to fit an answer and how far ahead of the next one, when a question is clear, and what is worth offering.
 PLAIN = {"right": ("Right.", "Yes.", "Good.", "That is it."), "wrong": ("Not quite.", "No.", "Not that one.")}
 DICE = random.SystemRandom()
 
@@ -45,15 +49,23 @@ def picked(text, count):
     return sorted(set(out)) or None
 
 
-def closest(options, text, many=1):
-    """The options that somebody describes in other words: how much of an option they say, and how much of what they say belongs to it. None when it is not clear which ones."""
-    mine, bags = set(stems(text)), [set(stems(option)) for option in options]
-    weight = {word: 1 / sum(word in bag for bag in bags) for bag in bags for word in bag}
-    marks = sorted(((sum(weight[w] for w in bag & mine) / (sum(weight[w] for w in bag) or 1) / 2 + len(bag & mine) / (len(mine) or 1) / 2, place) for place, bag in enumerate(bags)), reverse=True)
-    chosen, rest = marks[:many], marks[many:]
-    if chosen[-1][0] < 0.3 or rest and chosen[-1][0] < 1.4 * rest[0][0]:
-        return None
-    return sorted(place for _, place in chosen)
+def clear(marks):
+    """The option that somebody means, when it fits and is well ahead of the next one."""
+    return marks[0][0] if marks[0][1] >= GOOD and marks[0][1] >= AHEAD * marks[1][1] else None
+
+
+def several(text, options, said, many, before=()):
+    """The options that somebody names in one sentence, or in two. `before` holds the ones from the last sentence."""
+    found = set(before)
+    for part in [part for part in AND.split(text) if part.strip()]:
+        place = clear(choice(part, options, said))
+        if place is not None:
+            found.add(place)
+    if len(found) < many:
+        marks = choice(text, options, said)
+        if marks[many - 1][1] >= max(0.45, 0.62 * marks[0][1]) and (len(marks) == many or marks[many - 1][1] >= AHEAD * marks[many][1]):  # The last one has to be nearly as clear as the first.
+            found |= {place for place, _ in marks[:many]}
+    return sorted(found)
 
 
 LEANS = re.compile(r"(?:It|Its|They|Their|Them|He|She|This|That|These|Those|So|If not|If so|Then|But|And|Or|Otherwise|Both|Each one|None|Neither|One of them|The same|Also|Instead|Only then|Nobody else|\w+ then|\w+ also)\b|.*\b(?:for|about|like|of) that\.$")
@@ -254,6 +266,9 @@ class Talk:
         state["step"] = "ask"
         place = state["queue"][0]
         question = self.lesson["questions"][place]
+        if state["mode"] == "test" and not state["case"]:  # Nobody can answer without knowing what has happened.
+            state["case"] = True
+            out.append(_text(self.lesson["case"]))
         if state["mode"] == "teach":
             first = not state["case"]
             if first:
@@ -294,45 +309,66 @@ class Talk:
 
     # ---- what somebody said
 
+    @property
+    def ears(self):
+        return self.all.academy.ears
+
     def understand(self, message):
         """Find out what somebody means: a choice, a record, a move, a wish or a question of their own."""
         text = message.get("say", "")
         if not isinstance(text, str) or len(text) > 1500:
             raise Refused("Say it in at most 1500 characters.")
         text, step = " ".join(text.split()), self.state["step"]
-        if AGAIN.fullmatch(text) and step in ("ask", "scene"):
-            self.meant = ("again", text)
-        elif step == "end":
-            self.meant = ("question", text)
-        elif step == "hello":
-            self.meant = ("question", text) if ASKS.match(text) and not re.fullmatch(r"(?i)i have a question\W*", text) else ("wish", text)
-        elif step == "ask":
-            self.meant = self._choice(message, text)
-        else:
-            self.meant = self._move(message, text)
+        self.meant = self._choice(message, text) if step == "ask" else self._move(message, text) if step == "scene" else self._free(text)
+
+    def _wish(self, text, least=0.0):
+        """One of the small things of a talk, such as "say that again"."""
+        name, mark = self.ears.wish(text)
+        return (name, text) if mark >= max(0.72, least) else None
+
+    def _free(self, text):
+        known = self.ears.asked(self.teacher["id"], text)
+        return self._wish(text, known[0][1] if known else 0) or (("question", text) if text else ("unclear", text))
 
     def _choice(self, message, text):
         question = self.lesson["questions"][self.state["queue"][0]]
-        shown, many = [question["options"][n] for n in self.state["order"]], len(question["correct"])
+        order, many = self.state["order"], len(question["correct"])
+        shown, said = [question["options"][n] for n in order], [question["said"][n] for n in order]
         if "choose" in message:
             places = message["choose"]
             if not isinstance(places, list) or not places or not all(type(n) is int and 0 <= n < len(shown) for n in places):
                 raise Refused("Choose one of the options.")
             return "choice", places
-        places = picked(text, len(shown))
-        if places is None:
-            if text.endswith("?") or ASKS.match(text):
-                return "question", text
-            if LOST.search(text):
-                return "lost", text
-            same = [n for n, option in enumerate(shown) if option.lower().rstrip(".") == text.lower().rstrip(".")]
-            places = same or self._ask_model(question["ask"], shown, text) or closest(shown, text, many)
-        return ("question", text) if places == "question" else ("choice", places) if places else ("unclear", text)
+        if not text:
+            return "unclear", text
+        places = picked(text, len(shown)) or [n for n, option in enumerate(shown) if option.lower().rstrip(".") == text.lower().rstrip(".")]
+        half = [n for n, place in enumerate(order) if place in self.state.get("half", ())]
+        if places:
+            return ("choice", sorted({*places, *half})) if many > 1 and len(places) < many else ("choice", places)
+        marks, known, asking = choice(text, shown, said), self.ears.asked(self.teacher["id"], text), text.endswith("?") or bool(ASKS.match(text))
+        about = known[0][1] if known else 0
+        named = not asking and clear(marks) is not None  # "Stop it" may be the answer, and not the wish to go.
+        if wish := self._wish(text, max(about, marks[0][1] + 0.25 if named else 0 if asking else marks[0][1])):
+            return wish
+        if about >= SURE and about > marks[0][1] or asking and (about >= marks[0][1] or marks[0][1] < SURE):
+            return "question", text
+        if many > 1:
+            found = several(text, shown, said, many, half)
+            if len(found) == many:
+                return "choice", found
+            if len(found) > len(half):
+                return "half", found
+        elif clear(marks) is not None:
+            return "choice", [clear(marks)]
+        places = self._ask_model(question["ask"], shown, text)
+        if places:
+            return ("question", text) if places == "question" else ("choice", places)
+        return ("between", [place for place, _ in marks[:2]]) if marks[0][1] >= NEAR and many == 1 else ("unclear", text)
 
     def _ask_model(self, ask, options, text):
         """The author model reads what somebody wrote. It says which option was meant, or that it was a question. It never says whether that is right."""
         author, academy = self.all.academy.author, self.all.academy
-        if not author or not text or not academy.store.allow("answers", academy.config.answers, 86400):
+        if not author or not academy.store.allow("answers", academy.config.answers, 86400):
             return None
         try:
             return author.understand(ask, options, text)
@@ -345,22 +381,30 @@ class Talk:
             return "open", [str(message["open"])]
         if "move" in message:
             return "move", (str(message["move"]), message.get("record"))
-        lower = text.lower()
-
-        def which(rest):
-            places = picked(rest, len(records))
-            named = [r["id"] for r in records if re.search(rf"\b{re.escape(r['id'])}\b", rest)] or [records[n]["id"] for n in places or closest([r["where"] for r in records], rest) or []]
-            return named
-        if re.match(r"(?:open|read|show|look)\b", lower):
-            rest = lower.split(" ", 1)[1] if " " in lower else ""
-            return "open", [r["id"] for r in records] if re.search(r"\b(?:all|every|everything|them|records)\b", rest) else which(rest)
-        if re.match(r"(?:go|go ahead|approve|accept|proceed)\b", lower):
-            return "move", ("go", None)
-        for move, start in (("hold", r"(?:hold|stop|block|reject|refuse|deny)\b"), ("ask", r"ask\b")):
-            found = re.match(start, lower)
-            if found:
-                return "move", (move, (which(lower[found.end():]) or [None])[0])
-        return ("question", text) if text else ("unclear", text)
+        if not text:
+            return "unclear", text
+        lower, names = text.lower(), [record["id"] for record in records]
+        start = re.match(r"(?:please )?(?:open|read|show(?: me)?|look at|look into|see)\b", lower)
+        rest = lower[start.end():] if start else lower  # The word "open" is an order here, and no part of the record "Open sessions".
+        written = [name for name in names if re.search(rf"\b{re.escape(name)}\b", rest)]
+        named = written or [records[n]["id"] for n in self.ears.label([record["where"] for record in records], rest)]
+        if start:
+            places = picked(rest, len(records)) or ()
+            return "open", names if re.search(r"\b(?:all|every|everything|them|records)\b", rest) and not written else [names[n] for n in places] or named
+        if start := re.fullmatch(r"(go(?: ahead)?|approve|accept|proceed|hold|stop|block|reject|refuse|deny|ask)\b\W*(.*)", lower):  # Short and in the words of the page.
+            move, rest = {"hold": "hold", "ask": "ask"}.get(start[1], "go" if start[1].startswith("go") or start[1] in ("approve", "accept", "proceed") else "hold"), start[2]
+            places = picked(rest, len(records)) or ()
+            if move != "go" or not rest:
+                return "move", (move, None if move == "go" else ([names[n] for n in places] or named or [None])[0])
+        known, asking = self.ears.asked(self.teacher["id"], text), text.endswith("?") or bool(ASKS.match(text)) and not lower.startswith(("i would", "would"))
+        about, (move, mark) = known[0][1] if known else 0, self.ears.move(text, self._play()["act"])
+        if wish := self._wish(text, max(about, mark)):
+            return wish
+        if asking and named and mark < SURE:  # "What does the call log say?"
+            return "open", named
+        if move and mark >= about and not (asking and mark < SURE):
+            return "move", (move, named[0] if named and move != "go" else None)
+        return ("question", text) if asking or about >= NEAR else ("open", named) if named else ("unclear", text)
 
     # ---- the answer
 
@@ -368,65 +412,171 @@ class Talk:
         kind, value = self.meant
         return getattr(self, f"_on_{kind}")(value)
 
-    def _on_wish(self, text):
-        lower = text.lower()
-        if re.search(r"\bquestion\b", lower):
-            return [_text("Ask me. I answer from my lesson."), _choices("Teach me", "Test me first")]
-        self.state["mode"] = "test" if re.search(r"\b(?:test|quiz|exam|skip|know)\b", lower) else "teach"
-        return self._question()
-
-    def _on_again(self, text):
-        """Somebody comes back and wants to go on."""
-        if self.state["step"] == "ask" and not self.state["goals"][f"q{self.state['queue'][0]}"]["shown"]:
-            return [self._shown(self.state["queue"][0])]
-        return [self._request()] if self.state["step"] == "scene" else self._question()
-
-    def _on_question(self, text):
-        """Answer something in between and come back to where the talk was."""
-        out = self._reply(text) if text else [_text("Say that again, please.")]
+    def _back(self, *said):
+        """Say something in between and come back to where the talk was. An answer stays until somebody has read it."""
         step = self.state["step"]
         if step == "ask":
-            out += [_text("Back to my question."), self._shown(self.state["queue"][0])]
-        elif step == "scene":
-            out += [_text("Back to the request. Open the records. Then go ahead, hold, or ask."), self._request()]
-        elif step == "hello":
-            out.append(_choices("Teach me", "Test me first"))
-        return out
+            return [*said, _pause("Back to the question"), self._shown(self.state["queue"][0])]
+        if step == "scene":
+            return [*said, _pause("Back to the request"), self._request()]
+        return [*said, _choices("Teach me", "Test me first")] if step == "hello" else list(said)
 
-    def _reply(self, text):
-        found = self.all.company.search(text, 4)
-        if found and self.teacher["id"] not in found:
-            other = self.all.company.teachers[found[0]]
-            return [_text(f"That is not my subject. {other['name']} knows about it. {other['cue']}"), {"kind": "see", "teacher": other["id"], "name": other["name"], "title": other["title"]}]
-        return [_text(self.all.academy.ask(self.teacher, text)["answer"])]
+    def _here(self, *said):
+        """The same without a stop, for a short word."""
+        return [item for item in self._back(*said) if item["kind"] != "pause"]
 
-    def _on_unclear(self, text):
-        if self.state["step"] == "ask":
-            return [_text("I am not sure which answer you mean. Which one comes closest?"), self._shown(self.state["queue"][0])]
-        return [_text("Open the records first. Then say go ahead, hold, or ask. With hold and ask, name the record that stops you."), self._request()]
+    def _on_teach(self, text):
+        if self.state["step"] == "hello":
+            self.state["mode"] = "teach"
+            return self._question()
+        return self._on_simpler(text)
+
+    def _on_test(self, text):
+        if self.state["step"] == "hello":
+            self.state["mode"] = "test"
+            return self._question()
+        return self._here(_text("We are in the middle of it."))
+
+    def _on_ask(self, text):
+        return [_text("Ask me. These are the ones I hear most."), _choices(*(item["q"] for item in self.teacher["asked"][:4]))]
+
+    def _on_again(self, text):
+        """Somebody comes back or wants to go on."""
+        if self.state["step"] == "hello":
+            return self._on_teach(text)
+        if self.state["step"] == "ask" and not self.state["goals"][f"q{self.state['queue'][0]}"]["shown"]:
+            return [self._shown(self.state["queue"][0])]
+        return [self._request()] if self.state["step"] == "scene" else self._question() if self.state["step"] == "ask" else [_text("We are through. Ask me something, or go to somebody else.")]
+
+    def _on_repeat(self, text):
+        return self._on_again(text)
+
+    def _on_simpler(self, text):
+        return self._back(_text(f"In one sentence: {self.teacher['cue']}"), *([_text(f"The case again: {self.lesson['case']}")] if self.state["step"] == "ask" else []))
+
+    def _on_case(self, text):
+        return self._back(_text(self.lesson["case"]), {"kind": "notes", "items": self.lesson["records"]})
 
     def _on_lost(self, text):
         """Somebody does not know. That costs nothing, and the teacher helps."""
+        if self.state["step"] != "ask":
+            return self._here(_text("That is all right. Open the three records. If one of them speaks against it, hold. If one does not open, ask." if self.state["step"] == "scene" else "That is what I am here for."))
         place = self.state["queue"][0]
         lines = thoughts(self.lesson["teach"])
         hint = fitting(lines, _about(self.lesson["questions"][place]), ())
         return [_text(f"That is all right. {lines[hint[0]] if hint else self.teacher['cue']}"), self._shown(place)]
 
+    def _on_tell(self, text):
+        """Somebody wants the answer. The teacher says it and asks again later."""
+        if self.state["step"] != "ask":
+            return self._on_lost(text)
+        place = self.state["queue"].pop(0)
+        self.state["queue"].append(place)
+        self.state.pop("half", None)
+        question, only = self.lesson["questions"][place], len(self.state["queue"]) == 1
+        best = " and ".join(f"“{question['options'][n]}”" for n in question["correct"])
+        return self._question([_text(f"I would say {best}. {question['why']}"), _text("Now you say it." if only else "I will ask you again later."), _pause("Go on")])
+
+    def _on_skip(self, text):
+        if self.state["step"] != "ask" or len(self.state["queue"]) < 2:
+            return self._here(_text("There is nothing left to swap it for."))
+        self.state["queue"].append(self.state["queue"].pop(0))
+        self.state.pop("half", None)
+        return self._question([_text("Then that one comes later.")])
+
+    def _on_why(self, text):
+        last = self.state.get("last")
+        return self._back(_text(self.lesson["questions"][last]["why"])) if last is not None else self._on_question(text)
+
+    def _on_long(self, text):
+        left = sum(not goal["shown"] for goal in self.state["goals"].values())
+        if not left:
+            return [_text("Nothing is left. You are done with me.")]
+        minutes = max(1, round(self.teacher["mins"] * left / len(self.state["goals"])))
+        return self._here(_text(f"{_count(left, 'thing').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}."))
+
+    def _on_who(self, text):
+        return self._here(_text(f"I am {self.teacher['name']}, a teacher made of software. The name comes from {self.teacher['play']['title']} by {self.teacher['play']['author']}. A person has approved my lesson, and I say the same to everybody."))
+
+    def _on_private(self, text):
+        return self._here(_text("What you write is read and forgotten. Only the goals that you have reached stay. In an organisation, a manager sees which trainings are done and not what you said."))
+
+    def _on_thanks(self, text):
+        return self._here(_text("You are welcome."))
+
+    def _on_hello(self, text):
+        return self._here(_text("Good to see you."))
+
+    def _on_stop(self, text):
+        return [_text("Then we stop here. Your place is kept. Come back whenever you like, and we go on.")]
+
+    def _on_upset(self, text):
+        return self._here(_text("Fair enough. Then say it with a letter." if self.state["step"] == "ask" else "Fair enough. Let us try it once more."))
+
+    def _on_between(self, places):
+        """Two answers come close. The teacher asks and does not guess."""
+        options = self.lesson["questions"][self.state["queue"][0]]["options"]
+        shown = [options[self.state["order"][n]] for n in places]
+        return [_text("Do you mean one of these?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither", "say": "Repeat the question"}]}]
+
+    def _on_half(self, places):
+        """One of two. The teacher remembers it and asks for the other one."""
+        self.state["half"] = [self.state["order"][n] for n in places]
+        question = self.lesson["questions"][self.state["queue"][0]]
+        heard = " and ".join(f"“{question['options'][n]}”" for n in self.state["half"])
+        return [_text(f"I have heard {heard}. {'Which one is the other?' if len(question['correct']) - len(places) == 1 else 'Which ones are the others?'}")]
+
+    def _on_question(self, text):
+        """Answer something in between."""
+        return self._back(*self._reply(text)) if text else self._here(_text("Say that again, please."))
+
+    def _reply(self, text):
+        """An answer from the lesson. Then one from a colleague, then one from the author model. Otherwise the questions that come closest."""
+        known, asked = self.ears.asked(self.teacher["id"], text), self.teacher["asked"]
+        best, second = (known + [(0, 0), (0, 0)])[:2]
+        others = self.ears.others(self.teacher["id"], text)
+        better = others[0][1] - best[1] if others and others[0][1] >= SURE else 0
+        if better < 0.2 and (best[1] >= SURE or best[1] >= SURE - 0.1 and best[1] - second[1] >= 0.08):
+            return [_text(self.ears.reply(self.teacher["id"], best[0], text))]
+        if better > 0.05:
+            other = self.all.company.teachers[others[0][0][0]]
+            return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(other['id'], others[0][0][1], text)}"), _see(other)]
+        out = self.all.academy.ask(self.teacher, text)
+        if out["from"] == "model":
+            return [_text(out["answer"])]
+        near = [asked[n]["q"] for n, mark in known[:3] if mark >= NEAR]
+        found = [name for name in self.all.academy.find(text)[:1] if name != self.teacher["id"]] if best[1] < NEAR + 0.08 else []
+        if found:
+            other = self.all.company.teachers[found[0]]
+            return [_text(f"That is not my subject. {other['name']} knows about {_or(other['knows'])}."), _see(other)]
+        return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*(near or [item["q"] for item in asked[:3]]))]
+
+    def _on_unclear(self, text):
+        if self.state["step"] == "ask":
+            return [_text("I am not sure which answer you mean. Which one comes closest?"), self._shown(self.state["queue"][0])]
+        if self.state["step"] == "hello":
+            return self._here(_text("Shall I teach you, or do you want to be tested first?"))
+        if self.state["step"] == "end":
+            return self._on_again(text)
+        return [_text("Open the records first. Then say go ahead, hold, or ask. With hold and ask, name the record that stops you."), self._request()]
+
     def _on_choice(self, places):
         state, place = self.state, self.state["queue"].pop(0)
         question = self.lesson["questions"][place]
+        state["last"] = place
+        state.pop("half", None)
         right = sorted({state["order"][n] for n in places}) == sorted(question["correct"])
         goal, said = self.mark(f"q{place}", right), self.line("right" if right else "wrong")
         if right:
-            return self._question([_text(said, "right"), _text(question["why"])])
+            return self._question([_text(said, "right"), _text(question["why"]), _pause("Go on")])
         state["queue"].append(place)
         if goal["tries"] == 1:
             lines = thoughts(self.lesson["teach"])
             hint = fitting(lines, _about(question), ())
-            out = [_text(said, "wrong"), _text(f"{lines[hint[0]] if hint else self.teacher['cue']} I will ask you again.")]
+            out = [_text(said, "wrong"), _text(f"{lines[hint[0]] if hint else self.teacher['cue']} I will ask you again."), _pause("Go on")]
         else:
             best = " and ".join(f"“{question['options'][n]}”" for n in question["correct"])
-            out = [_text(said, "wrong"), _text(f"I would have said {best}. {question['why']} I will ask you again.")]
+            out = [_text(said, "wrong"), _text(f"I would have said {best}. {question['why']} I will ask you again."), _pause("Go on")]
         return self._question(out)
 
     def _on_open(self, names):
@@ -448,13 +598,13 @@ class Talk:
         said = [_text(self.line("right" if right else "wrong"), "right" if right else "wrong"), _text(("" if right else f"The better move was to {'go ahead' if out['answer']['best'] == 'go' else out['answer']['best']}. ") + out["answer"]["why"])]
         if not out["done"]:
             self.state["goals"]["scene"]["tries"] += 1  # So that the next line is another one.
-            return said + [self._request()]
+            return said + [_pause("Next request"), self._request()]
         good = out["result"]["right"] == out["result"]["of"]
         self.mark("scene", good)
         if good:
             self.state["play"] = None
-            return said if self.over else self._question(said)
-        return said + [_text("Not both were right, so I have two new ones for you.")] + self._scene()[-1:]
+            return said if self.over else self._question([*said, _pause("Go on")])
+        return said + [_text("Not both were right, so I have two new ones for you."), _pause("Next request")] + self._scene()[-1:]
 
 
 def _about(question):
@@ -463,6 +613,19 @@ def _about(question):
 
 def _text(text, mood=""):
     return {"kind": "text", "text": text, **({"mood": mood} if mood else {})}
+
+
+def _pause(text):
+    """On a page, an explanation stays until somebody wants to go on. In plain text it means nothing."""
+    return {"kind": "pause", "text": text}
+
+
+def _see(teacher):
+    return {"kind": "see", "teacher": teacher["id"], "name": teacher["name"], "title": teacher["title"]}
+
+
+def _or(items):
+    return f"{', '.join(items[:-1])} and {items[-1]}"
 
 
 def _choices(*items):

@@ -29,6 +29,169 @@
     "sign-in requests that you did not start",
     "passkeys"
   ],
+  "asked": [
+    {
+      "q": "What is phishing?",
+      "also": [
+        "What does phishing mean?",
+        "Can you explain phishing to me?",
+        "Is phishing the same as spam?"
+      ],
+      "a": "A message that pretends to come from somebody you trust and wants something: a password, a code, a payment or a click. It comes by mail, text, chat, QR code or phone. Spam only annoys you. Phishing wants to get into your account."
+    },
+    {
+      "q": "What is a passkey?",
+      "also": [
+        "Are passkeys better than passwords?",
+        "How does a passkey work?",
+        "Should I switch to passkeys?"
+      ],
+      "a": "A passkey takes the place of a password. Your phone or computer keeps a secret and signs you in with your finger, your face or a PIN. It works only on the real site, so a false page gets nothing. Use one wherever it is offered."
+    },
+    {
+      "q": "Are codes by text message safe?",
+      "also": [
+        "Is it safe to use SMS codes?",
+        "Is an authenticator app better than a text message?",
+        "Is a code by SMS good enough?"
+      ],
+      "a": "They are better than a password alone, and they are the weakest second step. A false page can ask for the code, and a phone number can be moved to another SIM card. An app is better and a passkey is best. Never read a code out to anybody."
+    },
+    {
+      "q": "How can I tell if an email is real?",
+      "also": [
+        "How do I spot a fake email?",
+        "What are the signs of a phishing mail?",
+        "How do I recognise a scam message?",
+        "Is this mail genuine?"
+      ],
+      "a": "Often you cannot, and you do not have to. Look at what it wants. Does it want you to sign in, pay or open something? Then leave the mail and go there on your own way: your bookmark, the app or a number that you already had. If the matter is real, you will find it there."
+    },
+    {
+      "q": "I gave away my password. What now?",
+      "also": [
+        "What should I do if I already gave away my password?",
+        "I typed my password on a fake page",
+        "My password was stolen",
+        "Somebody knows my password"
+      ],
+      "a": "Report it now, even if it feels silly. Say when it was and on which device. Ask support to close all open sessions, then change the password, also everywhere else you used it. If you passed on a code or approved a request as well, say that first."
+    },
+    {
+      "q": "I clicked on a link. What now?",
+      "also": [
+        "I opened the attachment, what should I do?",
+        "I clicked but I did not type anything",
+        "Is one click enough to get hacked?",
+        "I opened a strange file"
+      ],
+      "a": "Close the page and type nothing. If you opened a file or something started, take the computer off the network, leave it on and call your service desk. Say what you clicked and when. One click is often harmless, but let the people who can check decide that."
+    },
+    {
+      "q": "Should I use a password manager?",
+      "also": [
+        "Are password managers safe?",
+        "Where should I keep my passwords?",
+        "Can I save my passwords in the browser?",
+        "Can I write my passwords down?"
+      ],
+      "a": "Yes. It remembers a different password for every site. And it stays silent on a false page, because the address is wrong. That silence is a warning. Take the one that your organisation offers, and protect it with a long passphrase and a second step."
+    },
+    {
+      "q": "What is a good password?",
+      "also": [
+        "How long should a password be?",
+        "How often should I change my password?",
+        "Do I need special characters in my password?"
+      ],
+      "a": "A long one that you use in one place only. Three random words are easier to remember than signs and numbers. Change it when somebody may know it, and not because a month is over. Where a passkey is offered, take that instead."
+    },
+    {
+      "q": "Why do I get sign-in requests that I did not start?",
+      "also": [
+        "My phone keeps asking me to approve a sign-in",
+        "What is MFA fatigue?",
+        "What is push bombing?",
+        "I get approval requests all the time"
+      ],
+      "a": "Somebody probably has your password and hopes that you tap yes to make it stop. Decline every one. Then change the password on your own way and tell the service desk. They can see where the requests came from."
+    },
+    {
+      "q": "May the service desk ask for my code?",
+      "also": [
+        "Somebody from IT calls and wants a code",
+        "Would IT ever ask for my password?",
+        "Can I give the code to support?",
+        "A caller says he is from support"
+      ],
+      "a": "No. Nobody in support needs your code or your password, because they have their own way in. Hang up and call the published number. If the call was real, nobody will mind."
+    },
+    {
+      "q": "How do I report a suspicious mail?",
+      "also": [
+        "Who do I tell about a strange email?",
+        "Where do I send a phishing mail?",
+        "Will I get into trouble if I report it?",
+        "Should I warn my colleagues?"
+      ],
+      "a": "Use the report button in your mail program, or the published address of your service desk. Do not forward the mail to colleagues as a warning, because somebody will click. An early report helps everybody who got the same one. Good teams say thank you."
+    },
+    {
+      "q": "What are smishing, vishing and quishing?",
+      "also": [
+        "Is a QR code dangerous?",
+        "What is smishing?",
+        "I got a strange text message",
+        "What is vishing?"
+      ],
+      "a": "The same trick on other roads. Smishing comes by text, vishing by phone, and quishing hides the link in a QR code. The answer stays the same: you did not start it, so do not use the link, the number or the code. Go there on your own way."
+    },
+    {
+      "q": "I have a second factor. Am I safe?",
+      "also": [
+        "Is MFA enough?",
+        "Can somebody get around two-factor authentication?",
+        "Can MFA be hacked?"
+      ],
+      "a": "It stops a lot, but not everything. A false page can pass your password and your code on to the real site within seconds, and then it has your session. A passkey stops that, because it checks the address. With every other second step, make sure that you are on the real site."
+    },
+    {
+      "q": "May I approve a sign-in for a colleague?",
+      "also": [
+        "A colleague is in a hurry and wants me to approve",
+        "Can I share my account with a colleague?",
+        "My boss wants me to approve a sign-in"
+      ],
+      "a": "Only the person who started a sign-in approves it. If somebody cannot get in, the service desk helps, after it has checked who that person is. A shared account hides who did what."
+    },
+    {
+      "q": "Why is a new password not enough?",
+      "also": [
+        "What is a session?",
+        "Do I have to sign out everywhere?",
+        "Why do the sessions have to be closed?"
+      ],
+      "a": "Because whoever is in stays in. A session is a door that stands open for a while and does not ask again. So support closes all sessions first. Then you change the password and look at the phone number and the address for recovery."
+    },
+    {
+      "q": "What if the mail comes from my boss?",
+      "also": [
+        "The mail is from somebody I know",
+        "Can the sender of a mail be faked?",
+        "The email came from a colleague’s real address"
+      ],
+      "a": "A name above a mail proves little. It can be made up, and a real account can be in the wrong hands. If the wish is unusual or in a hurry, ask the person on another way. Call, or walk over."
+    },
+    {
+      "q": "Does AI write phishing mails?",
+      "also": [
+        "Why are phishing mails so good now?",
+        "There are no spelling mistakes any more",
+        "Do criminals use AI for phishing?"
+      ],
+      "a": "Yes, without mistakes, in every language, and with your name and your project in it. So good spelling tells you nothing any more. One question still helps: did I start this?"
+    }
+  ],
   "goal": "Recognise phishing, turn down a sign-in that you did not start and recover safely.",
   "mins": 14,
   "cue": "You did not start it? Then do not approve it.",
@@ -53,7 +216,25 @@
         "correct": [
           0
         ],
-        "why": "A false mail can be perfect. Your own bookmark does not come from its sender."
+        "why": "A false mail can be perfect. Your own bookmark does not come from its sender.",
+        "said": [
+          [
+            "I go to the site myself",
+            "type the address in and check my account there",
+            "not click the link, log in the normal way",
+            "use my bookmark"
+          ],
+          [
+            "check the spelling first",
+            "if it looks fine I click the link",
+            "see if there are typos in it"
+          ],
+          [
+            "ask the sender if it is genuine",
+            "answer the mail and check",
+            "write back to them"
+          ]
+        ]
       },
       {
         "ask": "You typed your password on the page behind the link, and now you have doubts. What comes first?",
@@ -65,57 +246,151 @@
         "correct": [
           0
         ],
-        "why": "An early report gives time to close sessions. The mail helps to find others who got it."
+        "why": "An early report gives time to close sessions. The mail helps to find others who got it.",
+        "said": [
+          [
+            "tell the service desk straight away",
+            "I would call IT immediately",
+            "let security know what happened and when",
+            "own up and report it"
+          ],
+          [
+            "do nothing for now",
+            "see if anything strange happens",
+            "keep an eye on my account"
+          ],
+          [
+            "get rid of the email",
+            "remove the mail from my inbox",
+            "bin it"
+          ]
+        ]
       },
       {
-        "ask": "Three approval requests arrive that you did not start. Which action comes first?",
+        "ask": "Your phone shows three sign-in requests that you did not start. What do you do first?",
         "options": [
-          "Reject the unexpected prompt",
-          "Approve once to stop the prompts",
-          "Talk to the caller before rejecting the requests"
+          "Decline all of them",
+          "Approve one, so that it stops",
+          "Ask the person on the phone what they are about"
         ],
         "correct": [
           0
         ],
-        "why": "Never authorise an action you did not initiate."
+        "why": "You did not start them, so somebody else did. A yes lets that person in.",
+        "said": [
+          [
+            "I say no to every request",
+            "decline them all",
+            "press deny on each one",
+            "I would not approve any of them"
+          ],
+          [
+            "just accept it so it goes away",
+            "tap yes once",
+            "approve it to make them stop"
+          ],
+          [
+            "talk to the caller first",
+            "find out what the caller wants",
+            "ask support who is calling me"
+          ]
+        ]
       },
       {
-        "ask": "An approval already happened. What would you request?",
+        "ask": "You approved one by mistake. What do you ask the real service desk for?",
         "options": [
-          "An urgent session and recovery review through verified support",
-          "Only a local screen lock",
-          "A second code sent to the same caller"
+          "To close all open sessions and to check how the account can be recovered",
+          "To lock my screen",
+          "To send a new code to the person who called"
         ],
         "correct": [
           0
         ],
-        "why": "Live sessions and recovery changes require separate checks."
+        "why": "Whoever is in stays in until the sessions are closed. And they may have added a phone number of their own.",
+        "said": [
+          [
+            "sign me out everywhere",
+            "kick everybody out of my account",
+            "end all sessions and check my recovery phone number",
+            "throw out whoever got in"
+          ],
+          [
+            "lock my computer",
+            "just lock the device",
+            "lock the screen and wait"
+          ],
+          [
+            "send the caller another code",
+            "give them a new code",
+            "a second code for the caller"
+          ]
+        ]
       },
       {
-        "ask": "The portal is inaccessible. How can you report safely?",
+        "ask": "You cannot get into your account any more. How do you report that?",
         "options": [
-          "Use the established independent recovery contact",
-          "Use the link supplied by the caller",
-          "Wait for the next unsolicited support call"
+          "I call the published number of the service desk",
+          "I use the link that the caller sent me",
+          "I wait until support calls me again"
         ],
         "correct": [
           0
         ],
-        "why": "A known route should remain available during account lockout."
+        "why": "A published number still works when your account does not, and no caller has given it to you.",
+        "said": [
+          [
+            "ring the number on the intranet",
+            "phone the help desk on the official number",
+            "go to the service desk in person",
+            "call IT on the number I know"
+          ],
+          [
+            "click the link from the call",
+            "the link they sent",
+            "follow the caller’s link"
+          ],
+          [
+            "wait for them to ring back",
+            "they will call me again",
+            "wait for the next call"
+          ]
+        ]
       },
       {
-        "ask": "Which two records best support this decision?",
+        "ask": "You write down what happened. Which two things belong in the report?",
         "options": [
-          "Time and device alias",
-          "Session revocation confirmation",
-          "The one-time passcode",
-          "A password change with no session check"
+          "When it happened, and on which device",
+          "That the service desk closed all open sessions",
+          "The code from the text message",
+          "Your new password"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Responders need a timeline and outcome, never secret material."
+        "why": "A report needs the course of events and how it ended. It never needs a code or a password.",
+        "said": [
+          [
+            "the time and the device",
+            "at what time and on which phone or laptop",
+            "when and where it happened"
+          ],
+          [
+            "that the sessions were ended",
+            "that everybody was signed out",
+            "confirmation that the sessions are closed"
+          ],
+          [
+            "the code I got by text",
+            "the SMS code",
+            "the one-time code"
+          ],
+          [
+            "my password",
+            "the password I use now",
+            "what I changed my password to"
+          ]
+        ]
       }
     ],
     "practice": "Write the call script for a colleague who typed a password on a false page and then approved a prompt.",

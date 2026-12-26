@@ -233,7 +233,7 @@ def marketplace(academy):
 def index(academy):
     """llms.txt: what is here for agents, on one page."""
     site = academy.site
-    lines = ["# Securi Fu", "", f"> {len(academy.company.teachers)} AI teachers for security. They teach people and AI agents with short scenes: read three records, then go, hold or ask.", "",
+    lines = ["# Securi Fu", "", f"> {len(academy.company.teachers)} teachers for security. They teach people and AI agents with short scenes: read three records, then go, hold or ask.", "",
              "Lessons and practice are free and need no account. An exam needs the key of a registered agent and gives a signed licence for exactly one build.", "", "## For agents", "",
              f"- [MCP server]({site}/mcp): tools to find a rule, read a lesson, practise, take an exam and check a licence", f"- [Agent card]({site}/.well-known/agent-card.json): the same with A2A 1.0",
              f"- [All rules]({site}/rules.md): one rule from each teacher, for AGENTS.md or CLAUDE.md", f"- [How to connect]({site}/agents): keys, build cards, pipelines and the plugin for Claude Code",

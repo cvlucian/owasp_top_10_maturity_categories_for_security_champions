@@ -99,16 +99,69 @@
   const form = $("[data-moments]");
   if (form) {
     const roles = $("[data-roles]"), title = $("[data-parts-title]"), all = title.textContent, keep = $("[data-keep]"), part = $("#part");
+    let mine = null;
     $(".acts", form).hidden = false;
 
+    /** With a part the lights go down, and it sits down in the empty chair. */
     function show(key, jump) {
-      for (const role of $$("[data-role]", roles)) role.hidden = Boolean(key) && role.dataset.role !== key;
+      for (const role of $$("[data-role]", roles)) { role.hidden = Boolean(key) && role.dataset.role !== key; if (role.dataset.role === key) mine = role; }
       roles.classList.toggle("one", Boolean(key));
-      title.textContent = key ? "This is your place" : all;
+      part.classList.toggle("velvet", Boolean(key));
+      title.textContent = key ? `You are ${mine.dataset.part.replace(/^T/, "t")}` : all;
       keep.hidden = !key;
-      if (key && jump) { part.scrollIntoView({ block: "start" }); part.focus({ preventScroll: true }); }
+      $(".spot > img", roles)?.remove();
+      if (key) $(".spot", mine).prepend(h("img", { src: roles.dataset.empty, alt: "", width: 720, height: 960 }));
+      if (key && jump) {
+        part.scrollIntoView({ block: "start" });
+        part.focus({ preventScroll: true });
+        if (!calm.matches) { part.classList.add("before"); setTimeout(() => part.classList.remove("before"), 1100); }
+      }
       enliven(roles);
     }
+
+    /** The visitor's part as a picture of 1080 by 1350 points. It is drawn here, and nobody else gets it. */
+    async function picture() {
+      const [wide, high] = [1080, 1350], board = h("canvas", { width: wide, height: high }), pen = board.getContext("2d"), figure = $(".spot .figure", mine), mark = new Image();
+      mark.src = roles.dataset.mark;
+      await Promise.all([$("img", figure).decode(), mark.decode(), document.fonts.load("760 96px Bricolage"), document.fonts.load("400 40px DM")]);
+      pen.fillStyle = "#053a25";
+      pen.fillRect(0, 0, wide, high);
+      const light = pen.createRadialGradient(540, 880, 60, 540, 880, 620);
+      light.addColorStop(0, "#3fae7c"); light.addColorStop(0.55, "#12613f"); light.addColorStop(1, "#053a2500");
+      pen.fillStyle = light;
+      pen.fillRect(0, 0, wide, high);
+      const size = 690, left = (wide - size) / 2, top = 328, unit = size / 100;
+      pen.drawImage($("img", figure), left, top, size, size / 0.75);
+      pen.save(); pen.translate(left, top); pen.scale(unit, unit);  // Pupils and mouth lie on top of the picture on the page, so they are drawn here as well.
+      for (const dot of $$(".pupil circle", figure)) { pen.fillStyle = dot.matches(".glint") ? "#fff" : "#14201b"; pen.beginPath(); pen.arc(dot.cx.baseVal.value, dot.cy.baseVal.value, dot.r.baseVal.value, 0, 7); pen.fill(); }
+      const mouth = $(".mouth", figure), [x, y, half] = mouth.dataset.at.split(" ").map(Number);
+      pen.strokeStyle = getComputedStyle(mouth).stroke; pen.lineWidth = 0.9; pen.lineCap = "round";
+      pen.stroke(new Path2D(`M${x - half} ${y}Q${x} ${y + half * 0.95} ${x + half} ${y}`));
+      pen.restore();
+      pen.textAlign = "center";
+      pen.fillStyle = "#abd2be"; pen.font = "400 38px DM"; pen.fillText("My place next to AI", 540, 108);
+      pen.fillStyle = "#fff"; pen.font = "760 112px Bricolage"; pen.letterSpacing = "-3px"; pen.fillText(mine.dataset.part, 540, 222);
+      pen.letterSpacing = "0px"; pen.fillStyle = "#d9eee3"; pen.font = "400 38px DM";
+      const lines = [""];
+      for (const word of mine.dataset.line.split(" ")) { const next = `${lines.at(-1)} ${word}`.trim(); if (pen.measureText(next).width > 860) lines.push(word); else lines[lines.length - 1] = next; }
+      lines.forEach((line, n) => pen.fillText(line, 540, 296 + 50 * n));
+      const text = `Find yours: ${location.host}/your-place`;
+      pen.font = "700 34px DM"; pen.fillStyle = "#fff";
+      const long = pen.measureText(text).width;
+      pen.drawImage(mark, 540 - long / 2 - 74, 1262, 56, 56);
+      pen.fillText(text, 540, 1302);
+      return new Promise((done) => board.toBlob(done, "image/png"));
+    }
+
+    $("[data-picture]", keep).addEventListener("click", async (event) => {
+      const button = event.currentTarget, name = `my-place-${mine.dataset.part.split(" ").pop().toLowerCase()}.png`;
+      button.disabled = true;
+      try {
+        const file = new File([await picture()], name, { type: "image/png" });
+        if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+        else { const link = h("a", { href: URL.createObjectURL(file), download: name }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000); }
+      } catch (problem) { if (problem.name !== "AbortError") button.textContent = "This browser cannot draw it"; } finally { button.disabled = false; }
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();

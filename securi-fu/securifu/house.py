@@ -119,16 +119,16 @@ class House:
             elif not self.store.one("SELECT 1 FROM members WHERE org=? AND person=?", org["id"], person):
                 self.add_member(org["id"], "the installation", address, role="owner")
 
-    def create_org(self, person, name, plan="community", chairs=None):
+    def create_org(self, person, name, plan="community", chairs=None, staff=0):
         if not self.company.plan(plan):
             raise Refused("There is no such plan.")
         with self.store.tx() as db:
             org = new_id("org")
             count = chairs or self.company.plan(plan)["limits"]["people"]
-            db.execute("INSERT INTO orgs(id,name,plan,chairs,created) VALUES(?,?,?,?,?)", (org, clean(name, 80, "The name"), plan, count, stamp()))
+            db.execute("INSERT INTO orgs(id,name,plan,chairs,staff,created) VALUES(?,?,?,?,?,?)", (org, clean(name, 80, "The name"), plan, count, staff, stamp()))
             db.execute("INSERT INTO members(org,person,role,created) VALUES(?,?,'owner',?)", (org, person, stamp()))
-            self.store.note(org, person, "org.opened", org, plan=plan, chairs=count)
-            self._seat_person(org, person, person)
+            self.store.note(org, person, "org.opened", org, plan=plan, chairs=count, staff=staff)
+            self._seat_person(org, person, person, False)
         return org
 
     def org(self, org):
@@ -146,14 +146,16 @@ class House:
         return self.company.plan(plan)["limits"]
 
     def room(self, org, kind="person"):
-        """How many people are paid for today, and how many agents they bring."""
+        """How many chairs of a kind are paid for today: person is a full chair, staff a chair for the teachers for everyone, and agent one of the places that the full chairs bring."""
         row = org if not isinstance(org, str) else self.org(org)
         ended = row["paid_until"] and row["paid_until"] < stamp()
+        if kind == "staff":
+            return 0 if ended else row["staff"]
         people = self.company.plan("community")["limits"]["people"] if ended else row["chairs"]
         return people if kind == "person" else people * self.limits(row)["agents"]
 
     def used(self, org, kind="person"):
-        return self.store.one("SELECT COUNT(*) AS n FROM chairs WHERE org=? AND kind=? AND left IS NULL", org, kind)["n"]
+        return self.store.one("SELECT COUNT(*) AS n FROM chairs WHERE org=? AND kind=? AND staff=? AND left IS NULL", org, "agent" if kind == "agent" else "person", int(kind == "staff"))["n"]
 
     def orgs_of(self, person):
         return self.store.all("SELECT o.*, m.role FROM orgs o JOIN members m ON m.org=o.id WHERE m.person=? AND m.active=1 AND o.state='open' ORDER BY o.created", person)
@@ -170,20 +172,20 @@ class House:
             raise Refused("Your role does not allow this. Ask an owner or a manager.", 403)
         return role
 
-    def set_plan(self, org, plan, chairs, actor, customer=None, subscription=None, paid_until=None):
+    def set_plan(self, org, plan, chairs, actor, customer=None, subscription=None, paid_until=None, staff=0):
         if not self.company.plan(plan):
             raise Refused("There is no such plan.")
         with self.store.tx() as db:
-            db.execute("UPDATE orgs SET plan=?, chairs=?, customer=COALESCE(?,customer), subscription=COALESCE(?,subscription), paid_until=? WHERE id=?",
-                       (plan, chairs, customer, subscription, paid_until, org))
-            self.store.note(org, actor, "org.plan", org, plan=plan, chairs=chairs, paid_until=paid_until)
+            db.execute("UPDATE orgs SET plan=?, chairs=?, staff=?, customer=COALESCE(?,customer), subscription=COALESCE(?,subscription), paid_until=? WHERE id=?",
+                       (plan, chairs, staff, customer, subscription, paid_until, org))
+            self.store.note(org, actor, "org.plan", org, plan=plan, chairs=chairs, staff=staff, paid_until=paid_until)
 
     def rename(self, org, actor, name):
         self.need(org, actor, "owner")
         with self.store.tx() as db:
             db.execute("UPDATE orgs SET name=? WHERE id=?", (clean(name, 80, "The name"), org))
 
-    def add_member(self, org, actor, address, name="", role="member", external=None):
+    def add_member(self, org, actor, address, name="", role="member", external=None, staff=None):
         machine = actor in ("scim", "the installation")
         if not machine:
             self.need(org, actor, "owner", "manager")
@@ -206,7 +208,7 @@ class House:
                 self.call_member(org, person["id"], name)
             if name and not person["name"]:
                 db.execute("UPDATE people SET name=? WHERE id=?", (clean(name, 80, "The name", True), person["id"]))
-            self._seat_person(org, person["id"], actor)
+            self._seat_person(org, person["id"], actor, staff)
             self.store.note(org, actor, "member.added", person["id"], role=role)
         return person["id"]
 
@@ -284,21 +286,39 @@ class House:
         room = self.room(org, kind)
         if self.used(org, kind) >= room:
             raise Refused(("Agents get a chair of their own from the Individual plan on. Without one they can learn and practise as much as they like." if not room else f"All {room} places for agents are taken. Retire one, or add a person, who brings more.")
-                          if kind == "agent" else f"All {room} chairs for people are taken. Free one or add more." if room > 1 else "The chair is taken. Teams start with the Business plan.", 402)
+                          if kind == "agent" else f"All {room} staff chairs are taken. Free one or add more." if kind == "staff" else f"All {room} full chairs are taken. Free one or add more." if room > 1 else "The chair is taken. Teams start with the Business plan.", 402)
 
-    def _seat_person(self, org, person, actor):
+    def _seat_person(self, org, person, actor, staff=None):
+        """Give somebody a chair. When nobody says which kind, a free staff chair comes first, because it can become a full one at any time."""
         with self.store.tx() as db:
             old = db.execute("SELECT id, left FROM chairs WHERE org=? AND person=?", (org, person)).fetchone()
             if old and old["left"] is None:
                 return old["id"]
-            self._free_chair(org)
+            staff = self.used(org, "staff") < self.room(org, "staff") if staff is None else bool(staff)
+            self._free_chair(org, "staff" if staff else "person")
             if old:
-                db.execute("UPDATE chairs SET left=NULL WHERE id=?", (old["id"],))
+                db.execute("UPDATE chairs SET left=NULL, staff=? WHERE id=?", (int(staff), old["id"]))
                 return old["id"]
             chair = new_id("ch")
-            db.execute("INSERT INTO chairs(id,org,kind,person,created) VALUES(?,?,'person',?,?)", (chair, org, person, stamp()))
-            self.store.note(org, actor, "chair.taken", chair, kind="person")
+            db.execute("INSERT INTO chairs(id,org,kind,person,created,staff) VALUES(?,?,'person',?,?,?)", (chair, org, person, stamp(), int(staff)))
+            self.store.note(org, actor, "chair.taken", chair, kind="staff" if staff else "person")
             return chair
+
+    def change_chair(self, org, actor, chair, staff):
+        """A full chair instead of a staff chair, or the other way round. Certificates stay."""
+        self.need(org, actor, "owner", "manager")
+        row = self.chair(chair, org)
+        if row["kind"] != "person" or row["left"]:
+            raise Refused("There is no such person.", 404)
+        with self.store.tx() as db:
+            if bool(row["staff"]) != bool(staff):
+                self._free_chair(org, "staff" if staff else "person")
+                db.execute("UPDATE chairs SET staff=? WHERE id=?", (int(bool(staff)), chair))
+                self.store.note(org, actor, "chair.changed", chair, staff=bool(staff))
+
+    def covers(self, row, teacher):
+        """Whether a chair may sit an exam with this teacher."""
+        return not row["staff"] or teacher["row"] in self.company.staff_rows
 
     def seat_agent(self, org, actor, name, about="", build=None, keeper=None):
         """Register an AI agent. It always has a keeper: a person who answers for it."""
@@ -459,7 +479,9 @@ class House:
             raise Refused("An exam needs a chair. Sign in, or use the key of a registered agent.", 401)
         if not self.limits(row["org"])["exams"]:
             raise Refused("Exams with a signed record start with the Individual plan. Practice is free.", 402)
-        for kind, word in (("person", "people"), ("agent", "agents")):
+        if not self.covers(row, teacher):
+            raise Refused(f"A staff chair covers the exams of the teachers for everyone. For {teacher['name']} it takes a full chair. Talks and practice are free for all.", 402)
+        for kind, word in (("person", "people with full chairs"), ("staff", "people with staff chairs"), ("agent", "agents")):
             used, room = self.used(row["org"], kind), self.room(row["org"], kind)
             if used > room:
                 raise Refused(f"This organisation has {used} {word} and room for {room}. Exams open again when some have left or more are paid.", 402)
@@ -584,6 +606,24 @@ class House:
             return "stale", "The agent has changed since the exam. Its model, instructions, tools or permissions are different now."
         return "valid", "" if self.book.same_words(row["teacher"], row["edition"]) else "The teacher has changed this lesson since."
 
+    def holds(self, row, person):
+        """Whether this person decides about a certificate: the one who passed the exam, or the keeper of the agent that did."""
+        chair = self.store.one("SELECT kind, person, keeper FROM chairs WHERE id=?", row["chair"])
+        return bool(person) and person == chair["person" if chair["kind"] == "person" else "keeper"]
+
+    def show_name(self, number, person, show):
+        """Put the holder's name on the public page of a certificate, or take it off again. The ledger learns that it happened, not the name."""
+        row = self.credential(number)
+        if not self.holds(row, person):
+            raise Refused("Only the holder decides about this.", 403)
+        found = self.store.one("""SELECT COALESCE(NULLIF(c.name,''), f.name, p.name, '') AS name FROM chairs c LEFT JOIN faces f ON f.org=c.org AND f.person=c.person LEFT JOIN people p ON p.id=c.person WHERE c.id=?""", row["chair"])
+        if show and not found["name"].strip():
+            raise Refused("You have not told us your name yet. Write it under Account in your house first.")
+        with self.store.tx() as db:
+            db.execute("UPDATE credentials SET shown=? WHERE id=?", (found["name"].strip() if show else None, row["id"]))
+            self.store.note(row["org"], person, "credential.named" if show else "credential.unnamed", row["id"])
+        return found["name"].strip() if show else None
+
     def withdrawn_slots(self, first, count):
         """The places of all certificates that will never count again: withdrawn ones, those of a withdrawn edition, those of retired agents, and those that the house does not know any more."""
         return [row["slot"] for row in self.store.all("""SELECT c.slot FROM credentials c JOIN chairs h ON h.id=c.chair LEFT JOIN book b ON b.teacher=c.teacher AND b.edition=c.edition
@@ -652,11 +692,13 @@ class House:
         made = 0
         with self.store.tx() as db:
             for chair in chairs[:2000]:
-                self.chair(chair, org)
+                seat = self.chair(chair, org)
                 for name in teachers[:40]:
                     teacher = self.company.teacher(name)
                     if not teacher:
                         raise Refused("There is no teacher with that name.", 404)
+                    if needs == "exam" and not self.covers(seat, teacher):
+                        raise Refused(f"Somebody on your list has a staff chair, and that does not cover the exam of {teacher['name']}. Ask for the training instead, or give a full chair.", 409)
                     old = db.execute("SELECT id, opens FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (chair, teacher["id"])).fetchone()
                     if old and old["opens"] <= stamp()[:10]:
                         continue
@@ -701,7 +743,7 @@ class House:
             mine = [t for t in tasks if t["chair"] == row["id"]]
             held = [dict(id=c["id"], teacher=c["teacher"], until=c["until"], state=self.standing(c)[0])
                     for c in self.store.all("SELECT * FROM credentials WHERE chair=? ORDER BY issued DESC", row["id"])]
-            chairs.append({"id": row["id"], "kind": row["kind"], "name": row["person_name"] or row["name"] or row["email"], "email": row["email"], "role": row["role"],
+            chairs.append({"id": row["id"], "kind": row["kind"], "staff": bool(row["staff"]), "name": row["person_name"] or row["name"] or row["email"], "email": row["email"], "role": row["role"],
                            "person": row["person"], "keeper": row["keeper"], "keeper_name": row["keeper_name"] or row["keeper_email"], "about": row["about"],
                            "trained": {t["teacher"]: t["last"] for t in self.store.all("SELECT teacher, MAX(done) AS last FROM trainings WHERE chair=? AND done IS NOT NULL GROUP BY teacher", row["id"])},
                            "build": row["build_digest"], "open": sum(t["done"] is None for t in mine), "late": sum(t["late"] for t in mine), "credentials": held,
@@ -713,7 +755,7 @@ class House:
             mine = [t for t in current if t["teacher"] == name]
             if mine:
                 faculty[name] = {"done": sum(t["done"] is not None for t in mine), "of": len(mine), "late": sum(t["late"] for t in mine)}
-        return {"chairs": chairs, "used": self.used(org), "room": self.room(org), "agents": {"used": self.used(org, "agent"), "room": self.room(org, "agent")}, "assigned": len(current), "done": done,
+        return {"chairs": chairs, "used": self.used(org), "room": self.room(org), "staff": {"used": self.used(org, "staff"), "room": self.room(org, "staff")}, "agents": {"used": self.used(org, "agent"), "room": self.room(org, "agent")}, "assigned": len(current), "done": done,
                 "late": sum(t["late"] for t in tasks), "teachers": faculty, "today": today}
 
     # ---- call it
@@ -779,6 +821,7 @@ class House:
                     doc.pop("proof", None)
                     db.execute("UPDATE credentials SET doc=?, revoked=COALESCE(revoked,?), reason=COALESCE(reason,'The holder asked us to remove it.') WHERE id=?",
                                (json.dumps(doc, ensure_ascii=False), stamp(), item["id"]))
+            db.execute("UPDATE credentials SET shown=NULL WHERE chair=?", (chair,))
             db.execute("UPDATE chairs SET person=NULL, name='Former member' WHERE id=?", (chair,))
             db.execute("DELETE FROM members WHERE org=? AND person=? AND active<>1", (org, row["person"]))
             self.store.note(org, actor, "person.forgotten", chair)
@@ -810,7 +853,7 @@ class House:
         db.execute("UPDATE apikeys SET revoked=? WHERE org=? AND revoked IS NULL", (stamp(), org))
         db.execute("UPDATE members SET active=0, name='', email=NULL, external=NULL WHERE org=?", (org,))
         db.execute("UPDATE chairs SET left=COALESCE(left,?), name='', about='' WHERE org=?", (stamp(), org))
-        db.execute("UPDATE credentials SET doc='{}', revoked=COALESCE(revoked,?), reason=? WHERE org=?", (stamp(), reason, org))
+        db.execute("UPDATE credentials SET doc='{}', shown=NULL, revoked=COALESCE(revoked,?), reason=? WHERE org=?", (stamp(), reason, org))
         self.store.note(org, person, "org.closed", org)
 
     def close_account(self, person):
@@ -822,6 +865,7 @@ class House:
                     self._close_org(db, org["id"], person, "The holder closed the account.")
                 else:
                     self.remove_member(org["id"], person, person)
+            db.execute("UPDATE credentials SET shown=NULL WHERE chair IN (SELECT id FROM chairs WHERE person=?)", (person,))
             db.execute("UPDATE people SET email=NULL, name='', closed=? WHERE id=?", (stamp(), person))
             for table in ("sessions", "passkeys", "identities"):
                 db.execute(f"DELETE FROM {table} WHERE person=?", (person,))

@@ -14,7 +14,9 @@ def empty_chair(company, name):
     seat = next((s for s in ["F6"] + [f"{row}{number}" for row in "ABCDEF" for number in range(1, 7)] if s not in taken), None)
     if not seat:
         raise SystemExit("All 36 seats are taken. Only a house that has not started yet can free one: take the file of another teacher out of the folder.")
-    question = {"ask": "[A question about the case]", "options": ["[The right answer]", "[A wrong answer that sounds good]", "[Another wrong answer]"], "correct": [0], "why": "[Why the first answer is right]"}
+    question = {"ask": "[A question about the case]", "options": ["[The right answer]", "[A wrong answer that sounds good]", "[Another wrong answer]"], "correct": [0], "why": "[Why the first answer is right]",
+                "said": [["[The same as people would type it]"], ["[The wrong answer as people would type it]"], ["[The other wrong answer as people would type it]"]]}
+    asked = {"q": "[A question that colleagues ask about this]", "also": ["[The same question in other words]", "[And once more]"], "a": "[Your answer in two to four short sentences]"}
     records = [("who", "[First record, for example: Who asks]"), ("what", "[Second record, for example: The change]"), ("when", "[Third record, for example: The log]")]
     today = now().date()
     return {
@@ -23,7 +25,7 @@ def empty_chair(company, name):
         "story": "[Two sentences: what happens to this character, and what it has in common with your incident]",
         "hello": "[What the teacher says when somebody sits down]", "voice": "[How the teacher talks, for example: dry, patient, a little tired]",
         "talk": {"right": ["[What the teacher says to a right answer]", "[The same in other words]"], "wrong": ["[A nudge after a wrong answer, without the solution]", "[Another nudge]"], "done": "[How the teacher says: you are done with me]"},
-        "title": "[What went wrong, in a few words]", "knows": ["[A subject]", "[Another one]", "[And a third]"], "goal": "[What a person can do after this lesson]", "mins": 10,
+        "title": "[What went wrong, in a few words]", "knows": ["[A subject]", "[Another one]", "[And a third]"], "asked": [dict(asked), dict(asked), dict(asked)], "goal": "[What a person can do after this lesson]", "mins": 10,
         "cue": "[One sentence to remember at the right moment]", "rule": "[One or two short sentences that would have helped on that day]",
         "lesson": {
             "case": "[The one minute in which somebody had to decide. Change the names, the places and the numbers.]",

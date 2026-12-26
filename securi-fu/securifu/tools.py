@@ -136,7 +136,7 @@ class Tools:
     def _teacher(self, name):
         found = self.company.teacher(name)
         if not found:
-            close = self.company.search(name, 3)
+            close = self.academy.find(name, 3)
             hint = f" Perhaps you mean {', '.join(close)}." if close else ""
             raise Refused(f"There is no teacher called {name}.{hint}", 404)
         return found
@@ -146,7 +146,7 @@ class Tools:
                 "url": f"{self.academy.site}/faculty/{doc['id']}"}
 
     def find_teachers(self, caller, topic=""):
-        names = self.company.search(topic) if topic.strip() else list(self.company.teachers)
+        names = self.academy.find(topic) if topic.strip() else list(self.company.teachers)
         rows = [self._brief(doc) for doc in self.company.on_stage(names)]
         if not rows:
             return f"No teacher fits {topic!r} yet. Call find_teachers without a topic to see all of them.", {"teachers": []}
@@ -176,9 +176,9 @@ class Tools:
 
     def talk_to_teacher(self, caller, teacher, training=None, say=""):
         doc, trainings = self._teacher(teacher), self.academy.trainings
+        if training and (view := trainings.view(training, caller.chair))["teacher"] != doc["id"]:
+            raise Refused(f"This training belongs to {view['name']}.")
         out = trainings.say(training, {"say": say}, caller.chair, caller.peer) if training else trainings.begin(doc["id"], "talk", caller.chair, agent=True, peer=caller.peer)
-        if out["teacher"] != doc["id"]:
-            raise Refused(f"This training belongs to {out['name']}.")
         if not training and say.strip():
             hello = out["say"][:1]
             out = trainings.say(out["training"], {"say": say}, caller.chair, caller.peer)

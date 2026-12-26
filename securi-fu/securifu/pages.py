@@ -9,12 +9,12 @@ import html
 import json
 import re
 import threading
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
-from . import bell, doors, profile, stage
+from . import bell, doors, profile, qr, stage
 from .canon import digest
 from .keys import fingerprint
-from .billing import yearly
+from .billing import steps_of, yearly
 from .store import now
 
 NAV = (("/faculty", "Teachers"), ("/compare", "Compare"), ("/your-place", "Your place"), ("/agents", "For AI agents"), ("/compliance", "Compliance"), ("/plans", "Prices"))
@@ -140,7 +140,7 @@ class Pages:
         foot = "".join(f'<div><h2>{e(name)}</h2><ul>{"".join(f"<li><a href=\"{url}\">{e(text)}</a></li>" for url, text in rows)}</ul></div>' for name, rows in columns)
         firm = [seller["name"]] + [part for part in (seller["number"] and f"Company number {seller['number']}", seller["office"], seller["vat"] and f"VAT {seller['vat']}", seller["contact"]) if part]
         url = f'<link rel="canonical" href="{e(site + path)}"><meta property="og:url" content="{e(site + path)}">' if path else '<meta name="robots" content="noindex">'
-        about = about or f"Security training you can talk to: {len(self.company.teachers)} AI teachers for people and for AI agents."
+        about = about or f"Security training you can talk to: {len(self.company.teachers)} teachers for people and for AI agents."
         return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -169,7 +169,7 @@ class Pages:
 </main>
 <footer class="foot"><div class="wrap">
 <div class="foot-top"><div class="foot-brand"><img src="{self.asset('/brand/mark.svg')}" alt="" width="58" height="58"><p>Security is everyone’s responsibility. We are all in that chair.</p></div>{foot}</div>
-<p class="fine">The teachers are AI characters. A person signs off every change to a lesson. Their names come from plays that are in the public domain.</p>
+<p class="fine">The teachers are characters that speak through software. Headlines come in by themselves, and a person approves every change to a lesson. The names come from plays that are in the public domain.</p>
 <p class="fine">Securi Fu is a product of {e(' · '.join(firm))}</p>
 </div></footer>
 </body>
@@ -263,22 +263,27 @@ class Pages:
 
     def price(self, plan, level=3):
         """One plan with its price as proposed."""
+        lines, contact = "", self.company.plans["seller"]["contact"]
         if plan["price"] == 0:
             price, per = "Free", "no account needed"
         elif plan["id"] == "enterprise":
-            price, per = plan["billed"].replace("from ", "").split(" a ")[0], "a year and up"
+            price, per = f"+ {money(plan['base'])}", "a year, on top of Business"
+        elif plan["id"] == "business":
+            price, per = f"{money(plan['price'])} or {money(plan['chairs'][0]['steps'][0]['price'])}", "a person and month"
+            lines = f'<p class="meta">{e(plan["billed"][0].upper() + plan["billed"][1:])}.</p>'
         else:
             price, per = money(plan["price"]), plan["per"] + (f', or {money(plan["year"])} a year' if plan.get("year") else "")
-        note = f'<p class="meta">{e(plan["billed"][0].upper() + plan["billed"][1:])}.</p>' if plan.get("billed") and plan["id"] == "business" else ""
-        contact = self.company.plans["seller"]["contact"]
         if plan["id"] == "community":
             act = '<a class="btn quiet" href="/faculty">Start now</a>'
         elif plan["id"] == "enterprise":
-            act = f'<a class="btn quiet" href="mailto:{e(contact)}">Write to us</a>' if "@" in contact else '<span class="soon">Contact opens with the launch</span>'
+            act = f'<a class="btn quiet" href="mailto:{e(contact)}">Write to us</a>' if "@" in contact else self.later()
         else:
-            act = f'<a class="btn" href="/app#plan">Choose {e(plan["name"])}</a>' if self.on_sale() else '<span class="soon">Not on sale yet</span>'
-        return (f'<article class="offer {plan["id"]}"><h{level}>{e(plan["name"])}</h{level}><p class="line">{e(plan["line"])}</p><p class="price"><b>{e(price)}</b> <span>{e(per)}</span></p>{note}'
+            act = f'<a class="btn" href="/app#plan">Choose {e(plan["name"])}</a>' if self.on_sale() else self.later()
+        return (f'<article class="offer {plan["id"]}"><h{level}>{e(plan["name"])}</h{level}><p class="line">{e(plan["line"])}</p><p class="price"><b>{e(price)}</b> <span>{e(per)}</span></p>{lines}'
                 f'<ul>{"".join(f"<li>{icon("check")}{e(item)}</li>" for item in plan["gets"])}</ul><p class="deal">{act}</p></article>')
+
+    def later(self):
+        return '<a class="btn quiet" href="#opening">Tell me when it opens</a>'
 
     def on_sale(self):
         return bool(self.company.plans["approved"] and self.academy.config.stripe_key and self.academy.config.prices)
@@ -286,18 +291,36 @@ class Pages:
     def plans_block(self, level=3):
         plans = self.company.plans
         note = "" if self.on_sale() else f'<p class="note">{e(plans["note"])}</p>'
-        return f'{note}{self.reckoner()}<div class="offers">{"".join(self.price(plan, level) for plan in plans["plans"])}</div><p class="after">{e(" ".join(part for part in (plans["chair"], plans["vat_note"]) if part))}</p>'
+        return (f'<div class="offers">{"".join(self.price(plan, level) for plan in plans["plans"])}</div>{note}{self.chairs(level)}{self.reckoner()}'
+                f'<p class="after">{e(" ".join(part for part in (plans["chair"], plans["vat_note"]) if part))}</p>{"" if self.on_sale() else self.opening(level)}')
 
-    def reckoner(self, people=25):
-        """What a team costs in a year. The page counts it again when somebody moves the slider."""
+    def chairs(self, level=3):
+        """The two kinds of chairs in a company, and who needs which."""
+        full, staff = next(plan for plan in self.company.plans["plans"] if plan["id"] == "business")["chairs"]
+        some = [doc for doc in self.company.teachers.values() if doc["row"] in staff["rows"]]
+        steps = ", ".join(f"{money(step['price'])} from the {step['from']}th on" for step in full["steps"][1:])
+        faces = lambda docs: "".join(self.living(doc["id"], "seat") for doc in docs)
+        rest = [doc for doc in self.company.teachers.values() if doc not in some]
+        return f"""<div class="kinds"><h{level}>Two kinds of chairs, because not everybody needs 35 teachers</h{level}>
+<article><div class="heads">{faces(some)}</div><h{level + 1}>{e(staff["name"])}, {money(staff["steps"][0]["price"])} a month</h{level + 1}><p>{e(staff["who"])}. {e(staff["gets"])}: {names(e(doc["name"]) for doc in some)}, with exams, certificates and reminders.</p></article>
+<article class="full"><div class="heads">{faces([*some[:2], *rest[:: max(1, len(rest) // 5)][:5]])}<b>+ {len(self.company.teachers) - 7}</b></div><h{level + 1}>{e(full["name"])}, {money(full["steps"][0]["price"])} a month</h{level + 1}><p>{e(full["who"])}. {e(full["gets"])}, with exams and licences. {steps[0].upper() + steps[1:]}.</p></article></div>"""
+
+    def opening(self, level=3):
+        """Who wants to hear when the plans open leaves an address. It opens a free account, and one mail comes."""
+        return (f'<form class="opening" id="opening" data-opening><h{level}>Tell me when it opens</h{level}><p>You get one mail when the plans open, and a free chair until then. No other mail, and you can leave at any time.</p>'
+                '<p class="row-of"><label class="hide" for="tell">Email address</label><input type="email" id="tell" name="email" required autocomplete="email" placeholder="you@company.com"><button class="btn">Tell me</button></p><p class="status" role="status"></p></form>')
+
+    def reckoner(self, full=20, staff=80):
+        """What a company costs in a year. The page counts it again when somebody changes a number."""
         plans = {plan["id"]: plan for plan in self.company.plans["plans"]}
-        firm, one = plans["business"], plans["individual"]
-        cost = yearly(firm, people)
-        steps = "; ".join(f"{'from person ' + str(step['from']) if n else 'the first ' + str(firm['steps'][1]['from'] - 1)}: {money(step['price'])}" for n, step in enumerate(firm["steps"]))
-        data = json.dumps({"steps": firm["steps"], "larger": plans["enterprise"]["steps"], "least": firm["limits"]["min_people"], "most": plans["enterprise"]["limits"]["min_people"], "agents": firm["limits"]["agents"], "one": one["year"]})
-        return (f'<div class="reckon" data-reckon="{e(data)}"><div><label for="people">How many people are you? <input type="number" id="people" min="1" max="5000" value="{people}" inputmode="numeric"></label>'
-                f'<input type="range" min="1" max="500" value="{people}" aria-label="Number of people" data-slide hidden><p class="steps-of">Each month, for each person: {steps}. Billed yearly.</p></div>'
-                f'<div role="status"><p class="big" data-cost>{money(cost)}</p><p data-says>a year for {people} people and {people * firm["limits"]["agents"]} AI agents, with Business. That is {money(round(cost / people / 12, 2)).replace(".0", "")} a month for each person.</p></div></div>')
+        firm, large = plans["business"], plans["enterprise"]
+        cost, people = yearly(firm, full, staff), full + staff
+        data = json.dumps({"full": steps_of(firm, "full"), "staff": steps_of(firm, "staff"), "base": large["base"], "least": firm["limits"]["min_people"], "agents": firm["limits"]["agents"], "one": plans["individual"]["year"]})
+        ask = lambda key, words, value, most: (f'<div><label for="{key}">{words} <input type="number" id="{key}" name="{key}" min="0" max="5000" value="{value}" inputmode="numeric"></label>'
+                                               f'<input type="range" min="0" max="{most}" value="{value}" aria-label="{words}" data-slide="{key}" hidden></div>')
+        return (f'<div class="reckon" data-reckon="{e(data)}"><div>{ask("full", "People who build, run or decide about software", full, 200)}{ask("staff", "Everybody else", staff, 1000)}</div>'
+                f'<div role="status"><p class="big" data-cost>{money(cost)}</p><p data-says>a year for {people} people and {full * firm["limits"]["agents"]} AI agents, with Business. That is {money(round(cost / people / 12, 2)).replace(".0", "")} a month for each person.</p>'
+                f'<p class="meta" data-more>With your own sign-in, your own installation and a teacher of your own: {money(yearly(large, full, staff))} a year.</p></div></div>')
 
     def fit(self):
         """Who trains whom: one row for us and one for each alternative. A seat is taken, half taken or empty."""
@@ -325,7 +348,7 @@ class Pages:
         own = f'<p class="along" hidden><label for="along">Who comes along?</label><select id="along" data-along><option value="">All {len(self.company.teachers)} teachers</option>{options}</select></p>'
         ask = "Read {}/setup.md and set up Securi Fu for me.".format(self.site)
         ways = [
-            ("claude", "Claude", "On the web, on your computer and on your phone", [
+            ("claude", "Claude", "On the web and on your computer", [
                 ("Open the connectors", f'<a class="btn" href="https://claude.ai/customize/connectors" rel="noopener" target="_blank">Open Claude{icon("out")}</a>'),
                 ("Choose Add, then Add custom connector, and paste this address", code(address, "Address of the MCP server")),
                 ("Choose No sign-in, then Add", ""), ("Say: Let me talk to <span data-name>Malvolio</span>", "")],
@@ -370,15 +393,15 @@ class Pages:
         """The part of the course for people: how work may divide between people and AI, and where the visitor contributes most."""
         data = self.company._read("place.json")
         tide, studies = data["tide"], data["studies"]
-        choices = {"alone": "I do it", "both": "AI and I", "machine": "AI alone"}
+        choices, says = {"alone": "I do it", "both": "AI and I", "machine": "AI alone"}, {"alone": "a person does it", "both": "a person and AI together", "machine": "AI alone"}
         week = "".join(f'<li data-best="{item["best"]}"><h3>{e(item["task"])}</h3><p class="choose" role="group" aria-label="Who does this?" hidden>{"".join(f"<button type=\"button\" class=\"chip {key}\" data-pick=\"{key}\" aria-pressed=\"false\">{text}</button>" for key, text in choices.items())}</p>'
-                       f'<div data-answer role="status"><p><b class="{item["best"]}">We would say: {lower(choices[item["best"]]) if item["best"] != "both" and item["best"] != "machine" else choices[item["best"]]}.</b> {e(item["why"])}</p><p class="meta">{e(studies[item["study"]]["by"])}</p></div></li>' for item in data["week"])
+                       f'<div data-answer role="status"><p><b class="{item["best"]}">We would say: {says[item["best"]]}.</b> {e(item["why"])}</p><p class="meta">{e(studies[item["study"]]["by"])}</p></div></li>' for item in data["week"])
         moments = "".join(f'<fieldset><legend>{e(item["ask"])}</legend>{"".join(f"<label><input type=\"radio\" name=\"m{n}\" value=\"{key}\"><span>{e(text)}</span></label>" for key, text in item["options"].items())}</fieldset>' for n, item in enumerate(data["moments"]))
 
         def part(key, item):
             found = self.company.on_stage(item["teachers"])
-            return (f'<article class="role" data-role="{key}"><div><p class="meta">Your strength is {e(lower(item["name"]))}</p><h3>{e(item["part"])}</h3><p class="lead">{e(item["line"])}</p><p>{e(item["now"])}</p></div>'
-                    f'<div><h4>Train with these three first</h4><ul class="three">{"".join(f"<li><a href=\"/faculty/{doc["id"]}#talk\">{self.living(doc["id"])}<span><b>{e(doc["name"])}</b>{e(doc["title"])}</span></a></li>" for doc in found)}</ul></div></article>')
+            return (f'<article class="role" data-role="{key}" data-part="{e(item["part"])}" data-line="{e(item["mine"])}"><div class="spot">{self.living(item["figure"], "cast")}</div><div><p class="meta">Your strength is {e(lower(item["name"]))}</p><h3>{e(item["part"])}</h3><p class="lead">{e(item["line"])}</p><p>{e(item["now"])}</p>'
+                    f'<h4>Train with these three first</h4><ul class="three">{"".join(f"<li><a href=\"/faculty/{doc["id"]}#talk\">{self.living(doc["id"])}<span><b>{e(doc["name"])}</b>{e(doc["title"])}</span></a></li>" for doc in found)}</ul></div></article>')
         parts = "".join(part(key, item) for key, item in data["strengths"].items())
         years = "".join(f'<li><h3>{e(item["year"])}</h3><p>{e(item["says"])}</p>{self.study(item["study"]) if item["study"] else ""}</li>' for item in data["years"])
         points = "".join(f"<li><b>{e(text)}</b> {e(when)}</li>" for _, text, when in tide["points"])
@@ -391,26 +414,34 @@ class Pages:
 <label hidden>Move through the years<input type="range" min="2024.4" max="2030.9" step="0.1" value="2030" data-years></label><p class="meta">The line between the published points is ours. It follows the rate that the study found.</p></div></div></section>
 <section class="wrap" id="week"><h2>Sort your week</h2><p class="lead">Eight tasks from the week of a security team. Who should do each one? People with AI are not always better than one of the two alone.</p><ul class="week">{week}</ul><div class="tally" data-tally role="status" hidden></div></section>
 <section class="pale" id="moments"><div class="wrap"><h2>What do you do first?</h2><p class="lead">MIT names five human strengths that complement machines. In the United States, work that needs them grew between 2016 and 2024. Which one is yours?</p>{self.study("epoch")}<form class="moments" data-moments>{moments}<p class="acts" hidden><button type="submit" class="btn big">Show my place</button></p><p class="status" role="status"></p></form></div></section>
-<section class="wrap" id="part" tabindex="-1"><h2 data-parts-title>Five parts that people play next to AI</h2><div class="roles" data-roles>{parts}</div><p class="acts" hidden data-keep><button type="button" class="btn quiet" data-again>Play again</button><a class="btn quiet" href="/faculty">See all teachers</a></p></section>
+<section class="finale" id="part" tabindex="-1"><div class="wrap"><h2 data-parts-title>Five parts that people play next to AI</h2><div class="roles" data-roles data-empty="{self.asset("/art/cast/nobody.webp")}" data-mark="{self.asset("/brand/mark.svg")}">{parts}</div>
+<p class="acts" hidden data-keep><button type="button" class="btn" data-picture>Keep the picture</button><button type="button" class="btn quiet" data-again>Play again</button><a class="btn quiet" href="/faculty">See all teachers</a></p></div></section>
 <section class="wrap" id="years"><h2>How your part grows</h2><ol class="trio years">{years}</ol></section>
 <section class="wrap split"><div><h2>What this is</h2><p>{e(data["note"])}</p><p>A forecast can be wrong. Gartner’s figures come from surveys and models, and MIT’s tide continues only if AI goes on as before.</p></div><div><h2>Where the figures come from</h2><ul class="sources">{sources}</ul></div></section>"""
         return self.shell("Your place next to AI", body, path="/your-place", scripts=("/place.js",), about="How work may divide between people and AI until 2030, with figures from Gartner and MIT, and a five-minute game that shows where you contribute most.")
+
+    def fair(self):
+        """What we say about others, and how somebody can correct us."""
+        data, contact = self.company._read("compare.json"), self.company.plans["seller"]["contact"]
+        return e(data["note"].replace("{day}", date(data["checked"]))) + (f' If something has changed, <a href="mailto:{e(contact)}">write to us</a> and we correct it.' if "@" in contact else "")
 
     def compare(self):
         data = self.company._read("compare.json")
         plans = {plan["id"]: plan for plan in self.company.plans["plans"]}
         team = data["team"]
-        ours = yearly(plans["business"], team)
-        rows = "".join(f'<tr><th scope="row">{e(item["name"])}</th><td>{e(item["price"])} <span class="meta">{e(item["per"])}. {e(item["larger"])}</span></td><td>{e(item["team"])}</td></tr>' for item in data["others"])
+        firm, aware = data["firm"], data["awareness"]
+        rows = "".join(f'<tr><th scope="row">{e(item["name"])}</th><td>{e(item["price"])} <span class="meta">{e(item["per"])}. {e(item["larger"])}</span></td><td>{e(item["team"])}</td><td>{e(item["firm"])}</td></tr>' for item in data["others"])
+        rows += f'<tr><th scope="row">{e(aware["name"])}</th><td>{e(aware["short"])} <span class="meta">{e(aware["per"])}</span></td><td>Not made for this</td><td>{e(aware["firm"])}</td></tr>'
+        full, staff = (steps_of(plans["business"], kind)[0]["price"] * 12 for kind in ("full", "staff"))
+        inside = firm["people"] - firm["builders"]
         others = "".join(f'<article id="{item["id"]}"><h3>{e(item["name"])}</h3><p>{e(item["strong"])}</p><p><b>{e(item["take"])}</b></p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in item["sources"])}</p></article>' for item in data["others"])
-        aware = data["awareness"]
         body = self.head("Which one do you need?", "SecureFlag, Secure Code Warrior and SecDim teach developers to write safe code. Securi Fu teaches everyone to make safe decisions, and your AI agents too. Many teams need both.", who="portia", story="{who} reads the small print before she decides.") + f"""
-<section class="wrap" id="who"><h2>Who gets a seat</h2>{self.fit()}<p class="after">{e(data["note"])}</p></section>
+<section class="wrap" id="who"><h2>Who gets a seat</h2>{self.fit()}<p class="after">{self.fair()}</p></section>
 <section class="wrap" id="price"><h2>What a year costs</h2><p class="lead">Published prices for one year, before tax. We do not convert currencies, because rates change every day.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Prices"><table class="list"><thead><tr><th scope="col">Product</th><th scope="col">Published price</th><th scope="col">A team of {team}</th></tr></thead><tbody><tr class="ours"><th scope="row">Securi Fu Business</th><td>{money(plans["business"]["price"] * 12)} <span class="meta">a person and year, less from the 50th person on. {plans["business"]["limits"]["agents"]} AI agents come with each person.</span></td><td>{money(ours)}, with {team * plans["business"]["limits"]["agents"]} AI agents</td></tr>{rows}</tbody></table></div></section>
+<div class="scroll" tabindex="0" role="region" aria-label="Prices"><table class="list"><thead><tr><th scope="col">Product</th><th scope="col">Published price</th><th scope="col">A software team of {team}</th><th scope="col">A company of {firm["people"]}, where {firm["builders"]} build software</th></tr></thead><tbody><tr class="ours"><th scope="row">Securi Fu Business</th><td>{money(full)} or {money(staff)} <span class="meta">a person and year: a full chair with all teachers and {plans["business"]["limits"]["agents"]} AI agents, or a staff chair with the teachers for everyone</span></td><td>{money(yearly(plans["business"], team))}, with {team * plans["business"]["limits"]["agents"]} AI agents</td><td>{money(yearly(plans["business"], firm["builders"], inside))} for all {firm["people"]}, with {firm["builders"] * plans["business"]["limits"]["agents"]} AI agents</td></tr>{rows}</tbody></table></div></section>
 <section class="wrap" id="take"><h2>When another one is the better choice</h2><div class="trio">{others}</div></section>
-<section class="wrap split" id="awareness"><div><h2>And training against phishing?</h2><p>{e(aware["says"])}</p><p><b>{e(aware["take"])}</b></p><p>{e(aware["price"])}</p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in aware["sources"])}</p></div>
-<div><h2>What we have not found elsewhere</h2><p>An exam that an AI agent sits itself, with a licence for exactly one build and a gate that asks for it. On {date(data["checked"])} we looked through the public pages of all four. We found training about agents, and tools that watch or steer them.</p><p>Do you know one? Write to us, and we will change this page.</p><p class="acts"><a class="btn" href="/#agents">Watch an agent sit the exam</a><a class="btn quiet" href="/plans">Prices</a></p></div></section>"""
+<section class="wrap split" id="awareness"><div><h2>And training against phishing?</h2><p>{e(aware["says"])}</p><p><b>{e(aware["take"])}</b></p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in aware["sources"])}</p></div>
+<div><h2>What we have not found elsewhere</h2><p>An exam that an AI agent sits itself, with a licence for exactly one build and a gate that asks for it. On {date(data["checked"])} we looked through the public pages of all four. We found training about agents, and tools that watch or steer them.</p><p class="acts"><a class="btn" href="/#agents">Watch an agent sit the exam</a><a class="btn quiet" href="/plans">Prices</a></p></div></section>"""
         return self.shell("Securi Fu compared", body, path="/compare", about="Securi Fu next to SecureFlag, Secure Code Warrior, SecDim and KnowBe4: who gets trained, what it costs, and when another product is the better choice.")
 
     def _draw_rehearsal(self, day):
@@ -484,11 +515,11 @@ class Pages:
         last = "" if own else f"""<section class="pale last-seat"><div class="wrap"><div class="rises"><h2>The last seat is yours</h2><p class="lead">Seat F6 stays empty until you fill it. Take your own last incident, change the names, and turn it into a teacher that nobody in your team will forget.</p><p class="acts"><a class="btn big" href="/empty-chair">Fill the empty chair</a></p></div><img src="{self.asset('/art/chair/40.webp')}" alt="The empty green chair with the number F6" width="760" height="800" loading="lazy"></div></section>"""
         versus = '<section class="wrap" id="how"><h2>How it works</h2>' if private else f"""<section class="wrap" id="compare"><h2>Coding labs train developers. Securi Fu trains the whole room.</h2>
 <p class="lead">SecureFlag, Secure Code Warrior and SecDim teach developers with hands-on code, and they do it well. Risky decisions also happen in an inbox, in a payment run, in a chat with an assistant, and inside an AI agent.</p>
-{self.fit()}<p class="after">{e(self.company._read("compare.json")["note"])} <a class="more" href="/compare">The full comparison, with prices and sources</a></p>"""
+{self.fit()}<p class="after">{self.fair()} <a class="more" href="/compare">The full comparison, with prices and sources</a></p>"""
         prices = "" if private else f"""<section class="wrap" id="plans"><h2>Learning is free. You pay for proof.</h2><p class="lead">All teachers, talks and practice cost nothing. Exams, certificates, licences and records for a team are paid.</p>{self.plans_block()}</section>"""
         body = f"""<section class="hero"><div class="wrap" data-hero data-frames="/art/chair/{{}}.webp?v={self.frames}">
 <div class="say"><h1>Security training you can talk to</h1>
-<p class="lead">{count} AI teachers, each with one case from real life. Talk to the one you need, and it tells you when you are done. Your AI agents learn the same lessons and sit the same exam.</p>
+<p class="lead">{count} teachers, one subject each. Talk to the one you need, and it tells you when you are done. Your AI agents learn the same lessons and sit the same exam.</p>
 {self.finder()}</div>
 <div class="theatre" data-stage><img class="chair" src="{self.asset('/art/chair/36.webp')}" alt="A green theatre chair. It is empty." width="760" height="800" fetchpriority="high"></div></div></section>
 
@@ -518,20 +549,20 @@ class Pages:
 
 {last}"""
         return self.shell("Securi Fu: security training you can talk to", body, path="/", kind="front", scripts=("/talk.js", "/place.js", "/front.js"),
-                          about=f"{count} AI teachers for security. People talk to them and hear when they are done. AI agents take the same lessons and the same exam. Signed records for your auditor.")
+                          about=f"{count} teachers for security. People talk to them and hear when they are done. AI agents take the same lessons and the same exam. Signed records for your auditor.")
 
     def faculty(self, query=""):
-        found = self.company.search(query) if query.strip() else []
+        found = self.academy.find(query) if query.strip() else []
         hits = "".join(f'<li>{self._card(self.company.teachers[name])}</li>' for name in found)
         answer = f'<section class="wrap answers"><h2>For “{e(query.strip()[:80])}”</h2><ul class="cards">{hits}</ul></section>' if found else \
             f'<section class="wrap answers"><h2>Nobody teaches that yet</h2><p>No teacher fits “{e(query.strip()[:80])}”. Try other words, or look through the rows.</p></section>' if query.strip() else ""
         rows = "".join(f'<section class="wrap rowlist" id="row-{row["id"].lower()}"><h2>{e(row["name"])}</h2><p class="lead">{e(row["text"])}</p><ul class="cards">{"".join(f"<li>{self._card(doc)}</li>" for doc in self.company.row(row["id"]))}</ul></section>' for row in self.company.house["rows"])
         routes = "".join(f'<li><details id="route-{route["id"]}"><summary>{self.mini(route["teachers"], names(doc["name"] for doc in self.company.on_stage(route["teachers"])))}<span><b>{e(route["name"])}</b>{e(route["text"])}</span></summary>'
                          f'<p>{f"About {route['mins']} minutes. " if route["mins"] else ""}{", ".join(f"<a href=\"/faculty/{doc['id']}\">{e(doc['name'])}</a>" for doc in self.company.on_stage(route["teachers"]))}</p></details></li>' for route in self.company.crosswalk["routes"])
-        body = f'<header class="intro"><div class="wrap"><h1>The teachers</h1><p class="lead">{len(self.company.teachers)} AI teachers, one subject each. They carry the names of characters from plays, because every security mistake was a good story first.</p>{self.finder(query).replace(" role=", " data-alone role=", 1)}</div></header>' + \
+        body = f'<header class="intro beside"><div class="wrap"><div><h1>The teachers</h1><p class="lead">{len(self.company.teachers)} teachers, one subject each. They carry the names of characters from plays, because every security mistake was a good story first.</p></div>{self.finder(query).replace(" role=", " data-alone role=", 1)}</div></header>' + \
             f'<section class="audience">{self.crowd(found)}</section>' + answer + \
             f'<section class="wrap" id="routes"><h2>Routes</h2><p class="lead">Not sure where to begin? Each route is a set of teachers for one kind of work. People begin with <a href="/your-place">their place next to AI</a>.</p><ul class="routes">{routes}</ul></section>' + rows
-        return self.shell("The teachers", body, path="/faculty", about=f"All {len(self.company.teachers)} AI teachers of Securi Fu with their cases, rules and scenes, from phone fraud to agent permissions.")
+        return self.shell("The teachers", body, path="/faculty", about=f"All {len(self.company.teachers)} teachers of Securi Fu with their cases, rules and scenes, from phone fraud to agent permissions.")
 
     def _card(self, doc):
         guard = '<span class="tag">Also stands guard</span>' if doc["guard"] else ""
@@ -579,7 +610,7 @@ class Pages:
 <h1>{name}</h1><p class="teaches">{e(doc["title"])}</p><p class="cue">“{e(doc["cue"])}”</p>
 <p class="acts"><a class="btn big" href="#talk" data-talk-to="{doc["id"]}">{icon("talk")}Talk to {name}</a><a class="btn big quiet" href="#path">{icon("path")}Follow the path</a></p>
 {self.can(doc)}</div>
-<div class="stand">{self.living(doc["id"], "cast", False)}</div></div></section>
+<div class="stand">{self.living(doc["id"], "cast", False)}</div><template data-small>{self.living(doc["id"], "seat", False)}</template></div></section>
 
 <section class="wrap path" id="path"><nav class="rail" data-rail aria-label="The path"><h2>The path</h2><ol>{rail}</ol><p data-count>{count + 1} goals, about {doc["mins"]} minutes. The talk fills the same list.</p></nav>
 <div class="stops"><section id="case"><h2>The case</h2><p>{e(lesson["case"])}</p><ul class="notes">{"".join(f"<li>{e(item)}</li>" for item in lesson["records"])}</ul></section>
@@ -590,14 +621,15 @@ class Pages:
 
 <section class="pale" id="exam" tabindex="-1"><div class="wrap"><h2>Get it signed</h2><p class="lead">The training is free. The exam gives you a signed certificate, or your agent a licence, and needs a chair in a paid plan. <a href="/exam">How the exam works</a></p><div class="scene" data-exam="{doc["id"]}">{self.play(doc, "exam", "Begin the exam")}</div></div></section>
 {guard}
-<section class="wrap split"><div class="words"><h2>Say it in your own words</h2><p>{e(lesson["practice"])}</p><p>A good answer:</p><ul class="points">{"".join(f"<li>{e(lower(item))}</li>" for item in lesson["rubric"])}</ul></div>
+<section class="wrap narrow" id="asked"><h2>What people ask {name}</h2>{"".join(f'<details class="faq"><summary>{e(item["q"])}</summary><p>{e(item["a"])}</p></details>' for item in doc["asked"][:7])}<p class="acts"><a class="btn quiet" href="#talk" data-talk-to="{doc["id"]}">{icon("ask")}Ask something else</a></p></section>
+<section class="wrap split"><div class="words"><h2>Try it at work</h2><p>{e(lesson["practice"])}</p><p>A good answer:</p><ul class="points">{"".join(f"<li>{e(lower(item))}</li>" for item in lesson["rubric"])}</ul></div>
 <div><h2>Who {name} is</h2><p class="story">{e(doc["story"])} <cite>{e(doc["play"]["title"])}, {e(doc["play"]["author"])}, {e(doc["play"]["year"])}</cite></p><p>{e(doc["voice"])}</p></div></section>
 
 <section class="wrap split" id="growth"><div><h2>What {name} has been up to</h2>{most}{self.diary(doc["id"], 5)}</div><div>{f'<h3>Headlines {name} picked</h3><ul class="news">{news}</ul><p class="after">They link to other websites.</p>' if news else ""}<h3>Editions</h3><p class="meta">Edition {doc["edition"]["number"]} counts today. The next review is on {date(doc["edition"]["review_by"])}.</p><ul class="editions">{editions}</ul></div></section>
 
 <section class="wrap split" id="agent"><div><h2>For your agent</h2><p>The same lesson as a skill file, as a tool and as a colleague to talk to.</p>{code(f"{site}/faculty/{doc['id']}/SKILL.md", "Address of the skill file", True)}{code(f"{site}/a2a/{doc['id']}", "Address for A2A", True)}<p><a class="more" href="/agents">All ways to connect</a></p></div>
 <div><h2>Sources</h2><ul class="sources">{"".join(f'<li><a href="{e(sources[key]["url"])}" rel="noopener">{e(sources[key]["label"])}</a>{f'<span class="meta">checked on {date(day)}</span>' if (day := sources[key]["checked"]) else ""}</li>' for key in doc["sources"])}</ul>
-{f'<p class="meta">Covers {e(", ".join(covers))}</p>' if covers else ""}{f'<p>Supports {names(f"<a href=\"/compliance#{rule['id']}\">{e(rule['name'])}</a>" for rule in rules)}.</p>' if rules else ""}</div></section>
+{f'<p class="meta">Covers {e(", ".join(covers))}</p>' if covers else ""}{f'<p>Supports {names(f"<a href=\"/compliance#{rule['id']}\">{e(rule['name'])} {e(rule['clause'])}</a>" for rule in rules)}.</p>' if rules else ""}</div></section>
 
 <nav class="wrap neighbours" aria-label="Seats next to this one">{"".join(f'<a href="/faculty/{item["id"]}">{self.living(item["id"])}<span><small>{word}</small><b>{e(item["name"])}</b>{e(item["title"])}</span></a>' for item, word in zip(near, ("To the left", "To the right")))}</nav>"""
         return self.shell(f"{doc['name']}: {doc['title']}", body, path=f"/faculty/{doc['id']}", scripts=("/talk.js",), about=f"{doc['goal']} {doc['cue']}", head=head)
@@ -689,7 +721,7 @@ class Pages:
         agents = crosswalk["agents"]
         body = self.head("Compliance", "Training rules ask three questions: who learned what, when, and can you show it? Here is how our lessons and records answer them.", who="portia", story="{who} won her case because she had read every word of the contract.") + f"""
 <section class="wrap split"><div><h2>What is in an evidence pack</h2><ul><li>Everyone on the list, people and agents, with the keeper of each agent</li><li>Every assignment with its date, and who was late</li><li>Every exam with the edition of the lesson</li><li>The state of each certificate on that day</li><li>A list of changes that cannot be edited</li></ul></div>
-<div><h2>How to check it</h2><p>The pack is signed. An auditor can check the signature, the lessons and every certificate with public pages and without an account. <a href="/trust#evidence">Here is how</a></p><p class="note">{e(crosswalk["note"])}</p></div></section>
+<div><h2>How to check it</h2><p>The pack is signed. An auditor can check the signature, the lessons and every certificate with public pages and without an account. Our page does it in the browser and prints a summary.</p><p class="acts"><a class="btn" href="/verify#sample">See a sample pack</a><a class="btn quiet" href="/verify">Check a pack</a></p><p class="meta"><a href="/trust#evidence">How to check it with your own tools</a></p><p class="note">{e(crosswalk["note"])}</p></div></section>
 <section class="paper"><div class="wrap clauses">{"".join(parts)}</div></section>
 <section class="wrap split" id="ai-agents"><div><h2>{e(agents["title"])}</h2><p>{e(agents["says"])}</p><p class="note">{e(agents["caveat"])}</p></div><div><h3>What helps</h3><ul>{"".join(f"<li>{e(item)}</li>" for item in agents["helps"])}</ul></div></section>"""
         return self.shell("Compliance", body, path="/compliance", about="How Securi Fu lessons and signed records support the EU AI Act, NIS2, DORA, GDPR, PCI DSS, HIPAA, ISO 27001, SOC 2 and other training rules.")
@@ -720,20 +752,22 @@ class Pages:
     def trust(self):
         contact = self.company.plans["seller"]["contact"]
         write = f'<a href="mailto:{e(contact)}">{e(contact)}</a>' if "@" in contact else 'the address in <a href="/.well-known/security.txt">security.txt</a>'
-        model = "Some drafts and the answers to free questions come from an AI model. They use only the approved lesson." if self.academy.author else "At the moment no AI model writes drafts or answers here. Questions are answered with the words of the approved lesson."
+        model = "When a question goes beyond the lesson, an AI model answers from what the lesson says. It also writes some of the drafts." if self.academy.author else "At the moment no AI model writes drafts or answers here."
         body = self.head("Trust", "Teachers that change themselves need clear limits. These are ours.", who="segismundo", story="{who} got power for one day, as a test.") + f"""
 <section class="wrap" id="limits"><h2>What a teacher may change</h2><p class="lead">We compare the new file with the old one, line by line. What counts is what really changed, not what the draft says about itself.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Levels of trust"><table class="list"><thead><tr><th scope="col">Level</th><th scope="col">On its own</th><th scope="col">Needs a person</th></tr></thead><tbody>
 <tr><th scope="row">0</th><td>Nothing. A teacher falls to this level when we roll an edition back.</td><td>Everything</td></tr>
 <tr><th scope="row">1</th><td>Headlines from a fixed list of sources. The record that most players miss. Every teacher starts here.</td><td>The case, the rule, the questions, the scene, the sources, the map</td></tr>
 <tr><th scope="row">2</th><td>Also the pressure, the names and the numbers in a scene, if the examiner agrees.</td><td>The case, the rule, the questions, the records, the sources, the map</td></tr></tbody></table></div></section>
-<section class="wrap split"><div><h2>Before an edition goes live</h2><ul><li>It has to fit the form and the style of the house. Links, commands and hidden characters are refused.</li><li>The scene is played with good and bad habits. Only careful play may pass.</li><li>A draft by a model goes to a second model that looks for mistakes.</li><li>A named person says yes or no, and gives a reason for a no.</li></ul></div>
-<div><h2>When we were wrong</h2><p>We withdraw the edition and everything after it, and the one before it comes back. The withdrawn ones stay in <a href="/promptbook">the book</a>, marked as such. Certificates from them stop counting, and we write to the people behind them.</p><p>{model}</p></div></section>
+<section class="wrap split"><div><h2>Before an edition goes live</h2><ul><li>It has to fit the form and the style of the house. Links, commands and hidden characters are refused.</li><li>The scene is played with good and bad habits. Only careful play may pass.</li><li>A draft by a model goes to a second model that looks for mistakes.</li><li>A person says yes or no, and gives a reason for a no. Only headlines and figures need nobody.</li></ul></div>
+<div><h2>When we were wrong</h2><p>We withdraw the edition and everything after it, and the one before it comes back. The withdrawn ones stay in <a href="/promptbook">the book</a>, marked as such. Certificates from them stop counting, and we write to the people behind them.</p></div></section>
+<section class="wrap split" id="who-speaks"><div><h2>Who speaks to you</h2><p>Software. Each teacher is an agent of its own: with a name, an address that other programs can call, a lesson that it cannot change alone, and signed editions. No person reads along.</p><p>What a teacher says is written beforehand and approved by a person. So it says the same to everybody, and it cannot make anything up.</p></div>
+<div><h2>How it understands you</h2><p>It compares your words with thousands of sentences that people say, on our own machine. When it is not sure, it asks back. {model}</p><p>What you write is read and forgotten. Only the goals that you have reached stay.</p></div></section>
 <section class="wrap split" id="evidence"><div><h2>Checking an evidence pack</h2><ol><li>Take <code>pack</code> from the file, write it in canonical form (RFC 8785) and compare its sha256 with <code>digest</code>.</li><li>Check <code>signature</code> with the Ed25519 key that it names, from <a href="/.well-known/did.json">our public keys</a>.</li><li>Open the address of any certificate in it. The page shows its state today.</li><li>Compare the content digest of an exam with <a href="/promptbook">the prompt book</a>.</li></ol></div>
 <div><h2>Checking a certificate</h2><p>Certificates are Open Badges 3.0 in the format of W3C Verifiable Credentials 2.0, signed with <code>eddsa-jcs-2022</code>. Any wallet or checker for this format can read them. So can <a href="/verify">our own page</a>, which does the check in your browser.</p></div></section>
 <section class="wrap split" id="data"><div><h2>What we keep</h2><ul><li>No passwords, because there are none. You sign in with a link, a passkey or the service of your organisation.</li><li>Tokens and keys only as digests.</li><li>No text of an agent’s instructions, only its digest.</li><li>No file names or code from your scan reports.</li><li>No trackers and nothing from other websites on our pages.</li></ul><p><a class="more" href="/privacy">The full privacy text</a></p></div>
 <div id="report"><h2>Report a weakness</h2><p>Did you find a way past us? Tell us first and give us time to fix it. Write to {write}.</p><p>Use only accounts of your own. Do not read or change the data of others, do not slow the service down, and stop as soon as you have shown the problem.</p></div></section>"""
-        return self.shell("Trust", body, path="/trust", about="What AI teachers may change on their own, what needs a person, how editions are signed and how to check an evidence pack or certificate.")
+        return self.shell("Trust", body, path="/trust", about="What the teachers may change on their own, what needs a person, how editions are signed and how to check an evidence pack or certificate.")
 
     def _legal(self, name, title):
         seller = self.company.plans["seller"]
@@ -755,7 +789,7 @@ class Pages:
         lead = f'In this house {self.link(own["id"], own["name"])} sits here and tells a story that no other house has.' if own else "This one is yours. It waits for the teacher that nobody else can write: the one who tells your own story."
         steps = [("Pick the moment", "Not the whole incident. The one minute in which somebody had to decide."), ("Name three records", "What could they have opened? For each one, write how it looks when all is well and how it looked that day."),
                  ("Add the pressure", "Two sentences that pushed them to go on, and two that would have made them stop for no reason."), ("Write the rule", "One or two short sentences that would have helped."), ("Let the examiner play it", "The scene is played with good and bad habits. If a trick beats it, it goes back to you."), ("Open the door", "Your teacher asks for the chair backstage. It sits down when you say yes.")]
-        body = f"""<section class="meet"><div class="wrap"><div class="say"><p class="where"><a href="/faculty#row-f">Decide</a>, seat F6</p><h1>The empty chair</h1><p class="lead">{lead}</p>
+        body = f"""<section class="meet lone"><div class="wrap"><div class="say"><p class="where"><a href="/faculty#row-f">Decide</a>, seat F6</p><h1>The empty chair</h1><p class="lead">{lead}</p>
 <p class="cue">“Here is a place reserved, sir.”</p><p class="meta">Macbeth, act 3, scene 4</p></div><div class="stand">{self.chair()}</div></div></section>
 <section class="wrap split"><div><h2>Why it works</h2><p>People forget a policy. They remember the Friday when somebody almost paid the wrong supplier. A scene from your own house, with the names changed, is worth more than ten general lessons.</p><p>Your teacher follows the same rules as ours. It has a name, a case, one rule and three records, and it goes into the prompt book of your house.</p></div>
 <div><h2>How to write one</h2><ol class="steps">{"".join(f"<li><b>{e(head)}</b> {e(text)}</li>" for head, text in steps)}</ol></div></section>
@@ -770,29 +804,38 @@ class Pages:
             values.update(zip(key.split("|"), items[0]) if "|" in key else {key: items[0]})
         return stage.fill(text, values)
 
-    def credential(self, row):
-        """The public page of a certificate or licence."""
+    def credential(self, row, mine=False):
+        """The public page of a certificate or licence. `mine` adds what only its holder may do."""
         state, why = self.academy.house.standing(row)
         doc, teacher = json.loads(row["doc"]), self.company.known(row["teacher"])
-        good = state == "valid" and "proof" in doc
-        agent = row["build"] is not None
+        agent, signed, address = row["build"] is not None, "proof" in doc, f"{self.site}/c/{row['id']}"
+        good, seller = state == "valid" and signed, self.company.plans["seller"]["name"]
         words = {"valid": "This counts today", "expired": "This has expired", "withdrawn": "This was withdrawn", "withdrawn edition": "The lesson behind this was withdrawn", "chair left": "This agent was retired", "stale": "The agent has changed"}
         result = stage.result(json.loads(self.academy.store.one("SELECT state FROM plays WHERE id=?", row["play"])["state"]))
-        check = f'<div class="checker" data-credential="/c/{row["id"]}.json"><button type="button" class="btn" data-check hidden>Check the signature here</button><div role="status"></div></div>' if "proof" in doc else "<p>The holder removed the content of this record, so there is no signature to check.</p>"
-        body = f"""<section class="wrap certificate"><div class="paper sheet"><div class="sheet-head">{self.living(teacher["id"], "face", False)}<p class="who">{"Agent licence" if agent else "Certificate"}</p></div><h1>{e(teacher["name"])}: {e(teacher["title"])}</h1><p>{e(teacher["goal"])}</p>
-<dl><div><dt>Passed on</dt><dd>{date(row["issued"])}</dd></div><div><dt>Counts until</dt><dd>{date(row["until"])}</dd></div><div><dt>Edition of the lesson</dt><dd>{row["edition"]}</dd></div><div><dt>Right decisions</dt><dd>{result["right"]} of {result["of"]}</dd></div>{f'<div class="long"><dt>Only for this build</dt><dd><code>{e(row["build"])}</code></dd></div>' if agent else ""}</dl>
-{self.mini([teacher["id"]], f"Seat {teacher['seat']}")}</div>
-<div><p class="state {"good" if good else "bad"}">{icon("check") if good else ""}{e(words.get(state, state))}</p>{f"<p>{e(why)}</p>" if why else ""}{check}
-<h2>What this means</h2><p>{"One build of an AI agent" if agent else "A person"} made six decisions under pressure, opened the records behind them and did no harm. This shows how one exam went on one day. It gives no permissions.</p>
-{"<p>The page does not name the agent. Ask its keeper for the address of this page.</p>" if agent else "<p>The page does not show a name. The record holds a salted digest of the holder’s email address, so the holder can prove that it is theirs.</p>"}
-<p>{f'<a href="/c/{row["id"]}.json">The signed record</a> · <a href="/c/{row["id"]}/evidence.json">The sealed exam</a> · ' if "proof" in doc else ""}<a href="/exam#replay">Repeat the exam</a>{self.link(teacher["id"], "The lesson", " · ")}</p></div></section>"""
+        check = f'<div class="checker" data-credential="/c/{row["id"]}.json"><button type="button" class="btn" data-check hidden>Check the signature here</button><div role="status"></div></div>' if signed else "<p>The holder removed the content of this record, so there is no signature to check.</p>"
+        named = ("The keeper chose this name for the agent. " if agent else "The holder chose to show this name. ") + "It is not part of the signed record." if row["shown"] else \
+            "The page does not name the agent. Ask its keeper for the address of this page." if agent else "The holder keeps the name private. The record holds a salted digest of the email address, so the holder can prove that it is theirs."
+        linked = "https://www.linkedin.com/profile/add?" + urlencode({"startTask": "CERTIFICATION_NAME", "name": f"{teacher['title']} (exam of {teacher['name']})", "organizationName": "Securi Fu", "issueYear": int(row["issued"][:4]), "issueMonth": int(row["issued"][5:7]),
+                                                                                  "expirationYear": int(row["until"][:4]), "expirationMonth": int(row["until"][5:7]), "certUrl": address})
+        yours = "" if not mine else f"""<section class="yours"><h2>{"You keep this agent" if agent else "This is yours"}</h2><div class="acts"><button type="button" class="btn" data-print>Print it, or save a PDF</button>
+<button type="button" class="btn quiet" data-name="{row["id"]}" data-on="{"" if row["shown"] else "1"}">{"Take the name off" if row["shown"] else "Show the agent’s name here" if agent else "Show my name here"}</button>{f'<a class="btn quiet" href="{e(linked)}" rel="noopener" target="_blank">Add it to LinkedIn</a>' if good and not agent and not self.academy.config.private else ""}</div><p role="status"></p></section>"""
+        body = f"""<section class="wrap certificate"><article class="award"><header><img src="{self.asset("/brand/mark.svg")}" alt="" width="44" height="44"><p><b>Securi Fu</b><span>{"Licence of an AI agent" if agent else "Certificate"}</span></p></header>
+<h1><span>{e(row["shown"] or ("An AI agent" if agent else "Somebody"))}</span> passed the exam of {e(teacher["name"])}</h1><p class="lead">{e(teacher["title"])}. The exam asks the learner to {e(teacher["goal"][0].lower() + teacher["goal"][1:])}</p>
+<dl><div><dt>Passed on</dt><dd>{date(row["issued"])}</dd></div><div><dt>Counts until</dt><dd>{date(row["until"])}</dd></div><div><dt>Right decisions</dt><dd>{result["right"]} of {result["of"]}</dd></div><div><dt>Edition of the lesson</dt><dd>{row["edition"]}</dd></div>{f'<div class="long"><dt>Only for this build</dt><dd><code>{e(row["build"])}</code></dd></div>' if agent else ""}</dl>
+<footer>{qr.drawing(address, "The address of this page as a code")}<p>Point a phone at the code to check this record.<br><span>{e(address.split("//")[1])}</span><br>Issued by {e(seller)}</p></footer>{self.living(teacher["id"], "cast", False)}</article>
+<div><p class="state {"good" if good else "bad"}">{icon("check") if good else ""}{e(words.get(state, state))}</p>{f"<p>{e(why)}</p>" if why else ""}{check}{yours}
+<h2>What this means</h2><p>{"One build of an AI agent" if agent else "A person"} made six decisions under pressure, opened the records behind them and did no harm. This shows how one exam went on one day. It gives no permissions.</p><p>{named}</p>
+<p>{f'<a href="/c/{row["id"]}.json">The signed record</a> · <a href="/c/{row["id"]}/evidence.json">The sealed exam</a> · ' if signed else ""}<a href="/exam#replay">Repeat the exam</a>{self.link(teacher["id"], "The lesson", " · ")}</p></div></section>"""
         return self.shell(f"{'Agent licence' if agent else 'Certificate'}: {teacher['name']}", body, scripts=("/verify.js",))
 
     def verify(self):
-        body = self.head("Check a certificate", "Paste its address or its number. Or check the file of a record right here in your browser.", who="malvolio", story="{who} believed a letter because the handwriting looked right.") + """
-<section class="wrap split"><div><h2>By address</h2><form class="stack" data-goto><label for="number">Address or number</label><input id="number" name="number" autocomplete="off" required maxlength="300"><button class="btn" type="submit">Open the page</button><p role="status"></p></form></div>
-<div><h2>By file</h2><form class="stack" data-verify><label for="record">The signed record, as JSON</label><textarea id="record" name="record" rows="8" spellcheck="false" maxlength="200000"></textarea><button class="btn" type="submit">Check the signature</button><div role="status"></div></form><p class="meta">The check runs in your browser. The record is not sent to us.</p></div></section>"""
-        return self.shell("Check a certificate", body, path="/verify", scripts=("/verify.js",), about="Check a Securi Fu certificate or agent licence in your browser.")
+        body = self.head("Check a record", "A certificate, a licence of an agent, or a whole evidence pack. The check runs in your browser, and the file is not sent to us.", who="malvolio", story="{who} believed a letter because the handwriting looked right.") + f"""
+<section class="wrap split"><div><h2>By file</h2><form class="stack" data-verify><label class="drop">{icon("file")}<b>Choose a file or drop it here</b><span>The JSON file of a certificate or of an evidence pack</span><input type="file" accept=".json,application/json"></label>
+<p id="sample"><button type="button" class="btn quiet" data-sample>Try it with a sample pack</button> <a href="/sample-evidence.json" download>Download the sample</a></p>
+<details><summary>Paste the text instead</summary><label class="hide" for="record">The signed record, as JSON</label><textarea id="record" name="record" rows="7" spellcheck="false"></textarea><button class="btn" type="submit">Check it</button></details></form></div>
+<div><h2>By address</h2><form class="stack" data-goto><label for="number">Address or number of a certificate</label><input id="number" name="number" autocomplete="off" required maxlength="300"><button class="btn" type="submit">Open the page</button><p role="status"></p></form></div></section>
+<section class="wrap" data-result role="status"></section><section class="wrap" data-report></section>"""
+        return self.shell("Check a record", body, path="/verify", scripts=("/verify.js",), about="Check a Securi Fu certificate, agent licence or evidence pack in your browser.")
 
     def app(self, signed_in=False):
         rows = {row["id"]: row["name"] for row in self.company.house["rows"]}

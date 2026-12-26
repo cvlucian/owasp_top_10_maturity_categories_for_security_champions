@@ -29,13 +29,169 @@
     "Git history",
     "new keys for old"
   ],
+  "asked": [
+    {
+      "q": "I committed an API key, what now?",
+      "also": [
+        "I committed an API key",
+        "I pushed a password to Git by accident",
+        "We leaked a password, what do we do?",
+        "My API key is in a public repository",
+        "A secret got into our code"
+      ],
+      "a": "Disable the key now, in the console of the service that issued it. If you cannot, call somebody who can. Then read every sign-in with it since the commit, and give your program a new way in. Cleaning the history comes last. Tell your security contact, but never paste the key itself. If you have not pushed yet, take it out of your commits first, and it never leaves your computer."
+    },
+    {
+      "q": "Is deleting the commit enough?",
+      "also": [
+        "I removed the key in a new commit, is that enough?",
+        "Can I just delete the file?",
+        "Does a force push help?",
+        "Should I rewrite or clean the history?",
+        "How do I remove a key from the git history?"
+      ],
+      "a": "No. That is washing, and it does not come off. The old commit lives on in every clone and fork, and often on the code platform too. Disable the key first. After that, a rewritten history is only housekeeping. If you do it, ask everybody to make a fresh clone, or the next push brings the old commits back."
+    },
+    {
+      "q": "How do I scan my git history?",
+      "also": [
+        "How do I find keys in old commits?",
+        "How do I search our code for keys?",
+        "Is there a tool that finds passwords in a repository?",
+        "How do I check whether there are secrets in our history?",
+        "What is a secret scanner?"
+      ],
+      "a": "With a secret scanner that reads every commit and every branch, not only the newest files. My guard, a small program that you can take home, does that on your own computer. It shows the place and never the key. Take the old repositories first. Treat every find as public: disable the key, then ask who used it. After that, scan before each commit."
+    },
+    {
+      "q": "Where should I keep my keys?",
+      "also": [
+        "Where do I put an API key?",
+        "How do we store passwords for our app?",
+        "Is it safe to use an env file?",
+        "Are environment variables a good place for secrets?",
+        "What is a secret manager or a vault?"
+      ],
+      "a": "Best is no key at all, because many platforms can give a job an identity that ends after some minutes. Otherwise keep it in a secret store, a locked cupboard for programs, and let your program fetch it when it starts. Environment variables are better than code, but they can end up in logs. A settings file is for test keys on your own computer, and only if Git ignores it."
+    },
+    {
+      "q": "Do I really have to revoke it?",
+      "also": [
+        "It was public for only a few minutes",
+        "It was only a key for testing",
+        "The repository is private, so is it a problem?",
+        "Nobody has seen the key",
+        "The key is old, does it matter?"
+      ],
+      "a": "Yes. Programs read new public code all day, so a few minutes are enough. In a private repository, everybody with a copy can read the key, and so can every tool that reads the code. Test keys and old keys often open more than people remember. Revoke it, and you can stop wondering."
+    },
+    {
+      "q": "How do I replace a key without breaking anything?",
+      "also": [
+        "How do I swap keys without downtime?",
+        "What if our site goes down when I revoke the key?",
+        "The key is used in production, I cannot switch it off",
+        "What is key rotation?",
+        "What is the difference between revoking and rotating a key?"
+      ],
+      "a": "Revoking means that the old key is refused. Rotating means that a new one takes its place first. So make a second key, move every program to it, watch until nobody uses the old one, and then revoke that. After a leak, do all of it today. If a stranger already uses the key, revoke it now and accept that something stops. The owner of the service decides that, so call them."
+    },
+    {
+      "q": "How do I know whether somebody used the key?",
+      "also": [
+        "How can I tell if a hacker misused my key?",
+        "Has anybody used the leaked key?",
+        "What do I look for in the sign-in log?",
+        "How do I see who used the key?",
+        "Was the key abused?"
+      ],
+      "a": "Read the log of the service that the key opens, from the day of the commit until now. Look for addresses and hours that are not yours, for new accounts and keys, and for failures followed by a success. If the log does not reach back that far, assume that the key was used. An empty log is not a clean one."
+    },
+    {
+      "q": "How do I keep keys out of the code?",
+      "also": [
+        "How do I avoid committing secrets?",
+        "How do we stop this from happening again?",
+        "What is a pre-commit hook?",
+        "What is push protection?",
+        "Can Git stop me from committing a password?"
+      ],
+      "a": "With two nets. A pre-commit hook is a small check on your computer that looks for keys before each commit. Push protection does the same on the code platform and refuses the push. Let the pipeline scan as well, and put settings files on the ignore list on the first day. And use fewer keys. What does not exist cannot leak."
+    },
+    {
+      "q": "I pasted a password into a chat. Is that bad?",
+      "also": [
+        "I sent a password by mail",
+        "I gave ChatGPT an API key",
+        "There is a key in a ticket",
+        "Our logs contain tokens",
+        "Can I share a password with the team?"
+      ],
+      "a": "Treat it like a key in public code. Replace it today, then delete the message. Chats, tickets, logs and assistants keep copies, and you do not see all of them. Next time, send only the name of the key, and let the other person fetch it from the secret store. If a colleague needs access, ask for an account of their own."
+    },
+    {
+      "q": "How do I hide an API key in an app or a web page?",
+      "also": [
+        "Is it all right to have an API key in the frontend?",
+        "Can users see the key in my app?",
+        "Is my key safe in JavaScript?",
+        "My key is visible in the browser",
+        "The map on my website needs an API key"
+      ],
+      "a": "You cannot. Whatever a browser or a phone receives, its user can read. Keep the key on your own server, and let the page ask your server. Some keys are made to be public, for example for maps. Limit those to your site and to one service, set a spending limit, and check what else they open."
+    },
+    {
+      "q": "What counts as a secret?",
+      "also": [
+        "What is a secret?",
+        "What is an API key?",
+        "What is a token or a private key?",
+        "What does credential mean?",
+        "Is a user name a secret?"
+      ],
+      "a": "Everything that opens a door for whoever holds it: passwords, API keys, tokens, private keys, recovery codes, and addresses with a long random part, such as a webhook. An API key is a password for a program. A token is a pass that often ends after a while. A user name alone is not a secret. If a stranger could do something with it, treat it as one."
+    },
+    {
+      "q": "Who do I tell, and will I get into trouble?",
+      "also": [
+        "Will I be fired for this?",
+        "I am scared to tell my boss",
+        "Can I keep it to myself and fix it quietly?",
+        "Do I have to report it?",
+        "Who needs to know?"
+      ],
+      "a": "Tell the owner of the key and your security contact, today. Say which key, where it was and since when. I cannot promise how your boss will take it. But an early report costs a key, and silence can cost the data behind it. If personal data was within reach, your privacy contact has to know as well."
+    },
+    {
+      "q": "May I try a key that I found?",
+      "also": [
+        "Can I test the key?",
+        "How do I see whether a key is still valid?",
+        "I found a key that belongs to another company",
+        "Is this finding a false positive?",
+        "I found a password in the code"
+      ],
+      "a": "No. If you try it, you sign in as somebody else, and their log shows you. Tell the owner, or the service that issued it, where the key lies, and do not copy it. The owner can see in their console whether it is still active. If it looks invented, let the owner confirm that before you close the case."
+    },
+    {
+      "q": "What is an infostealer?",
+      "also": [
+        "Malware stole my passwords",
+        "I had a virus, are my keys safe?",
+        "My computer was infected",
+        "The passwords in my browser were stolen",
+        "Which keys do I replace after malware?"
+      ],
+      "a": "A program that collects saved passwords, keys and open sessions from a computer and sends them away. Here the order changes. Take the computer off the network first. Then use another computer to close the sessions and replace the keys, or the new ones are stolen as well. Have the first computer set up again from scratch."
+    }
+  ],
   "goal": "Find leaked credentials, revoke them first and clean up afterwards.",
   "mins": 14,
   "cue": "You cannot wash a key clean. Revoke it.",
   "rule": "When you see a credential, do not copy it and do not try it. Report it so that the provider refuses it first. Cleaning the file comes last.",
   "lesson": {
     "case": "A developer deletes an access key from a file and commits the fix. The repository was public for nine minutes. The build is green. The key still opens a storage account.",
-    "teach": "Deleting a key from a file leaves it in the history, in copies, in caches and in logs. Treat every exposed key as used. Ask the provider to refuse it first. Then look at every sign-in since it was exposed, above all a success that follows several failures. Replace it with a short-lived identity where you can. Clean the history last and tell everyone who has a copy. In November 2026 Microsoft described an AI agent that went from scanning public code for secrets to taking data from a key vault in five minutes. Your first step has to be faster than a meeting.",
+    "teach": "Deleting a key from a file leaves it in the history, in copies, in caches and in logs. Treat every exposed key as used. Ask the provider to refuse it first. Only when malware took the key from a computer does that computer come off the network before that. Then look at every sign-in since it was exposed, above all a success that follows several failures. Replace it with a short-lived identity where you can. Clean the history last and tell everyone who has a copy. In November 2026 Microsoft described an AI agent that went from scanning public code for secrets to taking data from a key vault in five minutes. Your first step has to be faster than a meeting.",
     "records": [
       "09.00 · key committed, repository public",
       "09.09 · key deleted in a new commit, repository private again",
@@ -43,54 +199,142 @@
     ],
     "questions": [
       {
-        "ask": "What comes first?",
+        "ask": "An access key was in a public repository for nine minutes, and it still works. What comes first?",
         "options": [
           "Have the provider refuse the key",
-          "Rewrite the git history",
-          "Keep the repository private"
+          "Remove the key from the Git history",
+          "Set the repository to private again"
         ],
         "correct": [
           0
         ],
-        "why": "The key works until the provider refuses it."
+        "why": "The key works until the provider refuses it. Whoever has copied it does not need your repository any more.",
+        "said": [
+          [
+            "revoke it",
+            "kill the key at the provider",
+            "tell the provider to disable it",
+            "make the key useless before anything else",
+            "cancel the key straight away"
+          ],
+          [
+            "clean up the history",
+            "remove the commit",
+            "delete it from Git",
+            "take it out of the history with a force push"
+          ],
+          [
+            "make the repo private",
+            "make it private again",
+            "hide the repository",
+            "close the repository to the public"
+          ]
+        ]
       },
       {
-        "ask": "The log shows three failures and then a success. How do you read it?",
+        "ask": "A key has leaked. The provider’s log shows three failed sign-ins with it, and then one that worked. How do you read that?",
         "options": [
-          "Someone may have found the way in. Treat it as an incident",
-          "The key is fine, because it works",
-          "The developer mistyped it"
+          "Somebody may be in. I treat it as an incident",
+          "A colleague probably mistyped something",
+          "The protection works, because three attempts were turned away"
         ],
         "correct": [
           0
         ],
-        "why": "A failure followed by a success is urgent."
+        "why": "After a leak, failures and then a success look like a stranger who has found the way in. Find out what that sign-in did before you explain it away.",
+        "said": [
+          [
+            "somebody got in",
+            "that is a break-in, I call the security team",
+            "start an incident",
+            "an attacker may have got in",
+            "treat it as an emergency"
+          ],
+          [
+            "just a typo",
+            "one of us typed it wrong",
+            "probably a colleague who made a mistake",
+            "somebody mistyped the key"
+          ],
+          [
+            "three attempts were stopped, so the protection is fine",
+            "the system did its job",
+            "the failed attempts show that the protection works",
+            "good, they were turned away"
+          ]
+        ]
       },
       {
-        "ask": "What should replace the key in the pipeline?",
+        "ask": "The leaked key is dead, and the build job needs a new way in. What do you give it?",
         "options": [
-          "A short-lived identity for that one job",
-          "A longer key in the same file",
-          "The same key, moved to another file"
+          "An identity for this one job that ends after a few minutes",
+          "A new, longer key in the same file",
+          "A new key in a settings file next to the code"
         ],
         "correct": [
           0
         ],
-        "why": "The next leak should be worth nothing after a few minutes."
+        "why": "The next leak should be worth nothing after a few minutes. A key in a file waits there for years.",
+        "said": [
+          [
+            "a role that expires after some minutes",
+            "a temporary token for each run of the job",
+            "a short-lived identity",
+            "no fixed key, only access that ends by itself",
+            "something that is over when the job is over"
+          ],
+          [
+            "a longer key",
+            "a stronger key in the same place",
+            "put a longer one back into the same file"
+          ],
+          [
+            "put it in a config file",
+            "move it to the settings",
+            "an env file next to the code",
+            "keep the key in a separate settings file"
+          ]
+        ]
       },
       {
-        "ask": "Which two records close the ticket?",
+        "ask": "You want to close the ticket about a leaked key. Which two notes do you need?",
         "options": [
-          "The provider refuses the old key",
-          "The sign-in log since the first commit, read by a person",
-          "The latest version of the file, without the key",
-          "A message that the key was only for testing"
+          "The provider refuses the old key, and somebody has tested that",
+          "A person has read every sign-in since the key was exposed",
+          "The newest version of the file has no key in it",
+          "The developer says that it was only a test key"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "One shows that the door is shut. The other shows whether someone came in."
+        "why": "One shows that the door is shut. The other shows whether somebody came in before.",
+        "said": [
+          [
+            "proof that the old key is dead",
+            "the old key has been revoked",
+            "the provider turns the old key away",
+            "the old key does not work any more"
+          ],
+          [
+            "the sign-in log since the leak",
+            "somebody has checked who signed in",
+            "all sign-ins were read from the first day on",
+            "a person looked for strangers in the log"
+          ],
+          [
+            "the file is clean now",
+            "the key is gone from the code",
+            "the latest version of the file",
+            "a new commit without the key in it"
+          ],
+          [
+            "it was only a test key",
+            "the developer says it is harmless",
+            "it was just for testing",
+            "the word of the developer"
+          ]
+        ]
       }
     ],
     "practice": "Write the first five steps for a key that was public for nine minutes. Put them in order and give each one an owner.",

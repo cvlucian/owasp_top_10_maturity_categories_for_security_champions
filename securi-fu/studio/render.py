@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 TURN = [("spin", 198 - 7.5 * n, 1.0) for n in range(24)] + [("fold", 18, 1 - (n + 1) / 8) for n in range(8)] + [("look", -14 + 4 * n, 0.0) for n in range(16)]
+STAGE = ("nobody", "confidant", "host", "judge", "inventor", "captain")  # They sit on the dark stage of the page about people and AI.
 VIEWS = {"seats": ((0, -4.6, 1.40), (0, 0, 0.640), 100, 720, 960), "faces": ((-0.42, -2.75, 1.16), (0, -0.03, 0.965), 112, 720, 720)}
 
 
@@ -52,7 +53,7 @@ def people(folder, view, names):
     import chair
     import kit
     at, aim, lens, wide, high = VIEWS[view]
-    for name in names or (*cast.ORDER, *cast.LEARNERS):
+    for name in names or (*cast.ORDER, *cast.LEARNERS, *cast.PARTS):
         kit.clean()
         kit._known.clear()
         cast.faces.clear()
@@ -81,6 +82,19 @@ def soften(image):
     a[..., 3] = np.where(shade, np.where(near, a[..., 3], calm) * edge * 0.75, a[..., 3])
     a[..., 3] = np.where(shade & ~near, (a[..., 3] / 2).round() * 2, a[..., 3])
     a[..., :3][shade] = 0
+    return Image.fromarray(a.round().astype(np.uint8), "RGBA")
+
+
+def dim(image):
+    """Take the light of the studio from the polished inner sides of the chair. On a dark stage it would look like two holes."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(image).astype(np.float32)
+    h, w = a.shape[:2]
+    for left in (0.243, 0.713):
+        part = a[round(h * 0.618):round(h * 0.748), round(w * left):round(w * (left + 0.045))]
+        pale = part[..., :3].min(axis=2) > 90
+        part[pale, :3] *= (0.10, 0.24, 0.18)
     return Image.fromarray(a.round().astype(np.uint8), "RGBA")
 
 
@@ -117,7 +131,8 @@ def pack(folder, web):
     for path in sorted(folder.glob("seats-*.png")):
         name = path.stem[6:]
         spots.setdefault(name, {})["cast"] = json.loads(path.with_suffix(".json").read_text())
-        save(soften(Image.open(path)), "cast", name)
+        image = soften(Image.open(path))
+        save(dim(image) if name in STAGE else image, "cast", name)
     for path in sorted(folder.glob("faces-*.png")):
         name, image = path.stem[6:], soften(Image.open(path))
         spots.setdefault(name, {})["face"] = json.loads(path.with_suffix(".json").read_text())

@@ -1,0 +1,330 @@
+"""How a teacher understands what somebody writes, without a model at work.
+
+For everything that can be meant there are a few sentences that people say: for each answer to a question of a
+lesson, for each question that a teacher can answer, and for the small things of a talk, such as "again,
+please". What somebody writes is compared with all of them, in two ways:
+
+- by words. Words with the same meaning count as one, rare words count more than common ones, "not" turns a word
+  around, and small typing mistakes are forgiven.
+- by meaning. words.bin holds a short vector for each of 18,000 English words. The mean of the words of a sentence
+  points to what the sentence is about. studio/words.py says how the file is made.
+
+The best sentence wins when it is good enough and clearly better than the next. Otherwise the teacher asks back.
+"""
+
+import functools
+import json
+import math
+import pathlib
+import re
+import zlib
+from collections import Counter
+
+FILE = pathlib.Path(__file__).with_name("words.bin")
+
+# Several words that are one thing. The longer ones come first.
+PHRASES = [(re.compile(rf"\b(?:{old})\b"), f" {new} ") for old, new in (
+    (r"(what|who|where|when|why|how|that|there|here)'?s", r"\1 is"), (r"(it|he|she)'s", r"\1 is"), (r"let's", "let us"), (r"i'?m", "i am"), (r"(i|you|we|they)'?ve", r"\1 have"), (r"you'?re", "you are"), (r"(we|they)'re", r"\1 are"),
+    (r"(i|you|we|they|he|she|it|that)'(?:ll|d)", r"\1 will"), (r"'s", ""),
+    (r"can ?not|can'?t", "can not"), (r"won'?t", "will not"), (r"(do|does|did|is|are|was|were|would|should|could|has|have|had|must|need|ai)n'?t", r"\1 not"),
+    (r"service ?desk|help ?desk|it[- ](?:support|department|team|people|guys?|desk)|(?:security|support|it) team|tech support|the it", "servicedesk"),
+    (r"(?:turn|turned|turning) (?:it |them |that )?down|(?:say|said|press|tap|hit|click|choose|answer) (?:on )?no|not (?:approve|accept|allow|authori[sz]e)", "refuse"),
+    (r"(?:say|said|press|tap|hit|click|choose|answer) (?:on )?(?:yes|ok|okay)", "approve"),
+    (r"(?:sign|signed|signing|log|logged|logging)[- ]?(?:in|on|into)|login|logon|signin", "signin"), (r"(?:sign|signed|signing|log|logged|logging)[- ]?(?:out|off)|logout", "signout"),
+    (r"(?:two|2|multi|second)[- ]?(?:factor|step|fa)s?(?: authentication| verification)?|mfa|2fa|authenticator(?: app)?", "secondfactor"),
+    (r"e-?mails?", "mail"), (r"text messages?|sms", "text"), (r"pull requests?|merge requests?|prs?", "pullrequest"),
+    (r"right away|straight away|at once|immediately|asap|as soon as possible|instantly", "now"), (r"(?:call|ring|phone)(?:ing)? (?:them |him |her |you |me |it )?back|callback", "callback"),
+    (r"(?:chat ?gpt|copilot|gemini|claude|chat ?bots?|llms?|language models?|ai (?:assistants?|tools?|chat|models?))", "assistant"), (r"artificial intelligence", "ai"),
+    (r"(?:on|by|with) my own|by myself|myself|my own|your own|own", "own"), (r"co-?workers?|team ?mates?", "colleague"), (r"made[- ]up|make(?:s)? (?:things |stuff |it )?up|making (?:things |stuff |it )?up", "invent"),
+    (r"look(?:s|ed|ing)? (?:at|into|up)|take a look", "check"), (r"set ?up", "setup"), (r"roll(?:ed|ing)? ?back|go back to", "rollback"), (r"least privileges?", "leastprivilege"),
+)]
+GROUPS = """
+refuse decline reject refuse deny dismiss
+approve approve accept allow authorise authorize permit
+report report tell inform notify alert flag escalate raise
+call call phone ring dial telephone
+fake fake false bogus fraud fraudulent scam phoney phony spoof spoofed forged counterfeit
+real real genuine authentic legit legitimate trustworthy
+check check verify confirm validate inspect examine review compare
+hold hold wait pause delay postpone suspend
+stop stop halt block prevent
+boss boss manager supervisor chief director superior
+colleague colleague workmate
+computer computer laptop pc desktop notebook workstation
+delete delete remove erase wipe purge
+pay pay payment transfer remit wire
+customer customer client
+send send forward share pass
+give give hand provide
+fix fix repair correct
+limit limit restrict cap throttle constrain narrow
+permission permission right privilege scope
+secret secret credential
+revoke revoke withdraw cancel invalidate disable deactivate kill
+rotate rotate renew replace
+test test try
+record record log entry trail journal
+open open view
+write write type enter
+wrong wrong incorrect mistaken
+quick quick fast urgent hurry rush
+now now first
+danger danger dangerous risky risk unsafe harmful
+safe safe secure
+copy copy paste
+document document file attachment
+website website site page webpage
+link link url
+password password pw pwd passphrase passwd
+code code otp
+question question query
+assistant assistant bot
+ignore ignore disregard overlook
+start start begin
+end end finish expire
+new new fresh
+old old previous earlier former
+person person human
+buy buy purchase order
+build build compile
+deploy deploy release ship publish launch
+change change modify edit alter update amend
+undo undo revert rollback restore
+company company organisation organization firm business employer
+proof proof evidence
+owner owner responsible accountable
+"""
+OPPOSITE = {"approve": "refuse", "refuse": "approve", "real": "fake", "fake": "real", "safe": "danger", "danger": "safe"}
+NOT = {"not", "no", "never", "without", "nor", "neither"}
+EMPTY = set("a an the this that these those it its i me my we us our you your he she they him his her their one some any all of to in on at by for from with as and or but so if then than there here is are "
+            "was were be been being am do does did doing done have has had having can could would should will shall may might must need just really please also too very much more most only even still yet "
+            "about into out up down over again what which who whom whose how when where why because get got getting let lets make makes want wants like know think say says said see something somebody someone anything "
+            "thing things way ways use using used kind sort lot bit going go goes come comes put take takes well okay ok yes hi hello hey thanks thank".split())
+CONCEPT = {}
+MAP = 0.55  # How much the meaning counts, next to the words.
+
+
+def _stem(word):
+    """The word in a common form: "requests", "requested" and "requesting" look the same."""
+    if len(word) <= 3 or word.isdigit():
+        return word
+    word = re.sub(r"(?<=[a-z]{3})i[sz](?=e|ing|ation|er)", "iz", word)
+    for end, least, new in (("ations", 4, "at"), ("ation", 4, "at"), ("ments", 4, ""), ("ment", 4, ""), ("ies", 2, "y"), ("ied", 2, "y"), ("sses", 2, "ss"), ("ings", 3, ""), ("ing", 3, ""), ("ers", 4, ""), ("er", 4, ""),
+                            ("ely", 3, ""), ("ly", 4, ""), ("ed", 3, ""), ("es", 3, ""), ("s", 3, ""), ("e", 3, "")):
+        if word.endswith(end) and len(word) - len(end) >= least and not (end == "s" and word.endswith(("ss", "us", "is"))):
+            word = word[:-len(end)] + new
+            break
+    if len(word) > 3 and word[-1] == word[-2] and word[-1] not in "aeiouls":
+        word = word[:-1]
+    return re.sub(r"(?<=[a-z]{2})(?:e|at)$", "", word) if len(word) > 4 else word
+
+
+for _line in GROUPS.strip().splitlines():
+    _name, *_words = _line.split()
+    CONCEPT.update({_stem(word): _name for word in _words})
+CONCEPT.update({name: name for name in ("servicedesk", "secondfactor", "pullrequest", "callback", "signin", "signout", "own", "invent", "rollback", "leastprivilege")})
+
+
+@functools.lru_cache(20_000)
+def _plain(text):
+    """The text in small letters, with everything that is one thing as one word."""
+    text = " ".join(text.lower().replace("’", "'").replace("‘", "'").split())[:1500]
+    for pattern, new in PHRASES:
+        text = pattern.sub(new, text)
+    return text
+
+
+def words(text):
+    return re.findall(r"[a-z0-9]+", _plain(text))
+
+
+@functools.lru_cache(20_000)
+def signs(text):
+    """What a sentence is about, in order: stems and names for groups of words. A word after "not" is its opposite, or carries a mark."""
+    out, turned = [], 0
+    for word in re.findall(r"[a-z0-9]+|[.,;:?]", _plain(text)):
+        if word in ".,;:?":
+            turned = 0
+        elif word in NOT:
+            turned = 3  # It counts for the next word that says something, if that comes soon.
+        elif word in EMPTY and word not in CONCEPT:
+            turned = max(0, turned - 1) if word in ("to", "the", "a", "any", "it", "be") else turned
+        else:
+            sign = CONCEPT.get(_stem(word), _stem(word))
+            out.append(OPPOSITE.get(sign, "~" + sign) if turned else sign)
+            turned = 0
+    return tuple(out)
+
+
+# ---- the meaning of words
+
+@functools.cache
+def _map():
+    """The words and their vectors. The file begins with one line about itself and one line with all words."""
+    about, names, raw = zlib.decompress(FILE.read_bytes()).split(b"\n", 2)
+    size = json.loads(about)["size"]
+    return {word: place * size for place, word in enumerate(names.decode().split(" "))}, memoryview(raw).cast("b"), size
+
+
+@functools.lru_cache(20_000)
+def meaning(text):
+    """Where a sentence points to, as a vector of length 1. None when no word of it is known."""
+    known, raw, size = _map()
+    rows = [raw[known[word]:known[word] + size] for word in words(text) if word in known]
+    if not rows:
+        return None
+    total = [float(sum(column)) for column in zip(*rows)]
+    length = math.sqrt(sum(value * value for value in total)) or 1.0
+    return [value / length for value in total]
+
+
+_dot = getattr(math, "sumprod", None) or (lambda a, b: sum(x * y for x, y in zip(a, b)))
+
+
+def _near(a, b):
+    """Whether one word is the other one with a small typing mistake."""
+    if abs(len(a) - len(b)) > 1 or a[0] != b[0] and a[1:2] != b[1:2]:
+        return False
+    if len(a) == len(b):
+        wrong = [n for n in range(len(a)) if a[n] != b[n]]
+        return len(wrong) == 1 or len(wrong) == 2 and wrong[1] == wrong[0] + 1 and a[wrong[0]] == b[wrong[1]] and a[wrong[1]] == b[wrong[0]]
+    short, long = sorted((a, b), key=len)
+    return any(long[:n] + long[n + 1:] == short for n in range(len(long)))
+
+
+class Bank:
+    """Sentences, and what each of them means."""
+
+    def __init__(self, entries):
+        """`entries` are pairs of a meaning and a sentence."""
+        entries = list(entries)
+        self.lines = [(what, signs(text)) for what, text in entries]
+        self.points = [meaning(text) for _, text in entries]
+        self.exact = {" ".join(words(text)): what for what, text in entries}
+        count = Counter(sign for _, found in self.lines for sign in set(found))
+        self.weight = {sign: math.log(1 + len(self.lines) / number) for sign, number in count.items()}
+        self.most = max(self.weight.values(), default=1.0)
+        self.vectors, self.where = [], {}
+        for place, (_, found) in enumerate(self.lines):
+            vector = self._vector(found)
+            self.vectors.append(vector)
+            for sign in vector:
+                self.where.setdefault(sign, []).append(place)
+
+    def _vector(self, found):
+        out = Counter()
+        for sign in found:
+            out[sign] = max(out[sign], self.weight.get(sign, self.most))
+        for pair in zip(found, found[1:]):  # Two words side by side say a little more than both alone.
+            if pair[0] in self.weight and pair[1] in self.weight:
+                out[pair] = 0.35 * (self.weight[pair[0]] + self.weight[pair[1]])
+        size = math.sqrt(sum(value * value for value in out.values())) or 1
+        return {sign: value / size for sign, value in out.items()}
+
+    def spell(self, found):
+        """The same signs, with small typing mistakes put right."""
+        out = []
+        for sign in found:
+            if sign not in self.weight and len(sign.lstrip("~")) > 3 and sign.lstrip("~") not in _map()[0]:
+                close = [known for known in self.weight if len(known) > 3 and (known[0] == "~") == (sign[0] == "~") and _near(sign, known)]
+                sign = min(close, key=lambda known: (self.weight[known], known)) if close else sign
+            out.append(sign)
+        return tuple(out)
+
+    def marks(self, text, by_words=1 - MAP, by_meaning=MAP):
+        """How well a text fits each meaning, from 0 to 1: its best sentence. The highest comes first."""
+        vector, sums, point = self._vector(self.spell(signs(text))), Counter(), meaning(text)
+        if not vector:  # "Who are you?" has no word that says something alone. Its meaning has to be enough.
+            by_words, by_meaning = 0, by_words + by_meaning
+        else:  # A word that nobody knows says nothing. "What does zorbing mean?" is not close to every other "what does it mean".
+            telling = [word for word in words(text) if word not in EMPTY]
+            strange = sum(word not in _map()[0] and self.spell((CONCEPT.get(_stem(word), _stem(word)),))[0] not in self.weight for word in telling)
+            by_meaning *= 1 - 0.8 * strange / (len(telling) or 1)
+        for sign, value in vector.items():
+            for place in self.where.get(sign, ()):
+                sums[place] += value * self.vectors[place][sign]
+        best = {}
+        for place, (what, _) in enumerate(self.lines):
+            mark = by_words * sums[place] + (by_meaning * max(0.0, _dot(point, self.points[place])) if point and self.points[place] else 0)
+            if mark > best.get(what, 0):
+                best[what] = mark
+        if (same := " ".join(words(text))) in self.exact:
+            best[self.exact[same]] = 1.0
+        return sorted(best.items(), key=lambda item: (-item[1], str(item[0])))
+
+
+def choice(text, options, said):
+    """Which of a few options somebody means. `said` holds sentences for each option. Returns pairs of a place and a mark, the best first."""
+    bank = Bank([(place, line) for place, option in enumerate(options) for line in (option, *(said[place] if place < len(said) else ()))])
+    mine = dict.fromkeys(bank.spell(signs(text)))
+    bags = [{sign for what, found in bank.lines if what == place for sign in found} for place in range(len(options))]
+    share = {sign: sum(sign in bag for bag in bags) for bag in bags for sign in bag}  # A word that stands in all options helps with none.
+    total = sum(1 / share[sign] if sign in share else 0.6 for sign in mine)
+    lines, points = dict(bank.marks(text, 1, 0)), dict(bank.marks(text, 0, 1))
+    out = []
+    for place, bag in enumerate(bags):
+        covered = sum(1 / share[sign] for sign in mine if sign in bag) / total if total else 0
+        out.append((place, (1 - MAP) * (0.55 * lines.get(place, 0) + 0.45 * covered) + MAP * points.get(place, 0)))
+    return sorted(out, key=lambda item: (-item[1], item[0]))
+
+
+class Ears:
+    """All sentences of a house, ready to listen. They are made once for each state of the lessons."""
+
+    def __init__(self, company):
+        self.teachers = company.teachers
+        self.wishes, self.moves = (Bank((name, line) for name, lines in company.house[key].items() for line in lines) for key in ("wishes", "moves"))
+        self.own = {name: Bank((n, line) for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"])) for name, doc in company.teachers.items()}
+        self.all = Bank(((name, n), line) for name, doc in company.teachers.items() for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"]))
+        self.subjects = Bank((name, line) for name, doc in company.teachers.items() for line in (doc["title"], doc["goal"], doc["cue"], *doc["knows"], *doc["topics"]))
+
+    def wish(self, text):
+        """The small thing that somebody wants, and how sure that is."""
+        marks = self.wishes.marks(text) if text else []
+        if not marks or marks[0][1] == 1:
+            return marks[0] if marks else (None, 0)
+        found = self.wishes.spell(signs(text))  # A word that belongs to no wish speaks against one: "Do hackers use AI?" does not ask who is speaking.
+        strange = sum(sign not in self.wishes.weight for sign in found) / (len(found) or 1)
+        return marks[0][0], marks[0][1] * (1 - 0.4 * strange)
+
+    def asked(self, teacher, text):
+        """The questions of one teacher that come close, as pairs of a place and a mark."""
+        return self.own[teacher].marks(text)
+
+    def reply(self, teacher, place, text):
+        """The answer to a question on the list. "Yes" and "No" belong to the question as it stands there. Somebody who asks in another way gets the rest."""
+        item = self.teachers[teacher]["asked"][place]
+        short = re.match(r"(?:Yes|No|Never|Not at all|Better not|Hardly ever|Not yet)\. (?=[A-Z“])", item["a"])
+        if not short or Bank(enumerate((item["q"], *item["also"]))).marks(text)[0][0] == 0:
+            return item["a"]
+        return item["a"][short.end():]
+
+    def others(self, teacher, text):
+        """The same for everybody else."""
+        return [(who, mark) for who, mark in self.all.marks(text) if who[0] != teacher]
+
+    def move(self, text, act):
+        """What somebody decides about a request: go, hold or ask. `act` is what a go-ahead does, such as "Release the change"."""
+        marks, (yes, no) = dict(self.moves.marks(text)), (Bank([(0, act)]).marks(text), Bank([(0, f"Do not {act[0].lower()}{act[1:]}")]).marks(text))
+        for move, found in (("go", yes), ("hold", no)):
+            if found and found[0][1] > max(0.5, marks.get(move, 0)) and (move == "hold") == any(sign.startswith("~") or sign == "refuse" for sign in signs(text)):
+                marks[move] = found[0][1]
+        ranked = sorted(marks.items(), key=lambda item: -item[1])
+        return ranked[0] if ranked and ranked[0][1] >= 0.45 and (len(ranked) == 1 or ranked[0][1] >= 1.08 * ranked[1][1]) else (None, 0)
+
+    @staticmethod
+    def label(labels, text):
+        """The record that a sentence names, as a list with one place, or nothing. The words of its label have to be in the sentence."""
+        mine, bags = set(signs(text)), [set(signs(label)) for label in labels]
+        mine |= {sign.lstrip("~") for sign in mine}
+        marks = sorted(((len(bag & mine) / (len(bag) or 1), place) for place, bag in enumerate(bags)), reverse=True)
+        return [marks[0][1]] if marks[0][0] >= 0.5 and marks[0][0] > marks[1][0] else []
+
+    def find(self, text, most=6):
+        """Teachers for a free text, the best first, with their marks."""
+        marks = {}
+        for (name, _), mark in self.all.marks(text):
+            marks[name] = max(marks.get(name, 0), mark)
+        for name, mark in self.subjects.marks(text):
+            marks[name] = max(marks.get(name, 0), mark)
+        return sorted(marks.items(), key=lambda item: (-item[1], self.teachers[item[0]]["seat"]))[:most]

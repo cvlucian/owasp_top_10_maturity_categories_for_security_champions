@@ -209,9 +209,11 @@
       const status = (item) => [item.late ? `${item.late} late` : null, item.open - item.late > 0 ? `${item.open - item.late} open` : null].filter(Boolean).join(", ") || "Nothing open";
       const rows = people.map((item) => h("li", {}, mini(item.lights), h("div", {}, h("b", {}, item.name), h("small", {}, item.kind === "agent" ? `Agent of ${item.keeper_name || "nobody"}` : [item.email, item.role === "member" ? null : item.role].filter(Boolean).join(" · "))),
         h("p", { class: item.late ? "bad" : null }, status(item), h("small", {}, [Object.keys(item.trained || {}).length ? plural(Object.keys(item.trained).length, "training done", "trainings done") : null, item.last ? `last seen on ${day(item.last)}` : "has not begun yet"].filter(Boolean).join(" · "))),
-        item.kind === "person" && item.person !== me.id ? h("details", { class: "manage" }, h("summary", {}, "Manage"), h("div", { class: "drawer" },
+        item.kind === "person" && (item.person !== me.id || house.staff.room) ? h("details", { class: "manage" }, h("summary", {}, "Manage"), h("div", { class: "drawer" },
+          house.staff.room ? h("p", {}, item.staff ? "Has a staff chair: exams with the teachers for everyone. " : "Has a full chair: exams with all teachers. ", press(item.staff ? "Give a full chair" : "Give a staff chair", async () => { await step("members/chair", { chair: item.id, staff: !item.staff }); await reload(`${item.name} has a ${item.staff ? "full" : "staff"} chair now.`); })) : null,
+          item.person === me.id ? null : h("div", {},
           house.role === "owner" ? form([field("Role", h("select", { name: "role" }, [["member", "Member: sees their own chair"], ["manager", "Manager: assigns lessons and reads the evidence"], ["owner", "Owner: may do everything"]].map(([value, text]) => h("option", { value, selected: item.role === value }, text))))], "Change the role", async (doc) => { await step("members/role", { person: item.person, role: doc.role }); await reload("The role has changed."); }, "quiet") : null,
-          h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); })))) : null));
+          h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); }))))) : null));
       return [h("dl", { class: "figures" }, h("div", {}, h("dt", {}, figures.assigned ? `${Math.round(figures.done / figures.assigned * 100)}%` : "0"), h("dd", {}, figures.assigned ? `${figures.done} of ${figures.assigned} assigned lessons are done.` : "No lessons are assigned yet.")),
         h("div", {}, h("dt", {}, String(figures.late)), h("dd", {}, figures.late === 1 ? "lesson is late." : "lessons are late.")),
         h("div", {}, h("dt", {}, today ? today.name.split(" ")[0] : "Nobody"), h("dd", {}, "has the chair today, for one minute. The name changes every day."))),
@@ -220,13 +222,14 @@
 
     function invite() {
       return section("Add people", form([field("Email addresses", h("textarea", { name: "list", rows: "5", required: true, spellcheck: "false", placeholder: "ana@example.com, Ana Pop\nben@example.com" }), "One person on each line. A name after a comma, if you like. Everyone gets a mail."),
+        house.staff.room ? field("Chair", h("select", { name: "staff" }, h("option", { value: "yes" }, `Staff chair (${Math.max(0, house.staff.room - house.staff.used)} free)`), h("option", { value: "no" }, `Full chair (${Math.max(0, house.room - house.used)} free)`)), "A staff chair can become a full one at any time.") : null,
         house.role === "owner" ? field("Role", h("select", { name: "role" }, h("option", { value: "member" }, "Member"), h("option", { value: "manager" }, "Manager"))) : null],
       "Add them", async (doc, node, status) => {
         const failed = [], lines = doc.list.split("\n").map((text) => text.trim()).filter(Boolean);
         for (const [index, text] of lines.entries()) {
           status.textContent = `${index + 1} of ${lines.length}`;
           const [address, ...name] = text.split(",");
-          try { await step("members", { email: address.trim(), name: name.join(",").trim(), role: doc.role || "member" }); } catch (problem) { if (old(problem)) throw problem; failed.push(`${address.trim()}: ${problem.message}`); if (problem.status === 402 || problem.status === 429) break; }
+          try { await step("members", { email: address.trim(), name: name.join(",").trim(), role: doc.role || "member", ...(doc.staff ? { staff: doc.staff === "yes" } : {}) }); } catch (problem) { if (old(problem)) throw problem; failed.push(`${address.trim()}: ${problem.message}`); if (problem.status === 402 || problem.status === 429) break; }
         }
         await reload(failed.length ? `${lines.length - failed.length} added. ${failed.join(" ")}` : `${plural(lines.length, "person has", "people have")} a chair now.`);
       }));
@@ -291,7 +294,7 @@
         window.PublicKeyCredential ? form([field("Name for this device", h("input", { name: "name", maxlength: "40", placeholder: "Work laptop", autocomplete: "off" }))], "Add a passkey", async (doc) => { await passkeyNew(doc.name || "Passkey"); await refresh("Your passkey is ready."); }, "quiet") : h("p", {}, "This browser does not support passkeys.")));
       if (me.doors.length) out.push(section("Google and LinkedIn", h("p", {}, "Connect an account that you already have, and sign in with one click. We keep its number and nothing else from it."), h("ul", { class: "keys" }, me.doors.map((item) => h("li", {}, h("span", {}, h("b", {}, item.name), h("small", {}, item.on ? "connected" : "not connected")),
         item.on ? sure("Disconnect", `You can still sign in with a link by email.`, "Yes, disconnect", async () => { await api("/api/v1/me/doors/drop", { service: item.id }); await refresh(`${item.name} is disconnected.`); }) : h("a", { class: "btn quiet", href: `/with/${item.id}?for=me` }, "Connect"))))));
-      out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? house.room === 1 ? "One chair, and it is yours." : `${house.used} of ${house.room} chairs are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${house.agents.room && house.room < 100000 ? ` ${house.agents.used} of ${house.agents.room} places for agents are in use.` : ""}${org.until ? ` ${org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`), owner ? buy(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
+      out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? house.room === 1 ? "One chair, and it is yours." : `${house.used} of ${house.room} full chairs${house.staff.room ? ` and ${house.staff.used} of ${house.staff.room} staff chairs` : ""} are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${house.agents.room && house.room < 100000 ? ` ${house.agents.used} of ${house.agents.room} places for agents are in use.` : ""}${org.until ? ` ${org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`), owner ? buy(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
       if (owner) out.push(section("This house", form([field("Name of the house", h("input", { name: "name", value: org.name, required: true, maxlength: "80", autocomplete: "organization" }))], "Rename", async (doc) => { await step("rename", doc); await refresh("Renamed."); }, "quiet")));
       if (owner && house.limits.team) out.push(section("Keys for pipelines", h("p", {}, "For the gate and for reports from scanners. An agent has its own key."), keys("org"), form([field("Name of the key", h("input", { name: "name", maxlength: "60", placeholder: "Release pipeline", autocomplete: "off" }))], "Make a key", async (doc) => { shownKey = null; const made = await step("keys", { scope: "org", name: doc.name }); await reload("You see this key only now.", made.key); }, "quiet")));
       if (owner && house.sso) out.push(sign(house.sso));
@@ -320,14 +323,18 @@
       }, "quiet");
     }
 
+    /** How many chairs of each kind. */
+    const kinds = (full, staff) => h("div", { class: "pair" }, ...[["people", "Full chairs", full, "All teachers, and three AI agents with each."], ["staff", "Staff chairs", staff, "The teachers for everyone."]].map(([name, text, value, hint]) => field(text, h("input", { type: "number", name, value: String(value), min: name === "people" ? "1" : "0", max: "5000", required: true }), hint)));
+
     function buy(org) {
-      if (org.customer) return h("p", {}, press("Cards, people and invoices", async () => location.assign((await step("portal", {})).url)));
+      if (org.customer) return h("div", {}, org.plan === "business" ? form([kinds(house.room, house.staff.room)], "Change the chairs", async (doc) => { await step("chairs", { people: Number(doc.people), staff: Number(doc.staff) }); await refresh("The chairs are changed. What you added is on a new invoice, and what you gave back is on the next one."); }, "quiet") : null,
+        h("p", {}, press("Cards and invoices", async () => location.assign((await step("portal", {})).url))));
       if (org.plan !== "community") return h("p", { class: "meta" }, "This plan is paid by invoice. ", data.contact.includes("@") ? ["Write to ", h("a", { href: `mailto:${data.contact}` }, data.contact), " to change it."] : null);
-      if (!me.sale) return h("p", { class: "note" }, data.note);
-      return form([field("Plan", h("select", { name: "plan" }, h("option", { value: "individual" }, `Individual, £${plans.individual.price} a month`), h("option", { value: "individual-year" }, `Individual, £${plans.individual.year} a year`), h("option", { value: "business" }, `Business, £${plans.business.price} per person a month, billed yearly`))),
-        field("People", h("input", { type: "number", name: "people", value: String(plans.business.limits.min_people), min: "1", max: "5000" }), `For Business, at least ${plans.business.limits.min_people}. Every person brings ${plans.business.limits.agents} agents. The price for each person falls from the 50th on.`)], "Go to the payment page", async (doc) => {
+      if (!me.sale) return h("div", {}, h("p", { class: "note" }, data.note), h("p", {}, me.tell ? "You get one mail when the plans open. " : "Do you want to hear when the plans open? One mail, and nothing else. ", press(me.tell ? "No, thank you" : "Tell me", async () => { await api("/api/v1/me/tell", { on: !me.tell }); await refresh(me.tell ? "You are off the list." : "You are on the list."); })));
+      return form([field("Plan", h("select", { name: "plan" }, h("option", { value: "individual" }, `Individual, £${plans.individual.price} a month`), h("option", { value: "individual-year" }, `Individual, £${plans.individual.year} a year`), h("option", { value: "business" }, `Business, ${plans.business.chairs.map((chair) => `£${chair.steps[0].price}`).reverse().join(" or ")} a person and month, billed yearly`))),
+        h("p", { class: "meta" }, `For Business, choose at least ${plans.business.limits.min_people} chairs, and one of them full.`), kinds(plans.business.limits.min_people, 0)], "Go to the payment page", async (doc) => {
         const yearly = doc.plan === "individual-year", chosenPlan = yearly ? "individual" : doc.plan;
-        location.assign((await step("checkout", { plan: chosenPlan, yearly, people: chosenPlan === "individual" ? 1 : Number(doc.people) })).url);
+        location.assign((await step("checkout", { plan: chosenPlan, yearly, people: chosenPlan === "individual" ? 1 : Number(doc.people), staff: chosenPlan === "individual" ? 0 : Number(doc.staff) })).url);
       });
     }
 

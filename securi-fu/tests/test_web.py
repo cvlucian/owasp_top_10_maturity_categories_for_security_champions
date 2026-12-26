@@ -23,7 +23,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
-from securifu import audit, bell, billing, doors, findings, launch, net, stage, web
+from securifu import audit, bell, billing, doors, findings, launch, net, qr, stage, web
 from securifu.academy import Academy as Building
 from securifu.canon import b64u
 from securifu.config import Config
@@ -869,7 +869,7 @@ class Offline(Web):
 
 
 class Money(Web):
-    PRICES = {"individual": "price_i", "individual_year": "price_y", "business": "price_b"}
+    PRICES = {"individual": "price_i", "individual_year": "price_y", "business": "price_b", "staff": "price_s"}
 
     def setUp(self):
         super().setUp()
@@ -883,10 +883,21 @@ class Money(Web):
 
     def stripe(self, method, path, fields=None):
         self.calls.append((method, path, fields))
+        if method == "POST" and path.startswith("subscriptions/"):  # Stripe does what it is told.
+            items = self.subs[path.split("/")[1]]["items"]["data"]
+            for place in {key.split("]")[0][6:] for key in fields if key.startswith("items[")}:
+                name, count, price = (fields.get(f"items[{place}][{key}]") for key in ("id", "quantity", "price"))
+                old = next((item for item in items if item["id"] == name), None)
+                if fields.get(f"items[{place}][deleted]"):
+                    items.remove(old)
+                elif old:
+                    old["quantity"] = count
+                else:
+                    items.append({**items[0], "id": f"si_{price}", "price": {"id": price}, "quantity": count})
         return {"url": "https://checkout.stripe.com/c/pay"} if path == "checkout/sessions" else {"url": "https://billing.stripe.com/p/x"} if path.startswith("billing") else self.subs[path.split("/")[1]]
 
     def sub(self, number, price="price_b", chairs=20, status="active", days=365):
-        self.subs[number] = {"id": number, "status": status, "customer": "cus_1", "metadata": {"org": self.org}, "items": {"data": [{"price": {"id": price}, "quantity": chairs, "current_period_end": int(time.time()) + days * 86400}]}}
+        self.subs[number] = {"id": number, "status": status, "customer": "cus_1", "metadata": {"org": self.org}, "items": {"data": [{"id": f"si_{price}", "price": {"id": price}, "quantity": chairs, "current_period_end": int(time.time()) + days * 86400}]}}
 
     def hook(self, number, event="evt_1", kind="customer.subscription.updated", secret="whsec_x", at=None):
         raw = json.dumps({"id": event, "type": kind, "data": {"object": {"id": number}}}).encode()
@@ -959,26 +970,68 @@ class Money(Web):
 
     def test_stripe_and_the_website_ask_the_same(self):
         steps = {"tiers_mode": "graduated", "tiers": [{"up_to": 49, "unit_amount": 14400}, {"up_to": 199, "unit_amount": 9600}, {"up_to": None, "unit_amount": 6000}]}
-        right = {"price_i": {"unit_amount": 800, "every": "month"}, "price_y": {"unit_amount": 7200, "every": "year"}, "price_b?expand%5B%5D=tiers": {**steps, "every": "year"}}
+        right = {"price_s": {"unit_amount": 2400, "every": "year"}, "price_i": {"unit_amount": 800, "every": "month"}, "price_y": {"unit_amount": 7200, "every": "year"}, "price_b?expand%5B%5D=tiers": {**steps, "every": "year"}}
         say = lambda rows: billing.compare(self.academy.config, self.company.plans, lambda _, path: {**rows[path[7:]], "currency": "gbp", "active": True, "recurring": {"interval": rows[path[7:]]["every"]}})  # noqa: E731
         self.assertEqual(say(right), [])
         self.assertEqual(say(right | {"price_i": {"unit_amount": 900, "every": "month"}}), ["The website asks 8.00 GBP a month for individual. Stripe has 9.00 GBP a month."])
+        self.assertEqual(say(right | {"price_s": {"unit_amount": 200, "every": "month"}}), ["The website asks 24.00 GBP a year for staff. Stripe has 2.00 GBP a month."])
+        self.academy.config.prices.pop("staff")
+        self.assertEqual(say(right), ["There is a price for full chairs and none for staff chairs. Set SECURIFU_PRICE_STAFF."])
+        self.academy.config.prices["staff"] = "price_s"
         for change in ({"tiers_mode": "volume"}, {"tiers": steps["tiers"][:2]}, {"every": "month"}):
             wrong = say(right | {"price_b?expand%5B%5D=tiers": {**steps, "every": "year", **change}})
             self.assertEqual(wrong, ["The price for business in Stripe has to be active, graduated, in GBP and by the year, with these steps: 144.00 up to 49 people, 96.00 up to 199 people, 60.00 from there on."])
 
     def test_the_prices_follow_a_rule(self):
-        """More features cost more for each person, and more people never cost less in total."""
+        """Whoever needs less pays less, more chairs never cost less in total, and Enterprise is Business with one amount on top."""
         plans = {plan["id"]: plan for plan in self.company.plans["plans"]}
-        self.assertLess(plans["individual"]["price"], plans["business"]["price"])
-        for low, high in zip(plans["business"]["steps"], plans["enterprise"]["steps"]):
-            self.assertEqual((low["from"], low["price"] * 1.5), (high["from"], high["price"]))
-        year = {people: billing.yearly(plans["business"], people) for people in range(1, 400)}
-        self.assertEqual((year[5], year[49], year[50], year[100], year[250]), (720, 7056, 7152, 11952, 24516))
-        self.assertTrue(all(year[n + 1] > year[n] and year[n + 1] / (n + 1) <= year[n] / n for n in range(1, 399)))
-        self.assertEqual(round(billing.yearly(plans["enterprise"], 100), -3), 18000)
-        self.assertIn("£18,000", plans["enterprise"]["billed"])
+        self.assertEqual([[(step["from"], step["price"]) for step in billing.steps_of(plans[name], kind)] for name in ("business", "enterprise") for kind in ("full", "staff")], [[(1, 12), (50, 8), (200, 5)], [(1, 2)]] * 2)
+        cost = lambda *chairs: billing.yearly(plans["business"], *chairs)  # noqa: E731
+        self.assertEqual((cost(5), cost(20), cost(10, 10), cost(30, 170), cost(200), cost(100, 900)), (720, 2880, 1680, 8400, 21516, 33552))
+        self.assertTrue(all(cost(n + 1) > cost(n) and cost(n + 1) / (n + 1) <= cost(n) / n and cost(n, 1) - cost(n) < cost(n + 1) - cost(n) for n in range(1, 399)))
+        self.assertEqual(billing.yearly(plans["enterprise"], 30, 170) - cost(30, 170), 6000)
+        self.assertIn("£6,000", plans["enterprise"]["billed"])
+        self.assertLess(plans["individual"]["price"] * 12, cost(1))
         self.assertLess(plans["individual"]["year"], plans["individual"]["price"] * 12)
+        page = self.client().get("/plans").body.decode()
+        for words in ("£2 or £12", "£6,000", "Staff chair, £2 a month", "Full chair, £12 a month", "£8 from the 50th on, £5 from the 200th on"):
+            self.assertIn(words, page)
+
+    def test_two_kinds_of_chairs_at_the_till(self):
+        buy = lambda **doc: self.ana.post(f"/api/v1/orgs/{self.org}/checkout", {"plan": "business", **doc})  # noqa: E731
+        for people, staff in ((0, 10), (2, 2), (-1, 20), ("5", 5), (5, 5001)):
+            self.assertEqual(buy(people=people, staff=staff).status, 400, (people, staff))
+        self.assertEqual(buy(people=2, staff=8).status, 200)
+        fields = self.calls[-1][2]
+        self.assertEqual([fields[f"line_items[{n}][{key}]"] for n in (0, 1) for key in ("price", "quantity")], ["price_b", 2, "price_s", 8])
+        self.sub("sub_first1", chairs=2)
+        self.subs["sub_first1"]["items"]["data"].append({**self.subs["sub_first1"]["items"]["data"][0], "id": "si_price_s", "price": {"id": "price_s"}, "quantity": 8})
+        self.hook("sub_first1")
+        have = lambda: tuple(self.house.org(self.org)[key] for key in ("plan", "chairs", "staff"))  # noqa: E731
+        self.assertEqual(have(), ("business", 2, 8))
+        change = lambda **doc: self.ana.post(f"/api/v1/orgs/{self.org}/chairs", doc)  # noqa: E731
+        self.assertEqual(change(people=6, staff=0).status, 200)
+        self.assertEqual((have(), self.calls[-2][2]["proration_behavior"]), (("business", 6, 0), "always_invoice"))
+        self.assertEqual(change(people=6, staff=30).status, 200)
+        self.assertEqual(have(), ("business", 6, 30))
+        for n in range(3):
+            self.ana.post(f"/api/v1/orgs/{self.org}/members", {"email": f"p{n}@example.com", "staff": True})
+        refused = change(people=6, staff=2)
+        self.assertEqual((refused.status, "3 with staff chairs" in refused.json["error"]), (400, True))
+        self.assertEqual(self.client("p1@example.com").post(f"/api/v1/orgs/{self.org}/chairs", {"people": 9, "staff": 9}).status, 403)
+
+    def test_somebody_waits_for_the_opening(self):
+        self.company.plans["approved"] = False
+        self.assertIn('data-opening', self.client().get("/plans").body.decode())
+        link = self.client().post("/api/v1/login", {"email": "di@example.com", "tell": True}).json["link"]
+        self.assertEqual(self.academy.announce(), 0)
+        self.client().post("/api/v1/enter", {"token": link.split("#")[1]})  # The wish counts when somebody opens the link, so nobody can ask for others.
+        self.assertTrue(self.client("di@example.com").get("/api/v1/me").json["tell"])
+        self.ana.post("/api/v1/me/tell", {"on": True}), self.ana.post("/api/v1/me/tell", {"on": False})
+        self.assertEqual(self.academy.announce(), 0)
+        self.company.plans["approved"] = True
+        self.assertEqual((self.academy.announce(), self.academy.announce()), (1, 0))
+        self.assertNotIn('data-opening', self.client().get("/plans").body.decode())
 
     def test_nothing_is_sold_before_the_seller_agrees(self):
         self.company.plans["approved"] = False
@@ -1056,6 +1109,27 @@ class Pages(Web):
     def test_every_link_leads_somewhere(self):
         self.sit("bottom", self.team()[2])
         self.assertGreater(len(self.walk(f"/c/{self.store.one('SELECT id FROM credentials')['id']}")), 50)
+
+    def test_the_page_of_a_certificate(self):
+        org, _, chair = self.team()
+        paper = self.sit("bottom", chair)[1]["credential"]["id"]
+        ana, visitor, eve = self.client("ana@example.com"), self.client(), self.client("eve@example.com")
+        page = visitor.get(f"/c/{paper}").body.decode()
+        self.assertIn("<span>Somebody</span> passed the exam of Nick Bottom", page)
+        self.assertIn("Issued by Securitystack Ltd", page)
+        self.assertNotIn("data-name", page)
+        self.assertIn("data-name", ana.get(f"/c/{paper}").body.decode())
+        self.assertIn("linkedin.com/profile/add?startTask=CERTIFICATION_NAME", ana.get(f"/c/{paper}").body.decode())
+        for who, status in ((visitor, 401), (eve, 403), (ana, 200)):
+            self.assertEqual(who.post(f"/api/v1/credentials/{paper}/name", {"on": True}).status, status)
+        self.assertIn("<span>Ana</span> passed the exam of Nick Bottom", visitor.get(f"/c/{paper}").body.decode())
+        self.assertNotIn("Ana", visitor.get(f"/c/{paper}.json").body.decode())
+        dark = "".join(f"M{x + 4} {y + 4}h1v1h-1z" for y, row in enumerate(qr.grid(f"{SITE}/c/{paper}")) for x, bit in enumerate(row) if bit)
+        self.assertIn(dark, page)
+
+    def test_the_sample_for_auditors(self):
+        page, pack = self.client().get("/verify").body.decode(), self.client().get("/sample-evidence.json").json
+        self.assertTrue(pack["pack"]["sample"] and 'id="sample"' in page and 'type="file"' in page)
 
     def test_what_remains_when_lessons_are_not_the_signed_ones(self):
         """Somebody changes lessons behind our back. Those teachers leave the stage, nobody publishes, and everything else goes on."""
@@ -1255,8 +1329,9 @@ class Pages(Web):
         """Without it no page claims that a model writes something."""
         def said():
             return "".join([*self.site.pages.home(), *self.site.pages.trust(), *self.site.pages.privacy()])
-        claims = "they draft a new edition of their lesson", "Some drafts and the answers to free questions come from an AI model", "is sent to Anthropic"
+        claims = "they draft a new edition of their lesson", "When a question goes beyond the lesson, an AI model answers", "is sent to Anthropic"
         self.assertEqual([claim in said() for claim in claims], [False] * 3)
+        self.assertIn("At the moment no AI model writes drafts or answers here.", said())
         self.academy.author = object()
         self.assertEqual([claim in said() for claim in claims], [True] * 3)
 

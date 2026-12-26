@@ -384,7 +384,8 @@ def bell_page(site, ask, day):
 
 @route("GET", "/c/<id>")
 def credential_page(site, ask, number):
-    return Reply(site.pages.credential(site.house.credential(number)), "text/html; charset=utf-8")
+    row = site.house.credential(number)
+    return Reply(site.pages.credential(row, bool(ask.session) and site.house.holds(row, ask.session["person"])), "text/html; charset=utf-8")
 
 
 @route("GET", "/backstage")
@@ -434,6 +435,7 @@ machine("/rules.md", MARK, lambda s: skills.rules(s.academy))
 machine("/llms.txt", PLAIN, lambda s: skills.index(s.academy))
 machine("/setup.md", MARK, lambda s: skills.setup(s.academy))
 machine("/marketplace.json", JSON, lambda s: skills.marketplace(s.academy))
+machine("/sample-evidence.json", JSON, lambda s: compliance.sample(s.house))
 machine("/robots.txt", PLAIN, lambda s: f"User-agent: *\nDisallow: /app\nDisallow: /backstage\nDisallow: /enter\nDisallow: /api/\nSitemap: {s.academy.site}/sitemap.xml\n")
 machine("/sitemap.xml", "application/xml; charset=utf-8", lambda s: s.pages.sitemap())
 
@@ -492,7 +494,7 @@ def api_teacher(site, ask, name):
 
 @route("GET", "/api/v1/find")
 def api_find(site, ask):
-    return Reply({"teachers": site.company.search(ask.query.get("q", "")[:300])}, keep=60)
+    return Reply({"teachers": site.academy.find(ask.query.get("q", "")[:300])}, keep=60)
 
 
 @route("GET", "/api/v1/credentials/<id>")
@@ -500,6 +502,11 @@ def api_credential(site, ask, number):
     row = site.house.credential(number)
     state, why = site.house.standing(row)
     return Reply({"id": row["id"], "teacher": row["teacher"], "edition": row["edition"], "build": row["build"], "issued": row["issued"], "until": row["until"], "state": state, "why": why}, shared=True)
+
+
+@route("POST", "/api/v1/credentials/<id>/name", browser=True)
+def api_credential_name(site, ask, number):
+    return {"shown": site.house.show_name(number, ask.person(), ask.json().get("on") is True)}
 
 
 @route("POST", "/api/v1/licence")
@@ -631,7 +638,8 @@ for _method in ("GET", "POST", "PUT", "PATCH", "DELETE"):
 
 @route("POST", "/api/v1/login")
 def login(site, ask):
-    link = site.auth.ask(ask.json().get("email"), ask.peer)
+    doc = ask.json()
+    link = site.auth.ask(doc.get("email"), ask.peer, doc.get("tell") is True)
     site.post()
     return {"sent": True, **({"link": link} if link else {})}
 
@@ -737,7 +745,7 @@ def me(site, ask):
     keys = [] if ask.session.org else [dict(row) for row in site.store.all("SELECT id, name, created, used FROM passkeys WHERE person=? ORDER BY created", person)]
     owner = not ask.session.org and (ask.session["email"] in site.config.owners or (not site.config.live and not site.config.owners))
     return {"id": person, "name": ask.session["name"], "email": ask.session["email"], "fresh": ask.session.fresh, "sso": bool(ask.session.org), "passkeys": keys, "doors": [] if ask.session.org else site.doors.show(person), "backstage": owner,
-            "calls": len(site.house.to_call(person, ask.session.org)), "sale": site.billing.ready(), "today": bell.card(site.company, site.academy.site),
+            "calls": len(site.house.to_call(person, ask.session.org)), "sale": site.billing.ready(), "tell": bool(site.store.one("SELECT tell FROM people WHERE id=?", person)["tell"]), "today": bell.card(site.company, site.academy.site),
             "orgs": [{"id": row["id"], "name": row["name"], "plan": row["plan"], "role": row["role"], "exams": bool(site.house.limits(row)["exams"]),
                       **({"start": f"/sso/{row['id']}"} if site.sso.closed(row["id"], ask.session, row["role"]) else {})} for row in orgs]}
 
@@ -760,6 +768,12 @@ def me_change(site, ask):
         raise Refused("Your organisation keeps your name here. Sign in with your own link to change your own.", 403)
     with site.store.tx() as db:
         db.execute("UPDATE people SET name=? WHERE id=?", (name, person))
+    return {"ok": True}
+
+
+@route("POST", "/api/v1/me/tell", browser=True)
+def me_tell(site, ask):
+    site.auth.wish(ask.person(), ask.json().get("on") is True)
     return {"ok": True}
 
 
@@ -841,7 +855,7 @@ def org_show(site, ask, org):
         if item["kind"] == "agent":
             item["keys"] = [dict(key) for key in site.store.all("SELECT id, name, created, expires, used FROM apikeys WHERE chair=? AND revoked IS NULL AND expires>? ORDER BY created", item["id"], stamp())]
     out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"])}, "role": role, "alone": alone, "limits": limits,
-           "used": seen["used"], "room": seen["room"], "agents": seen["agents"], "chairs": chairs,
+           "used": seen["used"], "room": seen["room"], "staff": seen["staff"], "agents": seen["agents"], "chairs": chairs,
            "me": {"chair": mine["id"], "lights": site.house.lights(mine["id"]), "tasks": site.house.assignments(org, mine["id"], True), "changed": changed_lessons(site, mine["id"])} if mine else None,
            "calls": [item for item in site.house.to_call(person, org) if any(chair["id"] == item["chair"] for chair in chairs)]}
     if lead and limits.get("team"):
@@ -886,7 +900,7 @@ def member_add(site, ask, org, person, doc):
     if not site.store.allow(f"invite:{org}", 300, 86400):
         raise Refused("That is a lot of invitations for one day. Continue tomorrow or connect your directory.", 429)
     address = doc.get("email")
-    site.house.add_member(org, person, address, doc.get("name", ""), doc.get("role", "member"))
+    site.house.add_member(org, person, address, doc.get("name", ""), doc.get("role", "member"), staff=doc.get("staff") if isinstance(doc.get("staff"), bool) else None)
     mail.queue(site.store, address, "A chair is waiting for you", f"{ask.session['name'] or ask.session['email']} has a chair for you at Securi Fu, in the organisation {site.house.org(org)['name']}.\n\n"
                f"You learn security there with short scenes, a few minutes at a time. Sign in with this address:\n{site.academy.site}/app")
     site.post()
@@ -896,6 +910,11 @@ def member_add(site, ask, org, person, doc):
 def member_role(site, ask, org, person, doc):
     ask.fresh()
     site.house.set_role(org, person, doc.get("person"), doc.get("role"))
+
+
+@act("members/chair")
+def member_chair(site, ask, org, person, doc):
+    site.house.change_chair(org, person, doc.get("chair"), doc.get("staff") is True)
 
 
 @act("members/remove")
@@ -986,7 +1005,13 @@ def sso_save(site, ask, org, person, doc):
 
 @act("checkout")
 def checkout(site, ask, org, person, doc):
-    return {"url": site.billing.checkout(org, person, ask.session["email"], doc.get("plan"), doc.get("people", 1), bool(doc.get("yearly")))}
+    return {"url": site.billing.checkout(org, person, ask.session["email"], doc.get("plan"), doc.get("people", 1), bool(doc.get("yearly")), doc.get("staff", 0))}
+
+
+@act("chairs")
+def chairs_change(site, ask, org, person, doc):
+    ask.fresh(org)
+    site.billing.change(org, person, doc.get("people"), doc.get("staff", 0))
 
 
 @act("portal")
@@ -1056,9 +1081,9 @@ def stage_door(site, ask):
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],
             "news": [{**dict(row), "teachers": json.loads(row["teachers"])} for row in site.store.all("SELECT source, url, title, published, teachers, state, note FROM news ORDER BY published DESC LIMIT 40")],
             "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.growth, site.prices)],
-            "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.kind='person' AND c.left IS NULL) AS used
+            "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.staff, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.kind='person' AND c.left IS NULL) AS used
                 FROM orgs o WHERE o.plan<>'community' AND o.state='open' ORDER BY o.created DESC LIMIT 200""")],
-            "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
+            "waiting": site.store.one("SELECT COUNT(*) AS n FROM people WHERE tell IS NOT NULL AND closed IS NULL")["n"], "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
                       "plays": site.store.one("SELECT COUNT(*) AS n FROM plays WHERE finished IS NOT NULL")["n"], "credentials": site.store.one("SELECT COUNT(*) AS n FROM credentials WHERE revoked IS NULL")["n"]}}
 
 
@@ -1109,14 +1134,14 @@ def stage_withdraw(site, ask, person, doc):
 @behind("plan")
 def stage_plan(site, ask, person, doc):
     """For customers who pay by invoice."""
-    people = doc.get("people")
-    if not isinstance(people, int) or not 1 <= people <= 100_000 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(doc.get("until", ""))):
-        raise Refused("Enter a number of people and an end date.")
+    people, staff = doc.get("people"), doc.get("staff", 0)
+    if not all(type(number) is int and 0 <= number <= 100_000 for number in (people, staff)) or not people or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(doc.get("until", ""))):
+        raise Refused("Enter the number of chairs and an end date.")
     site.house.org(doc.get("org"))
-    used = site.house.used(doc["org"])
-    if people < used and doc.get("plan") != "community":
-        raise Refused(f"This house has {used} people. Enter at least {used}, or its exams stay closed.")
-    site.house.set_plan(doc["org"], doc.get("plan"), people, person, paid_until=doc["until"] + "T23:59:59Z")
+    used, more = site.house.used(doc["org"]), site.house.used(doc["org"], "staff")
+    if (people < used or staff < more) and doc.get("plan") != "community":
+        raise Refused(f"This house has {used} people with full chairs and {more} with staff chairs. Enter at least as many, or its exams stay closed.")
+    site.house.set_plan(doc["org"], doc.get("plan"), people, person, paid_until=doc["until"] + "T23:59:59Z", staff=staff)
 
 
 @behind("tick")

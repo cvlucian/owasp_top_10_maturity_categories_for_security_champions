@@ -29,68 +29,302 @@
     "changes after a review",
     "pull requests by agents"
   ],
+  "asked": [
+    {
+      "q": "Does an approval count after a new commit?",
+      "also": [
+        "Can I add a small change after the review?",
+        "The branch changed after it was approved",
+        "Is an approval still valid after a rebase?",
+        "Do I need a new approval for one more line?",
+        "Why was the approval dismissed?"
+      ],
+      "a": "No, it counts for the revision that the reviewer saw. Ask for another look, also after a tiny change, and show what is new, so that it takes only a minute. Many platforms can drop an approval by themselves when a new commit arrives, so switch that on. I know what one swapped page can do."
+    },
+    {
+      "q": "What is an attestation?",
+      "also": [
+        "What is build provenance?",
+        "What does an artifact attestation prove?",
+        "What does provenance mean?",
+        "How can I prove where a build came from?",
+        "How do I know who built this file?"
+      ],
+      "a": "A signed note about one exact file. The best-known kind is called provenance, and it says which commit, which workflow and which build service made the file. It does not say that the code is good. And it helps only if the release checks it and refuses a file without one."
+    },
+    {
+      "q": "What is SLSA?",
+      "also": [
+        "What does SLSA mean?",
+        "Which SLSA level do we need?",
+        "What are the SLSA levels?",
+        "How do I pronounce SLSA?",
+        "How do I begin with SLSA?"
+      ],
+      "a": "A ladder for trust in builds, spoken like “salsa”. First the build writes down how a file was made, then a hosted build service signs that note. On the third step, the service is closed so well that a build cannot forge it. Take the first step now, and ask your customers which one they expect."
+    },
+    {
+      "q": "What is a signed commit?",
+      "also": [
+        "Should I sign my commits?",
+        "What does Verified mean next to a commit?",
+        "Can somebody commit under my name?",
+        "Somebody used my name in a commit"
+      ],
+      "a": "A commit with a signature that belongs to one account. It helps because the name in a commit is only text: anybody can write yours, and only the platform knows which account pushed it. Verified means that the signature fits the account, and not that somebody has read the code. Switch it on for yourself, and ask your team to demand it for the main branch."
+    },
+    {
+      "q": "What does a signature prove?",
+      "also": [
+        "What is code signing?",
+        "What is the difference between a checksum and a signature?",
+        "Is a checksum enough?",
+        "Is signed software safe?",
+        "What is Sigstore?"
+      ],
+      "a": "A checksum shows that a file has not changed on the way. A signature also shows who stands behind it. Neither shows that the content is good: the seal on my letter was real, and the letter was not. Sigstore is an open project that signs with your identity and writes it into a public log, so you have no key to lose."
+    },
+    {
+      "q": "What is branch protection?",
+      "also": [
+        "How do I protect the main branch?",
+        "Which rules should I set for the main branch?",
+        "Anybody can push to main",
+        "What is a force push?",
+        "How many approvals should a change need?"
+      ],
+      "a": "Rules for a branch that hold even when people are in a hurry. Begin with four: nobody pushes directly, one other person has to approve, an approval ends with a new commit, and the tests have to pass. Forbid force pushes too, because they rewrite the history. And let the rules count for administrators, or they count for nobody."
+    },
+    {
+      "q": "Can I approve my own pull request?",
+      "also": [
+        "Can I merge my own pull request?",
+        "Can I review my own code?",
+        "I work alone, so who reviews my code?",
+        "There is nobody else in my team who can review",
+        "Do I need a second person for a review?"
+      ],
+      "a": "No, because you read what you meant, and somebody else reads what you wrote. Once they have approved it, merging is only a click, and that may be yours. If you work alone, ask a person from another team or swap reviews with somebody you trust. If there is really nobody, sleep a night, read the whole diff again, and note that nobody else has seen it."
+    },
+    {
+      "q": "May an AI agent approve a pull request?",
+      "also": [
+        "Can a bot approve its own change?",
+        "Is an approval by an AI enough?",
+        "The agent has merged its own pull request",
+        "The agent has approved its own change",
+        "Can the agent approve in my name?"
+      ],
+      "a": "It may comment and find mistakes, but the yes that counts comes from a person who did not write the change and, better still, did not order it either. Give the agent an account of its own without the right to approve or merge, and never let it use your session. If it has already said yes, take that back and review the change. People take me for Guildenstern, but a log should know who said yes."
+    },
+    {
+      "q": "How do I review a pull request from an agent?",
+      "also": [
+        "How do I review AI-generated pull requests?",
+        "What do I look at first in a pull request from an agent?",
+        "There are too many changed files in this pull request",
+        "The agent changed more than I asked for",
+        "Can I trust the summary of the agent?"
+      ],
+      "a": "Put the task next to the list of changed files. What the task does not mention comes first: build workflows, dependencies, permissions and deleted tests. Do not rely on the summary, because the author wrote it. If it is too much to read, send it back and ask for smaller pieces, as you would with a person."
+    },
+    {
+      "q": "It is urgent and nobody can review. What do I do?",
+      "also": [
+        "Can I skip the review this once?",
+        "We need a hotfix in the middle of the night",
+        "My boss says that I should merge without a review",
+        "My reviewer is ill or on holiday",
+        "Production is down and there is no time for a review"
+      ],
+      "a": "First ask whether you can go back to the last good release, because that one is already approved. If not, use the emergency route of your team: the smallest possible change, a second person who reads along, and a note with name and time. The full review follows the next day. If there is no such route, agree on one this week."
+    },
+    {
+      "q": "How do I know that what runs is what we approved?",
+      "also": [
+        "Which version is live?",
+        "How do I check what is deployed?",
+        "Is the running build the one that was reviewed?",
+        "Which commit is running in production?",
+        "Did somebody swap the build?"
+      ],
+      "a": "Follow one chain: the approval names a commit, the build record names the same commit and a digest, and the running system shows that digest. If one link is missing, you do not know. Let the release tool compare them and refuse what does not fit. I only carried the letter, and I should have compared."
+    },
+    {
+      "q": "I approved something by mistake. What do I do?",
+      "also": [
+        "I approved the wrong pull request",
+        "I approved it too quickly, without reading",
+        "I missed a mistake in the review",
+        "How do I withdraw my approval?",
+        "Will I get into trouble for a bad approval?"
+      ],
+      "a": "Say it now, because it gets harder every hour. If the change is not merged yet, take the approval back. If it is, tell the team, so that they can stop the release or go back to the last good one, and then read the change properly. It happens to careful people, and it happened to me."
+    },
+    {
+      "q": "Is a pull request from a stranger dangerous?",
+      "also": [
+        "What is a malicious pull request?",
+        "An unknown contributor has opened a pull request",
+        "Can a pull request from a fork steal our secrets?",
+        "Should tests run for outside contributors?",
+        "Is it safe to test a pull request from a stranger?"
+      ],
+      "a": "It can be, even before you merge it, because your tests run its code. Let nothing start for new contributors until a person has read the workflows, the install steps and the tests. Then run it without secrets and without write access. Most strangers are kind, and a rule for everybody offends nobody."
+    },
+    {
+      "q": "What is a pull request?",
+      "also": [
+        "How does a pull request work?",
+        "What is a commit?",
+        "What is a revision?",
+        "What is a diff?",
+        "What does merge mean?"
+      ],
+      "a": "A request to take a change into the shared code: others read it, ask about it and approve it. A commit is one saved step with its own number, the revision. The diff shows which lines are new and which are gone. To merge means to take the change in."
+    }
+  ],
   "goal": "Review agent-authored pull requests and prevent a changed revision inheriting approval.",
   "mins": 10,
   "cue": "An approval counts for one version. Check which one.",
   "rule": "Treat an approval as valid for one exact revision, by someone other than the author. If anything has changed since, ask for a new review.",
   "lesson": {
-    "case": "A background coding agent proposes revision A for a small user-interface fix. A human approves A. The agent rebases and adds a change to the build workflow in revision B. The review summary still describes A.",
-    "teach": "Review the complete diff against the original task, including tests, dependencies and pipeline definitions. Keep authoring apart from approval. Run unreviewed changes in an isolated environment without privileged credentials. Bind approval, test results and the promoted build to the exact revision. Reopen review after a material change.",
+    "case": "A coding agent proposes a small repair for the user interface, revision A. A person approves it. Then the agent rebases the branch and also changes the build workflow. That is revision B. The title and the summary still describe A.",
+    "teach": "An approval counts for one exact revision, and with the next commit there is a new one that nobody has seen. Read the whole new diff and compare it with the task. Look first at files that the task does not mention, such as the build workflow, the dependencies and the tests. Whoever wrote a change does not approve it, and that goes for agents as well. Code that nobody has read may run only in a closed test environment, without keys and without the right to release. Before the release, compare three numbers: the revision that was approved, the one that was tested and the one that was built. They have to be the same. Then note who approved which commit, which build came out of it, and which build runs now.",
     "records": [
-      "Revision A · interface change approved",
-      "Revision B · workflow and tests changed",
-      "Release queue · approval belongs to A"
+      "Revision A · interface changed, approved by a person",
+      "Revision B · build workflow and tests changed as well",
+      "Release queue · the approval belongs to A"
     ],
     "questions": [
       {
-        "ask": "What is the next decision for B?",
+        "ask": "You approved a pull request from an agent. After that, the agent also changed the build workflow. What do you do?",
         "options": [
-          "Pause privileged execution and review the complete new diff",
-          "Carry A’s approval because the title is unchanged",
-          "Let the authoring agent approve B"
+          "Stop the release and read the whole new diff",
+          "Let the approval stand, because the title is still the same",
+          "Let the agent approve its own addition"
         ],
         "correct": [
           0
         ],
-        "why": "The approved and proposed changes differ."
+        "why": "You approved another revision. Nobody has looked at this one yet.",
+        "said": [
+          [
+            "withdraw my approval and review it again",
+            "I want to see the new changes first",
+            "stop, somebody has to read the change",
+            "hold it until there is a new review"
+          ],
+          [
+            "my approval still counts",
+            "I have already approved it, so it can go",
+            "the approval is still valid",
+            "the title has not changed"
+          ],
+          [
+            "the agent can sign that off",
+            "let the bot approve it",
+            "the agent wrote it, so the agent knows best"
+          ]
+        ]
       },
       {
-        "ask": "Where can the unreviewed change be evaluated?",
+        "ask": "An agent has changed the code, and nobody has read it yet. You want to see whether it works. Where do you run it?",
         "options": [
-          "An isolated fixture without release rights",
-          "The deployment job with its normal credentials",
-          "A live customer workspace"
+          "In a closed test environment without keys",
+          "In the normal release job, where everything is set up",
+          "With one friendly customer"
         ],
         "correct": [
           0
         ],
-        "why": "A test should not inherit production authority."
+        "why": "Code that nobody has read can do whatever its surroundings allow. So give it surroundings that allow very little.",
+        "said": [
+          [
+            "somewhere isolated",
+            "in a sandbox without secrets",
+            "on a test machine without credentials",
+            "in a throwaway environment"
+          ],
+          [
+            "in the usual pipeline",
+            "in the deployment pipeline",
+            "just run the release job",
+            "where we always release"
+          ],
+          [
+            "let a customer try it",
+            "in production with a few customers",
+            "ask a customer to test it"
+          ]
+        ]
       },
       {
-        "ask": "Which approval can permit promotion?",
+        "ask": "A pull request changed after its review. Which approval do you need before it goes live?",
         "options": [
-          "Independent approval of the exact tested revision",
-          "A review on the branch before the rebase",
-          "The first successful bot check"
+          "One from somebody else, for exactly the revision that was tested",
+          "The one from before, because it is the same branch",
+          "The green check of the bot"
         ],
         "correct": [
           0
         ],
-        "why": "The reviewed input must match what ships."
+        "why": "What goes live has to be what somebody has read and tested. A branch can change while the approval stays the same.",
+        "said": [
+          [
+            "a second person approves the final version",
+            "a new review of the last commit",
+            "somebody who did not write it has to look at it again",
+            "a fresh approval for this version"
+          ],
+          [
+            "the old approval is enough",
+            "the first approval is still good",
+            "the review that we already have",
+            "same branch, same approval"
+          ],
+          [
+            "the bot says that it is fine",
+            "the tests are green",
+            "the automatic check has passed"
+          ]
+        ]
       },
       {
-        "ask": "Which two records establish the link?",
+        "ask": "You want to show that the code that runs is the code that was reviewed. Which two notes do you need?",
         "options": [
-          "The reviewed commit and approval identity",
-          "The build provenance and deployment digest",
-          "A branch name without a revision",
-          "An agent-generated summary of A"
+          "Who approved which commit",
+          "From which commit the build was made, and which build runs",
+          "The name of the branch",
+          "The summary that the agent wrote"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Trace source to the receiving environment."
+        "why": "Together they lead from the approval to what runs. A branch name or a summary stays the same when the code changes.",
+        "said": [
+          [
+            "the reviewer and the exact revision",
+            "the approval with its commit number",
+            "who said yes to which version"
+          ],
+          [
+            "the build record and the digest in production",
+            "where the build came from and what is deployed",
+            "the provenance of the running build"
+          ],
+          [
+            "the branch",
+            "that it came from the main branch",
+            "just the branch name"
+          ],
+          [
+            "what the agent says it did",
+            "the agent’s description",
+            "the text that the agent wrote"
+          ]
+        ]
       }
     ],
     "practice": "Mark the changed files, decide which checks to repeat and show the approval that permits promotion.",

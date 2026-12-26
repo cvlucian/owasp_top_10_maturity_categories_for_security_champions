@@ -36,10 +36,12 @@ AWAY = (
     ("certificate", "credential.withdrawn", "credentials", "id", "revoked, reason, doc", "t.revoked IS NOT NULL AND c.revoked IS NULL"))
 CHANGED = (
     ("address", "person.moved", "people", "id", "email"),
+    ("wish for news", "person.told", "people", "id", "tell"),
     ("role", "member.role", "members", "org, person", "role"),
     ("keeper", "agent.keeper", "chairs", "id", "keeper"),
     ("build card", "agent.changed", "chairs", "id", "build, build_digest"),
-    ("plan", "org.plan", "orgs", "id", "plan, chairs, customer, subscription, paid_until"),
+    ("plan", "org.plan", "orgs", "id", "plan, chairs, staff, customer, subscription, paid_until"),
+    ("kind of chair", "chair.changed", "chairs", "id", "staff"),
     ("sign-in service", "sso.changed", "orgs", "id", "settings"))
 LATER = (  # What came after the copy and cannot be taken along.
     ("organisation", "orgs", "id", "t.state='open'", "FALSE"),

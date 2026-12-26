@@ -4,6 +4,11 @@
     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng#art_14",
     "checked": "2026-12-25"
   },
+  "AIACT50": {
+    "label": "EU AI Act · Article 50, saying that AI made something",
+    "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng#art_50",
+    "checked": "2026-12-26"
+  },
   "AICODE": {
     "label": "OWASP · secure coding with AI",
     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html",
@@ -13,6 +18,11 @@
     "label": "OWASP API Security 2023",
     "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
     "checked": "2026-12-21"
+  },
+  "ARTEXFIX": {
+    "label": "Endor Labs · a scanned website could take over ARTEX, fixed in version 0.7.1",
+    "url": "https://www.endorlabs.com/learn/aartex-ai-pentest-agent-prompt-injection-rce-ghsa-9fqx-7xv3-gj58",
+    "checked": null
   },
   "ASI": {
     "label": "OWASP Agentic Applications 2026",
@@ -44,10 +54,20 @@
     "url": "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
     "checked": "2026-12-21"
   },
+  "CHATBOT": {
+    "label": "Civil Resolution Tribunal of British Columbia · an airline answers for its chatbot, February 2024",
+    "url": "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do",
+    "checked": null
+  },
   "COPILOT": {
     "label": "GitHub · agent review",
     "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/review-copilot-output",
     "checked": "2026-12-21"
+  },
+  "CYBERESS": {
+    "label": "NCSC · Cyber Essentials, requirements 3.3",
+    "url": "https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf",
+    "checked": "2026-12-26"
   },
   "EDU": {
     "label": "NIST SP 800-50 Rev. 1 · learning programmes",
@@ -64,10 +84,20 @@
     "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "checked": "2026-12-21"
   },
+  "FAKEIT": {
+    "label": "FBI and partners · false applicants for remote work, July 2026",
+    "url": "https://www.ic3.gov/CSA/2026/260731.pdf",
+    "checked": null
+  },
   "FIX": {
     "label": "Kiro · bug fix specifications",
     "url": "https://kiro.dev/docs/specs/bugfix-specs/",
     "checked": "2026-12-21"
+  },
+  "GDPR33": {
+    "label": "GDPR · Article 33, telling the authority about a breach",
+    "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_33",
+    "checked": "2026-12-26"
   },
   "GEN": {
     "label": "NIST AI 600-1 · generative AI profile",
@@ -78,6 +108,11 @@
     "label": "OpenAI · harness engineering",
     "url": "https://openai.com/index/harness-engineering/",
     "checked": "2026-12-21"
+  },
+  "HKCALL": {
+    "label": "Hong Kong Free Press · police on a video meeting with false participants, February 2024",
+    "url": "https://hongkongfp.com/2024/02/05/multinational-loses-hk200-million-to-deepfake-video-conference-scam-hong-kong-police-say/",
+    "checked": null
   },
   "ID": {
     "label": "NIST SP 800-63B-4 · authentication",
@@ -143,6 +178,11 @@
     "label": "OWASP Non-Human Identities",
     "url": "https://owasp.org/projects/non-human-identities-top-10",
     "checked": "2026-12-21"
+  },
+  "NIS223": {
+    "label": "NIS2 Directive · Article 23, reporting an incident",
+    "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng#art_23",
+    "checked": "2026-12-26"
   },
   "NYDFSAI": {
     "label": "New York DFS · AI and cyber risk letter",

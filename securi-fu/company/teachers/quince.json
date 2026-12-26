@@ -29,71 +29,312 @@
     "safe queries",
     "filters and reports"
   ],
+  "asked": [
+    {
+      "q": "What is SQL injection?",
+      "also": [
+        "What does SQL injection mean?",
+        "What is SQLi?",
+        "How does SQL injection work?",
+        "How can somebody inject SQL?",
+        "Can you explain SQL injection to a beginner?"
+      ],
+      "a": "Words that a visitor types become part of the instruction to your database. One mark in the wrong place, and the sentence means something else: show everything, change it, delete it. It happens when the code joins the input and the query into one text. Keep the two apart, and the words stay words."
+    },
+    {
+      "q": "How do I prevent SQL injection?",
+      "also": [
+        "How do I protect my code against SQL injection?",
+        "How do I write a safe query?",
+        "What is a prepared statement?",
+        "What does it mean to bind a value?",
+        "What is a parameterised query?"
+      ],
+      "a": "Use queries with gaps in them. You give the database the sentence with placeholders and hand over the values beside it, so a value can never turn into an instruction. That is called a prepared statement or a bound parameter, and every common database library can do it. Never glue a query together from pieces of text."
+    },
+    {
+      "q": "Is it enough to filter the input?",
+      "also": [
+        "Can I just remove special characters?",
+        "I escape the quotes, is that enough?",
+        "Is it enough to validate the input?",
+        "Is a web application firewall enough?",
+        "We have a WAF in front"
+      ],
+      "a": "A filter alone is not enough, because a list of forbidden signs is never complete and hurts honest people such as O’Neill. Bind the value, that is the repair. Checking the input on the server is still good: a date has to be a date. A firewall in front is a second net until the repair is done."
+    },
+    {
+      "q": "What does prompt injection have to do with SQL?",
+      "also": [
+        "What has prompt injection got to do with SQL?",
+        "Is prompt injection the same as SQL injection?",
+        "Can I prevent prompt injection in the same way?",
+        "Can I bind values in a prompt?",
+        "What is the difference between SQL injection and prompt injection?"
+      ],
+      "a": "It is the same mistake: data and instructions travel in one text. For a database there is a clean cure, the bound value, but a language model reads everything as words and has none. So limit what the assistant may do, and check what comes out before you use it. Titania teaches that part."
+    },
+    {
+      "q": "How do I let people choose the sort order?",
+      "also": [
+        "How do I make ORDER BY safe?",
+        "Can I bind a column name?",
+        "The column name comes from the browser",
+        "How do I build a dynamic query with different columns?"
+      ],
+      "a": "Let the browser send a choice such as “date” or “amount”. The server looks it up in a fixed list, takes its own column name from there and refuses everything else. Do the same for table names and for up or down. These words cannot be bound, so only your own may go in."
+    },
+    {
+      "q": "We use an ORM. Are we safe?",
+      "also": [
+        "Is an ORM enough protection?",
+        "Is raw SQL in an ORM a problem?",
+        "Does my framework do this for me?",
+        "Do I still have to worry when I use a framework?",
+        "Are stored procedures safe?"
+      ],
+      "a": "An ORM or a framework protects you as long as you use its normal functions, because they bind the values. The gaps are raw queries, filters built from text, and names of columns. A stored procedure is no better if it glues text together inside. Search the code for every query that somebody wrote by hand, and read those first."
+    },
+    {
+      "q": "Can an AI write our database queries?",
+      "also": [
+        "Is text-to-SQL safe?",
+        "Our chatbot writes the SQL itself",
+        "Can I let an assistant query my database?",
+        "An AI agent has access to our database"
+      ],
+      "a": "Treat its query like the wish of a stranger. Give it an account that can only read, and only the tables, fields and rows that the person who asks may see. Better still, let it choose from queries that you wrote and fill in the values. Set a time limit, and log every query that ran."
+    },
+    {
+      "q": "I found an SQL injection in our code. What now?",
+      "also": [
+        "Our website has an SQL injection",
+        "The scanner has found an SQL injection",
+        "There is an SQL injection in production",
+        "Who do I inform about such a hole?",
+        "How do I know whether somebody has used the hole?"
+      ],
+      "a": "Tell your security contact today, and at once if the page can be reached from outside. Do not try it out on the live system. Bind the values, add a test with a name like O’Neill, and look for the same mistake in other places. Somebody should also read the logs, because the gap may have been used."
+    },
+    {
+      "q": "How do I test for SQL injection?",
+      "also": [
+        "How do I check for SQL injection?",
+        "Is there a tool that finds SQL injection?",
+        "How do I find SQL injection in old code?",
+        "Which test do I write for a query?"
+      ],
+      "a": "Search the code for every query that is put together from text. A code scanner is good at that, so let it run with each build. Then test with honest names: O’Neill has to be found, and a sort order that is not on the list has to be refused. Real attack tests need a test system and written permission."
+    },
+    {
+      "q": "What is XSS?",
+      "also": [
+        "What does XSS mean?",
+        "What is cross-site scripting?",
+        "How do I prevent XSS?",
+        "What is the difference between XSS and SQL injection?",
+        "How do I show user text on a page safely?"
+      ],
+      "a": "The same mistake on a web page: words of a visitor become part of the page and run in somebody else’s browser. Let your framework encode everything that it prints, and do not switch that off. If people may send formatted text, clean it with a known library. A content security policy is a good second net."
+    },
+    {
+      "q": "Is this only about SQL?",
+      "also": [
+        "What is command injection?",
+        "What other kinds of injection are there?",
+        "Are NoSQL databases affected too?",
+        "My program starts a shell command with user input",
+        "Is it safe to load an object from a stranger?"
+      ],
+      "a": "It happens wherever a program reads text as an instruction: SQL, NoSQL filters, shell commands, templates, XML, stored objects. Hand the value over separately, through an interface made for it. Against command injection, use a library instead of a shell command. And from strangers, read plain data and never whole objects."
+    },
+    {
+      "q": "What is path traversal?",
+      "also": [
+        "How do I prevent path traversal?",
+        "The user chooses the file name",
+        "The file name comes from the request",
+        "Is it safe to open a file by a name from the user?",
+        "How do I store uploaded files safely?"
+      ],
+      "a": "Somebody gives your server a file name that leads out of the folder you meant. Do not take a path from outside. Take an ID, look the path up in your own list, and check that the file really lies in the right folder. Give every upload a new name, and store it where the web server does not run it."
+    },
+    {
+      "q": "What is SSRF?",
+      "also": [
+        "What does SSRF mean?",
+        "What is server-side request forgery?",
+        "How do I prevent SSRF?",
+        "Our server opens a link that the user enters",
+        "Is it safe to fetch a URL from a user?"
+      ],
+      "a": "Somebody hands your server an address, and the server opens it from the inside, where it can reach more than the visitor can. Allow only addresses from a list. If that does not work, check where the address really leads, block internal networks and redirects, and let this part run alone with few rights."
+    },
+    {
+      "q": "Which fields may a report show?",
+      "also": [
+        "May the export contain the home address?",
+        "The report shows more fields than it should",
+        "Can I just return all columns?",
+        "Does the CSV export need the same rules?"
+      ],
+      "a": "Only those that were approved for this report, each one by name. Never take all columns because it is quick, or the next new column comes along by itself. The screen, the export, the preview and the API need the same list. If you want one more field, ask the owner of the data or your data protection contact."
+    }
+  ],
   "goal": "Separate user data from query structure and preserve authorisation.",
   "mins": 22,
   "cue": "Data goes in as a value. Never as part of the sentence.",
   "rule": "Bind every value. Map column names and sort orders to a fixed list. Return only approved fields, on the screen and in the export.",
   "lesson": {
-    "case": "An analytics service accepts a search value and a sort choice. A generated change assembles both directly into the report query. The team proposes blocking selected punctuation.",
-    "teach": "Use the data library’s bound parameters for values. Map the sort choice to a fixed allowlist of identifiers. Reject unknown choices and apply a verified tenant predicate independently. Treat a file path or an address that the server opens in the same way: the place comes from a list, and the outside value only picks from it. Test ordinary names containing punctuation and unsupported sort requests in a fictional report. Limit the screen, export and saved preview to approved fields. Exclude private addresses.",
+    "case": "People search a report for a name and choose how it is sorted. An AI has changed the code, and now both choices go straight into the text of the database query. The team wants to repair this by blocking quotes and a few other signs.",
+    "teach": "A database reads a query like a sentence with an instruction in it, so words from outside must never become part of that sentence. Hand over the search value beside the query, as a bound parameter, and it stays a value, whatever signs are in it. A column name is a part of the sentence itself and cannot be bound, so the browser may only pick from words of your own. A file path or an address that the server opens works in the same way: the place comes from a list, and the outside value only picks from it. A safe query can still show too much, because who may see which record is a question of its own, and the server has to ask it every time. Test what has to work and what has to be refused, such as an honest name with an apostrophe in it and a sort order that you never offered. Show only the approved fields on the screen, in the export and in the saved preview, and leave the home address out.",
     "records": [
-      "Search · O’Neill should match its own record",
-      "Sort · date and amount supported",
-      "Scope · own organisation, ticket title allowed, private address excluded"
+      "Search · O’Neill has to find O’Neill",
+      "Sort · by date or by amount, nothing else",
+      "Scope · own organisation only, ticket title allowed, home address not allowed"
     ],
     "questions": [
       {
-        "ask": "How should the name enter the query?",
+        "ask": "People type a name into the search field of a report. How should the name get into the database query?",
         "options": [
-          "As a bound value",
-          "As text joined to the query",
-          "After removing punctuation from all names"
+          "As a bound value, apart from the query text",
+          "Joined to the query text, between two quotes",
+          "After all punctuation has been removed from it"
         ],
         "correct": [
           0
         ],
-        "why": "Binding separates data from query structure without changing valid names."
+        "why": "A bound value can never become part of the instruction. Joining it to the text can do just that, and removing signs harms honest names such as O’Neill.",
+        "said": [
+          [
+            "use a prepared statement",
+            "with a parameterised query",
+            "bind it as a parameter",
+            "keep the value separate from the SQL",
+            "with a placeholder for the name"
+          ],
+          [
+            "put it straight into the query text",
+            "concatenate the name and the query text",
+            "build the query text as one string",
+            "insert the name between the quotes"
+          ],
+          [
+            "strip the special characters first",
+            "remove the apostrophes",
+            "delete all quotes and commas",
+            "take the dangerous characters out"
+          ]
+        ]
       },
       {
-        "ask": "How should the sort be chosen?",
+        "ask": "People can also choose how the report is sorted. The browser sends their choice. What does your code do with it?",
         "options": [
-          "Map a known choice to a fixed column",
-          "Treat any text as a column",
-          "Bind the supplied column name as a search value"
+          "It looks the choice up in a fixed list and refuses everything else",
+          "It puts the column name from the browser into the query",
+          "It binds the column name like a search value"
         ],
         "correct": [
           0
         ],
-        "why": "Identifiers require an explicit mapping."
+        "why": "A column name is a part of the sentence, so it cannot be bound. With a fixed list, only your own words get into the query.",
+        "said": [
+          [
+            "only allow the columns on my list",
+            "use an allowlist",
+            "whitelist the columns",
+            "check it against a list of permitted columns",
+            "reject whatever is not on the list"
+          ],
+          [
+            "use the column just as the browser sends it",
+            "take it straight from the request",
+            "sort by whatever the browser sends",
+            "put the column directly into the SQL"
+          ],
+          [
+            "make the column a parameter too",
+            "use a placeholder for the column",
+            "bind the column as well",
+            "the same as with the name, as a bound value"
+          ]
+        ]
       },
       {
-        "ask": "A valid search returns another tenant’s record. Which property failed?",
+        "ask": "All values in the query are bound. A normal search still shows a record of another customer. What is missing?",
         "options": [
-          "The independent authorisation boundary",
-          "The sort order",
-          "The name formatting rule"
+          "A check that limits the search to the records of their own organisation",
+          "A fixed list for the sort order",
+          "A rule for how names have to be written"
         ],
         "correct": [
           0
         ],
-        "why": "A correctly bound query can still be over-permissive."
+        "why": "Binding protects the query. It does not decide who may see which record. That needs a check of its own, on the server.",
+        "said": [
+          [
+            "the permission check",
+            "nobody checks whose record it is",
+            "the search has to stay within their own organisation",
+            "the authorisation is missing",
+            "a filter for the tenant"
+          ],
+          [
+            "the sorting",
+            "an allowlist for the sort order",
+            "the sort order is not restricted",
+            "a list of permitted columns for sorting"
+          ],
+          [
+            "validation of the names",
+            "the format of the name",
+            "a rule for the spelling",
+            "the name was written in the wrong way"
+          ]
+        ]
       },
       {
-        "ask": "Select two fixtures that test the search and sort rules.",
+        "ask": "You test the search field and the sort order of a report. Which two tests tell you most?",
         "options": [
-          "A permitted name containing punctuation",
-          "An unsupported sort rejected before execution",
-          "A query plan without the returned results",
-          "A test that strips punctuation from every name"
+          "A search for O’Neill, which has to find O’Neill",
+          "A sort order that is not on the list and has to be refused",
+          "A look at the query plan, without the results",
+          "A test with cleaned data, from which all punctuation has been removed"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "These exercise both the value path and the structural choice."
+        "why": "One tries the value, the other the structure of the query. A plan shows no results, and cleaned data hides the very case that you want to see.",
+        "said": [
+          [
+            "a name with an apostrophe",
+            "a difficult name such as O’Neill",
+            "search for an Irish name",
+            "whether O’Neill can be found"
+          ],
+          [
+            "an unknown sort order",
+            "ask for a sort order that does not exist",
+            "send an invalid sort column",
+            "whether a wrong sort order is refused"
+          ],
+          [
+            "the execution plan",
+            "how the database runs the query",
+            "the plan of the query",
+            "how fast the query is"
+          ],
+          [
+            "clean the data before the test",
+            "strip the special characters first",
+            "take all punctuation out",
+            "test data without any signs"
+          ]
+        ]
       }
     ],
-    "practice": "Sketch safe search and sort. Test the screen, saved preview and CSV with fictional fields.",
+    "practice": "Sketch safe search and sort. Test the screen, saved preview and CSV with invented fields.",
     "rubric": [
       "Binds search values and maps approved sort choices",
       "Derives scope from verified membership",

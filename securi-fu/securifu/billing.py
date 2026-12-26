@@ -32,19 +32,28 @@ def talk(config, method, path, fields=None):
         raise Refused("The payment service did not answer. Nothing was charged. Try again in a few minutes.", 502) from None
 
 
-def yearly(plan, people):
-    """What a plan costs in a year. The first people cost the full price, and those after a step cost less."""
-    steps, total = plan["steps"], 0
-    for step, after in zip(steps, [*steps[1:], None]):
-        total += max(0, min(people, after["from"] - 1 if after else people) - step["from"] + 1) * step["price"] * 12
+def steps_of(plan, kind):
+    return next(chair["steps"] for chair in plan["chairs"] if chair["id"] == kind)
+
+
+def yearly(plan, full, staff=0):
+    """What a plan costs in a year. The first full chairs cost the full price, and those after a step cost less."""
+    total = plan.get("base", 0)
+    for steps, count in ((steps_of(plan, "full"), full), (steps_of(plan, "staff"), staff)):
+        for step, after in zip(steps, [*steps[1:], None]):
+            total += max(0, min(count, after["from"] - 1 if after else count) - step["from"] + 1) * step["price"] * 12
     return total
 
 
 def compare(config, plans, call=None):
     """Does Stripe charge what the website says? Returns every difference as a sentence."""
     out, money = [], lambda pence: "nothing" if pence is None else f"{pence / 100:.2f}"
+    if "business" in config.prices and "staff" not in config.prices:
+        out.append("There is a price for full chairs and none for staff chairs. Set SECURIFU_PRICE_STAFF.")
     for name, number in sorted(config.prices.items()):
-        plan = next(plan for plan in plans["plans"] if plan["id"] == name.removesuffix("_year"))
+        plan = next(plan for plan in plans["plans"] if plan["id"] == ("business" if name == "staff" else name.removesuffix("_year")))
+        if name == "staff":
+            plan = {"price": steps_of(plan, "staff")[0]["price"] * 12, "year": 0}
         pounds, every = (plan["year"], "year") if name.endswith("_year") else (plan["price"], "month")
         try:
             found = (call or functools.partial(talk, config))("GET", f"prices/{number}" + ("?expand%5B%5D=tiers" if name == "business" else ""))
@@ -52,11 +61,12 @@ def compare(config, plans, call=None):
             out.append(f"Stripe does not know the price for {name}, or it did not answer.")
             continue
         if name == "business":
-            wanted = [(after["from"] - 1 if after else None, step["price"] * 1200) for step, after in zip(plan["steps"], [*plan["steps"][1:], None])]
+            wanted = [(after["from"] - 1 if after else None, step["price"] * 1200) for step, after in zip(steps_of(plan, "full"), [*steps_of(plan, "full")[1:], None])]
             have = [(tier.get("up_to"), tier.get("unit_amount")) for tier in found.get("tiers") or []]
             if have != wanted or found.get("tiers_mode") != "graduated" or str(found.get("currency", "")).upper() != plans["currency"] or (found.get("recurring") or {}).get("interval") != "year" or not found.get("active"):
                 out.append(f"The price for business in Stripe has to be active, graduated, in {plans['currency']} and by the year, with these steps: " + ", ".join(f"{money(pence)} {'from there on' if last is None else f'up to {last} people'}" for last, pence in wanted) + ".")
             continue
+        every = "year" if name == "staff" else every
         have = found.get("unit_amount"), str(found.get("currency", "")).upper(), (found.get("recurring") or {}).get("interval")
         if have != (pounds * 100, plans["currency"], every) or not found.get("active"):
             out.append(f"The website asks {pounds}.00 {plans['currency']} a {every} for {name}. Stripe has {money(have[0])} {have[1]} a {have[2]}{'' if found.get('active') else ', switched off'}.")
@@ -72,7 +82,16 @@ class Billing:
         """On sale only when the seller approved the prices and everything for a payment is in place."""
         return bool(self.academy.company.plans["approved"] and self.config.stripe_key and self.config.stripe_hook and self.config.prices)
 
-    def checkout(self, org, person, address, plan, people, by_year=False):
+    def _count(self, org, found, people, staff):
+        """Whether these numbers of chairs are enough for everybody who is there."""
+        least = found["limits"].get("min_people", 1)
+        if not all(type(number) is int and 0 <= number <= 5000 for number in (people, staff)) or people < 1 or people + staff < least:
+            raise Refused(f"Choose at least {least} chairs, and one of them has to be a full chair. The most is 5000.")
+        used = max(self.house.used(org), -(-self.house.used(org, "agent") // found["limits"]["agents"]))
+        if used > people or self.house.used(org, "staff") > staff:
+            raise Refused(f"You have {self.house.used(org)} people with full chairs, {self.house.used(org, 'staff')} with staff chairs and {self.house.used(org, 'agent')} agents. That needs at least {used} full chairs and {self.house.used(org, 'staff')} staff chairs.")
+
+    def checkout(self, org, person, address, plan, people, by_year=False, staff=0):
         """Open a payment page for a plan. Returns its address."""
         self.house.need(org, person, "owner")
         if not self.ready():
@@ -83,15 +102,15 @@ class Billing:
             raise Refused("This plan is not sold online. Write to us.")
         if row["subscription"] and row["paid_until"] and row["paid_until"] > stamp():
             raise Refused("You already have a plan. Change it on the payment page of your account.", 409)
-        least = found["limits"].get("min_people", 1)
-        if not isinstance(people, int) or isinstance(people, bool) or not least <= people <= 5000:
-            raise Refused(f"Choose a number of people from {least} to 5000.")
-        used = max(self.house.used(org), -(-self.house.used(org, "agent") // found["limits"]["agents"]))
-        if plan == "business" and used > people:
-            raise Refused(f"You have {self.house.used(org)} people and {self.house.used(org, 'agent')} agents. That needs room for {used} people.")
+        if plan == "business":
+            self._count(org, found, people, staff)
+            if staff and "staff" not in self.config.prices:
+                raise Refused("Staff chairs are not sold online yet. Write to us.")
         fields = {"mode": "subscription", "line_items[0][price]": price, "line_items[0][quantity]": people if plan == "business" else 1, "client_reference_id": org,
                   "subscription_data[metadata][org]": org, "billing_address_collection": "required", "tax_id_collection[enabled]": "true",
                   "success_url": f"{self.academy.site}/app#plan", "cancel_url": f"{self.academy.site}/plans"}
+        if plan == "business" and staff:
+            fields.update({"line_items[1][price]": self.config.prices["staff"], "line_items[1][quantity]": staff})
         if self.config.stripe_tax:
             fields["automatic_tax[enabled]"] = "true"
         if row["customer"]:
@@ -106,8 +125,28 @@ class Billing:
             raise Refused("There is no such plan to buy.")
         return found
 
+    def change(self, org, person, people, staff):
+        """More or fewer chairs in a plan that is paid already. What is added is paid at once, for the rest of the year. What goes is credited to the next invoice."""
+        self.house.need(org, person, "owner")
+        row = self.house.org(org)
+        if row["plan"] != "business" or not row["subscription"] or not self.config.stripe_key:
+            raise Refused("There is no plan here that can be changed online.", 409)
+        self._count(org, self.company_plan("business"), people, staff)
+        found, fields = self._call("GET", f"subscriptions/{row['subscription']}"), {"proration_behavior": "always_invoice", "payment_behavior": "error_if_incomplete"}
+        items = {item["price"]["id"]: item for item in found["items"]["data"]}
+        for place, (name, count) in enumerate((("business", people), ("staff", staff))):
+            old = items.get(self.config.prices.get(name))
+            if old:
+                fields.update({f"items[{place}][id]": old["id"], **({f"items[{place}][quantity]": count} if count else {f"items[{place}][deleted]": "true"})})
+            elif count:
+                if name not in self.config.prices:
+                    raise Refused("Staff chairs are not sold online yet. Write to us.")
+                fields.update({f"items[{place}][price]": self.config.prices[name], f"items[{place}][quantity]": count})
+        self._call("POST", f"subscriptions/{row['subscription']}", fields)
+        return self.sync(row["subscription"])
+
     def portal(self, org, person):
-        """The page where a customer changes cards, the number of people and plans, or cancels."""
+        """The page where a customer changes cards, sees invoices, or cancels."""
         self.house.need(org, person, "owner")
         row = self.house.org(org)
         if not row["customer"] or not self.config.stripe_key:
@@ -153,9 +192,10 @@ class Billing:
         if not re.fullmatch(r"sub_[A-Za-z0-9]{6,80}", str(number)):
             raise Refused("This is not a subscription.")
         found = self._call("GET", f"subscriptions/{number}")
-        org, item = (found.get("metadata") or {}).get("org"), found["items"]["data"][0]
-        row = self.store.one("SELECT * FROM orgs WHERE id=?", org)
-        plan = {price: name.removesuffix("_year") for name, price in self.config.prices.items()}.get(item["price"]["id"])
+        org, names = (found.get("metadata") or {}).get("org"), {price: name.removesuffix("_year") for name, price in self.config.prices.items()}
+        items = {names.get(item["price"]["id"]): item for item in found["items"]["data"]}
+        row, plan = self.store.one("SELECT * FROM orgs WHERE id=?", org), next((name for name in ("business", "individual") if name in items), None)
+        item = items.get(plan)
         if not row or not plan:
             return "unknown"
         if row["subscription"] and row["subscription"] != number and found["status"] not in ("active", "trialing"):
@@ -164,7 +204,7 @@ class Billing:
             edge = "current_period_start" if found["status"] == "past_due" else "current_period_end"  # Nobody has paid for the period that has begun.
             until = found.get(edge) or item[edge]
             people = item["quantity"] if plan == "business" else 1
-            self.house.set_plan(org, plan, people, "stripe", found["customer"], number, _moment(until + GRACE))
+            self.house.set_plan(org, plan, people, "stripe", found["customer"], number, _moment(until + GRACE), staff=items["staff"]["quantity"] if "staff" in items else 0)
             return "active"
         if row["plan"] != "community":
             self.house.set_plan(org, "community", 1, "stripe", found["customer"], number, None)

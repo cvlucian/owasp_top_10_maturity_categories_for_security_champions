@@ -118,8 +118,8 @@ FORM = {
     "id": re.compile(r"[a-z][a-z-]{1,30}"), "seat": re.compile(r"[A-F][1-6]"), "row": 40, "course": re.compile(r"[A-Z0-9-]{3,10}"), "name": 40,
     "play": {"title": 80, "author": 60, "year": 40}, "story": 330, "hello": 130, "voice": 160,
     "talk": {"right": (110, 2, 4), "wrong": (110, 2, 4), "done": 240},
-    "title": 80, "knows": (44, 3, 3), "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
-    "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200}, 3, 8),
+    "title": 80, "knows": (44, 3, 3), "asked": ({"q": 110, "also": (110, 2, 6), "a": 420}, 3, 20), "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
+    "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200, "said": ((110, 1, 6), 3, 6)}, 3, 8),
                "practice": 300, "rubric": (160, 1, 6), "next": 240},
     "scene": {"setting": 190, "ask": 170, "act": 32, "facts": ({"id": re.compile(r"[a-z][a-z-]{1,20}"), "where": 60, "ok": (170, 2, 6), "bad": (170, 2, 6), "why": 150}, 3, 3),
               "lure": (200, 2, 6), "scare": (200, 2, 6), "slots": _slots},
@@ -134,7 +134,9 @@ RULE = {"id": re.compile(r"[a-z][a-z0-9-]{1,20}"), "name": 60, "where": 60, "cla
 FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "tag": _maybe(40), "read": _maybe(DAY)}
 HEADLINE = 170  # letters
 TRAP = (lambda value, path, broken, bad: _text(str(value), 200, path, bad, trap=True), 2, 8)
-HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile("[A-F]"), "name": 40, "text": 120}, 6, 6), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP}}
+HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile("[A-F]"), "name": 40, "text": 120}, 6, 6), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP},
+         "wishes": {name: (110, 3, 20) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask")},
+         "moves": {name: (110, 3, 20) for name in ("go", "hold", "ask")}}
 
 
 def check_scene(scene):
@@ -286,6 +288,11 @@ class Company:
     def headline(self, item):
         """What speaks against a headline today."""
         return check_headline(item, self.feeds)
+
+    @functools.cached_property
+    def staff_rows(self):
+        """The rows of teachers that a staff chair covers."""
+        return {row for plan in self.plans["plans"] for chair in plan.get("chairs", ()) for row in chair.get("rows", ())}
 
     def plan(self, name):
         return next((plan for plan in self.plans["plans"] if plan["id"] == name), None)

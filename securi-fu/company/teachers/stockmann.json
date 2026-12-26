@@ -29,68 +29,353 @@
     "what to write down",
     "whom to call"
   ],
+  "asked": [
+    {
+      "q": "I think my laptop has a virus, what do I do?",
+      "also": [
+        "I think my computer has been hacked",
+        "My computer is infected with malware",
+        "My computer is acting strangely",
+        "Something is wrong with my computer",
+        "I got a virus warning on my screen"
+      ],
+      "a": "Take it off the network now: pull out the network cable and switch off the Wi-Fi. Leave the computer on, type nothing more, and never call a number that a warning shows you. Then call your service desk from a phone and say what you saw and when. If you have none, call the IT company that looks after you."
+    },
+    {
+      "q": "Should I switch off my computer?",
+      "also": [
+        "Do I shut down the computer or leave it on?",
+        "Should I turn off my laptop?",
+        "Should I unplug the computer?",
+        "Can I restart the computer?",
+        "Should I disconnect the computer from the internet?"
+      ],
+      "a": "Leave it on and take it off the network: pull out the network cable and switch off the Wi-Fi. Traces in its memory are lost when it goes off or starts again. Switch it off only if you cannot get it off the network, or if your company’s own rule says so. If it is off already, leave it off and say so in your report."
+    },
+    {
+      "q": "Who do I report to?",
+      "also": [
+        "Who do I call?",
+        "Where do I report it?",
+        "Is there an emergency number that I can call?",
+        "Do I have to tell my boss?",
+        "Who is in charge when there is an incident?"
+      ],
+      "a": "Call the incident number or the service desk of your company, by phone and not by mail, and do it now. After that, tell your manager, and they decide about the police. In a small firm it is the owner and the IT company that looks after you. Write the number on a card today, because on that day your computer may be off."
+    },
+    {
+      "q": "Should I tell the customers?",
+      "also": [
+        "When do we inform our customers?",
+        "What do I say to a customer who asks?",
+        "What do I say to the press?",
+        "Can I post about it online?",
+        "Can I write about it in the team chat?"
+      ],
+      "a": "Not on your own, and not yet. The person who leads the incident decides who hears what and when, and sometimes the law demands it. If somebody asks, say: “We are looking into it, and you will hear from us.” That goes for customers, for the press and for the big team chat."
+    },
+    {
+      "q": "What is a security incident?",
+      "also": [
+        "Is this an incident?",
+        "What counts as an incident?",
+        "What is a data breach?",
+        "Is an incident the same as a data breach?",
+        "Is the incident serious enough to report?"
+      ],
+      "a": "Anything that may have put data, money or machines at risk: a lost phone, a strange sign-in, a file that is open to everybody. If personal data was lost or seen by the wrong people, it is also called a data breach. You do not have to decide whether it is serious or what it is called. Say what you saw, and the people who get your report decide."
+    },
+    {
+      "q": "What do I write in the report?",
+      "also": [
+        "What do I put in the report?",
+        "How do I describe the incident?",
+        "What information do you need from me?",
+        "Can you show me a good report?",
+        "Do I attach the file to the report?"
+      ],
+      "a": "Four sentences are enough: what you saw, when and where, what you do not know, and how to reach you. For example: “At 11.05 a customer list was open in the wrong folder. I do not know who has seen it.” Do not attach the list itself. Leave out guesses, and leave out whose fault it is."
+    },
+    {
+      "q": "What if I am wrong and it is nothing?",
+      "also": [
+        "What if it is a false alarm?",
+        "I do not want to raise a false alarm",
+        "Maybe it is nothing",
+        "Maybe I am overreacting",
+        "I am not sure whether it is serious"
+      ],
+      "a": "Then it has cost somebody five minutes, and that is a good price. Say it just as it is: “I am not sure, but this looks strange.” Nobody expects proof from you. The expensive reports are the ones that come on Friday about something that somebody saw on Monday."
+    },
+    {
+      "q": "Will I get into trouble?",
+      "also": [
+        "Can they fire me for this?",
+        "It was my fault",
+        "Do I have to say that it was me?",
+        "I am afraid to tell my boss",
+        "I made a stupid mistake"
+      ],
+      "a": "I cannot promise you how your boss will take it. But a mistake that you report within ten minutes is usually small, and a hidden one grows. Say what you did and what you saw, without excuses and without guesses. Good bosses are glad of it, because you gave them time."
+    },
+    {
+      "q": "My files are locked and somebody wants money. What do I do?",
+      "also": [
+        "My files are encrypted",
+        "I cannot open my files any more",
+        "There is a ransom note on my screen",
+        "Somebody is blackmailing us",
+        "They want bitcoin for our data"
+      ],
+      "a": "Pull out the network cable, switch off the Wi-Fi, and leave the computer on. Call your service desk from a phone, and warn the colleagues next to you. Take a photo of the message, but do not answer it and do not pay. The demand is a matter for management and the police, and paying guarantees nothing."
+    },
+    {
+      "q": "I lost my phone. What do I do?",
+      "also": [
+        "I lost my laptop",
+        "My laptop was stolen",
+        "My phone was stolen",
+        "I cannot find my work phone",
+        "I left a USB stick on the bus"
+      ],
+      "a": "Report it now, before you go on looking, because the service desk can lock it and sign it out everywhere. Say what it was, when you last had it and what was on it. If it was stolen, report it to the police too. If it turns up again, let the service desk look at it before you use it."
+    },
+    {
+      "q": "How fast do I have to report?",
+      "also": [
+        "Is there a deadline for the report?",
+        "Can the report wait until tomorrow?",
+        "It happened last week, is it too late?",
+        "What is the 72-hour rule?",
+        "Do we have to tell the authorities?"
+      ],
+      "a": "Report it now, even if it is late. If personal data is involved, a company in the European Union or the United Kingdom usually has 72 hours to tell the data protection authority, and the weekend counts. That is not your job, but your report gives them the time for it. So call first, and finish your work afterwards."
+    },
+    {
+      "q": "What if nobody answers?",
+      "also": [
+        "Nobody answers the phone",
+        "Nobody replies to my mail",
+        "The service desk is closed",
+        "It is the weekend and nobody is there",
+        "The reporting system is down"
+      ],
+      "a": "Go on until a person has answered. Try the second number, then your manager, then whoever is on duty, or walk over. A mail or a ticket that nobody has read is not a report. Write down whom you tried and when."
+    },
+    {
+      "q": "Can I try to fix it myself?",
+      "also": [
+        "Can I repair the computer myself?",
+        "Can I delete the file myself?",
+        "Should I run a virus scan?",
+        "What should I not do?",
+        "Should I take a photo of the screen?"
+      ],
+      "a": "Leave the repair to others, because cleaning and deleting also removes the traces that show what happened. Take a photo of the screen, above all if a message may disappear. Leave the mail and the file where they are. Write down what you have already clicked or tried, even if it is embarrassing."
+    },
+    {
+      "q": "I can see data that I should not see. What do I do?",
+      "also": [
+        "I can see other people’s files",
+        "I can see the salaries of my colleagues",
+        "I found a file that is not meant for me",
+        "A folder with customer data is open to everybody",
+        "I found our customer list on the internet"
+      ],
+      "a": "Stop looking, copy nothing and forward nothing. Note where it is, what kind of data it seems to be, and the time. Report that by the private route, and send the place instead of the file. If you shared it yourself, stop the sharing first and say so."
+    },
+    {
+      "q": "We have no IT department. Who helps us?",
+      "also": [
+        "We are a small company without IT",
+        "I run a small shop",
+        "I am self-employed",
+        "We do not have a security team",
+        "Who helps a small company?"
+      ],
+      "a": "Call the company that set up your computers or your till. If you have cyber insurance, call its emergency number before you change anything. The police take your report, and many countries have a public office for cyber security that helps small firms. Look up these numbers today and pin them to the wall."
+    },
+    {
+      "q": "What is NIS2?",
+      "also": [
+        "Does NIS2 apply to us?",
+        "Is our company covered by NIS2?",
+        "Who has to follow NIS2?",
+        "What does NIS2 demand?"
+      ],
+      "a": "An EU law on cyber security for companies in important fields such as energy, transport, health or food. After a serious incident they have to warn the authority within 24 hours and send more details within 72. Every country has its own law for it, so management or a lawyer has to say whether it applies to you. Your part is an early report, because 24 hours are short."
+    },
+    {
+      "q": "When can I work again?",
+      "also": [
+        "Can I go on working?",
+        "When do I get my computer back?",
+        "How long will it take until it works again?",
+        "What happens next?",
+        "What happens after the report?"
+      ],
+      "a": "First the experts stop the damage, then they look for the cause and clean up, and that can take hours or days. Do not go on working on that computer until the person who leads says so. Ask them when you will hear more, and whether there is a spare computer. Until then, leave everything as it is."
+    },
+    {
+      "q": "How do we prepare for an incident?",
+      "also": [
+        "Do we need an emergency plan?",
+        "What belongs in an emergency plan?",
+        "How do we practise for an emergency?",
+        "What can we prepare in advance?",
+        "How do I prepare my team?"
+      ],
+      "a": "Write on one sheet whom to call, the second number if the first one is dead, and who leads. Print it, because the computer may be off. Then call the number on a quiet day and see who answers. I had no such sheet, only a long speech, and you know how that ended."
+    }
+  ],
   "goal": "Report a suspected exposure without amplifying it.",
   "mins": 15,
   "cue": "Say what you saw. Say what you do not know. Say it to the people who can stop it.",
   "rule": "In a first report, state only what was observed and mark what is unknown. Attach a reference instead of the data. Use the private incident route and wait for someone to answer.",
   "lesson": {
-    "case": "A support colleague notices that a fictional export for Project Blue is visible in Project Amber. Someone proposes attaching the full file to an incident channel.",
-    "teach": "Separate observation, inference and unknowns. Stop the exercise or affected sharing within your authority. Use the private incident route with the time, reference and known impact. Let the incident lead coordinate containment, communication and preservation. Test the reporting route before a real emergency.",
+    "case": "At 11.05 a support colleague notices something odd. A file with customer data from Project Blue, called export E18, can be seen by everybody in Project Amber. Nobody knows who has opened it. Somebody wants to help and suggests that you put the whole file into the incident channel, so that everybody there can look at it.",
+    "teach": "In the first ten minutes nobody needs the whole truth from you, they need facts. Say what you saw, when and where. Say what you do not know, and keep your guesses out of it. If you may stop the sharing, stop it. Then use the private incident route, and send the name and the place of the file. Never attach the file itself, because every copy makes the matter worse. If the reporting system is down, use the second agreed way and go on until a person has answered. A message that nobody has read is not a report. The person who leads the incident decides who is told, what is closed and what is kept as evidence. Keep a short list of what happened when, with the questions that are still open, and note who took your report. Try the route on a quiet day, before you need it.",
     "records": [
-      "11.05 · export E18 visible in Amber",
-      "11.06 · owner label says Blue",
-      "11.07 · no confirmed download count"
+      "11.05 · export E18 can be seen in Project Amber",
+      "11.06 · its label says Project Blue",
+      "11.07 · nobody knows how often it was downloaded"
     ],
     "questions": [
       {
-        "ask": "Which claim can you make now?",
+        "ask": "A file with customer data is open to everybody in the wrong project. Nobody knows who has seen it. What can you say for certain?",
         "options": [
-          "E18 appeared under Amber with a Blue label",
-          "All Blue data was downloaded",
-          "There is no exposure"
+          "Which file was open, where, and at what time I saw it",
+          "That all the customer data has been stolen",
+          "That no harm has been done"
         ],
         "correct": [
           0
         ],
-        "why": "State only the observation and mark the scope unknown."
+        "why": "The first is what you saw. The other two are guesses, one with too much fear and one with too much hope.",
+        "said": [
+          [
+            "only what I saw, and when",
+            "the file was open in the wrong project at 11.05",
+            "where I saw the file and at what time",
+            "the file was visible there, more I cannot say"
+          ],
+          [
+            "somebody has stolen everything",
+            "all the data is gone",
+            "hackers have copied the customer data",
+            "we have lost all the data"
+          ],
+          [
+            "there was no harm",
+            "no damage has been done",
+            "it is harmless",
+            "everything is fine, no harm done"
+          ]
+        ]
       },
       {
-        "ask": "What goes in the first report?",
+        "ask": "You find a file with customer data where too many people can see it. What do you send, and to whom?",
         "options": [
-          "The minimum reference, time and audience through the approved channel",
-          "The raw export in a group message",
-          "Wait for a confirmed download count before reporting"
+          "The name of the file, the place and the time, to the incident team",
+          "The file itself, to the team chat, so that everybody can check it",
+          "Nothing yet. First I find out how many people have opened it"
         ],
         "correct": [
           0
         ],
-        "why": "Restrict evidence and let the incident team retrieve it securely."
+        "why": "The name is enough to find the file. A copy in the chat shows it to even more people, and waiting costs time.",
+        "said": [
+          [
+            "a short note to the incident team",
+            "only the name of the file and the place",
+            "tell the incident line where the file is",
+            "the time and the place, to the people on duty"
+          ],
+          [
+            "post the file in the chat",
+            "attach it so that the whole team can look",
+            "send the whole file to everybody",
+            "share it in the team channel"
+          ],
+          [
+            "wait until I know more",
+            "count how many people have opened it",
+            "first I check myself how many have seen it",
+            "nothing until I have all the facts"
+          ]
+        ]
       },
       {
-        "ask": "The main notification service is unavailable. What next?",
+        "ask": "You want to report an incident, and the reporting system is down. What do you do?",
         "options": [
-          "Try the agreed fallback and obtain acknowledgement",
-          "Wait for the next team meeting",
-          "Assume the first report will be read after recovery"
+          "Use the second agreed way, and go on until a person answers",
+          "Wait for the team meeting tomorrow",
+          "Send it anyway, because somebody will read it when the system is back"
         ],
         "correct": [
           0
         ],
-        "why": "A queued notification is not proof of receipt."
+        "why": "A report counts when somebody has received it. A message that waits in a system helps nobody.",
+        "said": [
+          [
+            "phone somebody until I reach them",
+            "call the emergency number until somebody answers",
+            "try the other way",
+            "walk over and tell a person"
+          ],
+          [
+            "bring it up in the team meeting",
+            "tell them tomorrow in the meeting",
+            "it can wait until tomorrow",
+            "wait and mention it in the morning"
+          ],
+          [
+            "leave the message in the system",
+            "they will read it when the system works again",
+            "send it and hope that somebody reads it",
+            "it goes out when the system is back"
+          ]
+        ]
       },
       {
-        "ask": "Which two records best support this decision?",
+        "ask": "The incident is over. Which two notes show best that it was reported well?",
         "options": [
-          "A simulated incident acknowledgement",
-          "A timeline with unresolved questions",
-          "Customer data pasted into the workbook",
-          "A closed ticket with no record of who received it"
+          "Who took my report, and at what time",
+          "A list of what happened when, with the questions that are still open",
+          "A copy of the customer data, as proof",
+          "A closed ticket that does not say who read it"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Evidence should let another person verify time and ownership."
+        "why": "Somebody else can check both later: who knew and when, and what was still unclear. Customer data belongs in no report.",
+        "said": [
+          [
+            "the name of the person who took my report",
+            "who took the report, and when",
+            "that somebody on duty confirmed my report",
+            "the answer that I got from the incident team"
+          ],
+          [
+            "a timeline of what happened",
+            "what happened, minute by minute",
+            "a list of the open questions",
+            "which questions are still open"
+          ],
+          [
+            "the customer list itself",
+            "a copy of the file as proof",
+            "the customer data that was visible",
+            "the names and addresses of the customers"
+          ],
+          [
+            "the closed ticket",
+            "that the ticket is closed",
+            "the number of the ticket",
+            "a ticket that is marked as done"
+          ]
+        ]
       }
     ],
     "practice": "Draft a short initial report and a follow-up commitment.",
@@ -176,7 +461,9 @@
     }
   },
   "sources": [
-    "IR"
+    "IR",
+    "GDPR33",
+    "NIS223"
   ],
   "covers": {
     "cwe": [
@@ -208,7 +495,7 @@
     "number": 1,
     "released": "2026-12-25",
     "reviewed": "2026-12-25",
-    "review_by": "2027-03-25",
+    "review_by": "2027-02-15",
     "note": "First edition with a rehearsal scene for people and agents."
   }
 }

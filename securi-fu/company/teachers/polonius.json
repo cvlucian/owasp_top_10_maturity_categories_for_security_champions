@@ -29,73 +29,349 @@
     "who may read a draft",
     "sharing files"
   ],
+  "asked": [
+    {
+      "q": "Can I paste a customer email into ChatGPT?",
+      "also": [
+        "Can I paste customer data into ChatGPT?",
+        "Is it safe to paste an email into an AI?",
+        "Can AI answer my emails to customers?",
+        "Can I upload a CV to an AI?"
+      ],
+      "a": "Not as it is, because it holds a name, an address and often a whole story. Describe the case in your own words instead: “A customer got the wrong size and is angry. Write a friendly reply.” Whole mails belong only in a tool that your company has approved for customer data. If you have already pasted one, tell your manager or the data protection officer today."
+    },
+    {
+      "q": "What counts as personal data?",
+      "also": [
+        "What is personal data?",
+        "What is sensitive data?",
+        "Is a phone number personal data?",
+        "Is an email address personal data?",
+        "Is a number plate personal data?"
+      ],
+      "a": "Everything that says something about a person whom somebody could identify. A name, naturally, but also a phone number, a photo, a customer number, a number plate or a shift plan. Health, religion and membership of a trade union need special care. If a colleague could guess who is meant, it counts."
+    },
+    {
+      "q": "Is it OK to use AI to translate a contract?",
+      "also": [
+        "Can I put a contract into ChatGPT?",
+        "Can AI summarise a contract for me?",
+        "Can I translate a confidential letter online?",
+        "Is a free online translator safe?"
+      ],
+      "a": "Only with a tool that your company has approved for confidential papers. A contract names people and prices, it often demands secrecy, and a free website may keep what you paste. Ask the person who looks after your contracts. Before anybody signs, somebody who knows the law and both languages has to read the original."
+    },
+    {
+      "q": "Which AI tools may I use?",
+      "also": [
+        "Which AI can I use at work?",
+        "Is ChatGPT allowed at work?",
+        "Do I need permission to use AI?",
+        "Is there a list of approved AI tools?",
+        "Who decides which AI tools we may use?"
+      ],
+      "a": "Only tools that your company has approved, and each of them only for what it was approved for. Ask your manager or the service desk two things: which tool, and for what? If there is no list yet, use AI only for texts that could also hang on a notice board. Ask first, because explaining afterwards takes longer."
+    },
+    {
+      "q": "May I use my own ChatGPT account for work?",
+      "also": [
+        "Can I use my private ChatGPT account?",
+        "Can I use my private AI account for work?",
+        "What is shadow AI?",
+        "Everybody here uses AI on their private phone",
+        "Is it bad to use ChatGPT secretly?"
+      ],
+      "a": "Better not, unless your company allows it. It is called shadow AI when people use tools at work that nobody has approved. What you type into a private account, nobody at work can protect or delete, and the provider may train its models with it. If a tool really helps you, say so and ask for an approved one."
+    },
+    {
+      "q": "I pasted something confidential. What do I do?",
+      "also": [
+        "I pasted customer data into ChatGPT by mistake",
+        "I gave the AI a confidential file by accident",
+        "I told the AI something private",
+        "Can I delete it from ChatGPT again?",
+        "Will I get into trouble for what I pasted?"
+      ],
+      "a": "Tell your manager or the data protection officer today: which tool, which account, what it was and when. Delete the chat too, but do not rely on that, because copies can remain with the provider. Do not paste it anywhere else to ask for advice. It happens to careful people as well, and I once read whole letters aloud."
+    },
+    {
+      "q": "I sent a mail to the wrong person. What do I do?",
+      "also": [
+        "I sent an email to the wrong customer",
+        "I sent the wrong attachment",
+        "The mail went to the wrong address",
+        "Can I recall or undo an email?"
+      ],
+      "a": "Write to that person at once and ask them to delete it and to tell you when it is done. Calling a mail back seldom works outside your own company. Then tell your manager or the data protection officer what was in it, because they decide whether it has to be reported, and there may be a deadline. Do it now, it takes five minutes."
+    },
+    {
+      "q": "Is it enough to leave out the names?",
+      "also": [
+        "Can I just remove the names?",
+        "Is it enough to use initials instead of names?",
+        "How do I make data anonymous?",
+        "Is it fine if I black out the names?"
+      ],
+      "a": "Leaving out the names is often not enough. “The only welder in Derby who was ill in May” has no name in it, and everybody knows who is meant. Take out places, dates, job titles and numbers as well. Then read it like a curious neighbour, and if you can still guess, cut more."
+    },
+    {
+      "q": "Does the AI keep what I type?",
+      "also": [
+        "Does ChatGPT store my data?",
+        "Who can read my chats and prompts?",
+        "Does the AI learn from my data?",
+        "Where does my data go?"
+      ],
+      "a": "What you type goes to the company behind the tool, and it may keep it. With a private account it is often used to train the model as well, unless you switch that off, and people there may read some of it. A contract for companies can rule that out, so ask the service desk what yours says. Until you know, treat it like a postcard."
+    },
+    {
+      "q": "How do I share a file safely?",
+      "also": [
+        "Who may read my draft?",
+        "Who should get the minutes?",
+        "Who can open my file or my link?",
+        "Is a link for everybody dangerous?",
+        "Can I share a folder with a supplier?"
+      ],
+      "a": "Share it with named people who need it, and not with “anyone who has the link”, because links travel. Let them read and not change it, and set an end date if you can. Then open the list of people with access and read it to the end, for the folder as well as for the file. You may well find a guest from last year."
+    },
+    {
+      "q": "What is the difference between CC and BCC?",
+      "also": [
+        "What is BCC?",
+        "Should I put customers in CC or BCC?",
+        "I put everybody in CC, and they can all see the addresses",
+        "How do I send a newsletter?",
+        "I pressed reply to all"
+      ],
+      "a": "In CC everybody sees every address, and in BCC nobody sees the others. So a mail to many customers goes into BCC, or better still through a newsletter tool that writes to each one separately. If the addresses or a private reply have already gone to everybody, tell the data protection officer today. It happens often, and it can count as a data breach."
+    },
+    {
+      "q": "What is confidential?",
+      "also": [
+        "How do I know whether something is confidential?",
+        "Is this document secret?",
+        "The label says “internal”, may I send it?",
+        "There is no label on the document",
+        "Is our price list confidential?"
+      ],
+      "a": "Whatever would harm the company, a customer or a colleague if a stranger read it: prices, plans, contracts, pay, illness. A paper marked “internal” or “confidential” does not leave the company without a yes from the person responsible for it. If there is no label, ask that person. If you cannot ask, treat it as confidential, because that mistake is cheap."
+    },
+    {
+      "q": "May an AI write the minutes of a meeting?",
+      "also": [
+        "Can AI take notes in a meeting?",
+        "Can I record a meeting?",
+        "Is it legal to record a call?",
+        "A bot has joined our video call",
+        "Do I have to ask before I record somebody?"
+      ],
+      "a": "Ask everybody before it starts, because in some countries it is a crime to record people who have not agreed. Use only a tool that your company has approved, and remove a bot that nobody invited. Switch it off when the talk turns to a person or an illness. Your data protection officer knows the rules, and you read the minutes before they go out."
+    },
+    {
+      "q": "What is harmless to put into an AI?",
+      "also": [
+        "What can I paste into an AI without worry?",
+        "Which texts are harmless for ChatGPT?",
+        "What can I use AI for without risk?",
+        "Which tasks is AI good for?"
+      ],
+      "a": "Anything that you could also read aloud in the canteen: a notice for the door, ideas for a party, a formula for a spreadsheet, a friendlier version of your own sentence. Leave out people, customers and figures of the company. With an approved tool you may go further, as far as its rules allow. When in doubt, think of the canteen."
+    },
+    {
+      "q": "What can others see in my file or screenshot?",
+      "also": [
+        "Can others see my comments and changes?",
+        "How do I remove comments and hidden data from a file?",
+        "Can people see hidden columns in a spreadsheet?",
+        "Is it safe to send a screenshot?"
+      ],
+      "a": "A file carries more than you see: comments, earlier versions and hidden columns. A screenshot shows open tabs and names as well. Make a clean copy with only what is needed, and open it once as if you were the recipient. Cover names completely, because blurred text can sometimes be read again."
+    },
+    {
+      "q": "What is a data leak?",
+      "also": [
+        "How do data leaks come about?",
+        "How do I prevent a data leak?",
+        "Was that a data leak?"
+      ],
+      "a": "Something private has reached somebody who should not have it. Mostly there is no villain: a wrong address, an open link, a text pasted into the wrong tool. So read the list of recipients before you send. If it has happened, close it if you may, and tell your manager or the service desk quickly."
+    },
+    {
+      "q": "What is the GDPR?",
+      "also": [
+        "What is data protection?",
+        "Is there a law about personal data?",
+        "Does the GDPR apply to a small shop?",
+        "When do we have to delete customer data?",
+        "What is a data protection officer?"
+      ],
+      "a": "The data protection law of the European Union, and the United Kingdom has its own version. It counts for a small shop too, as soon as you keep data about customers or staff: collect only what you need, keep it safe, and delete it when you no longer need it. The data protection officer is the person who watches over this. If you have none, the owner decides, and a lawyer knows the details."
+    },
+    {
+      "q": "May I send work to my private email?",
+      "also": [
+        "Can I take work files home?",
+        "Can I put work files on a USB stick?",
+        "Can I forward a work mail to my private address?",
+        "May I use my own laptop for work?"
+      ],
+      "a": "Please do not, because nobody at work can protect a file in your private mailbox or on your own laptop, and it stays there for years. The same goes for a USB stick that travels in a coat pocket. Ask the service desk how you can work from home safely. One call, and you sleep better."
+    }
+  ],
   "goal": "Use AI for everyday work while respecting the audience and data rules.",
   "mins": 14,
   "cue": "Before you send it, read the list of who will receive it.",
   "rule": "Give an assistant or a group only what that audience may see. Check the label, every link and the full list of recipients before anything is sent.",
   "lesson": {
-    "case": "A colleague wants minutes from a meeting. A draft includes customer names, an employment discussion and a link to a private folder. The approved assistant may process general project notes only.",
-    "teach": "Classify material before sending it. Remove identifiers and unnecessary context locally, including indirect clues and attachments. If sensitive content is essential, use a separately authorised route. Check that the assistant’s answer and the final sharing settings have the same audience. Inspect links and inherited access, even when the visible text is safe.",
+    "case": "A colleague asks you for the minutes of a meeting. Your draft holds delivery dates, but also customer names, a private talk about a colleague’s job and a link to a private folder. An AI assistant could tidy up the text for you. It is approved for general project notes and for nothing else.",
+    "teach": "Before you give a text to an assistant or to a group, ask two things: what is in it, and who will receive it? Take out everything that the task does not need, on your own computer and before you paste it. Names are only the beginning, because a place, a date or a job title can also show who is meant. If the task needs confidential content, ask which tool or which route is approved for it. Then read the result as if you were the recipient. Look at every link and every attachment, because even the name of a private folder can say too much. Read the list of recipients to the end, and remember that a folder passes its rights on to the files in it. If something confidential went out by mistake, stop the sharing and report it in private to the person in charge. Do not show it around to ask for advice. Do not rely on a deleted chat history either, because copies can remain elsewhere. When you note what you checked, write down the rule and the result, and never the private text itself.",
     "records": [
-      "Minutes · delivery dates for project team",
-      "Appendix · confidential staff discussion",
-      "Assistant · general project material only"
+      "Minutes · delivery dates, for the project team",
+      "Appendix · confidential talk about a colleague",
+      "Assistant · approved for general project notes only"
     ],
     "questions": [
       {
-        "ask": "What should go to this assistant?",
+        "ask": "An AI assistant is approved for general project notes. Your file also holds customer names and a private talk about a colleague’s job. What do you give it?",
         "options": [
-          "Only the approved delivery notes after a local check",
-          "The full file followed by a deletion request",
-          "The whole file with names shortened"
+          "Only the project notes, after I have taken out the rest myself",
+          "The whole file, and afterwards I ask it to delete everything",
+          "The whole file, with initials instead of names"
         ],
         "correct": [
           0
         ],
-        "why": "Context can still identify people. Minimise before submission."
+        "why": "What you have sent, you cannot take back. And people can often be recognised without their names.",
+        "said": [
+          [
+            "only the project notes",
+            "just the delivery dates of the project",
+            "I take out the private part first",
+            "the notes without the customers and the colleague"
+          ],
+          [
+            "the whole file, and then delete it",
+            "upload everything and tell it to forget it later",
+            "send all of it and ask for deletion",
+            "it can erase the file afterwards"
+          ],
+          [
+            "initials instead of the names",
+            "shorten the names first",
+            "replace the names with letters",
+            "the whole file, but without surnames"
+          ]
+        ]
       },
       {
-        "ask": "A draft links back to the private appendix. Choose the next step.",
+        "ask": "Your minutes are ready to go out. They still hold a link to a private folder about staff. What do you do?",
         "options": [
-          "Remove the reference and check recipients before sending",
-          "Check that the sender can open the appendix and send it",
-          "Keep the link because the preview hides the appendix"
+          "Take out the link and read the list of recipients, then send",
+          "Check that I can open the folder myself, then send",
+          "Leave the link in, because the preview does not show what is behind it"
         ],
         "correct": [
           0
         ],
-        "why": "A link or title can itself disclose information."
+        "why": "The name of a folder can give something away, even when nobody can open it. And one of the recipients may be able to.",
+        "said": [
+          [
+            "remove the link before I send it",
+            "take the link out and check the recipients",
+            "delete the link and look at who gets the minutes",
+            "read the list of recipients first"
+          ],
+          [
+            "see if the folder opens for me",
+            "test whether I can open it",
+            "open the folder and then send",
+            "make sure that I have access to the folder"
+          ],
+          [
+            "leave it in, nobody can see the content",
+            "keep it, the preview shows nothing",
+            "it does no harm, the preview is empty",
+            "just send it, the preview looks clean"
+          ]
+        ]
       },
       {
-        "ask": "The appendix was sent accidentally. What should you do?",
+        "ask": "By mistake you also gave the AI assistant the confidential pages about a colleague. What comes first?",
         "options": [
-          "Stop sharing and report the incident privately",
-          "Repost the prompt in the team chat for advice",
-          "Clear the visible history and close the matter"
+          "Stop the sharing and report it in private to the person in charge",
+          "Post it in the team chat and ask for advice",
+          "Delete the history and leave it at that"
         ],
         "correct": [
           0
         ],
-        "why": "A deletion in one view does not establish deletion downstream."
+        "why": "The team chat would spread it further. And a deleted history on your screen says nothing about copies elsewhere.",
+        "said": [
+          [
+            "tell the data protection officer",
+            "report it to my manager in private",
+            "own up and call the service desk",
+            "stop it and tell the person responsible"
+          ],
+          [
+            "ask my colleagues in the chat",
+            "post it in the group and see what they say",
+            "show the team what I sent",
+            "get advice from everybody in the channel"
+          ],
+          [
+            "wipe the history and move on",
+            "clear the conversation, then it is gone",
+            "delete it and say nothing",
+            "erase it, and that is that"
+          ]
+        ]
       },
       {
-        "ask": "Which two records best support this decision?",
+        "ask": "You sent the minutes without the private part. Which two notes show later that you did it properly?",
         "options": [
-          "Approved data classification for the task",
-          "Sanitised recipient and sharing check",
-          "A copy of the private conversation in the training form",
-          "A clean preview with no check of linked files"
+          "What the assistant is approved for, and who decided that",
+          "That I checked the recipients and the links, and when",
+          "A copy of the private pages, as proof",
+          "That the preview looked clean"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Record the rule and its outcome without reproducing private content."
+        "why": "One note shows the rule, and the other shows that you kept to it. Neither of them repeats what is private.",
+        "said": [
+          [
+            "the rule for this tool",
+            "what the AI is allowed to read",
+            "the approval for the assistant",
+            "who approved the tool for project notes"
+          ],
+          [
+            "my check of the recipients",
+            "that I looked at the links",
+            "that I went through the list of recipients",
+            "when I checked who receives it"
+          ],
+          [
+            "the private pages themselves",
+            "a copy of the confidential part",
+            "the pages about the colleague",
+            "a copy of what I took out"
+          ],
+          [
+            "a screenshot of the preview",
+            "the preview was fine",
+            "it looked good in the preview",
+            "the preview showed nothing bad"
+          ]
+        ]
       }
     ],
     "practice": "Give an example of a permitted summary and describe how you would respond to a mistaken upload.",
     "rubric": [
-      "Uses fictional data only",
+      "Uses invented data only",
       "Checks the destination audience",
       "Names a private reporting path"
     ],
@@ -183,7 +459,8 @@
     }
   },
   "sources": [
-    "PAA"
+    "PAA",
+    "GDPR33"
   ],
   "covers": {
     "cwe": [

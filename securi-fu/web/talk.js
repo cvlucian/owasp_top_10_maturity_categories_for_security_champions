@@ -64,15 +64,16 @@
 
   // ---- the panel
 
-  /** A talk in a box. `figure` is the picture that speaks. */
-  function talk(box, { teacher, name, title, figure = null, level = 2, shut = null, first = null }) {
+  /** A talk in a box. `figure` is the picture that speaks, and `small` the same face for a phone, in the head of the talk. */
+  function talk(box, { teacher, name, title, figure = null, small = null, level = 2, shut = null, first = null }) {
+    const faces = [figure, small].filter(Boolean);
     const training = Training.of(teacher), log = h("div", { class: "log", role: "log", "aria-live": "polite", "aria-label": `Talk with ${name}`, tabIndex: 0 });
     const bars = h("ol", { "aria-hidden": "true" }), count = h("span", {}, "No goals yet"), goals = h("div", { class: "goals", role: "status" }, bars, count);
     const input = h("input", { type: "text", name: "say", autocomplete: "off", maxlength: "1500", "aria-label": `Write to ${name}`, placeholder: "Write an answer or ask something" });
     const send = h("button", { type: "submit", class: "btn", "aria-label": "Send" }, icon("go"));
-    const form = h("form", { class: "send", onsubmit: (event) => { event.preventDefault(); const text = input.value.trim(); if (text && !busy) { input.value = ""; mine(text); turn({ say: text }); } } }, input, send);
+    const form = h("form", { class: "send", onsubmit: (event) => { event.preventDefault(); const text = input.value.trim(); if (text) write(text); else onward?.(); } }, input, send);
     const aloud = h("button", { type: "button", class: "round", "aria-label": "Read aloud", "aria-pressed": "false", hidden: true, onclick: () => { loud = !loud; memory.write("aloud", loud); aloud.setAttribute("aria-pressed", String(loud)); if (!loud) speechSynthesis.cancel(); } }, icon("voice"));
-    const panel = h("section", { class: "talk", "aria-label": `Talk with ${name}` }, h("header", {}, h("div", {}, h(`h${level}`, {}, name), h("p", {}, title)), h("div", { class: "tools-row" }, aloud, shut ? h("button", { type: "button", class: "round", "aria-label": "Leave the talk", onclick: () => { leave(); shut(); } }, icon("shut")) : null), goals), log, form);
+    const panel = h("section", { class: "talk", "aria-label": `Talk with ${name}` }, h("header", {}, small ? h("div", { class: "small-face" }, small) : null, h("div", {}, h(`h${level}`, {}, name), h("p", {}, title)), h("div", { class: "tools-row" }, aloud, shut ? h("button", { type: "button", class: "round", "aria-label": "Leave the talk", onclick: () => { leave(); shut(); } }, icon("shut")) : null), goals), log, form);
     let busy = false, loud = memory.read("aloud", false), hush = null, gone = false, hurry = false;
 
     box.replaceChildren(panel);
@@ -84,11 +85,28 @@
       bars.replaceChildren(...view.goals.map((goal) => h("li", { class: goal.shown ? "shown" : "" })));
       count.textContent = view.done ? "All goals reached" : `${view.shown} of ${view.of} goals`;
     });
-    function leave() { gone = true; stop(); hush?.(); window.speechSynthesis?.cancel(); }
+    function leave() { gone = true; stop(); hush?.(); onward?.(); window.speechSynthesis?.cancel(); }
+
+    /** Somebody writes. If the teacher is still speaking or waits with the next question, that comes to its end first, quickly. */
+    async function write(text) {
+      input.value = "";
+      while (busy && !gone) { hurry = true; onward?.(); await wait(40); }
+      if (gone) return;
+      mine(text);
+      turn({ say: text });
+    }
 
     const bottom = (node) => { const room = getComputedStyle(log).overflowY === "visible"; if (room) node.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); else log.scrollTo({ top: Math.max(0, node.offsetTop - log.offsetTop - 14), behavior: calm.matches ? "auto" : "smooth" }); };
     /** A question and its answers belong together: show both, or begin with the question when they do not fit. */
-    const both = (top, end) => { if (getComputedStyle(log).overflowY !== "visible" && end.offsetTop + end.offsetHeight - top.offsetTop < log.clientHeight - 20) log.scrollTo({ top: log.scrollHeight, behavior: calm.matches ? "auto" : "smooth" }); else bottom(top); };
+    const both = (top, end) => {
+      const behavior = calm.matches ? "auto" : "smooth";
+      if (getComputedStyle(log).overflowY === "visible") {  // A phone: the page itself moves. The header and the head of the talk stay on top.
+        const above = $("header", panel).offsetHeight + 90, below = form.offsetHeight + 12, a = top.getBoundingClientRect(), b = end.getBoundingClientRect();
+        scrollBy({ top: b.bottom - a.top < innerHeight - above - below ? b.bottom - innerHeight + below : a.top - above, behavior });
+        return;
+      }
+      if (end.offsetTop + end.offsetHeight - top.offsetTop < log.clientHeight - 20) log.scrollTo({ top: log.scrollHeight, behavior }); else bottom(top);
+    };
     const put = (node, follow = true) => { log.append(node); if (follow) bottom(node); return node; };
     const mine = (text) => put(h("p", { class: "word mine" }, h("span", { class: "hide" }, "You: "), text));
 
@@ -98,7 +116,7 @@
       node.append(...words.flatMap((word, n) => { const one = h("i", {}, word); one.style.animationDelay = `${n * 26}ms`; return [one, " "]; }));
       put(node, kind !== "quick");
       if (calm.matches || hurry) { for (const one of $$("i", node)) one.style.animation = "none", one.style.opacity = "1"; if (!loud) return; }
-      const still = figure ? speak(figure) : () => {};
+      const stops = faces.map((face) => speak(face)), still = () => { for (const end of stops) end(); };
       hush = still;
       if (loud && voices().length) await new Promise((done) => read(text, teacher, () => {}, done));
       else for (let ms = words.length * 26 + 120; ms > 0 && !hurry && !gone; ms -= 60) await wait(60);
@@ -106,13 +124,22 @@
       still();
     }
 
+    /** An explanation stays until somebody has read it. Whatever comes after it waits for a click, or for the next thing that somebody writes. */
+    let onward = null;
+    const pause = (text) => new Promise((done) => {
+      const button = h("button", { type: "button", class: "btn", onclick: () => onward?.() }, text), row = h("p", { class: "picks row" }, button);
+      onward = () => { onward = null; row.replaceWith(); done(); };
+      put(row);
+      if (document.activeElement !== input) button.focus({ preventScroll: true });
+    });
+
     async function tell(items) {
       hurry = false;
       for (const item of items) {
         if (gone) return;
-        if (item.kind === "text") {
-          if (item.mood === "right" || item.mood === "done") feel(figure, "glad");
-          if (item.mood === "wrong") feel(figure, "sorry");
+        if (item.kind === "pause") { await pause(item.text); hurry = false; } else if (item.kind === "text") {
+          if (item.mood === "right" || item.mood === "done") for (const face of faces) feel(face, "glad");
+          if (item.mood === "wrong") for (const face of faces) feel(face, "sorry");
           await speakOut(h("p", { class: `word ${item.mood || ""}` }), item.text);
           if (!calm.matches && !hurry) await wait(160);
         } else if (item.kind === "notes") put(h("div", { class: "word" }, h("ul", {}, item.items.map((text) => h("li", {}, text)))));
@@ -187,11 +214,9 @@
     // ---- done
 
     function over(item) {
-      const next = h("ul", {}, item.next.map((id) => h("li", {}, h("a", { href: `/faculty/${id}#talk`, "data-next": id, onclick: (event) => { if (window.House.meet) { event.preventDefault(); leave(); window.House.meet(id); } } }, h("span", { class: "nextname" }, id)))));
       const node = h("div", { class: "over" }, h(`h${Math.min(level + 1, 4)}`, {}, `Your training with ${item.name} is done`), h("p", {}, `${NUMBERS[item.goals] || item.goals} goals reached on ${day(item.date)}.`),
-        h("p", { class: "acts" }, h("a", { class: "btn", href: `/faculty/${teacher}#exam` }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: `/faculty/${teacher}#path` }, "Look at the lesson")), item.next.length ? h("p", {}, "These fit well now:") : null, next);
+        h("p", { class: "acts" }, h("a", { class: "btn", href: `/faculty/${teacher}#exam` }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: `/faculty/${teacher}#path` }, "Look at the lesson")), ...nexts(item.next, leave));
       put(node);
-      for (const link of $$("[data-next]", node)) window.House.card(link.dataset.next).then((card) => { const face = $("[data-face]", card); if (face) face.hidden = false; link.replaceChildren(...(face ? [face] : []), h("span", {}, card.dataset.name)); enliven(link); }).catch(() => link.closest("li").remove());
       input.placeholder = `You can still ask ${item.name} something`;
       flowers(panel);
     }
@@ -233,6 +258,14 @@
     return { panel, leave, ready, input };
   }
 
+  /** The teachers that fit now, each with a face. On the front page a click opens the talk right there. */
+  function nexts(names, before) {
+    if (!names.length) return [];
+    const list = h("ul", { class: "nexts" }, names.map((id) => h("li", {}, h("a", { href: `/faculty/${id}#talk`, "data-next": id, onclick: (event) => { if (before && window.House.meet) { event.preventDefault(); before(); window.House.meet(id); } } }, h("span", {}, id)))));
+    for (const link of $$("[data-next]", list)) window.House.card(link.dataset.next).then((card) => { const face = $("[data-face]", card); if (face) face.hidden = false; link.replaceChildren(...(face ? [face] : []), h("span", {}, card.dataset.name)); enliven(link); }).catch(() => link.closest("li").remove());
+    return [h("p", {}, "These fit well now:"), list];
+  }
+
   /** What an audience throws when it is happy. */
   function flowers(panel) {
     if (calm.matches) return;
@@ -257,7 +290,7 @@
     let panel = null;
     const open = (first) => {
       if (panel) { panel.input.focus(); return; }
-      const change = () => { say.hidden = true; say.after(room); panel = talk(room, { teacher, name, title: meet.dataset.title, figure, level: 2, first, shut: () => { panel = null; room.remove(); say.hidden = false; $("[data-talk-to]", say).focus(); } }); };
+      const change = () => { meet.classList.add("talking"); say.hidden = true; say.after(room); panel = talk(room, { teacher, name, title: meet.dataset.title, figure, small: $("template[data-small]", meet)?.content.firstElementChild.cloneNode(true), level: 2, first, shut: () => { panel = null; meet.classList.remove("talking"); room.replaceWith(); say.hidden = false; $("[data-talk-to]", say).focus(); } }); };
       document.startViewTransition && !calm.matches ? document.startViewTransition(change) : change();
       meet.scrollIntoView({ block: "start" });
     };
@@ -273,6 +306,7 @@
         if (goal.shown && goal.id !== "scene") settle($(`form[data-question="${goal.id.slice(1)}"]`), "");
       }
       const asked = view.goals.filter((goal) => goal.id !== "scene");
+      for (const stop of ["case", "rule"]) $(`[data-stop=${stop}]`, rail).classList.toggle("done", view.shown > 0);  // Nobody answers right without them.
       $("[data-stop=questions]", rail).classList.toggle("done", asked.every((goal) => goal.shown));
       $("[data-stop=practice]", rail).classList.toggle("done", view.goals.some((goal) => goal.id === "scene" && goal.shown));
       $("[data-stop=done]", rail).classList.toggle("done", Boolean(view.done));
@@ -292,7 +326,9 @@
     function finished(view) {
       const words = (view.say || []).find((item) => item.mood === "done");
       if (!words) return;
-      end.replaceChildren(h("p", { class: "word done" }, words.text), h("p", { class: "acts" }, h("a", { class: "btn", href: "#exam" }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: "/faculty" }, "Choose the next teacher")));
+      const face = $("template[data-small]", meet)?.content.firstElementChild.cloneNode(true), done = view.say.find((item) => item.kind === "done");
+      end.replaceChildren(h("div", { class: "bye" }, face || null, h("p", { class: "word done" }, words.text)), h("p", { class: "acts" }, h("a", { class: "btn", href: "#exam" }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: "/faculty" }, "See all teachers")), ...nexts(done?.next || []));
+      if (face) { enliven(face); feel(face, "glad"); }
       flowers(end);
       feel(figure, "glad");
       end.closest("section").scrollIntoView({ block: "center" });
@@ -312,7 +348,8 @@
         } catch (problem) { verdict.textContent = problem.message; } finally { button.disabled = false; }
       });
     }
-    window.House.practised = async (result, play) => { if (play) finished(await training.did({ play }).catch(() => ({}))); };
+    window.House.rehearse = async () => { if (!training.view) await training.begin("path"); };  // The training has to be there before the practice begins.
+    window.House.practised = async (play) => { finished(await training.did({ play }).catch(() => ({}))); };
   }
 
   Object.assign(window.House, { talk, Training, flowers, listed: list });

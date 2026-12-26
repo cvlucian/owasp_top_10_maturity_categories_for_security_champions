@@ -8,13 +8,14 @@ import json
 from . import audit, bell, skills, stage
 from . import author as writing
 from .company import Company
+from .ears import Ears
 from .growth import Growth
 from .house import House
 from .keys import Keys
 from .mail import queue
 from .promptbook import PromptBook, digest
 from .store import Store, now, stamp
-from .training import Trainings
+from .training import SURE, Trainings
 
 
 class Academy:
@@ -39,14 +40,33 @@ class Academy:
         if not self.company.teachers:
             raise SystemExit("Nobody can teach here. Look for the reason with: securifu company check")
 
+    @property
+    def ears(self):
+        """The sentences of all lessons, for listening. A new edition brings new ones."""
+        state = self.book.seated
+        if getattr(self, "_ears", (None, None))[0] != state:
+            self._ears = state, Ears(self.company)
+        return self._ears[1]
+
+    def find(self, text, most=6):
+        """Teachers for a free text, best first. Known subjects count, and what people ask."""
+        known, heard = self.company.search(text, most), [(name, mark) for name, mark in self.ears.find(text) if mark >= 0.4]
+        if heard and heard[0][1] >= 0.62 or not known:
+            return list(dict.fromkeys([name for name, mark in heard if mark >= 0.85 * heard[0][1]] + known))[:most] if heard else known
+        return list(dict.fromkeys([name for name in known if name in dict(heard)] + known + [name for name, mark in heard if mark >= 0.55]))[:most]
+
     def ask(self, teacher, question):
-        """A teacher answers. Without the author model, or when the budget of the day is used up, it answers with the parts of its lesson that fit."""
+        """A teacher answers: with an answer from its lesson when the question is clear, then with the author model, and otherwise with the questions that it knows."""
+        known = self.ears.asked(teacher["id"], question)
+        if known and known[0][1] >= SURE:
+            return {"answer": self.ears.reply(teacher["id"], known[0][0], question), "from": "lesson"}
         if self.author and self.store.allow("answers", self.config.answers, 86400):
             try:
                 return {"answer": self.author.speak(teacher, question, self.company.sources), "from": "model"}
             except writing.Unavailable:
                 pass
-        return {"answer": writing.recall(teacher, question), "from": "lesson"}
+        near = [teacher["asked"][n]["q"] for n, _ in known[:3]] or [item["q"] for item in teacher["asked"][:3]]
+        return {"answer": f"That I do not know for sure. My rule is: {teacher['rule']} You can ask me: {' '.join(near)}", "from": "lesson"}
 
     def habits(self):
         """How fixed habits do in the exams of today. Counting takes about a second, so it happens once for each set of scenes, for all processes together."""
@@ -94,7 +114,7 @@ class Academy:
             wrong = audit.look(self.store, self.keys, self.site)
         report = {} if wrong else self.growth.tick(study)
         self.habits()  # Counted here, so that no visitor has to wait for it after a new edition.
-        report["reminders"] = self.remind()
+        report["reminders"], report["announced"] = self.remind(), self.announce()
         self.store.sweep()
         self.store.meta("wrong", " ".join(wrong[:3]))
         self.store.meta("last_tick", stamp())
@@ -109,6 +129,18 @@ class Academy:
         self.store.backup(folder / f"academy-{stamp()[:10]}.db")
         for old in [*sorted(folder.glob("academy-*.db"))[:-days], *(file for file in folder.glob("before-*.db") if file.name[7:17] < stamp(now() - datetime.timedelta(days=30))[:10])]:
             old.unlink()  # A copy holds personal data, also the one that was made before another one was put back.
+
+    def announce(self):
+        """The plans are open. Whoever asked for it gets one mail, and the wish is forgotten."""
+        if not self.company.plans["approved"] or not self.config.stripe_key or not self.config.prices:
+            return 0
+        rows = self.store.all("SELECT id, email FROM people WHERE tell IS NOT NULL AND closed IS NULL LIMIT 500")
+        for row in rows:
+            with self.store.tx() as db:
+                db.execute("UPDATE people SET tell=NULL WHERE id=?", (row["id"],))
+                self.store.note(None, "the house", "person.told", row["id"], waits=False)
+                queue(self.store, row["email"], "The plans are open", f"You wanted to hear when the plans of Securi Fu open. They are open now:\n{self.site}/plans\n\nThis was the one mail about it. Your free chair stays as it is.")
+        return len(rows)
 
     def remind(self):
         """Queue one mail for each person with an open lesson that is due in a week, tomorrow or since yesterday."""

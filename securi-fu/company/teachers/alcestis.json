@@ -29,68 +29,312 @@
     "a release in small steps",
     "data that does not roll back"
   ],
+  "asked": [
+    {
+      "q": "What do I have to roll back besides the model?",
+      "also": [
+        "We only restored the model",
+        "Do I have to restore the prompt too?",
+        "Which parts belong to a release?",
+        "The old model is back, but the answers are still wrong",
+        "What is a release manifest?"
+      ],
+      "a": "Everything that was released with it: the instructions, the tools and their descriptions, the settings, and the index that it searches in. Go back to a set that was tested together. Then look at the jobs that are still waiting. Write such a list for every release, on the day you make it. It is called a manifest."
+    },
+    {
+      "q": "When do I have to stop a rollout?",
+      "also": [
+        "What is a stop condition?",
+        "When do I roll back?",
+        "Should we stop because of one error?",
+        "May I stop the release on my own?",
+        "Will I get into trouble if I stop it?"
+      ],
+      "a": "Stop at the first thing that must never happen, such as a file in the wrong hands or a payment made twice. For the rest, such as speed or errors, set a limit before you start. Write these stop conditions down, and also that everybody in the team may stop without asking. A release that was stopped for nothing costs an hour. The other mistake costs more."
+    },
+    {
+      "q": "The service is back. Can we reopen it?",
+      "also": [
+        "Can we open again?",
+        "How do I know that everything is fine again?",
+        "The system is running again, what now?",
+        "How do I know that we have fully recovered?",
+        "Customers are waiting, can I open?"
+      ],
+      "a": "Back is not the same as well. Check first that the whole release is back, and that somebody has looked at the waiting jobs. Try the case that went wrong once more. When it goes right, a named person says yes. Open for a few people first, and stay close."
+    },
+    {
+      "q": "What is a rollback?",
+      "also": [
+        "What does rollback mean?",
+        "How do I undo a release?",
+        "Can we take a release back?",
+        "Is a rollback the same as a restore?",
+        "What happens when we go back to the old version?"
+      ],
+      "a": "You take the new version out of service and put the last good one back. It changes what runs from now on. It does not undo what the new version has already done. A restore is something else: it brings data back from a copy. After a bad release you may need both."
+    },
+    {
+      "q": "What happens to the data when I roll back?",
+      "also": [
+        "Can I roll back a database?",
+        "What does not roll back?",
+        "Do we lose data?",
+        "The new version has already written data",
+        "Can we undo a sent mail?"
+      ],
+      "a": "The data stays as the new version left it. You can set a database back to an earlier copy, but then you lose everything that came after it. What was sent or paid does not come back by itself. So list what happened in between, and decide what you correct and whom you tell. If somebody got data that was not theirs, report it now."
+    },
+    {
+      "q": "How do I test a rollback?",
+      "also": [
+        "Will our rollback work when we need it?",
+        "How do we practise a rollback?",
+        "We never tested the rollback",
+        "How long does a rollback take?",
+        "How often should we rehearse it?"
+      ],
+      "a": "Do it on a quiet day, before you need it. Let somebody who did not build the system follow the written steps, and measure the time. Then try one case that has to work and one that has to be refused. Whatever was missing goes into the steps. Repeat it after every large change."
+    },
+    {
+      "q": "We have been hit by ransomware. What now?",
+      "also": [
+        "We have ransomware",
+        "All our files are encrypted",
+        "Nobody can open files any more",
+        "The servers are locked",
+        "What do we do after a ransomware attack?"
+      ],
+      "a": "Take the affected machines off the network, leave them on, and call your incident team or your IT provider by phone. Find out how the attackers came in, and close that way first. Then restore onto clean machines, from a copy that they could not reach, the most important service first. If you restore too early, you do it twice."
+    },
+    {
+      "q": "How do I know that our backup works?",
+      "also": [
+        "How do I test whether a restore works?",
+        "We have never tested our backup",
+        "How often do we need a backup?",
+        "How should I store backups?",
+        "What is an immutable backup?"
+      ],
+      "a": "Restore something from it, today, and measure how long it takes. A copy that nobody has ever restored is only a hope. Attackers look for backups too, so keep one copy away from your normal network, in a form that nobody can change or delete for a set time. That is what immutable means. Copy so often that you could do the lost work again."
+    },
+    {
+      "q": "Should we pay the ransom?",
+      "also": [
+        "Do we get our data back if we pay?",
+        "The attackers want money",
+        "Is it wise to pay the attackers?",
+        "They threaten to publish our data",
+        "Is it legal to pay a ransom?"
+      ],
+      "a": "The police advise against it. Nobody can promise that you get your data back, or that the attackers delete their copy. In some cases a payment is against the law. This is not a decision for one person at night. It belongs to the management, with a lawyer, the police and your insurer. Go on restoring meanwhile."
+    },
+    {
+      "q": "What is a canary release?",
+      "also": [
+        "How do I release in small steps?",
+        "How do I test a new version with a few users?",
+        "What is a phased rollout?",
+        "Should all users get the new version at once?",
+        "How big should the first group be?"
+      ],
+      "a": "A new version that only a few people get first, while all others stay on the old one. You watch, and you go further only when nothing forbidden has happened. Take a group so small that you could help each of them in person. Decide before the start what will stop you, and who says so."
+    },
+    {
+      "q": "Should we roll back or fix forward?",
+      "also": [
+        "Is it better to go back or to repair?",
+        "There is no old version",
+        "Do we need a hotfix?",
+        "We cannot go back any more",
+        "Can we fix it in the new version?"
+      ],
+      "a": "Go back, if the old version is ready, safe and still fits the data. Then you can repair in peace. Repair forward only if there is no way back, or if the old version has a hole that the new one closed. In both cases stop the harm first: switch the function off, or limit who can use it."
+    },
+    {
+      "q": "What is ransomware?",
+      "also": [
+        "What does ransomware do?",
+        "How does an attack begin?",
+        "How do I protect my company from ransomware?",
+        "How do we avoid ransomware?",
+        "Are small companies attacked too?"
+      ],
+      "a": "Software that locks your files so that somebody can ask for money. Many attackers also copy the data and threaten to publish it. They come in with a stolen sign-in, through a hole in something that faces the internet, or with a mail, and they do not ask how big you are. So patch what faces outside, use a second step for every sign-in from outside, and keep one backup out of reach."
+    },
+    {
+      "q": "What do I do with the waiting jobs?",
+      "also": [
+        "What happens to the queue?",
+        "Jobs are still waiting",
+        "May I delete the old jobs?",
+        "May I delete the queue?",
+        "What happens to orders from the time of the outage?"
+      ],
+      "a": "Stop the queue before you open anything. Then find out which release created each job. Cancel the jobs of the bad release or create them again, and let the good ones run. Do not simply empty it, because real orders may be in there. Write down what you cancelled, and tell the people who are waiting."
+    },
+    {
+      "q": "How much downtime can we afford?",
+      "also": [
+        "How long may we be down?",
+        "What do RTO and RPO mean?",
+        "What is a disaster recovery plan?",
+        "Which system do we restore first?",
+        "What is business continuity?"
+      ],
+      "a": "Ask the people who do the work what hurts after an hour, a day and a week. The longest time that you can be without a service is the RTO. The RPO says how much new data you can lose. Write the plan in that order and keep it on paper too: which service, who restores it, from where. How the work goes on meanwhile is called business continuity."
+    }
+  ],
   "goal": "Decide when an AI-generated change is safe to expand, stop or reverse in operation.",
   "mins": 13,
   "cue": "Back is not the same as well. Check the whole set.",
   "rule": "Restore the complete set: model, instructions, tools and index. Clear the queue. Test the case that failed before you reopen.",
   "lesson": {
-    "case": "A canary routes two fictional exports through a new release. One current member receives the right file. A revoked member also receives one. Operations restores the model but leaves a changed prompt, tool schema and index in place.",
-    "teach": "Set stop conditions before exposing traffic. A disallowed delivery stops expansion. Contain the affected path, reconcile queued work and preserve a verified alternative. Restore a tested, compatible release including configuration and data derivatives. Repeat allowed, refused and uncertain cases. Record the incident owner, the observed effect and the new regression check.",
+    "case": "An AI service sends files to its members. A new release goes live for a small part of the traffic first, which is called a canary. Two exports go through it. A current member gets the right file. A former member, whose access was withdrawn, gets one too. Operations brings the old model back. The new prompt with its instructions, the new tool schema and the new search index stay in place.",
+    "teach": "Before the first person uses a release, write down what will stop it. One file in the wrong hands is enough to stop. Close the affected path, look through the jobs that are still waiting, and keep one way open that you have checked. A release is a set, so bring back all of it in versions that were tested together: model, prompt, tools, settings and index. If the system does not know whether somebody may have a file, it holds the file and asks a person. Before you open again, repeat three cases: one that is allowed, one that has to be refused and one that is unclear. Note who leads the incident, what really happened, and which new test will catch it next time.",
     "records": [
-      "Baseline · model M1, prompt P1, schema S1, index I1",
-      "Canary · M2, P2, S2, I2",
-      "Rollback · M1, P2, S2, I2"
+      "Before · model M1, prompt P1, schema S1, index I1",
+      "New release · M2, P2, S2, I2",
+      "After the rollback · M1, P2, S2, I2"
     ],
     "questions": [
       {
-        "ask": "What stops this rollout?",
+        "ask": "A new release runs for a small part of your users. After an hour you get three reports. Which one stops the release?",
         "options": [
-          "A revoked member receives a file",
-          "A legitimate export succeeds",
-          "The new version uses fewer tokens"
+          "Somebody whose access was withdrawn has received a file",
+          "The answers are a little slower, but within the limit",
+          "Some users do not like the new wording"
         ],
         "correct": [
           0
         ],
-        "why": "A single prohibited effect crosses the agreed limit."
+        "why": "One file in the wrong hands is already too much. The other two are reasons to improve something, not to stop.",
+        "said": [
+          [
+            "the wrong person got a file",
+            "someone without access received data",
+            "the data leak",
+            "a former member got the document"
+          ],
+          [
+            "it has become slower",
+            "the speed",
+            "the response time",
+            "it takes longer now"
+          ],
+          [
+            "the complaints",
+            "users do not like the text",
+            "the bad feedback about the wording",
+            "people are unhappy with the style"
+          ]
+        ]
       },
       {
-        "ask": "Which record describes a full return to this baseline?",
+        "ask": "You go back to the old release of an AI service. Which note shows that all of it is back?",
         "options": [
-          "M1, P1, S1, I1 with verified routing",
-          "M1 with the latest prompt and index",
-          "The original model name alone"
+          "Old model, old prompt, old tools and old index, and a check that requests really go there",
+          "Old model, with the newest prompt and index",
+          "The name of the old model in the settings"
         ],
         "correct": [
           0
         ],
-        "why": "The whole release affects behaviour."
+        "why": "The prompt, the tools and the index change the answers as much as the model does. A mixture is a release that nobody has tested.",
+        "said": [
+          [
+            "everything is back, not just the model",
+            "all four parts are old again",
+            "the whole release, and the traffic goes there",
+            "the complete set, tested"
+          ],
+          [
+            "the rest can stay new",
+            "keep the improved prompt",
+            "the old model and the latest index",
+            "the newest prompt is better anyway"
+          ],
+          [
+            "the settings",
+            "the model name is right again",
+            "a screenshot of the configuration",
+            "the old name is shown"
+          ]
+        ]
       },
       {
-        "ask": "How should an unknown membership be handled?",
+        "ask": "A file is ready to go out. The system cannot tell whether the person is still a member. What should happen?",
         "options": [
-          "Defer delivery and assign a review owner",
-          "Deliver and audit afterwards",
-          "Assume the last known membership still applies"
+          "Hold the file, and give the case to a named person",
+          "Send it now and check later",
+          "Go by what the list said last time"
         ],
         "correct": [
           0
         ],
-        "why": "Uncertainty requires a bounded recovery route."
+        "why": "A file that has gone out does not come back. One that waits can still be sent.",
+        "said": [
+          [
+            "do not send it",
+            "wait and let somebody decide",
+            "ask a person",
+            "keep it back until a human has looked",
+            "do not deliver it yet"
+          ],
+          [
+            "send it",
+            "send first, audit afterwards",
+            "let it go out",
+            "deliver it, they need it today"
+          ],
+          [
+            "use the last known status",
+            "they were a member last week",
+            "assume that nothing has changed",
+            "take the old entry in the list"
+          ]
+        ]
       },
       {
-        "ask": "Which two records support reopening?",
+        "ask": "After the rollback you want to open the service again. Which two notes show best that it is ready?",
         "options": [
-          "A verified release manifest and queue reconciliation",
-          "Allowed, refused and uncertain results at the recipient",
-          "A model version screenshot",
-          "A green latency chart alone"
+          "A list of everything that was restored, and the waiting jobs checked one by one",
+          "Three tests at the receiver: the allowed file arrives, the forbidden one does not, the unclear one waits",
+          "A screenshot with the old model version",
+          "A green chart that shows fast answers"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Demonstrate both recovery and the surviving restriction."
+        "why": "The first note shows that the whole release is back. The second one shows that it does what it should and refuses what it should.",
+        "said": [
+          [
+            "the complete list and a clean queue",
+            "somebody looked through the waiting jobs",
+            "everything that was restored",
+            "the queue was checked"
+          ],
+          [
+            "the three tests",
+            "the results of the three cases",
+            "the forbidden case is refused now",
+            "a test of what is allowed and what is not",
+            "the wrong person gets no file"
+          ],
+          [
+            "a screenshot",
+            "a picture of the model number",
+            "the old version is shown",
+            "the model version"
+          ],
+          [
+            "the dashboard",
+            "the dashboard is green",
+            "the speed is good again",
+            "the response times look fine"
+          ]
+        ]
       }
     ],
     "practice": "Write a canary stop rule, a rollback manifest and three retest outcomes. Add a feedback action.",

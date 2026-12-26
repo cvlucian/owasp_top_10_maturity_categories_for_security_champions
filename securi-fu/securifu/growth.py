@@ -8,7 +8,7 @@ much the change could break and on how much freedom a person gave this teacher:
   level 1  headlines and the "most missed" note may go live after the checks
   level 2  names, numbers and pressure lines in the scene may go live too
 
-Rules, reasons, lessons, questions, sources and the compliance map always wait for a named person,
+Rules, reasons, lessons, questions, sources and the compliance map always wait for a person,
 whatever the level. So does everything from outside: a file that somebody changed, and a new edition
 from another academy that this house follows. The loop looks at what really changed. It never trusts
 what a draft says about itself. A rollback sends the teacher back to level 0.

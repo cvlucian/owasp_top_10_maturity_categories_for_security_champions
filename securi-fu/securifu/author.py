@@ -148,7 +148,7 @@ class Author:
 
     def speak(self, teacher, question, sources):
         """Let a teacher answer a question from its own approved lesson."""
-        view = {key: teacher[key] for key in ("name", "play", "story", "voice", "title", "goal", "cue", "rule", "lesson")}
+        view = {key: teacher[key] for key in ("name", "play", "story", "voice", "title", "goal", "cue", "rule", "lesson", "asked")}
         system = (f"{HOUSE_RULES}\n\nYou are {teacher['name']}, an AI teacher at Securi Fu named after a character in {teacher['play']['title']}. "
                   f"Your approved lesson is below. Answer from it. If the question goes beyond it, say so and name what the person should check or whom to ask. "
                   f"Answer in at most 120 words, in your own voice, without quoting the play at length. Never ask for passwords, keys or personal data. "
@@ -164,13 +164,3 @@ class Author:
         found = self._ask(HOUSE_RULES, prompt, MEANT, effort="low", limit=2000)
         places = sorted({n for n in found["options"] if type(n) is int and 0 <= n < len(options)})
         return "question" if found["meaning"] == "question" else places if found["meaning"] == "answer" and places else None
-
-
-def recall(teacher, question):
-    """An answer without a model: the parts of the approved lesson that fit the question best."""
-    words = {word for word in "".join(c.lower() if c.isalnum() else " " for c in question).split() if len(word) > 3}
-    lines = [line.strip() + "." for line in teacher["lesson"]["teach"].split(". ") if line.strip()]
-    lines = [line.replace("..", ".") for line in lines]
-    ranked = sorted(range(len(lines)), key=lambda n: (-len(words & {"".join(c for c in w.lower() if c.isalnum()) for w in lines[n].split()}), n))
-    best = [n for n in ranked[:3] if words & {"".join(c for c in w.lower() if c.isalnum()) for w in lines[n].split()}]
-    return " ".join([teacher["rule"]] + [lines[n] for n in sorted(best)])

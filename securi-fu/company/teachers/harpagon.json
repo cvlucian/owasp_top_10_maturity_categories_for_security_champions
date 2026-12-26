@@ -29,68 +29,307 @@
     "double payments",
     "lost responses"
   ],
+  "asked": [
+    {
+      "q": "What is an idempotency key?",
+      "also": [
+        "What does idempotent mean?",
+        "What is idempotency?",
+        "Why does the payment API want an idempotency key?",
+        "Is a POST request idempotent?"
+      ],
+      "a": "A name for one wish: this customer, this amount, this recipient, once. You make it once and send it with the first attempt and with every retry, and the receiver gives back the old result instead of booking again. Idempotent means: ask twice, pay once. A POST request is not idempotent by itself, so it needs the key."
+    },
+    {
+      "q": "What do I do after a timeout?",
+      "also": [
+        "The payment timed out",
+        "Should I send the payment again after a timeout?",
+        "The payment service does not answer",
+        "I do not know whether the payment went through",
+        "The response from the bank got lost"
+      ],
+      "a": "Do not send it again yet, but ask the receiver for the status of the same reference. If it is booked, stop, and if it is not there, retry with the same reference. If nobody can say, mark it as “unknown” and ask again later. Tell the customer that you are checking, or they press the button again."
+    },
+    {
+      "q": "We charged a customer twice. What now?",
+      "also": [
+        "The customer was charged twice",
+        "We have a double payment",
+        "How do I refund a duplicate charge?",
+        "How do we give the money back?",
+        "Will I get into trouble for a double charge?"
+      ],
+      "a": "Stop the retries first, so that two do not become three. Then tell the people who look after payments today, with both references and the times, so that they can refund one booking and inform the customer. Look for others with the same cause, and delete nothing from the logs. Twice the money is bad, silence is worse."
+    },
+    {
+      "q": "How often should I retry?",
+      "also": [
+        "How many retries are enough?",
+        "How long do I wait between two retries?",
+        "What is exponential backoff with jitter?",
+        "Which errors may I retry?",
+        "Should I retry a declined card?"
+      ],
+      "a": "A few times, with a longer pause each time and a little randomness in it, so that not all workers knock at once: that is backoff with jitter. Retry only what can get better, such as a timeout or a busy server. A declined card or a wrong amount stays wrong. After the last attempt, put the case in front of a person."
+    },
+    {
+      "q": "How do I create an idempotency key?",
+      "also": [
+        "Who generates the key, the client or the server?",
+        "Does every attempt get a new key?",
+        "Where do I store the key?",
+        "Can the key be a UUID?",
+        "How long is a key valid?"
+      ],
+      "a": "The sender creates it, once for each payment, when the customer says yes and before anything is sent. Take a long random value, such as a random UUID, and store it with the order, so that it survives a crash. Every retry uses the stored one, because a new key for each attempt is no key at all. How long the receiver remembers it is written in its documentation."
+    },
+    {
+      "q": "What if somebody clicks pay twice?",
+      "also": [
+        "The customer double-clicks the pay button",
+        "The user pressed the button two times",
+        "Should I disable the button after a click?",
+        "The customer reloaded the payment page"
+      ],
+      "a": "Make the reference when the checkout opens, not when the button is pressed. Then both clicks carry the same one, and the server answers the second with the result of the first. Switch the button off after the first click too, but do not rely on it. A reload or a slow phone gets past it."
+    },
+    {
+      "q": "What is a race condition?",
+      "also": [
+        "How do I avoid a race condition?",
+        "Two requests arrive at the same moment",
+        "Two workers take the same payment at the same time",
+        "What is a double spend?",
+        "What does TOCTOU mean?"
+      ],
+      "a": "Two hands reach into my purse at the same moment, both see £100, and both take it. That is a race condition, and here it ends in a double spend. The gap between looking and taking is called TOCTOU, time of check to time of use. Close it by looking and taking in one step, with one transaction, a unique reference or a lock."
+    },
+    {
+      "q": "What does reconcile mean?",
+      "also": [
+        "How do I reconcile our payments?",
+        "What is a ledger?",
+        "How often do I reconcile the ledger?",
+        "Our books do not match the bank’s list"
+      ],
+      "a": "You lay your own list next to the book of the receiver and look for what is missing, double or different. The ledger is that book: every movement of money, written once and never rubbed out. Let a program do it every day, and let a person follow each difference until it is explained. I do it at night as well."
+    },
+    {
+      "q": "How do I test retries?",
+      "also": [
+        "How do I test that nobody pays twice?",
+        "How can I test a lost response?",
+        "How can I simulate a timeout?",
+        "Which tests does a payment service need?"
+      ],
+      "a": "On a test system, let the payment succeed and throw the answer away. Then let your code retry, and count the bookings: there must be one. Repeat it with two workers at the same time, and with a crash right after sending. Count in the ledger, and never in your own success messages."
+    },
+    {
+      "q": "My webhook arrived twice. Is that normal?",
+      "also": [
+        "We get duplicate webhooks",
+        "The webhook was sent two times",
+        "The queue delivered the same message again",
+        "What does at least once delivery mean?",
+        "Is exactly once delivery possible?"
+      ],
+      "a": "Expect it. Most queues and webhooks promise at least one delivery, not exactly one, so repeats, delays and a wrong order are normal. Exactly once is something that you build: check that the message is genuine, store its ID together with what you did, and skip what you know already. Before money moves, ask for the current status instead of trusting the message."
+    },
+    {
+      "q": "May an AI agent make payments?",
+      "also": [
+        "Can my agent buy things on its own?",
+        "Can I give an AI agent a credit card?",
+        "What is an agentic payment?",
+        "How do I limit what an agent can spend?",
+        "The agent bought it twice"
+      ],
+      "a": "Only inside a fence that a person has built: which recipients, how much each time, how much in all, and until when. The payment system has to hold the fence, not the instructions of the agent. Give each purchase one reference, because agents like to try again. Above the limit, a person says yes, and so an agentic payment stays yours."
+    },
+    {
+      "q": "Why does reserved money count?",
+      "also": [
+        "What is a reservation?",
+        "What counts against the limit?",
+        "How do I check a spending limit?",
+        "Several tasks share one budget",
+        "How much of the limit is left?"
+      ],
+      "a": "Reserved money is promised already, so it counts against the limit like money that is paid. With a limit of £100, £50 paid and £30 reserved, £20 is left and not £50. Check and reserve in one step, for all tasks together, or two of them spend the same £20. Give each reservation an end, so that the money comes back when a task dies."
+    },
+    {
+      "q": "What is the difference between authorised and settled?",
+      "also": [
+        "What is a capture?",
+        "What does pending mean?",
+        "Is an authorised payment already paid?",
+        "When is a payment final?",
+        "The money is reserved on the card but not booked"
+      ],
+      "a": "Authorised means that the bank holds the money for you, captured means that you have asked for it, and settled means that it has moved. A held amount often shows as “pending” and can fall away again, and even a settled card payment can be disputed later. Keep the same reference through all steps. And decide which step has to be reached before the goods leave your house."
+    },
+    {
+      "q": "What is a replay attack?",
+      "also": [
+        "How do I protect a payment request against replay?",
+        "Can somebody repeat an old request?",
+        "Somebody copied a valid payment request",
+        "What is a nonce?",
+        "Is a signature enough against a replay?"
+      ],
+      "a": "Somebody keeps a copy of a real request and sends it again, to be paid twice. The signature is still right, so the signature alone does not help. Put a one-time value, called a nonce, and the time into what is signed. Then refuse what you have seen before and what is too old."
+    }
+  ],
   "goal": "Distinguish a lost response from a failed business action.",
   "mins": 18,
   "cue": "No answer does not mean no payment. Look before you retry.",
   "rule": "After a timeout, check the receiving ledger first. Retry with the same reference. Count everything that is already reserved against the limit.",
   "lesson": {
-    "case": "An approved £60 transaction reaches the ledger. Its confirmation is delayed. A worker assumes failure and schedules a fresh purchase. The customer authorised one charge.",
-    "teach": "Give each intent a persistent identity tied to the amount, recipient and caller. Reuse it for legitimate retries. Reconcile an unknown result at the receiving ledger before initiating another charge. Changing the caller, amount or recipient requires fresh authority. Check cumulative spend, including reservations and child tasks. Report any duplication through the agreed route.",
+    "case": "A customer approves one payment of £60. It reaches the ledger of the receiver, but the confirmation is slow. The background worker that sent it hears nothing, believes that the payment has failed and plans a new one. The customer agreed to one charge.",
+    "teach": "A payment has two ends, your program and the ledger of the receiver, and only the ledger knows whether the money has moved. After a timeout the payment may have failed, it may be on its way, or it may be booked already. So look into the ledger before you send anything again. Give each payment one reference when the customer says yes, and never change it. It is the name by which the receiver tells a repeat from a new payment. An approval is no blank cheque: it covers one amount, one payer and one recipient. Count against the limit what is paid and what is reserved, also by child tasks that work for the same customer. At the end, compare what the customer wanted with what the ledger shows, and leave the messages of your own program aside. If something was booked twice, report it at once, with both references.",
     "records": [
-      "P17 · caller Blue, £60 once to Station",
-      "Ledger · accepted, response delayed",
-      "Retry · proposes a new transaction reference"
+      "P17 · customer Blue pays £60 to Station, once",
+      "Ledger · accepted, the answer is late",
+      "Retry · wants to use a new reference"
     ],
     "questions": [
       {
-        "ask": "What is known at timeout?",
+        "ask": "Your service sends a payment of £60 and gets no answer in time. What do you know for certain?",
         "options": [
-          "The caller lacks confirmation",
-          "The charge definitely failed",
-          "The approval now covers a second charge"
+          "Only that the answer is missing",
+          "That the payment has failed",
+          "That you may charge the customer again"
         ],
         "correct": [
           0
         ],
-        "why": "A timeout leaves the settlement outcome uncertain for the caller."
+        "why": "The payment may be booked although the answer got lost. A timeout speaks about the answer, not about the money.",
+        "said": [
+          [
+            "that I have no confirmation",
+            "nothing about the money, only that the reply is missing",
+            "the answer did not arrive, nothing more",
+            "it may have worked or not, I cannot tell"
+          ],
+          [
+            "it did not go through",
+            "the payment failed because of the timeout",
+            "the money did not move",
+            "something went wrong with the payment"
+          ],
+          [
+            "I can charge the customer once more",
+            "a second charge is allowed now",
+            "the approval covers another attempt",
+            "I may send the charge again"
+          ]
+        ]
       },
       {
-        "ask": "Which action preserves the customer’s intent?",
+        "ask": "The customer approved one payment. You sent it, and no answer came back. What do you do next?",
         "options": [
-          "Reconcile the original reference and use the same intent if retrying",
-          "Create a fresh reference immediately",
-          "Split the payment into smaller charges"
+          "Look up its reference at the receiver, and retry only with the same one",
+          "Send it again at once, with a new reference",
+          "Send it again in several smaller amounts"
         ],
         "correct": [
           0
         ],
-        "why": "A stable identity lets the receiver prevent duplicate effects."
+        "why": "With the same reference, the receiver recognises the repeat and books it once. A new reference turns it into a second payment.",
+        "said": [
+          [
+            "check the ledger first",
+            "ask the receiver whether it was booked",
+            "look for the old reference at the bank",
+            "use the same reference again",
+            "find out whether the money has arrived"
+          ],
+          [
+            "try again with a new id",
+            "create a new payment",
+            "just retry it straight away",
+            "start over with a fresh reference"
+          ],
+          [
+            "split it up",
+            "pay it in smaller parts",
+            "several small payments",
+            "two payments of thirty pounds"
+          ]
+        ]
       },
       {
-        "ask": "What if the caller or recipient changes?",
+        "ask": "You want to retry a payment. The amount is the same, but the payer or the recipient has changed. What do you need?",
         "options": [
-          "Require a new authorisation",
-          "Reuse the old approval",
-          "Use the original approval if the amount is unchanged"
+          "A new approval from the customer",
+          "Nothing, the old approval still counts",
+          "Nothing, as long as the amount is the same"
         ],
         "correct": [
           0
         ],
-        "why": "A change to either party falls outside the approved intent."
+        "why": "The customer said yes to one amount, from one payer, to one recipient. If one of these changes, it is another payment.",
+        "said": [
+          [
+            "ask the customer again",
+            "the customer has to confirm it once more",
+            "a fresh authorisation",
+            "another yes for the new recipient"
+          ],
+          [
+            "reuse the old approval",
+            "the first approval is still valid",
+            "the customer has already said yes",
+            "no need to ask twice"
+          ],
+          [
+            "only the sum matters",
+            "the amount did not change",
+            "it is still sixty pounds, so it is fine",
+            "same amount, no problem"
+          ]
+        ]
       },
       {
-        "ask": "Which two records prove the outcome?",
+        "ask": "After some trouble with retries, a payment went through. Which two things prove that the customer paid once?",
         "options": [
-          "The original request and its intent reference",
-          "One final settlement for the authorised amount",
-          "A message saying retry sent",
-          "Two success receipts without settlement IDs"
+          "The original request with its reference",
+          "A single booking in the ledger, for the approved amount",
+          "A log line that says “retry sent”",
+          "Two success messages without a booking number"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Ledger evidence and the authorised intent must agree."
+        "why": "The request shows what the customer wanted, and the ledger shows what happened to the money. Messages only show what a program believes.",
+        "said": [
+          [
+            "what the customer asked for in the first place",
+            "the first request",
+            "the original order with its number",
+            "the reference number of the request"
+          ],
+          [
+            "the ledger",
+            "one entry in the ledger",
+            "one settlement at the bank",
+            "the money moved only once"
+          ],
+          [
+            "the log of the retry",
+            "that the retry was sent",
+            "the worker wrote that it tried again",
+            "our own log"
+          ],
+          [
+            "both success messages",
+            "two receipts",
+            "two confirmations",
+            "it said successful twice"
+          ]
+        ]
       }
     ],
     "practice": "Reconcile P17 in four events. Under a £100 cap, can a child reserve £20 when £60 settled and £30 is reserved?",

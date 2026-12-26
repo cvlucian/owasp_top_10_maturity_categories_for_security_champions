@@ -178,11 +178,15 @@ Ask your mail provider for SPF, DKIM and DMARC records for the sending domain. O
 
 ## Payments
 
-1. Create three recurring prices in Stripe, in pounds: Individual £8.00 a month, Individual £72.00 a year, and Business by the year with graduated steps: £144.00 for each of the first 49 people, £96.00 from the 50th and £60.00 from the 200th. The quantity is the number of people. Put the ids into `.env`.
+1. Create four recurring prices in Stripe, in pounds: Individual £8.00 a month, Individual £72.00 a year, a full chair in Business by the year with graduated steps (£144.00 for each of the first 49, £96.00 from the 50th and £60.00 from the 200th), and a staff chair for £24.00 a year. The quantity is the number of chairs. Put the ids into `.env`.
 2. Add a webhook for `https://securi.foo/stripe` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret into `.env`.
-3. Switch on the customer portal in Stripe. There customers change cards and chairs, or cancel.
+3. Switch on the customer portal in Stripe. There customers change cards, see invoices and cancel. The number of chairs changes in the house itself, under Manage, because the house knows how many are taken. Leave the change of quantities off in the portal.
 4. Decide with your accountant whether the prices include VAT. Write the sentence into `vat_note` in `company/plans.json`. With `SECURIFU_STRIPE_TAX=on`, Stripe Tax calculates it.
-5. Set `approved` to `true` in `company/plans.json`, build, and run `check`. It asks Stripe whether the three prices are the ones on the website.
+5. Set `approved` to `true` in `company/plans.json`, build, and run `check`. It asks Stripe whether the four prices are the ones on the website.
+
+Enterprise is not sold online. It is Business plus £6,000 a year, and you set it by hand backstage, with the number of full and staff chairs and the last day.
+
+On the page with the prices, visitors can ask for a mail when the plans open. Whoever opens the link in the first mail is on that list. Backstage shows how many wait. The first daily round after step 5 sends one mail to each of them and forgets the wish.
 
 Card data never touch the house. What a customer has paid for is read from Stripe itself, not from the message. After a failed payment, a plan lives on for five days.
 

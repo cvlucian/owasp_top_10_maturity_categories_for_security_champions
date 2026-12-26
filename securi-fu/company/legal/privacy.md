@@ -21,10 +21,11 @@ You can read every lesson and practise without an account.
 
 - **Your email address and your name.** We need the address to sign you in and to send reminders. The name is optional.
 - **Your sign-ins.** One cookie keeps you signed in for up to 30 days. We store a digest of it, the time and the way you signed in. For a passkey we store the public key.
+- **One mail about the opening.** If you ask for it, we remember that you want to hear when our plans open. We forget it when the mail is sent, or when you change your mind in the settings.
 - **Google and LinkedIn.** If you sign in with one of them, it tells us your number there, your name and your address. We keep the number, so that we know you again. We see no contacts, messages or posts, and we send nothing back about what you do here. Google or LinkedIn learns that you sign in at Securi Fu.
 - **Your trainings.** We store which goals you have reached with a teacher and when you were done. What you write in a talk is read and forgotten.
 - **Your practice.** After two days, only the teacher, the day and the result stay. After 90 days, only the last ones with each teacher.
-- **Your exams.** We store the scene, your decisions, the time and the result. A certificate is a public page that anyone with its address can open. It holds a salted digest of your email address, and it does not show your name. The page leads to the exam itself: the scene and your decisions, without a name. When the certificate is removed, the exam is not public any more.
+- **Your exams.** We store the scene, your decisions, the time and the result. A certificate is a public page that anyone with its address can open. It holds a salted digest of your email address, and it shows your name only when you put it there. You can take it off at any time. The page leads to the exam itself: the scene and your decisions, without a name. When the certificate is removed, the exam is not public any more.
 - **Counts.** When you play with a teacher for the first time in a month, we count which records you missed. The counts are kept without a name and say nothing about a person.
 - **The ledger.** Changes to records are written into a list that cannot be edited. It holds codes and digests and no names or addresses.
 

@@ -9,9 +9,28 @@ A teacher is one file in `company/teachers/`. It holds who the teacher is, one l
 | `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in a few sentences. |
 | `title`, `goal`, `cue`, `rule` | what the lesson is about, one sentence to remember, one rule to follow |
 | `lesson` | the case, the text, its records, at least three questions, a team exercise, one next step |
+| `knows`, `talk` | what the teacher knows about, in a few words, and the lines it says when somebody is right, wrong or done |
+| `asked` | what people ask this teacher: the question, two to six other ways to say it, and the answer |
 | `scene` | who asks for what, three records, each in at least two good and two bad wordings, and lines that push or frighten |
 | `sources`, `covers`, `topics` | where the facts come from, what the lesson maps to, which news belong to it |
 | `edition` | number, dates and a note for the log |
+
+## How a teacher understands you
+
+Somebody can click, or write whatever comes to mind. No model is needed for that, and nothing that a visitor writes leaves the house. A teacher compares the sentence with sentences that people say: for each answer to a question (`said`), for each question that it can answer (`asked`), and for the small things of a talk, such as “again, please” (`wishes` in `company/house.json`). It does this in two ways:
+
+- **By words.** Words with the same meaning count as one, rare words count more than common ones, “not” turns a word around, and small typing mistakes are forgiven.
+- **By meaning.** `securifu/words.bin` holds a short vector for each of 18,000 English words. So “somebody nicked my mobile” comes close to “my phone was stolen” without a word in common. The file is made from an open sentence model, and [`studio/words.py`](../studio/words.py) says how.
+
+When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or a colleague who knows more. It never guesses, and a question in between costs nothing. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
+
+`tests/heard.json` holds messages by somebody who had only seen the lessons and not our lists. `tests.test_ears` counts how many of them are understood, so a change that makes it worse does not go unnoticed. To hear a teacher in the terminal:
+
+```
+python3 -m securifu talk malvolio
+```
+
+When you write `asked` or `said`, think of the words of people who do not know the subject yet. “I clicked on something” is better than “phishing link activated”. The ways to say it should differ from each other. A sentence that differs from the next one in a single word teaches nothing.
 
 ## Why habits do not pass, and what does
 

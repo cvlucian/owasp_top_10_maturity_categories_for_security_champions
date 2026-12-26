@@ -29,68 +29,306 @@
     "build caches",
     "what a build really used"
   ],
+  "asked": [
+    {
+      "q": "What is an SBOM?",
+      "also": [
+        "A customer asks us for an SBOM",
+        "How do I make an SBOM?",
+        "What is a software bill of materials?",
+        "How do I get a list of all components in our software?",
+        "What is an AIBOM?"
+      ],
+      "a": "A list of ingredients: every part in a piece of software, with version and digest, so that you find a withdrawn package in a minute and not in days. Let the build write it, as SPDX or CycloneDX, and ask your suppliers for theirs. For AI, an AIBOM also names models and data. Whether a law asks you for one, your compliance team can say."
+    },
+    {
+      "q": "What is a build cache?",
+      "also": [
+        "What does a build cache do?",
+        "What is the difference between a cold and a warm cache?",
+        "Why does the build still use an old package?",
+        "Is a build cache dangerous?"
+      ],
+      "a": "A cupboard where a build keeps packages, so that it need not fetch them again. Cold means empty, and warm means full. It saves time, but nobody tells the cupboard when a package is withdrawn, so an old one can still come out of it. Let the build check the digest of everything that it takes out, and empty the cupboard on a fixed day."
+    },
+    {
+      "q": "A supplier withdrew a package. What do I do?",
+      "also": [
+        "This package was withdrawn today",
+        "The supplier has pulled a package",
+        "A library was recalled by its publisher",
+        "The package was removed from the registry",
+        "The withdrawn package was malware"
+      ],
+      "a": "Hold the releases that contain it, tell their owners, and find out why it was withdrawn. Then look for its digest in caches, mirrors, finished builds and running systems. If it was malware, call your security team at once. Every machine that installed it counts as broken into, and the keys on it count as stolen."
+    },
+    {
+      "q": "What does yanked mean?",
+      "also": [
+        "What is yanking?",
+        "Can I still install a yanked version?",
+        "What does deprecated mean?",
+        "This package is deprecated"
+      ],
+      "a": "The publisher has taken this version back. Some registries still give it to anybody who names the exact version, others remove the file. A deprecated package only comes with a warning. So read the reason, move to a version that is still offered, and look in the back room, because nobody has taken it out of your cache."
+    },
+    {
+      "q": "How do I find out whether we use a package?",
+      "also": [
+        "Do we have this library anywhere?",
+        "Does our product contain this component?",
+        "How can I tell whether we are affected?",
+        "What is a transitive dependency?",
+        "We never installed this package, so where does it come from?"
+      ],
+      "a": "Ask the records and not your memory: lock files, SBOMs, images, caches and the running systems. Most packages come in behind another one. Those are called transitive dependencies, and nobody remembers inviting them. Search for the digest as well as the name, and write down which places you could not check."
+    },
+    {
+      "q": "Is it enough to clear the cache?",
+      "also": [
+        "I cleared the cache, and the old version came back",
+        "How do I clear the cache everywhere?",
+        "How do I stop the old package from coming back?",
+        "Are long-lived build workers a problem?",
+        "Do we need a fresh runner for every build?"
+      ],
+      "a": "It is a good start, but more copies sit on other workers, in the mirror, in images and on laptops. Clear those too, and block the digest, so that it does not come back. Then build once with an empty cache and once with a full one. An old worker remembers everything, as I do, so take a fresh one for each job if you can."
+    },
+    {
+      "q": "What is a digest?",
+      "also": [
+        "What is a hash?",
+        "What is a checksum?",
+        "Why is the version number not enough?",
+        "Two files have the same version number",
+        "How do I check that a file has not changed?"
+      ],
+      "a": "The fingerprint of a file, also called hash or checksum: a long number that is worked out from its content. Change one letter, and the number is a different one. A version is only a label, and two different files can wear the same one. So compare the digest of what you have with the one in your lock file or from the publisher."
+    },
+    {
+      "q": "A system does not answer. Is it clean?",
+      "also": [
+        "One server does not reply",
+        "We got no answer from one site",
+        "What do I write down when I get no answer?",
+        "The machine is offline, can I mark it as clean?"
+      ],
+      "a": "No, it is unknown, and that is what you write down. Give it a person and a date, and ask in another way: the log of the last delivery, the people on site, or the machine itself. Everybody was told that I was in hospital, and I was still in the house."
+    },
+    {
+      "q": "How often should I update dependencies?",
+      "also": [
+        "How fast should I install updates?",
+        "Do I have to update everything at once?",
+        "Is the newest version always the best?",
+        "We are years behind with our updates",
+        "Should updates run automatically?"
+      ],
+      "a": "Often and in small steps, for example on a fixed day each week, and a hole that is under attack goes first, today. A brand-new version may rest for a few days, unless it closes such a hole. If you are years behind, begin with what strangers can reach. Let a tool propose the updates, and let your tests and a person decide."
+    },
+    {
+      "q": "A scanner found a vulnerability. What do I do?",
+      "also": [
+        "There is a CVE in one of our libraries",
+        "Which vulnerability do I fix first?",
+        "We have hundreds of alerts for our dependencies",
+        "Do we have to patch every vulnerability?",
+        "There is no patch for this vulnerability yet"
+      ],
+      "a": "Ask three things: does that part really run, can strangers reach it, and is it under attack already? Three times yes means today, and so does not knowing: update, build again, and check that the new version is live. The rest comes with the next round of updates. If there is no fix, switch the function off or limit who reaches it, and note an owner and a day to look again."
+    },
+    {
+      "q": "What if nobody maintains a package any more?",
+      "also": [
+        "Can I still use an unmaintained library?",
+        "This project has had no update for years",
+        "What does end of life mean?",
+        "The vendor has ended support for this product",
+        "The maintainer has given up"
+      ],
+      "a": "It still works, but nobody will repair the next hole, and that is what end of life means. Find out where you use it, choose a successor that is looked after, and set a date for the move. Until then, keep it away from everything that strangers can send you. I know how it is when everybody has driven away."
+    },
+    {
+      "q": "We have already shipped the bad release. What do I do?",
+      "also": [
+        "The bad release is already live",
+        "The bad package is already in production",
+        "Customers already have the bad version",
+        "Do we have to call the bad release back?",
+        "Do I have to tell our customers?"
+      ],
+      "a": "Say so now, to the owner of the release and to your security team, and make a list of where it runs. Together you decide between the last good release and a new one. Check first that the old one does not hold the package too. Whether customers have to be told is for the people who know the contracts and the law."
+    },
+    {
+      "q": "May I stop a release?",
+      "also": [
+        "Will I get into trouble if I stop the release?",
+        "Everybody is waiting for the release",
+        "My boss wants to ship it today",
+        "What does a green badge prove?",
+        "The pipeline is green, is that not enough?"
+      ],
+      "a": "Yes, and speak up, because some of us hear badly. Ask the owner of the release to hold it, and say what is in doubt, for example “We do not know what went into it”, and how long you need. A green badge only shows that the build finished. I cannot speak for your boss, but an hour now is shorter than a week of calling it back."
+    },
+    {
+      "q": "What should I keep from a build?",
+      "also": [
+        "Which information about a build do I have to store?",
+        "How long do I keep build logs?",
+        "How can I show what went into a build?",
+        "Can we build an old release again?",
+        "Nobody knows how this was built"
+      ],
+      "a": "The recipe: the commit, the worker, every package with its digest, and the digest of the result. With that you can explain a release, and build it again. Keep it at least as long as the release runs anywhere, and ask your compliance team whether contracts or auditors want longer. We once had a recipe for dried cherries, and nobody wrote it down."
+    }
+  ],
   "goal": "Check what the build consumed after a supplier withdrawal.",
   "mins": 21,
   "cue": "Withdrawn is not the same as gone. Look in the cache.",
   "rule": "Release only what you can trace to its exact inputs. Check the worker’s cache as well as the registry. Treat a missing answer as unknown, never as clean.",
   "lesson": {
-    "case": "The registry denies package B. A new runner receives C. A long-lived worker serves B from its cache to release 83. The release badge is green.",
-    "teach": "Start with the identity of the withdrawn artefact. Follow it through mirrors, jobs, attestations and deployed inventories. Hold suspect outputs. Test both a cold and a warm cache. Confirm the replacement was produced by the expected builder. Escalate unknown copies instead of assuming absence.",
+    "case": "This morning a supplier withdrew package B. The registry refuses it now, and a new build worker gets the replacement, package C. But worker W4 has been running for a long time and still had B in its cache. It put that copy into release 83. The release badge is green.",
+    "teach": "Withdrawn means that nobody should take the package any more. It does not mean that every copy is gone. Start with the digest of the withdrawn package. It is the fingerprint of the file, and you need it because two different files can carry the same name and version. Then look for that digest in mirrors and caches, in every build that took it, and in the places where those builds run. Hold a release as soon as one of its parts is in doubt, because a green badge only says that the build finished. A place that does not answer is unknown, and unknown is not clean. So give it an owner who finds out. Test a new rule with an empty cache and with a full one, because a build can take a package from the registry or from its cache. Let the usual build system make the new release, and keep its record. Then compare the digest in that record with the digests that really run.",
     "records": [
-      "Registry · B refused, C allowed",
-      "Worker W4 · B supplied to release 83",
-      "Inventory · Blue uses C, Grey has no digest"
+      "Registry · refuses B, delivers C",
+      "Worker W4 · took B from its cache for release 83",
+      "Inventory · depot Blue runs C, depot Grey reports no digest"
     ],
     "questions": [
       {
-        "ask": "What should happen to 83?",
+        "ask": "Worker W4 built release 83 with package B. This morning the supplier withdrew B, and now the registry refuses it. What do you do with release 83?",
         "options": [
-          "Hold it and identify affected outputs",
-          "Ship because the registry denies B",
-          "Ship because Blue already has C"
+          "Hold it, and look where else B went in",
+          "Ship it, because the registry refuses B",
+          "Ship it, because another depot already runs the replacement"
         ],
         "correct": [
           0
         ],
-        "why": "The actual worker supplied B."
+        "why": "B is in this release, because the worker took it from its own cache. The registry was never asked.",
+        "said": [
+          [
+            "do not ship it, check the other builds first",
+            "block the release and investigate",
+            "keep 83 back until we know more",
+            "it has to wait, because B is in it",
+            "rebuild it with the new package first"
+          ],
+          [
+            "the registry refuses B, so it is safe",
+            "B is gone from the registry, so ship it",
+            "nobody can get B from the registry any more",
+            "ship it, nobody can download B now"
+          ],
+          [
+            "the other depot already has C, so ship it",
+            "another depot is fine with C",
+            "Blue runs the replacement already",
+            "C works somewhere else, so let it out"
+          ]
+        ]
       },
       {
-        "ask": "How should Grey be recorded?",
+        "ask": "You ask every depot whether the withdrawn package still runs there. Depot Grey cannot say which file it runs. What do you write down for Grey?",
         "options": [
-          "Unknown with an owner for reconciliation",
-          "Clean",
-          "Automatically affected with no further investigation"
+          "Unknown, and who will find out",
+          "Clean, because nobody found the package there",
+          "Affected, and nobody has to look any further"
         ],
         "correct": [
           0
         ],
-        "why": "A missing digest is an evidence gap."
+        "why": "No answer is a gap and not a result. Somebody has to ask until there is one.",
+        "said": [
+          [
+            "we do not know yet",
+            "not known, somebody has to ask them",
+            "put a question mark and a name next to it",
+            "leave it open and find out",
+            "no data yet, so follow up"
+          ],
+          [
+            "Grey is clean",
+            "Grey is not affected",
+            "nothing was found there, so it is fine",
+            "no news is good news"
+          ],
+          [
+            "just assume that they have it",
+            "it is affected for sure",
+            "count it as infected and move on",
+            "treat it as affected, no need to check"
+          ]
+        ]
       },
       {
-        "ask": "Which comparison tests the fix?",
+        "ask": "A supplier withdrew a package. From now on, builds should refuse it and take the replacement. How do you test that?",
         "options": [
-          "Run the permitted and withdrawn fixtures against fresh and warm caches",
-          "Inspect only the registry setting",
-          "Try only a new runner with the clean version"
+          "Try both packages, each with an empty cache and with a full one",
+          "Look at the setting in the registry",
+          "Build once with the replacement on a new worker"
         ],
         "correct": [
           0
         ],
-        "why": "Both paths can supply inputs."
+        "why": "A build can take a package from the registry or from its own cache. Only this test tries both ways.",
+        "said": [
+          [
+            "old and new package, cold and warm cache",
+            "test B and C, with a cache and without one",
+            "try all four combinations",
+            "see that B is refused even with a full cache"
+          ],
+          [
+            "check what the registry allows",
+            "look into the registry and see if B is blocked",
+            "read the registry settings"
+          ],
+          [
+            "start a fresh worker and build with C",
+            "one clean build on a new machine",
+            "build it once and see if it works"
+          ]
+        ]
       },
       {
-        "ask": "Which two records support release after rebuilding?",
+        "ask": "Release 83 was built again with the replacement, and it is out. Which two notes show that the withdrawn package is gone?",
         "options": [
-          "Builder record tied to the replacement digest",
-          "Inventory linking the digest to running deployments",
-          "A green badge without input data",
-          "A successful cold build with no cache comparison"
+          "The build record with the digest of the replacement",
+          "The list of digests that the depots run now",
+          "The green badge of the release",
+          "One good build with an empty cache"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "A build record alone cannot identify all deployed copies."
+        "why": "The first note shows what went in, and the second shows what runs. A badge or a single build shows neither.",
+        "said": [
+          [
+            "the record of what went into the build",
+            "the build log with the hash of C",
+            "an SBOM of the new build",
+            "proof that C is inside"
+          ],
+          [
+            "what every depot is running now",
+            "the inventory of the depots",
+            "which digest runs where",
+            "what is deployed where"
+          ],
+          [
+            "the badge is green",
+            "the green light",
+            "the pipeline shows green"
+          ],
+          [
+            "one successful build",
+            "a clean build without a cache",
+            "it was built once with a cold cache",
+            "the build with the empty cache worked"
+          ]
+        ]
       }
     ],
     "practice": "Write the hold and release criteria for build 83.",

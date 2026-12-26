@@ -7,6 +7,7 @@
   securifu guard NAME …                 one of the nine guards. Works without any setup
   securifu gate --teachers A,B          exit code 0 when the agent behind SECURIFU_KEY holds valid licences
   securifu mcp                          the teachers as MCP tools for an agent on this machine
+  securifu talk TEACHER                 a training with one teacher in this terminal
   securifu bell [--hook]                the rule of the day
   securifu book export | verify FILE    the signed log of every teacher edition
   securifu replay FILE                  repeats a sealed exam and compares it with the signed certificate
@@ -410,6 +411,34 @@ def demo(args):
     print(f"Run: securifu serve\nThen open {academy.site}/app and ask for a link as {out['address']}. A local installation shows the link on the page.")
 
 
+def talk(args):
+    """One training in the terminal, with everything that a visitor of the website would hear."""
+    from .house import Refused
+    from .training import spoken
+    academy = open_academy()
+    teacher = academy.company.teacher(args.teacher)
+    if not teacher:
+        raise SystemExit(f"There is no teacher with this name. The names are: {', '.join(sorted(academy.company.teachers))}.")
+    out = academy.trainings.begin(teacher["id"])
+    print(spoken(out["say"]))
+    while True:
+        try:
+            line = input("\n> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if line in ("bye", "exit", "quit"):
+            return 0
+        try:
+            out = academy.trainings.say(out["training"], {"say": line})
+        except Refused as no:
+            print(f"\n{no}")
+            continue
+        print("\n" + spoken(out["say"]))
+        if not out["done"]:
+            print(f"\n[{out['shown']} of {out['of']}]")
+
+
 def main(argv=None):
     try:
         code = run(sys.argv[1:] if argv is None else argv)
@@ -448,6 +477,7 @@ def run(argv):
     add("vault", vault, (["action"], {"choices": ("days", "get")}), (["file"], {"nargs": "?"}), (["--day"], {"metavar": "YYYY-MM-DD", "help": "the copy of one day instead of the last one"}))
     add("gate", gate, (["--teachers"], {"required": True}), (["--build"], {"help": "a JSON file with model, instructions, tools and permissions. instructions may be @FILE"}), (["--site"], site))
     add("mcp", mcp, (["--no-guards"], {"action": "store_true", "help": "do not offer the tools that read local files"}))
+    add("talk", talk, (["teacher"], {"help": "a name such as malvolio, or a seat such as A3"}))
     add("bell", ring, (["--hook"], {"action": "store_true", "help": "in the form of a SessionStart hook"}), (["--site"], site))
     add("book", book, (["action"], {"choices": ("export", "verify")}), (["file"], {"nargs": "?"}), (["--site"], site), (["--site-keys"], {"action": "store_true"}))
     add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--certificate"], {"help": "a saved certificate"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))

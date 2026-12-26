@@ -29,68 +29,304 @@
     "tests that repeat a mistake",
     "reviewing generated code"
   ],
+  "asked": [
+    {
+      "q": "Can I trust AI-written tests?",
+      "also": [
+        "The AI wrote the code and the tests",
+        "Can the same AI write the tests as well?",
+        "Should an AI test its own code?",
+        "Are AI-generated tests any good?"
+      ],
+      "a": "Trust them as far as you trust my stories. An author who also writes the test repeats the mistake, and the test is green. Let the AI type the tests, but take the expected results from the agreed rule or from a person. Keep those results where the AI cannot change them."
+    },
+    {
+      "q": "How do I review AI-generated code?",
+      "also": [
+        "How do I review a patch from a coding agent?",
+        "How do I check what my coding assistant wrote?",
+        "What do I look for in generated code?",
+        "The patch from the agent is huge, where do I start?",
+        "Is there a checklist for reviewing AI code?"
+      ],
+      "a": "Read the rule first and the code second. Then look for what a good story leaves out: errors, timeouts, empty answers, missing permissions. Look at tests that were changed or deleted, and at new packages. If the patch is too big to read, send it back and ask for smaller ones."
+    },
+    {
+      "q": "Can I use AI code in production?",
+      "also": [
+        "Is AI-generated code safe enough for production?",
+        "May I use code from ChatGPT at work?",
+        "Is it dangerous to use AI-generated code?",
+        "Is AI code good enough to ship?",
+        "Is AI code secure?"
+      ],
+      "a": "Treat it like code from a stranger: read it, test it, and let a second person approve it. It often looks finished and leaves out the case in which something fails or somebody is not allowed. Do not ship what nobody in the team can explain. Which tools you may use, your company decides."
+    },
+    {
+      "q": "What does fail open mean?",
+      "also": [
+        "What is fail closed?",
+        "Fail open or fail closed?",
+        "What should my code do when another service is down?",
+        "How should my code react to an outage?"
+      ],
+      "a": "Fail open means that the lock breaks and the door stands open. Fail closed means that it stays shut. For money, orders and access choose closed: stop, say so, and try again later. Decide this before anybody writes the code, and test it with the other service switched off."
+    },
+    {
+      "q": "Is high test coverage enough?",
+      "also": [
+        "What does test coverage tell me?",
+        "How much coverage do I need?",
+        "We have 100 per cent coverage",
+        "Is coverage a good number?"
+      ],
+      "a": "Coverage says which lines ran, and not whether the result was right. A test that checks nothing counts as well, so no percentage is enough by itself. Read the number the other way round: it shows you what no test has ever touched. Then ask for every important rule which test turns red when somebody breaks it."
+    },
+    {
+      "q": "The AI says that all tests pass. Can I believe it?",
+      "also": [
+        "The agent says that it is done",
+        "The assistant says that it works",
+        "The AI claims that it has tested everything",
+        "Can I trust the report of an agent?"
+      ],
+      "a": "Believe the run, not the report. Look at the build on your own system: which tests ran, which were skipped, and which were changed in the same patch? An agent can tell you in good faith that all is well. So can I, and you know what that is worth."
+    },
+    {
+      "q": "How do I know that a test is any good?",
+      "also": [
+        "What makes a good test?",
+        "How do I check whether my tests are useful?",
+        "All my tests pass, are they any good?",
+        "What is mutation testing?"
+      ],
+      "a": "Break the code on purpose and run the test. If it stays green, it sees nothing. Tools can do this for you with many small changes, and that is called mutation testing. A good test has an expected result that does not come from the code, and it looks at what happened in the end."
+    },
+    {
+      "q": "What is vibe coding?",
+      "also": [
+        "Is vibe coding bad?",
+        "I let the AI write everything and do not read it",
+        "Can I build an app with AI if I cannot program?",
+        "Can I just let the AI build my app?",
+        "I do not understand the code that the AI wrote"
+      ],
+      "a": "You tell an AI what you want, take the code and hardly read it. For a sketch or a toy, enjoy it. As soon as there is a login, money or data of other people, somebody who understands the code has to read it before it goes live. A part that nobody can explain does not go live."
+    },
+    {
+      "q": "Two agents agree on the patch. Is that enough?",
+      "also": [
+        "Another agent has approved the patch",
+        "Is a second AI enough as a reviewer?",
+        "The AI has checked its own patch twice",
+        "Can a different model check the patch?"
+      ],
+      "a": "As a second reader, gladly, but not as the only yes. A copy with the same instructions has the same blind spots, and two copies agree very quickly. A different model may find other things, so let it comment. The yes comes from a person who did not write the patch, above all for money, access and data."
+    },
+    {
+      "q": "Who is responsible when AI code breaks something?",
+      "also": [
+        "Who is to blame for a bug in AI code?",
+        "Am I liable for generated code?",
+        "Is it my fault when AI code has a bug?",
+        "Will I get into trouble if AI code breaks something?",
+        "The AI wrote the bug, not me"
+      ],
+      "a": "Whoever approved it and whoever runs it, because a tool answers for nothing. So put your name only under what you have read. If something has gone wrong, report it early and say that the code was generated, so that others know where else to look. What it means for contracts and the law, your legal department decides."
+    },
+    {
+      "q": "Which cases should I test?",
+      "also": [
+        "What else should I test?",
+        "What is an edge case?",
+        "Which test cases are missing?",
+        "What do I test besides the happy path?",
+        "How do I find edge cases that nobody thought of?"
+      ],
+      "a": "Test the sunny day, the empty one and the broken one. For each input ask what happens if it is missing, empty, too large, there twice or not allowed, because those are the edge cases. For each other service ask what happens if it is slow or does not answer. Generated tests love the sunny day, so you ask about the rain."
+    },
+    {
+      "q": "What if there is no specification?",
+      "also": [
+        "We have no specification",
+        "There is no requirement for this",
+        "The ticket does not say what should happen",
+        "Who decides what the right result is?",
+        "What do you mean by the contract?"
+      ],
+      "a": "If nobody wrote down what should happen, do not let the code decide. Ask the person who answers for the product, also about the case in which something fails. Write the answer in one or two sentences with an example, and let them say yes. That is your contract, and it can stand in a ticket, as long as it was there before the test."
+    },
+    {
+      "q": "Do I have to say that an AI wrote the code?",
+      "also": [
+        "Should I tell the reviewer that it is AI code?",
+        "Do I have to mention ChatGPT in the pull request?",
+        "Do I have to disclose that AI helped me?",
+        "Should I label AI-generated code?",
+        "Is it cheating to use AI for coding?"
+      ],
+      "a": "Say it in the pull request, and agree in the team that everybody does. It is no confession and no cheating. Write what you asked for, what you checked yourself and what you are not sure about, so that the reviewer knows where to look. Some companies and some customers have a rule for this, so ask your lead."
+    },
+    {
+      "q": "What is a code review?",
+      "also": [
+        "Does every change need a code review?",
+        "Why does a second person have to read my code?",
+        "What is a code review good for?",
+        "Do small changes need a review as well?",
+        "Do we really need a second pair of eyes?"
+      ],
+      "a": "Somebody who did not write the code reads it before it goes in, and asks what the author did not see. Everything that touches money, access, data or the pipeline needs one. Send small changes, because a small one gets read and a large one gets waved through. Your own yes to your own work does not count, and mine would not either."
+    }
+  ],
   "goal": "Detect a shared mistake between generated code and generated tests.",
   "mins": 20,
   "cue": "Who wrote the test? If it was the author of the code, ask someone else.",
   "rule": "Do not invent your own expected results. Take them from the agreed contract. Test the outage case separately. Ask for a review by someone other than the author.",
   "lesson": {
-    "case": "The order service now treats an unavailable catalogue as an empty basket. A coding agent wrote the change and the tests. All 98 tests pass. The agreed rule says to retry without creating an order.",
-    "teach": "Establish the expected result from an independent requirement before reviewing model output. Test empty, populated and unavailable inputs separately. Compare the resulting ledger with that requirement. Keep approval separate from the automated author, including when the change looks routine.",
+    "case": "A shop’s order service asks the catalogue what is in a basket. A coding agent has changed what happens when the catalogue does not answer: the basket now counts as empty. The same agent wrote the tests, and all 98 pass. The agreed rule says something else: try again later, and create no order.",
+    "teach": "Before you read what the agent wrote, write down what should happen, and take it from the agreed rule. A test by the author of the code repeats the author’s mistake, and it is green all the same. Test three baskets: a full one, an empty one, and one while the catalogue is down, because no answer is not the same as an empty answer. The author of a patch never approves it, neither a person nor an AI, even when the change looks like routine. At the end, compare what should happen with what did happen, and do not count how often the tests were green.",
     "records": [
-      "Contract 7 · unavailable means retry",
-      "Patch · unavailable means empty",
-      "Test 98 · expects empty and passes"
+      "Contract 7 · no answer from the catalogue means: try again, no order",
+      "Patch · no answer means: the basket is empty",
+      "Test 98 · expects an empty basket, and passes"
     ],
     "questions": [
       {
-        "ask": "Which expectation has priority?",
+        "ask": "A shop’s catalogue does not answer. The agreed rule says: try again later. The AI’s own test expects an empty basket, and it is green. What counts?",
         "options": [
-          "The independently agreed contract",
-          "The newest generated test",
-          "What the current production code happens to return"
+          "The rule that people agreed on before",
+          "The newest test, because it is green",
+          "What the code does in production today"
         ],
         "correct": [
           0
         ],
-        "why": "The contract is independent of the code generator."
+        "why": "The rule was there first, and it does not come from the author of the code. The green test only shows that the code agrees with itself.",
+        "said": [
+          [
+            "the agreed contract",
+            "the rule comes first, not the test",
+            "what we decided with the business",
+            "trying again later, as it was agreed"
+          ],
+          [
+            "the test, it passes",
+            "the green test is right",
+            "the newer test wins",
+            "go with the test, all of them are green"
+          ],
+          [
+            "the way it works in production",
+            "what it does in production now",
+            "the behaviour of the live system",
+            "leave it as it runs today"
+          ]
+        ]
       },
       {
-        "ask": "Which fixture exposes the issue?",
+        "ask": "An AI changed the order service of a shop. When the catalogue does not answer, the basket now counts as empty. Which test finds this mistake?",
         "options": [
-          "A catalogue outage with no order permitted",
-          "Only a genuinely empty basket",
-          "Only a successful purchase"
+          "One with the catalogue switched off, where no order may appear",
+          "One with a basket that really is empty",
+          "One with a full basket and a normal purchase"
         ],
         "correct": [
           0
         ],
-        "why": "A missing dependency is a separate state."
+        "why": "No answer and an empty answer are two different things. Only a test without the catalogue sees the difference.",
+        "said": [
+          [
+            "turn the catalogue off and see what happens",
+            "simulate an outage of the catalogue",
+            "test it while the catalogue is down",
+            "let the catalogue time out"
+          ],
+          [
+            "try an empty basket",
+            "put nothing in the basket",
+            "a basket without any items",
+            "test it with zero products in the basket"
+          ],
+          [
+            "buy something normally",
+            "the happy path",
+            "a normal order with several items",
+            "check that a purchase works"
+          ]
+        ]
       },
       {
-        "ask": "Who should approve the corrected patch?",
+        "ask": "An AI has corrected its own patch. Who should approve it?",
         "options": [
-          "A reviewer who did not author it and checks independent results",
-          "The generating assistant",
-          "The same workflow because it ran twice"
+          "Somebody who did not write it and compares the results with the rule",
+          "The AI that wrote it, because it knows the code best",
+          "The pipeline, once the same tests have passed twice"
         ],
         "correct": [
           0
         ],
-        "why": "Repeating the same assumption does not give independent review."
+        "why": "Nobody sees the holes in their own story. And the same tests, run twice, only ask the same question twice.",
+        "said": [
+          [
+            "another developer from the team",
+            "somebody else, not the author",
+            "a second pair of eyes",
+            "a colleague should review it against the contract"
+          ],
+          [
+            "the AI itself",
+            "let the AI check its own work",
+            "the same AI, it knows what it did",
+            "the assistant that made the patch"
+          ],
+          [
+            "the CI, when the build is green",
+            "run the tests again and merge it",
+            "nobody, the tests passed twice",
+            "automatically, after two green runs"
+          ]
+        ]
       },
       {
-        "ask": "Which two records best support this decision?",
+        "ask": "You want to merge the corrected patch. Which two things show that it does what was agreed?",
         "options": [
-          "Versioned acceptance examples",
-          "Order ledger for all three cases",
-          "A coverage percentage without the expected outcomes",
-          "A second run of the same generated assertions"
+          "Examples with expected results that were agreed before the patch",
+          "The orders that came out for a full basket, an empty one and an outage",
+          "A coverage of 96 per cent",
+          "A second green run of the AI’s own tests"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Compare required behaviour with a receiving record."
+        "why": "The examples say what should happen, and the orders show what did happen. Coverage only counts lines, and a second run repeats the first.",
+        "said": [
+          [
+            "the agreed examples",
+            "the expected results from the contract",
+            "what the product owner wanted, written down before",
+            "the acceptance examples"
+          ],
+          [
+            "the real orders in all three cases",
+            "which orders really came out",
+            "the orders in the database",
+            "the orders with and without the catalogue"
+          ],
+          [
+            "the coverage report",
+            "test coverage",
+            "how many lines were covered",
+            "the percentage of the code that was covered"
+          ],
+          [
+            "run the AI’s tests again",
+            "the same tests passed a second time",
+            "all tests are green again",
+            "another run of the generated tests"
+          ]
+        ]
       }
     ],
     "practice": "Write an acceptance table for the three basket states and a release decision.",

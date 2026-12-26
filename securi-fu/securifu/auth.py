@@ -43,8 +43,8 @@ class Auth:
 
     # ---- the link
 
-    def ask(self, address, peer):
-        """Send a sign-in link. The answer is the same for every address, known or not. Returns the link in local mode."""
+    def ask(self, address, peer, tell=False):
+        """Send a sign-in link. The answer is the same for every address, known or not. Returns the link in local mode. With `tell`, opening it also asks for the mail that the plans are open."""
         address = email(address)
         if not self.store.allow(f"link:{peer}", 20, 3600):
             raise Refused("Too many links from here. Try again in an hour.", 429)
@@ -54,10 +54,14 @@ class Auth:
             return None
         token = secrets.token_urlsafe(32)
         with self.store.tx() as db:
-            db.execute("INSERT INTO logins(token,email,created,expires) VALUES(?,?,?,?)", (hidden(token), address, stamp(), later(minutes=LINK_MINUTES)))
+            db.execute("INSERT INTO logins(token,email,created,expires,tell) VALUES(?,?,?,?,?)", (hidden(token), address, stamp(), later(minutes=LINK_MINUTES), int(tell)))
         link = f"/enter#{token}"  # After the #, so it never reaches a log.
         if not self.config.live:
             return link
+        if tell:
+            queue(self.store, address, "You want to hear when we open", f"Open this link, and you get one mail when the plans of {self.config.site} open. It also opens a free chair, so you can begin today. The link works once and for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n\n"
+                  "You did not ask for it? Then you can ignore this mail. Nothing happens without the link.", later(minutes=LINK_MINUTES))
+            return None
         own = "".join(f"\n{org['name']} has its own sign-in. It starts here: {self.config.site}/sso/{org['id']}\n" for org in self.house.with_sso(address))
         queue(self.store, address, "Your way in", f"Open this link to sign in at {self.config.site}. It works once and for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n{own}\n"
               "You did not ask for it? Then you can ignore this mail. Nobody gets in without the link.", later(minutes=LINK_MINUTES))
@@ -115,7 +119,15 @@ class Auth:
             raise Refused("This link does not work any more. Ask for a new one.", 410)
         if door and self.doors:
             self.doors.tie(door[0], door[1], person["id"])
+        if row["tell"]:
+            self.wish(person["id"], True)
         return self.open(person["id"], "email")
+
+    def wish(self, person, on):
+        """Somebody wants the one mail that the plans are open, or does not want it any more."""
+        with self.store.tx() as db:
+            db.execute("UPDATE people SET tell=? WHERE id=?", (stamp() if on else None, person))
+            self.store.note(None, person, "person.told", person, waits=bool(on))
 
     # ---- the session
 

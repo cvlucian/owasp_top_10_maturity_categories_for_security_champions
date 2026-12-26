@@ -6,7 +6,7 @@ import io
 import re
 
 from .canon import b64u, digest, jcs
-from .store import now, stamp
+from .store import ZERO, now, stamp
 
 
 def coverage(house, org):
@@ -74,3 +74,31 @@ def sheet(evidence):
 def safe(value):
     """A cell that starts like a formula is written as text, so a name cannot run in someone's spreadsheet. The same goes for what follows a sign where some spreadsheets split a line."""
     return re.sub(r"""(^|[;,|\t\r\n"'])(\s*)([=+\-@＝＋－＠])""", r"\1\2'\3", "" if value is None else str(value))
+
+
+def sample(house):
+    """A pack with invented people, so that an auditor can see what comes. It says so itself, and it names no certificates, because nobody has earned any."""
+    day = lambda ago: stamp(now().replace(hour=9, minute=0, second=0, microsecond=0) - datetime.timedelta(days=ago))
+    every = [doc for doc in house.company.teachers.values() if doc["row"] == house.company.house["rows"][0]["name"]]
+    people = [("ch_sample_1", "person", "Robin Ash", 6), ("ch_sample_2", "person", "Dana Reed", 6), ("ch_sample_3", "person", "Sam Okoro", 4), ("ch_sample_4", "agent", "Invoice clerk", 3)]
+    tasks, exams = [], []
+    for chair, kind, _, done in people:
+        for place, doc in enumerate(every):
+            at = day(70 - 9 * place) if place < done else None
+            tasks.append({"chair": chair, "teacher": doc["id"], "lesson": doc["title"], "reason": "Security basics for everyone", "given": day(90), "due": day(20)[:10], "needs": "exam", "done": at, "late": at is None})
+            if at:
+                exams.append({"chair": chair, "teacher": doc["id"], "edition": doc["edition"]["number"], "content": digest(doc), "build": "sha256:" + "0" * 64 if kind == "agent" else None, "at": at, "right": 6 - place % 2, "of": 6, "passed": True})
+    lines, last = [], ZERO
+    for seq, exam in enumerate(sorted(exams, key=lambda item: item["at"]), 1):
+        line = {"seq": seq, "at": exam["at"], "org": "org_sample", "actor": exam["chair"], "action": "exam.passed", "subject": f"pl_sample_{seq}", "data": {"teacher": exam["teacher"]}, "prev": last}
+        last = digest(line)
+        lines.append({**line, "hash": last})
+    names = {doc["id"] for doc in every}
+    doc = {"sample": True, "about": "A sample. The organisation, the people and their results are invented. It proves nothing about anybody.", "organisation": {"id": "org_sample", "name": "Halden Rail (invented)"},
+           "from": day(365), "to": day(0), "made": day(0), "learners": [{"chair": chair, "kind": kind, "name": name, "email": None if kind == "agent" else f"{name.split()[0].lower()}@example.com", "keeper": "Robin Ash" if kind == "agent" else None,
+                                                                           "build": "sha256:" + "0" * 64 if kind == "agent" else None, "since": day(95), "left": None} for chair, kind, name, _ in people],
+           "assignments": tasks, "trainings": [], "exams": exams, "credentials": [], "calls": [],
+           "map": [{"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(rule["teachers"]), "people": 3, "trained": 0, "complete": 2, "begun": 1} for rule in house.company.crosswalk["rules"] if set(rule["teachers"]) <= names],
+           "map_note": house.company.crosswalk["note"], "ledger": {"lines": lines, "whole": True},
+           "check": {"keys": f"{house.site}/.well-known/did.json", "editions": f"{house.site}/promptbook.json", "how": f"{house.site}/trust#evidence"}}
+    return {"pack": doc, "digest": digest(doc), "signature": {"key": house.keys.badge_id, "alg": "Ed25519", "value": b64u(house.keys.badge.sign(jcs(doc)))}}

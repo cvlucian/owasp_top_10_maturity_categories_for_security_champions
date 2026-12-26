@@ -6,10 +6,11 @@ import unittest
 
 from securifu import compliance
 from securifu.a2a import Desk
+from securifu.ears import choice
 from securifu.house import Refused
 from securifu.store import later, moved
 from securifu.tools import Caller, Tools
-from securifu.training import closest, picked, spoken, thoughts
+from securifu.training import clear, picked, several, spoken, thoughts
 
 from .base import CARD, Academy
 
@@ -84,7 +85,8 @@ class Talk(Talking):
     def test_somebody_who_knows_it_all_is_done_quickly(self):
         self.begin()
         out = self.say("Test me first")
-        self.assertEqual([item["kind"] for item in out["say"]], ["ask"])  # No lesson before the first question.
+        self.assertEqual([item["kind"] for item in out["say"]], ["text", "ask"])  # What has happened, and no lesson.
+        self.assertEqual(out["say"][0]["text"], self.teacher["lesson"]["case"])
         turns = 0
         while not out["done"]:
             step, turns = next(item for item in reversed(out["say"]) if item["kind"] in ("ask", "scene")), turns + 1
@@ -123,25 +125,70 @@ class Talk(Talking):
 
     def test_a_question_in_between(self):
         self.begin()
-        ask = self.last(self.say("teach me"), "ask")
-        out = self.say("What is phishing?")
-        self.assertIn(self.teacher["rule"], out["say"][0]["text"])
-        self.assertEqual(self.last(out, "ask"), ask)  # The same question in the same order.
+        ask, known = self.last(self.say("teach me"), "ask"), self.teacher["asked"][0]
+        out = self.say(known["q"])
+        self.assertEqual([item["kind"] for item in out["say"]], ["text", "pause", "ask"])
+        self.assertEqual((out["say"][0]["text"], self.last(out, "ask")), (known["a"], ask))  # The same question in the same order.
         for text in ("I don’t know", "no idea", "Can you give me a hint"):
             out = self.say(text)
             self.assertEqual((self.last(out, "ask"), out["goals"][0]["tries"]), (ask, 0), text)
-        out = self.say("How do I set up a container in Kubernetes?")
-        self.assertEqual((self.last(out, "see")["teacher"], self.last(out, "ask")), ("peer", ask))
+        other = self.company.teachers["peer"]["asked"][5]
+        out = self.say(other["q"])
+        self.assertEqual((out["say"][0]["text"], self.last(out, "see")["teacher"], self.last(out, "ask")), (f"That is a question for Peer Gynt. The answer there: {other['a']}", "peer", ask))
         self.assertIn("not sure which answer", self.say("blue")["say"][0]["text"])
         self.assertEqual(self.finish(self.say(self.right(ask)))["shown"], 7)
-        self.assertEqual([item["kind"] for item in self.say("And what about docker?")["say"]], ["text", "see"])
+        self.assertEqual([item["kind"] for item in self.say(other["q"])["say"]], ["text", "see"])
+        self.assertIn("We are through", self.say(" ")["say"][0]["text"])
 
     def test_ways_to_answer(self):
         for text, places in (("b", [1]), ("B and c", [1, 2]), ("the second one", [1]), ("Option 3, please.", [2]), ("both A and D", [0, 3]), ("first and third", [0, 2]), ("a phishing mail", None), ("e", None), ("7", None), ("", None)):
             self.assertEqual(picked(text, 4), places, text)
-        options = self.company.teachers["malvolio"]["lesson"]["questions"][0]["options"]
-        for text, places in (("I open my own bookmark", [0]), ("look at the spelling", [1]), ("reply to them", [2]), ("call the police", None)):
-            self.assertEqual(closest(options, text), places, text)
+        questions = self.company.teachers["malvolio"]["lesson"]["questions"]
+        mail, notes = questions[0], questions[5]
+        for text, place in (("id use my own bookmark", 0), ("check it for spelling misakes", 1), ("write back and ask them if its real", 2), ("call the police", None), ("blue", None)):
+            self.assertEqual(clear(choice(text, mail["options"], mail["said"])), place, text)
+        for text, places in (("the time and the device, and that support closed the sessions", [0, 1]), ("when it happened", [0]), ("my new password", [3])):
+            self.assertEqual(several(text, notes["options"], notes["said"], 2), places, text)
+
+    def test_an_answer_stays_until_somebody_has_read_it(self):
+        """On a page nothing pushes an explanation away. In plain text the pause is not there."""
+        self.begin()
+        out = self.say(self.right(self.last(self.say("test me"), "ask")))
+        self.assertEqual([item["kind"] for item in out["say"]], ["text", "text", "pause", "ask"])
+        self.assertNotIn("Go on", spoken(out["say"]))
+        out = self.say(self.right(self.last(out, "ask"), wrong=True))
+        self.assertEqual([(item["kind"], item.get("mood")) for item in out["say"]][:3], [("text", "wrong"), ("text", None), ("pause", None)])
+
+    def test_the_small_things_of_a_talk(self):
+        self.begin()
+        ask = self.last(self.say("teach me"), "ask")
+        for text, words in (("can you repeat that?", ""), ("how long does this take?", "minute"), ("are you a real person?", "made of software"), ("who can read what I write?", "read and forgotten"), ("thanks", "welcome"), ("say it simpler please", self.teacher["cue"])):
+            out = self.say(text)
+            self.assertEqual(self.last(out, "ask"), ask, text)
+            self.assertIn(words, " ".join(item.get("text", "") for item in out["say"]), text)
+        out = self.say("just tell me the answer")
+        self.assertIn("I would say “", out["say"][0]["text"])
+        self.assertEqual((out["shown"], self.last(out, "ask")["question"] != ask["question"]), (0, True))  # It counts for nothing, and the question comes back.
+        skipped = self.last(out, "ask")["question"]
+        self.assertNotEqual(self.last(self.say("skip this one"), "ask")["question"], skipped)
+        self.assertIn("Your place is kept", self.say("I have to stop now")["say"][0]["text"])
+        self.assertEqual(self.finish(self.say("go on"))["shown"], 7)
+
+    def test_two_answers_in_two_sentences(self):
+        self.begin()
+        out = self.say("test me")
+        while not self.last(out, "ask")["many"]:
+            out = self.say(self.right(self.last(out, "ask")))
+        out = self.say("the time and which device it was")
+        self.assertIn("I have heard “When it happened, and on which device”. Which one is the other?", out["say"][0]["text"])
+        out = self.say("that support closed all the sessions")
+        self.assertEqual((out["say"][0]["mood"], out["shown"]), ("right", 6))
+
+    def test_the_teacher_asks_back_and_does_not_guess(self):
+        """Every sentence that belongs to an answer is understood as this answer or leads to a question. It never counts as another answer."""
+        wrong = [(name, place, text) for name, doc in self.company.teachers.items() for question in doc["lesson"]["questions"] for place, lines in enumerate(question["said"]) for text in lines
+                 if (found := clear(choice(text, question["options"], question["said"]))) not in (place, None)]
+        self.assertEqual(wrong, [])
 
     def test_the_lesson_falls_into_thoughts(self):
         self.assertEqual(thoughts("A door is open. It was closed before. Close it. So nobody comes in."), ["A door is open. It was closed before.", "Close it. So nobody comes in."])
@@ -154,10 +201,10 @@ class Talk(Talking):
         while self.last(out, "ask"):
             out = self.say(self.right(self.last(out, "ask")))
         scene = self.last(out, "scene")
-        names = [record["id"] for record in scene["records"]]
-        self.assertEqual([item["id"] for item in self.say(f"open {names[1]}")["say"]], [names[1]])
-        self.assertEqual([item["id"] for item in self.say("open the first one")["say"]], [names[0]])
-        self.assertEqual([item["id"] for item in self.say({"open": names[2]})["say"]], [names[2]])
+        names, where = [record["id"] for record in scene["records"]], {record["where"]: record["id"] for record in scene["records"]}
+        for text, opened in ((f"open {names[1]}", names[1:2]), ("open the first one", names[:1]), ({"open": names[2]}, names[2:]), ("open all", names), ("show me all of them", names), ("open the open sessions", [where["Open sessions"]]),
+                             ("what does the sign-in log say?", [where["Sign-in log"]])):
+            self.assertEqual([item["id"] for item in self.say(text)["say"]], opened, text)
         self.assertEqual([item["say"] for item in self.say("hold")["say"][1]["items"]], [f"hold {name}" for name in names])
         self.assertIn("Open the records first", self.say("  ")["say"][0]["text"])
         for wrong in ({"open": "nothing"}, {"move": "jump"}, {"move": "hold", "record": "nothing"}):
@@ -210,12 +257,12 @@ class Model(Talking):
 
     def test_it_says_what_was_meant_and_not_whether_it_is_right(self):
         good = lambda options: [options.index("Open the site from your own bookmark and look there")]
-        self.assertEqual(self.ask(good, "I go there by myself")["shown"], 1)
-        self.assertEqual(self.ask(lambda options: [(good(options)[0] + 1) % 3], "I go there by myself")["shown"], 0)
+        self.assertEqual(self.ask(good, "the star in my toolbar")["shown"], 1)
+        self.assertEqual(self.ask(lambda options: [(good(options)[0] + 1) % 3], "the star in my toolbar")["shown"], 0)
         self.assertEqual(len(self.academy.author.asked), 1)
 
     def test_it_may_call_it_a_question_or_say_nothing(self):
-        self.assertEqual(self.ask("question", "hm, a bookmark could be anything")["say"][0]["text"], "That is a good question for a person.")
+        self.assertEqual(self.ask("question", "the star in my toolbar")["say"][0]["text"], "That is a good question for a person.")
         self.assertIn("not sure which answer", self.ask(None, "blue")["say"][0]["text"])
 
 

@@ -14,10 +14,10 @@ from .canon import digest
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS orgs(
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, plan TEXT NOT NULL, chairs INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'open',
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, plan TEXT NOT NULL, chairs INTEGER NOT NULL, staff INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'open',
   created TEXT NOT NULL, settings TEXT NOT NULL DEFAULT '{}', customer TEXT, subscription TEXT UNIQUE, paid_until TEXT);
 CREATE TABLE IF NOT EXISTS people(
-  id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, closed TEXT);
+  id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, closed TEXT, tell TEXT);  -- tell: since when somebody waits for the mail that the plans are open
 CREATE TABLE IF NOT EXISTS members(
   org TEXT NOT NULL REFERENCES orgs(id), person TEXT NOT NULL REFERENCES people(id), role TEXT NOT NULL CHECK(role IN('owner','manager','member')),
   created TEXT NOT NULL, external TEXT, active INTEGER NOT NULL DEFAULT 1, name TEXT NOT NULL DEFAULT '', email TEXT, PRIMARY KEY(org, person)) WITHOUT ROWID;
@@ -26,7 +26,7 @@ CREATE VIEW IF NOT EXISTS faces AS SELECT m.org, m.person, m.role, m.created, m.
 CREATE TABLE IF NOT EXISTS chairs(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), kind TEXT NOT NULL CHECK(kind IN('person','agent')),
   person TEXT REFERENCES people(id), keeper TEXT REFERENCES people(id), name TEXT NOT NULL DEFAULT '', about TEXT NOT NULL DEFAULT '',
-  build TEXT, build_digest TEXT, created TEXT NOT NULL, left TEXT, UNIQUE(org, person));
+  build TEXT, build_digest TEXT, created TEXT NOT NULL, left TEXT, staff INTEGER NOT NULL DEFAULT 0, UNIQUE(org, person));  -- staff: a chair for the teachers for everyone only
 CREATE TABLE IF NOT EXISTS assignments(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), chair TEXT NOT NULL REFERENCES chairs(id), teacher TEXT NOT NULL,
   reason TEXT NOT NULL DEFAULT '', opens TEXT NOT NULL, due TEXT NOT NULL, repeat_days INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL, done TEXT, play TEXT,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS misses(
 CREATE TABLE IF NOT EXISTS credentials(
   id TEXT PRIMARY KEY, chair TEXT NOT NULL REFERENCES chairs(id), org TEXT NOT NULL REFERENCES orgs(id), teacher TEXT NOT NULL, edition INTEGER NOT NULL,
   play TEXT NOT NULL UNIQUE REFERENCES plays(id), build TEXT, issued TEXT NOT NULL, until TEXT NOT NULL, slot INTEGER NOT NULL UNIQUE,
-  revoked TEXT, reason TEXT, doc TEXT NOT NULL);
+  revoked TEXT, reason TEXT, doc TEXT NOT NULL, shown TEXT);  -- shown: the name that the holder wants on the public page
 CREATE INDEX IF NOT EXISTS credentials_chair ON credentials(chair, teacher, issued);
 CREATE TABLE IF NOT EXISTS lost(slot INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS calls(
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS trust(teacher TEXT PRIMARY KEY, level INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS diary(
   id INTEGER PRIMARY KEY, teacher TEXT NOT NULL, at TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, link TEXT);
 CREATE INDEX IF NOT EXISTS diary_teacher ON diary(teacher, id);
-CREATE TABLE IF NOT EXISTS logins(token TEXT PRIMARY KEY, email TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, used TEXT, person TEXT, door TEXT) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS logins(token TEXT PRIMARY KEY, email TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, used TEXT, person TEXT, door TEXT, tell INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS identities(service TEXT NOT NULL, number TEXT NOT NULL, person TEXT NOT NULL REFERENCES people(id), created TEXT NOT NULL, used TEXT NOT NULL, PRIMARY KEY(service, number)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES people(id), created TEXT NOT NULL, expires TEXT NOT NULL,
   fresh TEXT NOT NULL, method TEXT NOT NULL) WITHOUT ROWID;
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subjec
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
-NUMBER = "6"  # Counts up when the tables change, or the form of what is in them.
+NUMBER = "7"  # Counts up when the tables change, or the form of what is in them.
 ZERO = "sha256:" + "0" * 64
 
 

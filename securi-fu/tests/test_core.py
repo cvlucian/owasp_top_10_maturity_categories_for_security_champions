@@ -12,8 +12,8 @@ import sys
 import tempfile
 import threading
 
-from securifu import audit, canon, credentials, findings, stage
-from securifu.canon import digest
+from securifu import audit, canon, compliance, credentials, findings, stage
+from securifu.canon import digest, jcs, unb64u
 from securifu.company import Company, check_teacher
 from securifu.drafts import empty_chair
 from securifu.growth import Growth
@@ -221,7 +221,7 @@ class ThePromptBook(Academy):
                 ("credentials", "UPDATE credentials SET doc=?", (json.dumps({key: value for key, value in doc.items() if key != "proof"}),)),
                 ("credentials", "UPDATE credentials SET until=?", ("2099-01-01T00:00:00Z",)),
                 ("credentials", "DELETE FROM credentials", ()),
-                ("credentials", "INSERT INTO credentials SELECT ?, chair, org, teacher, edition, (SELECT id FROM plays WHERE id<>play LIMIT 1), build, issued, until, slot+1, NULL, NULL, ? FROM credentials", ("f" * 24, json.dumps(never))),
+                ("credentials", "INSERT INTO credentials SELECT ?, chair, org, teacher, edition, (SELECT id FROM plays WHERE id<>play LIMIT 1), build, issued, until, slot+1, NULL, NULL, ?, NULL FROM credentials", ("f" * 24, json.dumps(never))),
                 ("plays", "UPDATE plays SET build='x' WHERE id=?", (play,)),
                 ("book", "DROP TRIGGER book_no_edit; UPDATE book SET doc=replace(doc, 'the', 'this') WHERE seq=5", None),
                 ("book", "UPDATE book SET state='withdrawn' WHERE seq=5", ()),
@@ -567,6 +567,55 @@ class TheHouse(Academy):
         for odd in ([{"a": float("nan")}], [{"a": {"b": 0.1}}], [{1: 2}]):
             with self.assertRaises(Refused):
                 build_card({**CARD, "tools": odd})
+
+    def test_two_kinds_of_chairs(self):
+        """A staff chair sits exams with the teachers for everyone. Lessons and practice stay open to all."""
+        org, ana, _ = self.team(chairs=2)
+        self.house.set_plan(org, "business", 2, "test", staff=2)
+        seat = lambda person: self.house.chair_of(org, person)  # noqa: E731
+        bo, cy = self.house.add_member(org, ana, "bo@example.com", "Bo"), self.house.add_member(org, ana, "cy@example.com", "Cy")
+        self.assertEqual((seat(bo)["staff"], seat(cy)["staff"], self.house.used(org), self.house.used(org, "staff")), (1, 1, 1, 2))  # Free staff chairs come first.
+        self.assertTrue(self.sit("cyrano", seat(bo)["id"])[1]["passed"])
+        self.house.begin("quince", "practice", seat(bo)["id"])
+        with self.assertRaisesRegex(Refused, "staff chair"):
+            self.house.begin("quince", "exam", seat(bo)["id"])
+        with self.assertRaisesRegex(Refused, "staff chair"):
+            self.house.assign(org, ana, [seat(bo)["id"]], ["quince"], 7)
+        self.house.assign(org, ana, [seat(bo)["id"]], ["quince"], 7, needs="training")
+        with self.assertRaisesRegex(Refused, "All 2 staff chairs are taken"):
+            self.house.add_member(org, ana, "di@example.com", "Di", staff=True)
+        self.house.change_chair(org, ana, seat(bo)["id"], False)
+        self.assertTrue(self.sit("quince", seat(bo)["id"])[1]["passed"])
+        with self.assertRaisesRegex(Refused, "All 2 full chairs are taken"):
+            self.house.change_chair(org, ana, seat(cy)["id"], False)
+        with self.assertRaises(Refused):
+            self.house.change_chair(org, bo, seat(cy)["id"], True)  # Only owners and managers decide about chairs.
+        self.house.change_chair(org, ana, seat(bo)["id"], True)
+        self.assertEqual({row["teacher"]: self.house.standing(row)[0] for row in self.store.all("SELECT * FROM credentials")}, {"cyrano": "valid", "quince": "valid"})  # What somebody has passed stays.
+        self.assertEqual((self.house.room(org, "agent"), self.house.room(org, "staff")), (6, 2))
+        self.house.set_plan(org, "business", 2, "test", paid_until="2020-01-01T00:00:00Z", staff=2)
+        self.assertEqual(self.house.room(org, "staff"), 0)
+
+    def test_the_holder_decides_about_the_name(self):
+        org, ana, chair = self.team()
+        bo = self.house.add_member(org, ana, "bo@example.com", "Bo Lind")
+        paper = self.sit("puck", self.house.chair_of(org, bo)["id"])[1]["credential"]["id"]
+        shown = lambda: self.house.credential(paper)["shown"]  # noqa: E731
+        self.assertIsNone(shown())
+        for other in (ana, None, "pe_nobody"):  # Not even the owner of the organisation.
+            with self.assertRaisesRegex(Refused, "Only the holder"):
+                self.house.show_name(paper, other, True)
+        self.assertEqual((self.house.show_name(paper, bo, True), shown()), ("Bo Lind", "Bo Lind"))
+        self.assertNotIn("Bo Lind", json.dumps(self.store.ledger()))
+        self.assertIsNone(self.house.show_name(paper, bo, False) or shown())
+        self.house.show_name(paper, bo, True)
+        self.house.remove_member(org, ana, bo)
+        self.assertEqual(shown(), "Bo Lind")
+        self.house.forget(org, ana, self.house.credential(paper)["chair"])
+        self.assertIsNone(shown())
+        agent, _ = self.house.seat_agent(org, ana, "Helper", "", CARD)
+        licence = self.sit("puck", agent)[1]["credential"]["id"]
+        self.assertEqual(self.house.show_name(licence, ana, True), "Helper")  # The keeper decides for an agent.
 
     def test_a_new_keeper_gets_a_new_key(self):
         org, person, _ = self.team()
@@ -916,6 +965,15 @@ class Compliance(Academy):
         self.assertTrue(made["pack"]["ledger"]["whole"])
         self.assertIn("'=HYPERLINK", compliance.sheet(made))
         self.assertEqual({row["rule"] for row in made["pack"]["map"]}, {rule["id"] for rule in self.company.crosswalk["rules"]})
+
+    def test_a_sample_says_that_it_is_one(self):
+        pack = compliance.sample(self.house)
+        doc = pack["pack"]
+        self.assertTrue(doc["sample"] and "invented" in doc["organisation"]["name"] and "proves nothing" in doc["about"])
+        self.assertEqual((doc["credentials"], digest(doc)), ([], pack["digest"]))
+        self.keys.badge.public_key().verify(unb64u(pack["signature"]["value"]), jcs(doc))
+        self.assertTrue(all(learner["email"] is None or learner["email"].endswith("@example.com") for learner in doc["learners"]))
+        self.assertEqual({row["teacher"] for row in doc["assignments"]}, {item["id"] for item in self.company.row("A")})
 
 
 class NoStrayDependencies(Academy):

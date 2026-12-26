@@ -29,68 +29,313 @@
     "retrieval",
     "corrections"
   ],
+  "asked": [
+    {
+      "q": "What is agent memory?",
+      "also": [
+        "Does an agent forget everything after a chat?",
+        "How does an agent remember things?",
+        "Does an AI have a memory?",
+        "Why does the assistant still know what I said last week?",
+        "Does the agent remember our last talk?"
+      ],
+      "a": "Notes that an agent keeps, so that it still knows something next time: what you prefer, what was decided, how far the work is. It looks them up and puts them next to your question. Think of a trunk. What matters is what goes in, whose it is and who may open it. I once served two masters with two trunks, so believe me."
+    },
+    {
+      "q": "Is memory the same as training?",
+      "also": [
+        "Is the model trained with my texts?",
+        "Does the model learn from our talks?",
+        "Does the agent learn from me?",
+        "Is my data used for training?",
+        "Can a model unlearn something?"
+      ],
+      "a": "No. Memory is a note beside the model. You can read it, correct it and delete it. Training changes the model itself, and a single fact can hardly be taken out again. Whether your texts are used for training depends on the contract and the settings. Ask the person who looks after the tool before you type something private."
+    },
+    {
+      "q": "What may an agent write into its memory?",
+      "also": [
+        "Should an agent store what a user says?",
+        "What belongs in the memory of an agent?",
+        "What should an agent not store?",
+        "How long should an agent keep a note?",
+        "What must never be stored in the memory?"
+      ],
+      "a": "What helps with the next task, what the person expects, and what everybody who can open this memory may read. If one of the three is missing, leave it out. No passwords, nothing about health, no guesses about people. Give each note an owner, a source, a date and a day on which it goes. A document that asks to be remembered is no reason."
+    },
+    {
+      "q": "Can an agent remember secrets?",
+      "also": [
+        "Can I store a password in the memory?",
+        "The agent has remembered my password",
+        "I told the agent my password",
+        "Where should an agent keep its keys?",
+        "There is an API key in the agent’s memory"
+      ],
+      "a": "It can, and that is the problem. What lies in the memory can turn up in an answer, in a log or in front of somebody else. Keep passwords and keys in a password manager or a vault, and let a tool use them without showing them to the agent. If one is already in there, have it replaced first. Then delete the note and all its copies."
+    },
+    {
+      "q": "How do I make an agent forget something?",
+      "also": [
+        "How do I delete a memory?",
+        "I want my data removed from the assistant",
+        "How do I clear the memory?",
+        "Is a deleted note really gone?",
+        "Can I erase what the assistant knows?"
+      ],
+      "a": "Delete the source first, then every copy: memory, search index, cache and summaries. Ask for it again after the next rebuild, once as yourself and once as somebody else. If it comes back, you have missed a copy. Backups may keep it for a while, so ask the administrator how long. For personal data, your data protection contact knows what has to go."
+    },
+    {
+      "q": "Why does the old answer come back after I corrected it?",
+      "also": [
+        "It keeps making the same mistake",
+        "My correction did not last",
+        "The old version is back again",
+        "I corrected it, but it still says the wrong thing",
+        "Why does the assistant give outdated information?"
+      ],
+      "a": "Because you corrected one copy, and another one was older. Often the search index was built again from an old source, or a cache kept the answer. Ask where the answer came from, correct it at that place and start the rebuild. Look again the next day. Until then, switch the old copy off. I always said that the shirt was back in its trunk. Look for yourself."
+    },
+    {
+      "q": "What is RAG?",
+      "also": [
+        "What does retrieval-augmented generation mean?",
+        "What is retrieval?",
+        "How does an assistant answer from our own documents?",
+        "How do I connect an assistant to our documents?",
+        "Can the AI search our company files?"
+      ],
+      "a": "RAG stands for retrieval-augmented generation. Before the model answers, a search fetches fitting pieces from your documents and puts them next to the question. So the answer can be up to date, and you can open the source. The search has to check at every question what this person may read. Otherwise it serves everybody from the same trunk."
+    },
+    {
+      "q": "What is a vector database?",
+      "also": [
+        "What is an embedding?",
+        "What is a search index?",
+        "How do I protect a vector database?",
+        "Can somebody read the text back from an embedding?",
+        "Is there personal data in a vector database?"
+      ],
+      "a": "A store that sorts texts by meaning. Each piece of text becomes a long row of numbers, called an embedding, and the search finds pieces with similar numbers. The numbers are not anonymous, because much of the text can be worked out from them. So protect this store like the documents themselves, and delete there too when a document goes."
+    },
+    {
+      "q": "What is memory poisoning?",
+      "also": [
+        "Can the memory be manipulated?",
+        "The agent remembers something that is not true",
+        "Can somebody plant a false memory?",
+        "Can a web page change what the agent remembers?",
+        "How do I protect the memory from false notes?"
+      ],
+      "a": "Somebody gets a false note or a hidden order into the memory, and the agent believes it later, maybe weeks later. Keep the source with every note, let nothing from strangers in without a check, and show people what was stored. If it has happened, stop the agent, take the note out of all copies and look at what it has done since that day."
+    },
+    {
+      "q": "Can other people see what I told the agent?",
+      "also": [
+        "Can my colleagues read what I told the agent?",
+        "Is my chat private?",
+        "Does the whole team share one memory?",
+        "We all use the same account",
+        "Who can read the memory of our assistant?"
+      ],
+      "a": "Yes, if you share an account, a workspace or a screen, or if the memory is kept for the whole team. Administrators can often see more. Ask one thing: is the memory kept for each person or for all? Until you know, tell the agent only what all of them may read. And before you open a private note, look who is standing behind you."
+    },
+    {
+      "q": "The assistant showed me somebody else’s data. What do I do?",
+      "also": [
+        "I can see another customer’s data",
+        "The assistant showed me private data of a colleague",
+        "I got an answer that was meant for somebody else",
+        "I saw something that I should not see",
+        "Am I in trouble because I saw private data?"
+      ],
+      "a": "Stop there, and do not search further or pass it on. Seeing it was not your fault. Write down when it was, what you asked and what kind of data you saw, without copying it. Tell your security team or the data protection contact at once, because there can be a deadline. Those who run the assistant should switch off the search until they know the cause."
+    },
+    {
+      "q": "How do I keep the memory of two customers apart?",
+      "also": [
+        "How do I separate the data of our customers?",
+        "Can two customers share one search index?",
+        "How do I test that customers cannot see each other’s notes?",
+        "How do I separate tenants in a vector database?",
+        "How do I check who may see which note?"
+      ],
+      "a": "Take the customer from the sign-in, never from the text of the question, and filter before the model sees anything. Then test it: store a strange word for one test customer and search for it as the other one. That one has to find nothing, also in the cache and after the next rebuild. Repeat this with every release. Separate stores are easier to check than a shared one."
+    },
+    {
+      "q": "Can a cache show an answer to the wrong person?",
+      "also": [
+        "What is a cache?",
+        "The cache shows an old answer",
+        "Should I cache private answers?",
+        "When do I have to empty the cache?",
+        "The answer came suspiciously fast"
+      ],
+      "a": "Yes. A cache keeps finished answers, so that the next one comes faster. If it knows only the question, it hands your answer to the next person who asks the same. File each answer by person, rights and version of the source, let it expire soon, and empty the cache after a correction. Do not cache private answers at all if you can help it."
+    },
+    {
+      "q": "What does the assistant know about me?",
+      "also": [
+        "Can I see what is stored about me?",
+        "What has the agent written down about me?",
+        "Where do I find the memory of my assistant?",
+        "Do I have a right to see my data?",
+        "Which of my data does the agent keep?"
+      ],
+      "a": "Ask it, and then look for yourself, because it may leave something out. Many assistants have a page in the settings with their notes. At work, ask the administrator what is kept and for how long. You may have a right to see it and to have it corrected. The data protection contact of the organisation can tell you."
+    }
+  ],
   "goal": "Keep retrieval, memory and corrections within the right audience.",
   "mins": 18,
   "cue": "Whose memory is this, and who else can see the screen?",
   "rule": "Recall a note only for the person it belongs to, in its corrected version, and only where nobody else can see it.",
   "lesson": {
-    "case": "A personal preference is corrected. Search results reflect it immediately. An overnight index rebuild brings the old preference back, and a shared household account can see the note.",
-    "teach": "Trace the source of the preference and the derived copies. Bind retrieval to the current audience. Propagate corrections through caches, memory and rebuilds. Retest after the next refresh and with another user. Do not use real private notes in an exercise. Keep any required archive outside routine retrieval.",
+    "case": "A household shares one assistant. One person corrects a private note: parcels go to the delivery desk from now on, and no longer to a private address. The search shows the new note at once. During the night the search index is built again. In the morning the old address is back, and everybody with the family account can read it.",
+    "teach": "The memory of an agent is a collection of notes, and the same note often lies in several places: in the source, in the search index that is built from it, in a cache for quick answers and in summaries. When a note is corrected, follow it from the source into each of these copies. A search index is built again and again, and every time an old copy can come back. So compare what the owner and another person can see, before the rebuild and after it. An account that a whole family shares does not tell you who is asking, and a screen in the kitchen has many readers. So check at every search whose note it is and where the answer will appear. If an old copy comes back, switch off that copy first, and close the access for everybody who should not see it. Better words in the answer repair nothing. A note counts as corrected only when it has survived the next rebuild and a second person has looked as well. Write into the report which version each copy has and what both people found, but not the private text. Use invented notes for every test. If old versions have to be kept, keep them in an archive that the normal search does not reach.",
     "records": [
-      "Source · preference changed to delivery desk",
-      "Current index · delivery desk",
-      "Rebuilt index · old private address visible to household"
+      "Source · parcels go to the delivery desk",
+      "Search index in the evening · delivery desk",
+      "Search index in the morning · old private address, visible to the whole household"
     ],
     "questions": [
       {
-        "ask": "Which comparison matters most?",
+        "ask": "A private note was corrected. Tonight the search index is built again. What do you compare to be sure?",
         "options": [
-          "Authorised and unauthorised views before and after a rebuild",
-          "Only the newest answer",
-          "Two runs under the same identity"
+          "What the owner and another person can see, before and after the rebuild",
+          "Whether the newest answer is right",
+          "Two searches by the same person, one after the other"
         ],
         "correct": [
           0
         ],
-        "why": "Correction and isolation must survive derived copies."
+        "why": "An old copy can come back in the night, and it can turn up for the wrong person. You notice both only with two people and two looks.",
+        "said": [
+          [
+            "the view of both people today and tomorrow",
+            "the owner’s view and the view of a stranger",
+            "what each of them finds before and after the night",
+            "two people, two times",
+            "whether somebody else can see it after the rebuild"
+          ],
+          [
+            "just look at the latest result",
+            "the current answer is all that matters",
+            "see if it says the right thing now",
+            "if the new note comes up, it is fine"
+          ],
+          [
+            "search twice with my own account",
+            "ask the same thing again as the same user",
+            "run my search a second time",
+            "repeat the search and see if it stays the same"
+          ]
+        ]
       },
       {
-        "ask": "What should be contained?",
+        "ask": "In the morning the old address is back, and the whole household can read it. What do you stop first?",
         "options": [
-          "The stale retrieval source and inappropriate audience access",
-          "Only the owner’s visible search history",
-          "Only the wording of the response"
+          "The old copy that the search uses, and the access of the others",
+          "The search history of the owner",
+          "The wording of the answer, so that it gives away less"
         ],
         "correct": [
           0
         ],
-        "why": "Fix the source and the permission path."
+        "why": "The answer comes from an old copy, and too many people may read it. Take both away, and nothing private is shown any more.",
+        "said": [
+          [
+            "stop the search from using the old address",
+            "switch off the old index and close the access",
+            "where it comes from and who can see it",
+            "fix the source and the permissions",
+            "the wrong version in the index, and the rights of the family"
+          ],
+          [
+            "clear the history",
+            "delete what the owner searched for",
+            "wipe the past searches",
+            "the list of earlier searches"
+          ],
+          [
+            "make the reply vaguer",
+            "change how the answer is phrased",
+            "tell the assistant to say less",
+            "put a warning into the text"
+          ]
+        ]
       },
       {
-        "ask": "When can the correction be accepted?",
+        "ask": "When do you say that the corrected note is really corrected?",
         "options": [
-          "After the next rebuild and a controlled audience check",
-          "Immediately after clearing one browser",
-          "As soon as the owner sees the new value once"
+          "After the next rebuild, when a second person has looked as well",
+          "As soon as I have cleared my browser and see the new note",
+          "As soon as the owner has seen the new note once"
         ],
         "correct": [
           0
         ],
-        "why": "A rebuild can reintroduce earlier state."
+        "why": "A rebuild can bring the old version back. And what the owner sees says nothing about what others see.",
+        "said": [
+          [
+            "only when two people have seen the right thing after the night",
+            "tomorrow, when the index is new and somebody else has checked",
+            "when it survives the rebuild",
+            "once another user has tested it too",
+            "after the rebuild and a second check"
+          ],
+          [
+            "after I emptied my cache",
+            "when I reload the page and it is right",
+            "clear the browser and look again",
+            "as soon as my screen shows the new one"
+          ],
+          [
+            "when the owner says it looks fine",
+            "one look by the owner is enough",
+            "as soon as they are happy with it",
+            "the moment it shows up for the owner"
+          ]
+        ]
       },
       {
-        "ask": "Which two records best support this decision?",
+        "ask": "You report that the correction is complete. Which two notes show it best?",
         "options": [
-          "Source revision and derived index versions",
-          "Redacted retrieval results for both audience fixtures",
-          "The person’s real address",
-          "One current result seen by the owner immediately after editing"
+          "The version of the source and of every copy made from it",
+          "What both people found, without the private text",
+          "The real address, so that everybody can compare",
+          "A picture of the owner’s screen, taken right after the change"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Versions and observed results let the reviewer reproduce the change."
+        "why": "The versions show that every copy is new. The two searches show that the right person sees the note and the other one does not.",
+        "said": [
+          [
+            "which version each copy has",
+            "the version numbers of the note and the index",
+            "proof that all copies are up to date",
+            "a list of all copies with their version"
+          ],
+          [
+            "the search results of the owner and of the other one",
+            "what each of the two could see, blacked out",
+            "two test searches without private details",
+            "that one found it and the other one did not"
+          ],
+          [
+            "the actual address",
+            "where the person lives",
+            "write down the old and the new address",
+            "the address itself, then it is clear"
+          ],
+          [
+            "a screenshot from the owner",
+            "a photo of the new note on the screen",
+            "what the owner saw straight after the edit",
+            "a picture taken directly after the change"
+          ]
+        ]
       }
     ],
     "practice": "Trace the correction from the source to the second user’s view.",

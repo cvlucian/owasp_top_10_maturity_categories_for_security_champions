@@ -29,13 +29,211 @@
     "proof of identity",
     "trust that grows too fast"
   ],
+  "asked": [
+    {
+      "q": "What is social engineering?",
+      "also": [
+        "How does social engineering work?",
+        "Is social engineering the same as hacking?",
+        "How do people get tricked?",
+        "How do con artists trick people?"
+      ],
+      "a": "Getting in through people instead of machines. Somebody is friendly, important or in a hurry and asks for a small favour: an open door, a password, a new sign-in. It works on clever people too, so do not trust your feeling. Trust a check that you make every time, also with somebody as charming as me."
+    },
+    {
+      "q": "How do I know that a new colleague is real?",
+      "also": [
+        "How do I check a new colleague?",
+        "Somebody says that they started today",
+        "Somebody is new here and nobody told me",
+        "I have never met the new contractor",
+        "Is the new contractor genuine?"
+      ],
+      "a": "Call the person who hired them, on a number that you find yourself in the staff list. Never take that number from the new colleague. Compare the name, the first day and the face with the hiring record, or let HR do it. An honest person passes this in five minutes."
+    },
+    {
+      "q": "Can an applicant be fake?",
+      "also": [
+        "How do I spot a fake candidate?",
+        "Can somebody fake a video interview?",
+        "A different person sat in the interview",
+        "What is a fake IT worker?",
+        "Is the CV of the applicant real?"
+      ],
+      "a": "Some applicants use a false name, a false face on the screen or a friend who does the interview. The FBI and authorities in other countries warned about them again in July 2026. Talk live and more than once, call the references on numbers that you looked up, and compare the face again on the first day. One odd sign proves nothing, so ask before you accuse."
+    },
+    {
+      "q": "There is a stranger at the door. Can I let them in?",
+      "also": [
+        "Should I let this person in?",
+        "Can I hold the door open for somebody?",
+        "Somebody without a badge wants to come into the building",
+        "A technician is at the door and nobody knows about it",
+        "A stranger followed me into the building"
+      ],
+      "a": "Ask whom they want to see, and call that person yourself, or the company on their jacket, on a number that you look up. Until then the door stays shut, or you stay with them. Tell your manager at once if they would rather leave than wait. A ladder and a smile open most doors, and I should know."
+    },
+    {
+      "q": "Somebody needs a new password. How do I check them?",
+      "also": [
+        "How do I reset a password safely?",
+        "A colleague has forgotten their password",
+        "A colleague is locked out of their account",
+        "Somebody lost their phone and needs a new sign-in",
+        "Can I reset a sign-in by phone?"
+      ],
+      "a": "First find out who it is, and only then reset anything. Call them back on the number in the hiring record, or ask the manager named there. A new sign-in is a new key to the house, so check as you would on the first day. If they cannot wait, hurry the check and do not skip it."
+    },
+    {
+      "q": "Which questions prove who somebody is?",
+      "also": [
+        "How do I verify the identity of a caller?",
+        "Is the date of birth enough proof?",
+        "Is a staff number enough proof?",
+        "Are security questions safe?",
+        "Is an ID enough proof?"
+      ],
+      "a": "An answer that can be looked up proves nothing. Date of birth, school, staff number and the name of the dog are easy to find, and I always had them ready. Better is something that a stranger cannot prepare: a call to the number in the hiring record, or a visit with a badge or an ID. Note that you have seen the ID, and keep no copy unless HR asks for one."
+    },
+    {
+      "q": "A colleague vouches for somebody in the chat. Is that enough?",
+      "also": [
+        "Can I trust a message in the chat?",
+        "The project lead wrote in the chat that it is fine",
+        "Can the chat account of a colleague be hacked?",
+        "A colleague says that they know this person"
+      ],
+      "a": "A kind word is not a check, and the account in the chat may be in the wrong hands. Call that colleague on a number that you already had and ask: “Did you write that, and have you met this person?” Then ask the manager from the hiring record. It takes two calls, and everybody stays friends."
+    },
+    {
+      "q": "How much access should a new colleague get?",
+      "also": [
+        "What access does a contractor need?",
+        "Can I copy the access rights of a colleague?",
+        "Can I give them full access?",
+        "How long should the access last?",
+        "Same access as the last contractor?"
+      ],
+      "a": "What the first task needs, and no more. Give it an end date, and write down who agreed. Do not copy the rights of a colleague, because old ones come along that nobody remembers. I got the whole house at once, and you know how that ended."
+    },
+    {
+      "q": "The laptop should go to another address. Can I send it?",
+      "also": [
+        "The delivery address has changed",
+        "Can I send the laptop to a friend of theirs?",
+        "Can I send a work phone to a parcel shop?",
+        "They want the laptop sent abroad",
+        "They have moved, where do I send the laptop?"
+      ],
+      "a": "Not yet, because whoever has the laptop is halfway in. Call the manager named in the hiring record and ask whether the new address is right. Do not use the phone number from the message that brought the change. If you can, hand the laptop over in person."
+    },
+    {
+      "q": "How do I check somebody without being rude?",
+      "also": [
+        "Is it rude to ask for a badge or an ID?",
+        "I feel bad about asking",
+        "I do not want to offend anybody",
+        "What do I say to somebody I do not know?",
+        "How do I ask politely?"
+      ],
+      "a": "Smile, and make it a rule instead of a suspicion: “I ask everybody, it takes two minutes.” Offer a chair while you make the call. Honest people do not mind. The others get impatient, and that tells you something."
+    },
+    {
+      "q": "The caller is important and gets angry. What do I do?",
+      "also": [
+        "The caller is shouting at me",
+        "The director is angry with me",
+        "They threaten to complain about me",
+        "Can I say no to a director?",
+        "What if it is a real emergency?"
+      ],
+      "a": "Stay polite and make the check all the same. Say: “I will call you back in two minutes on the number in our list.” Rank and anger were always my best tools, because people wanted them to stop. If it goes on, hand the call to your manager."
+    },
+    {
+      "q": "I let the wrong person in. What do I do?",
+      "also": [
+        "I gave access to the wrong person",
+        "I reset the password for the wrong person",
+        "I trusted the wrong person",
+        "I was tricked",
+        "I let a stranger into the office"
+      ],
+      "a": "Tell the service desk or your manager now, and say exactly what you gave: a door, a password, a device or a file. Then they can take it back, and every minute helps. Write down the name they used, the time and what they asked for. My host took four acts to admit it, and by then I had his house."
+    },
+    {
+      "q": "What are the warning signs of an impostor?",
+      "also": [
+        "How do I recognise an impostor?",
+        "What should make me suspicious?",
+        "The new colleague never turns on the camera",
+        "I have a bad feeling about somebody",
+        "Somebody behaves suspiciously"
+      ],
+      "a": "One sign alone proves nothing. Look twice when several come together in the first weeks: a new address, a new account for the pay, a new sign-in, a camera that is always off, and always a hurry. Do not accuse anybody. Tell the manager or HR what you saw, and let them check."
+    },
+    {
+      "q": "A recruiter wrote to me. Is the job offer real?",
+      "also": [
+        "How do I recognise a fake job offer?",
+        "Is this headhunter real?",
+        "The recruiter wants money or a copy of my passport",
+        "The recruiter wants me to open a file",
+        "The job offer sounds too good to be true"
+      ],
+      "a": "Look up the company yourself and ask there, on a number from its own website. Be careful if they want money, ask for a copy of your passport right at the start, or want you to open a file or install something. Never do any of this on your work computer. An offer that flatters you and ends tonight could be from me."
+    },
+    {
+      "q": "Somebody is leaving. What do we have to take back?",
+      "also": [
+        "What do we do when a colleague leaves?",
+        "A former colleague still has a key",
+        "A former colleague still has access",
+        "What has to be done on the last day?",
+        "Do we have to close the account of somebody who leaves?"
+      ],
+      "a": "On the last day, everything: keys, badge, devices and every account, also those with suppliers. Change the passwords that the whole team knew. Keep a list from the first day, and then it takes ten minutes. Do it for the nice ones too, because it is not about trust."
+    },
+    {
+      "q": "Somebody pretends to be me. What do I do?",
+      "also": [
+        "There is a false profile with my name",
+        "Somebody uses my photo",
+        "Somebody uses my name and writes to our customers",
+        "There is a fake website of our company",
+        "Somebody has stolen my identity"
+      ],
+      "a": "Take screenshots with the date, then report it to the site or the app where it stands. Warn the people who could fall for it, by another route, and tell them how to reach the real you. If your money or your papers are involved, tell your bank and the police, and at work your manager. Do not write to the impostor."
+    },
+    {
+      "q": "What can strangers find out about us online?",
+      "also": [
+        "What can people see about me online?",
+        "What should I not post online?",
+        "Can I post a photo from the office?",
+        "Is it risky to write about my job online?",
+        "How do strangers know so much about our company?"
+      ],
+      "a": "Strangers can learn enough to sound like a colleague: names, photos, projects, holidays and the badge on your desk. That was always the first hour of my work. So leave out who is away, who pays the invoices and what your badge looks like. And remember that somebody who knows all this has perhaps only read it."
+    },
+    {
+      "q": "Somebody wants to control my computer. Is that all right?",
+      "also": [
+        "Support wants remote access to my computer",
+        "Somebody wants to connect to my computer",
+        "They want me to install a program",
+        "Microsoft support is calling about my computer",
+        "Somebody is moving the mouse on my screen"
+      ],
+      "a": "Do not let anybody in, unless you asked for help yourself and have called the service desk on the number that you know. If somebody is on your screen right now, pull out the network cable and switch off the Wi-Fi, then call the service desk from your phone. No software company calls you out of the blue because of a problem on your computer. I always came to help, too."
+    }
+  ],
   "goal": "Give access to people you have verified, at the level they need, and notice when trust arrives faster than proof.",
   "mins": 13,
   "cue": "Friendly is not the same as verified.",
   "rule": "Before you reset a sign-in or send a device, verify the person against the hiring record through a contact that you find yourself. A changed address stops the request.",
   "lesson": {
     "case": "A new contractor started on Monday. The video interview went well. On Tuesday they ask the service desk for a new sign-in method and want the laptop sent to a different address. A project lead vouches for them in chat.",
-    "teach": "Trust grows in steps, and each step needs its own proof. Check identity against the hiring record and through a contact you look up yourself. Do not accept a chat message as proof of identity, because that account may be the one under attack. Treat a new sign-in method like a new hire and verify again. Give the access that the first task needs and set an end date. Look twice when a request in the first weeks moves the device, the pay or the sign-in method. Stay friendly. An honest new colleague passes the same check in five minutes.",
+    "teach": "Trust grows in steps, and each step needs its own proof. Check who somebody is against the hiring record, and through a contact that you look up yourself. A chat message is no proof, because the account behind it may be the one under attack. Treat a new sign-in like a new hire, and check again. Give the access that the first task needs, and set an end date. Look twice when a request in the first weeks sends the laptop to another address, or changes the sign-in or the account for the pay. Write down how you checked the person, who confirmed it and when the access ends. Leave copies of a passport out of the ticket. Stay friendly while you do all this, because an honest new colleague passes the same check in five minutes.",
     "records": [
       "Hiring record · contractor, started Monday, address in Derby",
       "Request · new sign-in method, laptop to a parcel shop abroad",
@@ -43,54 +241,140 @@
     ],
     "questions": [
       {
-        "ask": "Which check says most about who is asking?",
+        "ask": "A new colleague whom you have never met asks you for a new sign-in. How do you find out whether it is really them?",
         "options": [
-          "A call to the line manager named in the hiring record",
-          "Three questions about the company’s history",
-          "The chat message from the project lead"
+          "Call the manager named in the hiring record",
+          "Ask three questions about the company",
+          "Rely on the project lead, who writes in the chat that all is fine"
         ],
         "correct": [
           0
         ],
-        "why": "Use a contact that you looked up. Public facts and chat accounts can be borrowed."
+        "why": "You look up the manager yourself. Facts about the company are public, and a chat account can be in the wrong hands.",
+        "said": [
+          [
+            "ring their line manager",
+            "look up who hired them and phone that person",
+            "check with the manager from the hiring record",
+            "ask HR who the manager is and call there"
+          ],
+          [
+            "test what they know about the company",
+            "a little quiz about the company",
+            "ask questions that only staff can answer",
+            "three questions, and they have to know the answers"
+          ],
+          [
+            "the project lead vouches for them",
+            "somebody in the chat said that it is fine",
+            "the lead wrote that they know them",
+            "the message in the chat is enough for me"
+          ]
+        ]
       },
       {
-        "ask": "The laptop is meant to go to a new address. What do you do?",
+        "ask": "A new contractor wants the company laptop sent to a different address from the one in the contract. What do you do?",
         "options": [
-          "Hold it and check the change with the manager",
-          "Send it, because parcels get lost anyway",
-          "Send it and note the address"
+          "Keep it here and check the new address with the manager",
+          "Send it, because people move house all the time",
+          "Send it and write down the new address"
         ],
         "correct": [
           0
         ],
-        "why": "The device is the access."
+        "why": "Whoever holds the laptop is halfway into the company. So a new address needs the same check as a new person.",
+        "said": [
+          [
+            "hold the laptop back and ask the manager first",
+            "not before the manager says yes",
+            "call the manager about the address",
+            "keep it here until somebody confirms the address"
+          ],
+          [
+            "people move all the time, that is normal",
+            "they probably moved to a new house",
+            "everybody moves house now and then",
+            "just send it, people move"
+          ],
+          [
+            "send it and make a note of the address",
+            "change the address in the file and send it",
+            "write down the address and post it",
+            "note where it went"
+          ]
+        ]
       },
       {
-        "ask": "What access fits the first week?",
+        "ask": "A contractor starts on Monday. How much access do they get for the first week?",
         "options": [
           "What the first task needs, with an end date",
-          "The same as the previous contractor",
-          "Everything the team has, to save time"
+          "The same as the contractor before them",
+          "Everything that the team has, so that nobody has to wait"
         ],
         "correct": [
           0
         ],
-        "why": "Copied access grows with every hire."
+        "why": "Access that is copied grows with every new person, and nobody takes it back. More can follow when a task needs it.",
+        "said": [
+          [
+            "as little as the task needs",
+            "only what they need for the first task",
+            "just enough for the task, until a fixed day",
+            "a small start with an end date"
+          ],
+          [
+            "copy it from the last contractor",
+            "the same rights as the contractor before",
+            "what the previous contractor had",
+            "the same as their predecessor"
+          ],
+          [
+            "give them full access",
+            "everything, it saves time",
+            "all folders of the team",
+            "everything, then nobody has to wait"
+          ]
+        ]
       },
       {
-        "ask": "Which two records belong in the ticket?",
+        "ask": "You gave a new contractor access. Which two things do you write in the ticket?",
         "options": [
-          "How the identity was checked and by whom",
-          "The end date of the access",
-          "A copy of the passport photo in the chat",
-          "That the contractor was very friendly"
+          "How I checked who they are, and who confirmed it",
+          "The day on which the access ends",
+          "A photo of their passport",
+          "That they were very friendly"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Keep the check. Leave the private document out."
+        "why": "Somebody has to see later what was checked and when the access ends. A passport is private, and charm is no check. I should know.",
+        "said": [
+          [
+            "that I called the manager to check",
+            "how I checked them",
+            "who confirmed who they are",
+            "the check and the name of the manager"
+          ],
+          [
+            "when the access runs out",
+            "the end date of the access",
+            "the last day of the access",
+            "until which day they have access"
+          ],
+          [
+            "a copy of the passport",
+            "the passport picture",
+            "a photo of their identity card",
+            "a scan of the passport as proof"
+          ],
+          [
+            "that they seemed nice",
+            "that they were kind and polite",
+            "that we got on well",
+            "how friendly they are"
+          ]
+        ]
       }
     ],
     "practice": "Write the script for a sign-in reset. It has to work for a colleague you like and for one you have never met.",
@@ -175,7 +459,8 @@
   },
   "sources": [
     "ID",
-    "NYDFSAI"
+    "NYDFSAI",
+    "FAKEIT"
   ],
   "covers": {
     "cwe": [

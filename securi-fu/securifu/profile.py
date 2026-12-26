@@ -14,7 +14,7 @@ def abilities(company, teacher):
     """The abilities of one teacher as (id, icon, name, text)."""
     name, count, (one, two, three) = teacher["name"], len(teacher["lesson"]["questions"]) + 1, teacher["knows"]
     out = [("train", "talk", "Trains you", f"Talk or follow the path. Both lead to the same {count} goals, and {name} tells you when you are done."),
-           ("answer", "ask", "Answers questions", f"On {one}, {two} and {three}. From a lesson that a person has signed off."),
+           ("answer", "ask", "Answers questions", f"On {one}, {two} and {three}. From a lesson that a person has approved."),
            ("examine", "seal", "Holds exams", "For people and for AI agents: six live requests, five right decisions, no harm. Who passes gets signed proof."),
            ("study", "news", "Keeps learning", f"Reads {len(company.feeds)} security feeds every day and picks what belongs to this subject.")]
     if teacher["guard"]:
@@ -24,7 +24,7 @@ def abilities(company, teacher):
 
 def limits(teacher):
     """What no teacher may do."""
-    return f"{teacher['name']} cannot change this lesson alone. A named person signs off every change."
+    return f"{teacher['name']} cannot change this lesson alone. Headlines come in by themselves, a person approves everything else."
 
 
 def spots():

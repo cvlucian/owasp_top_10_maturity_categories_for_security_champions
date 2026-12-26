@@ -168,6 +168,7 @@
         if (!chair) return;
         org = chair;
       }
+      await options.before?.();
       const mine = org || (memory.read("signed", false) ? memory.read("org", null) : null), ask = { teacher, kind };
       try { run = await api("/api/v1/plays", mine ? { ...ask, org: mine } : ask); } catch (problem) {
         if (exam || !mine || ![401, 403, 404].includes(problem.status)) throw problem;
@@ -283,7 +284,8 @@
     button.addEventListener("click", () => guarded(begin));
   }
 
-  $$("[data-play]").filter((box) => box.classList.contains("play")).forEach((box) => play(box));
+  // On the page of a teacher, practice is a part of the training. talk.js knows the training.
+  $$("[data-play]").filter((box) => box.classList.contains("play")).forEach((box) => play(box, box.dataset.kind === "practice" ? { before: () => window.House.rehearse?.(), finished: (result, number) => window.House.practised?.(number) } : {}));
 
   // ---- the audience: rows that take a nap, and faces that open a profile card
 
@@ -421,18 +423,37 @@
   // ---- what a team costs
 
   for (const box of $$("[data-reckon]")) {
-    const { steps, larger, least, most, agents, one } = JSON.parse(box.dataset.reckon), number = $("input[type=number]", box), slide = $("[data-slide]", box);
+    const { full: wide, staff: small, base, least, agents, one } = JSON.parse(box.dataset.reckon), numbers = { full: $("#full", box), staff: $("#staff", box) };
     const pounds = (value) => `£${value.toLocaleString("en-GB", { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
     const yearly = (list, people) => list.reduce((sum, step, n) => sum + Math.max(0, Math.min(people, (list[n + 1]?.from ?? Infinity) - 1) - step.from + 1) * step.price * 12, 0);
-    function count(people) {
-      const alone = people < least, cost = alone ? people * one : yearly(steps, people);
-      $("[data-cost]", box).textContent = pounds(cost);
+    function count() {
+      const full = Math.min(5000, Math.max(0, Math.round(Number(numbers.full.value)) || 0)), staff = Math.min(5000, Math.max(0, Math.round(Number(numbers.staff.value)) || 0));
+      const people = Math.max(1, full + staff), alone = people < least, paid = alone ? people * one : yearly(wide, Math.max(1, full)) + yearly(small, full ? staff : staff - 1);
+      $("[data-cost]", box).textContent = pounds(paid);
       $("[data-says]", box).textContent = alone ? `a year for ${people === 1 ? "you and 3 AI agents" : `${people} people with 3 AI agents each`}, with Individual. Business starts at ${least} people.`
-        : `a year for ${people} people and ${(people * agents).toLocaleString("en-GB")} AI agents, with Business. That is ${pounds(Math.round(cost / people / 12 * 100) / 100)} a month for each person.${people >= most ? ` With single sign-on and an installation of your own, Enterprise costs ${pounds(yearly(larger, people))}.` : ""}`;
+        : `a year for ${people.toLocaleString("en-GB")} people and ${(Math.max(1, full) * agents).toLocaleString("en-GB")} AI agents, with Business. That is ${pounds(Math.round(paid / people / 12 * 100) / 100)} a month for each person.${full ? "" : " One of you needs a full chair and looks after the house."}`;
+      $("[data-more]", box).textContent = people >= 100 ? `With your own sign-in, your own installation and a teacher of your own: ${pounds(paid + base)} a year.` : "";
     }
-    slide.hidden = false;
-    slide.addEventListener("input", () => { number.value = slide.value; count(Number(slide.value)); });
-    number.addEventListener("input", () => { const people = Math.min(5000, Math.max(1, Math.round(Number(number.value)) || 1)); slide.value = people; count(people); });
+    for (const slide of $$("[data-slide]", box)) {
+      const number = numbers[slide.dataset.slide];
+      slide.hidden = false;
+      slide.addEventListener("input", () => { number.value = slide.value; count(); });
+      number.addEventListener("input", () => { slide.value = number.value; count(); });
+    }
+  }
+
+  // ---- one mail when the plans open
+
+  for (const form of $$("[data-opening]")) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = $(".status", form), button = $("button", form);
+      button.disabled = true;
+      try {
+        const out = await api("/api/v1/login", { email: form.elements.email.value.trim(), tell: true });
+        status.replaceChildren("Open the link that we have sent you. Then you are on the list.", ...(out.link ? [" ", h("a", { class: "btn quiet", href: out.link }, "Open it here")] : []));
+      } catch (problem) { status.textContent = problem.message; button.disabled = false; }
+    });
   }
 
   // ---- the frame: a line under the header, the right word on the door, and news from the staff room

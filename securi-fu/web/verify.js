@@ -1,7 +1,7 @@
 "use strict";
-/* Securi Fu · checks a certificate in the browser: signature, issuer, dates and the list of withdrawn ones. */
+/* Securi Fu · checks a certificate or an evidence pack in the browser: signature, issuer, dates, the list of withdrawn ones, and every certificate that a pack names. */
 {
-  const { $, h, icon, day } = window.House;
+  const { $, h, icon, day, api } = window.House;
   const bytes = (text) => new TextEncoder().encode(text);
   const hash = async (raw) => new Uint8Array(await crypto.subtle.digest("SHA-256", raw));
   const same = (a, b) => canon(a) === canon(b);
@@ -26,16 +26,22 @@
     return new Uint8Array(out.reverse());
   }
 
+  const base64 = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (letter) => letter.charCodeAt(0));
+  const digest = async (value) => `sha256:${[...await hash(bytes(canon(value)))].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+  const read = async (address) => (await fetch(address, { cache: "no-cache" })).json();
+
+  /** One of our public keys for certificates, by its name. Null when it is not ours or does not count any more. */
+  async function keyOf(issuer, name) {
+    const method = issuer.assertionMethod.includes(name) && issuer.verificationMethod.find((item) => item.id === name), raw = method && base58(method.publicKeyMultibase.slice(1));
+    return raw && raw[0] === 0xed && raw[1] === 0x01 ? crypto.subtle.importKey("raw", raw.slice(2), { name: "Ed25519" }, false, ["verify"]) : null;
+  }
+
   /** The Data Integrity proof with the suite eddsa-jcs-2022. */
   async function signed(record, issuer) {
     const { proof, ...body } = record;
     if (proof?.type !== "DataIntegrityProof" || proof.cryptosuite !== "eddsa-jcs-2022" || proof.proofPurpose !== "assertionMethod") return false;
-    if (!issuer.assertionMethod.includes(proof.verificationMethod) || !same(proof["@context"], body["@context"])) return false;
-    const method = issuer.verificationMethod.find((item) => item.id === proof.verificationMethod);
-    const { proofValue, ...rest } = proof, raw = base58(method.publicKeyMultibase.slice(1));
-    if (raw[0] !== 0xed || raw[1] !== 0x01) return false;
-    const key = await crypto.subtle.importKey("raw", raw.slice(2), { name: "Ed25519" }, false, ["verify"]);
-    const message = new Uint8Array(64);
+    const { proofValue, ...rest } = proof, key = await keyOf(issuer, proof.verificationMethod), message = new Uint8Array(64);
+    if (!key || !same(proof["@context"], body["@context"])) return false;
     message.set(await hash(bytes(canon(rest))), 0);
     message.set(await hash(bytes(canon(body))), 32);
     return crypto.subtle.verify({ name: "Ed25519" }, key, base58(proofValue.slice(1)), message);
@@ -43,16 +49,16 @@
 
   async function withdrawn(record, issuer) {
     const status = record.credentialStatus, index = Number(status.statusListIndex);
-    const list = await (await fetch(new URL(status.statusListCredential).pathname, { cache: "no-cache" })).json();
+    const list = await read(new URL(status.statusListCredential).pathname);
     if (list.issuer !== issuer.id || list.id !== status.statusListCredential || !(await signed(list, issuer))) throw new Error("The list is not ours");
-    const packed = Uint8Array.from(atob(list.credentialSubject.encodedList.slice(1).replace(/-/g, "+").replace(/_/g, "/")), (letter) => letter.charCodeAt(0));
+    const packed = base64(list.credentialSubject.encodedList.slice(1));
     const bits = new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
     return Boolean(bits[index >> 3] & (128 >> (index & 7)));
   }
 
   /** Returns a list of [good, sentence]. */
   async function check(record) {
-    const issuer = await (await fetch("/.well-known/did.json", { cache: "no-cache" })).json(), out = [];
+    const issuer = await read("/.well-known/did.json"), out = [];
     const from = typeof record.issuer === "object" ? record.issuer?.id : record.issuer;
     if (from !== issuer.id) return [[false, `This record names another issuer: ${String(from).slice(0, 120)}.`]];
     out.push([true, `Issued by ${issuer.id}.`]);
@@ -66,16 +72,88 @@
     return out;
   }
 
+  // ---- evidence packs
+
+  /** The lines of the ledger: each one fits its own digest, and neighbours name each other. */
+  async function chained(lines) {
+    for (const [place, { hash: claimed, ...line }] of lines.entries()) {
+      if (await digest(line) !== claimed) return false;
+      const before = lines[place - 1];
+      if (before && before.seq === line.seq - 1 && before.hash !== line.prev) return false;
+    }
+    return true;
+  }
+
+  /** Every certificate that a pack names, looked up on its public page. Eight at a time. */
+  async function looked(certificates, issuer, tell) {
+    const found = { good: 0, over: 0, gone: 0, wrong: [] }, lists = new Map(), waiting = [...certificates];
+    const one = async (item) => {
+      const number = String(item.id).match(/^[0-9a-f]{24}$/)?.[0], answer = number && await fetch(`/c/${number}.json`, { cache: "no-cache" });
+      if (!answer?.ok) { answer?.status === 410 ? found.gone++ : found.wrong.push(number || "a number that is none"); return; }
+      const record = await answer.json(), until = record.validUntil;
+      if (!(await signed(record, issuer)) || until !== item.until) { found.wrong.push(number); return; }
+      const list = record.credentialStatus.statusListCredential;
+      if (!lists.has(list)) lists.set(list, withdrawn(record, issuer).then(() => true));
+      await lists.get(list);
+      if (await withdrawn(record, issuer)) found.gone++; else if (until <= new Date().toISOString()) found.over++; else found.good++;
+    };
+    const work = async () => { while (waiting.length) { await one(waiting.shift()); tell(certificates.length - waiting.length); } };
+    await Promise.all(Array.from({ length: 8 }, work));
+    return found;
+  }
+
+  const plural = (count, one, more) => `${count.toLocaleString("en-GB")} ${count === 1 ? one : more}`;
+
+  /** Returns a list of [good, sentence] like check(). */
+  async function checkPack(file, tell) {
+    const issuer = await read("/.well-known/did.json"), { pack, signature } = file, key = await keyOf(issuer, signature?.key), raw = bytes(canon(pack));
+    if (!key) return [[false, `This pack was not signed by ${issuer.id}.`]];
+    if (!(await crypto.subtle.verify({ name: "Ed25519" }, key, base64(String(signature.value)), raw)) || await digest(pack) !== file.digest) return [[false, "The signature does not match the content. Something was changed."]];
+    const out = [[true, `Signed by ${issuer.id}. Nothing was changed.`]];
+    if (pack.sample) out.push([true, "This is a sample. The people in it are invented, and it proves nothing about anybody."]);
+    out.push([true, `It describes ${pack.organisation.name} from ${day(pack.from)} to ${day(pack.to)}, as it was on ${day(pack.made)}.`]);
+    const whole = pack.ledger.whole && await chained(pack.ledger.lines);
+    out.push([whole, whole ? `The list of changes is whole: ${plural(pack.ledger.lines.length, "line", "lines")}, each fits its digest.` : "The list of changes has a gap or a line that was changed."]);
+    if (pack.credentials.length) {
+      const found = await looked(pack.credentials, issuer, tell);
+      out.push([!found.wrong.length, `${plural(pack.credentials.length, "certificate was", "certificates were")} looked up on public pages: ${[[found.good, "count today"], [found.over, "have run out"], [found.gone, "were withdrawn or removed since"], [found.wrong.length, "do not fit"]].filter(([count]) => count).map(([count, text]) => `${count} ${text}`).join(", ")}.`]);
+      if (found.wrong.length) out.push([false, `These do not fit: ${found.wrong.slice(0, 8).join(", ")}.`]);
+    }
+    return out;
+  }
+
+  /** What an auditor reads first, and what a printer needs. */
+  function report({ pack, digest: name }) {
+    const rows = pack.learners.filter((learner) => !learner.left).map((learner) => {
+      const mine = (list) => list.filter((item) => item.chair === learner.chair), given = mine(pack.assignments), held = mine(pack.credentials).filter((item) => item.state === "valid");
+      return h("tr", {}, h("th", { scope: "row" }, learner.name || learner.email, h("small", {}, learner.kind === "agent" ? `AI agent of ${learner.keeper || "nobody"}` : learner.email || "")),
+        h("td", {}, given.length ? `${given.filter((item) => item.done).length} of ${given.length}` : "None given"), h("td", {}, String(given.filter((item) => item.late).length || "")),
+        h("td", {}, String(mine(pack.trainings).length || "")), h("td", {}, String(mine(pack.exams).filter((item) => item.passed).length || "")), h("td", {}, String(held.length || "")));
+    });
+    const head = (...names) => h("thead", {}, h("tr", {}, names.map((text) => h("th", { scope: "col" }, text)))), table = (label, ...kids) => h("div", { class: "scroll", tabIndex: 0, role: "region", "aria-label": label }, h("table", { class: "list" }, kids));
+    return h("div", { class: "report" }, h("h2", {}, `Training record of ${pack.organisation.name}`), h("p", { class: "lead" }, `${day(pack.from)} to ${day(pack.to)}${pack.sample ? ". A sample with invented people" : ""}`),
+      h("h3", {}, "People and agents"), table("People and agents", head("Name", "Lessons done", "Late", "Trainings", "Exams passed", "Certificates that count"), h("tbody", {}, rows)),
+      pack.map.length ? h("h3", {}, "Rules that the lessons support") : null, pack.map.length ? table("Rules", head("Rule", "People with every lesson"), h("tbody", {}, pack.map.map((rule) => h("tr", {}, h("th", { scope: "row" }, `${rule.name}, ${rule.clause}`), h("td", {}, `${rule.complete} of ${rule.people}`))))) : null,
+      h("p", { class: "meta" }, `${pack.map_note} ${pack.about}`), h("p", { class: "meta" }, `Digest of the pack: ${name}`),
+      h("p", { class: "acts" }, h("button", { type: "button", class: "btn", onclick: () => print() }, "Print this record")));
+  }
+
+  // ---- the page
+
   async function show(place, work) {
     place.replaceChildren(h("p", {}, "Checking"));
-    let lines;
-    try { lines = await check(await work()); } catch (problem) {
+    let lines, file;
+    try {
+      file = await work();
+      lines = file?.pack ? await checkPack(file, (count) => place.replaceChildren(h("p", {}, `Checking certificate ${count} of ${file.pack.credentials.length}`))) : await check(file);
+    } catch (problem) {
       const old = problem.name === "NotSupportedError" || typeof DecompressionStream === "undefined";
       lines = [[false, old ? "This browser cannot check the signature. Use a newer one, or the tool on the page about the exam." : problem instanceof SyntaxError ? "This is not a complete record. Paste the whole file." : "The check could not be finished. Try again in a moment."]];
     }
     const good = lines.every(([ok]) => ok);
     place.replaceChildren(h("p", { class: `state ${good ? "good" : "bad"}` }, icon(good ? "check" : "stop"), good ? "Everything matches" : "This does not hold"),
       h("ul", { class: "checks" }, lines.map(([ok, text]) => h("li", { class: ok ? "good" : "bad" }, icon(ok ? "check" : "stop"), h("span", {}, text)))));
+    $("[data-report]")?.replaceChildren(...(file?.pack && good ? [report(file)] : []));
   }
 
   const card = $("[data-credential]");
@@ -84,11 +162,24 @@
     button.hidden = false;
     button.addEventListener("click", () => { button.hidden = true; show($("[role=status]", card), async () => (await fetch(card.dataset.credential, { cache: "no-cache" })).json()); });
   }
-  $("[data-verify]")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const text = event.target.record.value;
-    show($("[role=status]", event.target), async () => { const record = JSON.parse(text); if (!record || !record.proof || !record.credentialSubject) throw new SyntaxError("incomplete"); return record; });
+  $("[data-print]")?.addEventListener("click", () => print());
+  $("[data-name]")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try { await api(`/api/v1/credentials/${button.dataset.name}/name`, { on: Boolean(button.dataset.on) }); location.reload(); } catch (problem) { button.disabled = false; $(".yours [role=status]").textContent = problem.message; }
   });
+
+  const desk = $("[data-verify]");
+  if (desk) {
+    const place = $("[data-result]"), parsed = (text) => { const file = JSON.parse(text); if (!file || !(file.pack && file.signature || file.proof && file.credentialSubject)) throw new SyntaxError("incomplete"); return file; };
+    const take = (file) => file && show(place, async () => parsed(await file.text())), choose = $("input[type=file]", desk), drop = $(".drop", desk);
+    choose.addEventListener("change", () => take(choose.files[0]));
+    for (const name of ["dragover", "dragleave", "drop"]) drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.toggle("over", name === "dragover"); if (name === "drop") take(event.dataTransfer.files[0]); });
+    desk.addEventListener("submit", (event) => { event.preventDefault(); if (desk.elements.record.value.trim()) show(place, async () => parsed(desk.elements.record.value)); });
+    const sample = $("[data-sample]", desk);
+    sample.addEventListener("click", () => show(place, () => read("/sample-evidence.json")));
+    if (location.hash === "#sample") sample.click();
+  }
   $("[data-goto]")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const number = event.target.number.value.trim().match(/([0-9a-f]{24})(?:\.json)?\/?$/)?.[1];

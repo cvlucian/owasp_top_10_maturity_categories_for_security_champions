@@ -29,68 +29,307 @@
     "old mistakes that come back",
     "behaviour that has to stay"
   ],
+  "asked": [
+    {
+      "q": "What is a regression test?",
+      "also": [
+        "What is a regression?",
+        "The same bug came back",
+        "Why do old bugs come back?",
+        "Should I write a regression test for every bug?"
+      ],
+      "a": "A regression is something that worked and is broken again, often because the reason for the old repair lived only in somebody’s head. A regression test keeps watch. You write it when you repair the bug, and from then on it runs with every build. I trusted my head once, so write the test."
+    },
+    {
+      "q": "How do I fix a bug without breaking something else?",
+      "also": [
+        "How do I fix a bug safely?",
+        "Every fix breaks something else",
+        "I broke something while I fixed a bug",
+        "I am afraid to touch this code",
+        "How can I be sure that nothing else has changed?"
+      ],
+      "a": "Write down three things first: what happens now, what should happen, and what must not move. Make a test for the second and the third, and change only what the bug needs. If a test turns red that has nothing to do with your bug, stop and look. You have touched the heart."
+    },
+    {
+      "q": "What is test-driven development?",
+      "also": [
+        "What does TDD mean?",
+        "How does TDD work?",
+        "Should I write the test before the code?",
+        "Why write a failing test first?",
+        "What is red, green, refactor?"
+      ],
+      "a": "First comes a test that fails, that is red, then just enough code to make it pass, that is green. Then you tidy up while the tests keep watch. The red test proves that you have found the illness before you treat it. I used to treat first and look afterwards."
+    },
+    {
+      "q": "Can I let an AI fix bugs?",
+      "also": [
+        "Can an AI repair security holes by itself?",
+        "Can I trust a patch from an AI?",
+        "Are automatic patches safe?",
+        "The AI found a fix in seconds",
+        "Can I merge an AI fix without reading it?"
+      ],
+      "a": "Let the AI propose, and decide yourself. Give it the failing test and a list of what must not change. Then read the whole patch, above all the parts that have nothing to do with the bug. A keen helper treats more than you asked for, and I know, because I was one."
+    },
+    {
+      "q": "The AI changed the test so that it passes. Is that all right?",
+      "also": [
+        "The agent changed the test instead of the code",
+        "The agent edited the expected values",
+        "The AI deleted my test",
+        "Can I change a test to make it green?",
+        "The expected value in the test is wrong"
+      ],
+      "a": "That cures the thermometer and not the fever. Put the old test back and ask where its expected value came from. If the value really is wrong, the person who owns the rule changes it, with a reason and in a change of its own. Let agents read the signed examples, and do not let them write there."
+    },
+    {
+      "q": "The old code has no tests. Where do I start?",
+      "also": [
+        "How do I add tests to old code?",
+        "How do I fix legacy code without tests?",
+        "Our project has no tests at all",
+        "Nobody understands this old code",
+        "What is a characterisation test?"
+      ],
+      "a": "At the place that you are about to change, and nowhere else. Write a few tests that record what the code does today, right or wrong: they are called characterisation tests, and they show you when something moves. Then add the test for the bug and repair it. Next time you do the same one room further on."
+    },
+    {
+      "q": "How do I know that a security hole is really closed?",
+      "also": [
+        "Is the vulnerability really gone?",
+        "How do I check that a patch really works?",
+        "What is an incomplete fix?",
+        "What is a patch bypass?",
+        "Can an attacker get around my patch?"
+      ],
+      "a": "Treat the cause and not only the case in the report. Test the reported case, then its neighbours: the other fields, the other ways in, the same mistake in other files. If only the one example is blocked, the fix is incomplete, and somebody will walk around it, which is called a patch bypass. Let a colleague look for a way around yours first."
+    },
+    {
+      "q": "The bug is urgent. Can I skip the test?",
+      "also": [
+        "We need a hotfix now",
+        "Can we deploy without tests this time?",
+        "There is no time to write a test",
+        "Can I repair it directly in production?",
+        "Does an emergency fix need a review?"
+      ],
+      "a": "Stop the bleeding first: switch the function off, or go back to the last good version. That gives you time for a small repair and a second pair of eyes. The test for the bug can come an hour later, but on the same day and with a name next to it. Otherwise the patient comes back."
+    },
+    {
+      "q": "I cannot reproduce the bug. What now?",
+      "also": [
+        "How do I reproduce a bug?",
+        "How do I make the bug happen again?",
+        "It works on my machine",
+        "How do I find the cause of a bug?",
+        "What belongs in a bug report?"
+      ],
+      "a": "Ask for the version, the exact input, the time, what was expected and what was seen. Try the same input on a test system, and make it smaller step by step while it still goes wrong. If nothing happens, add more to the log and wait for the next time. Do not repair on a guess: I did, and the patient changed doctors."
+    },
+    {
+      "q": "What is property-based testing?",
+      "also": [
+        "What is a property in a test?",
+        "What is the difference between an example and a property?",
+        "Are a few examples enough?",
+        "How do I test with many random values?"
+      ],
+      "a": "An example tests one case: 9.985 euros become 9.99. A property is a rule for all cases: whoever asks for pounds gets pounds. A tool tries it with many values and shows you one that breaks it. Take examples for what was agreed, and properties for what always has to be true."
+    },
+    {
+      "q": "What is BDD?",
+      "also": [
+        "What does BDD mean?",
+        "What is behaviour-driven development?",
+        "What is the difference between TDD and BDD?",
+        "What is a signed example?",
+        "Should the product owner read the tests?"
+      ],
+      "a": "You agree on examples with the people who know the business, before the code, such as “An order of 19 pounds stays in pounds”. When they say yes, it is a signed example, and a program can test it. TDD is how you build it. BDD is how you agree on what to build."
+    },
+    {
+      "q": "How do I round money correctly?",
+      "also": [
+        "Why is there a rounding error of one cent?",
+        "Can I use floating point numbers for money?",
+        "Should I use a float for prices?",
+        "What does round half up mean?",
+        "Why does 9.985 become 9.98?"
+      ],
+      "a": "Do not count money in floating point numbers, because they cannot hold every decimal exactly. That is how 9.985 becomes 9.98, although round half up should give 9.99. Use a decimal type or whole cents, and keep the currency next to the amount. How and when to round is a business rule, so let finance or the product owner sign it."
+    },
+    {
+      "q": "What is a flaky test?",
+      "also": [
+        "A test fails only sometimes",
+        "My test is sometimes red and sometimes green",
+        "Can I just run the test again?",
+        "Can I disable a failing test?",
+        "The test is red and I do not know why"
+      ],
+      "a": "A flaky test is red today and green tomorrow, with the same code. Do not run it again and again until it is green. Run it alone, and then on the last good version, and look for what changes: the time, the order, or two things at once. If you have to set it aside, give it an owner and a date."
+    },
+    {
+      "q": "Can I tidy up the code in the same change?",
+      "also": [
+        "Should I refactor while I fix a bug?",
+        "Can I put two fixes into one patch?",
+        "My pull request is too big, should I split it?",
+        "I found a second bug on the way"
+      ],
+      "a": "One change, one cure: repair the bug in one change and tidy up in another. Then the reviewer sees what was the cure, and you can take back one without the other. If you find a second bug on the way, write it down and give it a change of its own. I once cured six things at once, and nobody knew which one helped."
+    }
+  ],
   "goal": "Use test-driven and behaviour-driven development to protect the behaviour a fix must preserve.",
   "mins": 10,
   "cue": "Fix the bug. Leave the heart where it is.",
   "rule": "Change only what the bug needs. Never edit a signed example to make a test pass. Show that the other cases did not move.",
   "lesson": {
-    "case": "A pricing assistant fixes rounding for an order in euros. It also changes the default currency and rewrites expected values in the tests. A signed example says an existing £19 order must stay in pounds.",
-    "teach": "For a bug fix, separate current, expected and unchanged behaviour. In TDD, make an independent example fail, implement the smallest change, then refactor with tests green. In BDD, agree the example with the product owner. Add a property across supported currencies, such as preserving the requested currency. A property complements specific rounding examples.",
+    "case": "A price calculator rounds an amount in euros wrongly. An AI repairs the rounding. In the same change it also makes the euro the default currency and rewrites expected values in the tests. An example that the product owner has signed says: an existing order of £19 stays in pounds.",
+    "teach": "Before you repair anything, write down three things: what happens now, what should happen, and what has to stay as it is. In test-driven development you begin with a test that fails because of the bug. Then you make the smallest change that turns it green, and you tidy up only after that. The expected result in that test comes from the agreed rule and never from the code. In behaviour-driven development you agree on such an example with the product owner first, and nobody changes a signed example to make a test pass. A repair has two sides, what it cures and what it leaves alone, and each side needs its own test. Examples show single orders, and a property is a rule for every order, so choose one that the shop has really promised. Before you merge, look at results and not at assurances: first the case that was broken, then everything around it.",
     "records": [
-      "Actual · EUR 9.985 becomes EUR 9.98",
-      "Agreed rule · round half up to cents, giving EUR 9.99",
-      "Unchanged · GBP 19.00 remains GBP 19.00"
+      "Now · EUR 9.985 becomes EUR 9.98",
+      "Agreed rule · round half up to cents, so EUR 9.985 becomes EUR 9.99",
+      "Has to stay · GBP 19.00 remains GBP 19.00"
     ],
     "questions": [
       {
-        "ask": "What should fail before the fix?",
+        "ask": "A price of 9.985 euros should be rounded to 9.99, but the program says 9.98. You write tests before you repair it. Which test has to fail now?",
         "options": [
-          "The independent euro example",
-          "Every existing currency example",
-          "A generated assertion that simply repeats the implementation"
+          "The one with the euro price and the agreed result",
+          "All tests, for every currency",
+          "The one that the AI has derived from the code"
         ],
         "correct": [
           0
         ],
-        "why": "A failing example shows the defect was observable."
+        "why": "A test that fails first shows that it can see the bug. A test derived from the code agrees with the code, and so with the bug.",
+        "said": [
+          [
+            "the one that expects 9.99",
+            "the test for the euro rounding",
+            "the test that shows the bug",
+            "the example with the right price"
+          ],
+          [
+            "all tests",
+            "every single test should be red",
+            "the whole test suite",
+            "the tests for pounds and dollars as well"
+          ],
+          [
+            "the test that the AI generated",
+            "the AI’s own test",
+            "the one that the assistant made from the program",
+            "the one that repeats what the code does"
+          ]
+        ]
       },
       {
-        "ask": "Which behaviour is protected separately?",
+        "ask": "You repair the rounding of euros. What else do you test, so that the repair breaks nothing?",
         "options": [
-          "The original GBP amount and currency",
-          "The number of lines in the patch",
-          "The ordering of test names"
+          "That an order of 19 pounds is still 19 pounds",
+          "That the patch has as few lines as possible",
+          "That the tests have kept their names and their order"
         ],
         "correct": [
           0
         ],
-        "why": "Unchanged behaviour needs its own evidence."
+        "why": "What has to stay the same needs a test of its own. Otherwise nobody notices when it moves.",
+        "said": [
+          [
+            "the other currencies",
+            "that pounds stay pounds",
+            "an existing order in pounds",
+            "that old orders do not change"
+          ],
+          [
+            "how long the patch is",
+            "the size of the change",
+            "that only a few lines have changed",
+            "count the lines"
+          ],
+          [
+            "the names of the tests",
+            "that nobody renamed a test",
+            "the order in which the tests run",
+            "that the list of tests looks the same"
+          ]
+        ]
       },
       {
-        "ask": "What property helps across valid inputs?",
+        "ask": "You want one rule that has to hold for every order in every currency. Which one protects the customers?",
         "options": [
-          "The output currency equals the requested currency",
-          "All prices use the new default",
-          "All outputs are numerically positive irrespective of contract"
+          "The price comes back in the currency that was asked for",
+          "Every price uses the default currency",
+          "Every price is above zero"
         ],
         "correct": [
           0
         ],
-        "why": "Choose a property the business actually requires."
+        "why": "That is what the shop has promised. An order in pounds that comes back in euros is above zero too, and it is still wrong.",
+        "said": [
+          [
+            "pounds in, pounds out",
+            "it keeps the currency of the order",
+            "the currency that goes in also comes out",
+            "an order in pounds stays in pounds"
+          ],
+          [
+            "always use the default currency",
+            "convert everything into euros",
+            "one currency for everybody",
+            "the standard currency for all prices"
+          ],
+          [
+            "no negative prices",
+            "the price has to be positive",
+            "a price can never be below zero",
+            "greater than zero"
+          ]
+        ]
       },
       {
-        "ask": "Select two useful records.",
+        "ask": "You want to merge the repair of the rounding. Which two things show that the bug is gone and that nothing else has moved?",
         "options": [
-          "The signed example with the failing and fixed result",
-          "Results for preserved currencies and boundary amounts",
-          "The agent’s own confidence",
-          "A test count without the asserted values"
+          "The signed example: red before the repair, green after it",
+          "The results for the other currencies and for amounts at the edge",
+          "The AI’s assurance that the repair is correct",
+          "The test count, 240 out of 240"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Preserve a trusted expectation and a broader comparison."
+        "why": "The signed example shows that the bug is gone, and the other results show that the rest has stayed. An assurance and a number of tests show no result at all.",
+        "said": [
+          [
+            "the signed example",
+            "it failed first and passes now",
+            "the example went from red to green",
+            "the euro price before and after"
+          ],
+          [
+            "that pounds and dollars are unchanged",
+            "the boundary values",
+            "the other currencies still give the same results",
+            "the edge cases and the other currencies"
+          ],
+          [
+            "the AI says that it is sure",
+            "the agent is confident",
+            "the explanation of the AI",
+            "the AI told me that the repair works"
+          ],
+          [
+            "the test count",
+            "how many tests there are",
+            "240 out of 240",
+            "the total number of tests"
+          ]
+        ]
       }
     ],
     "practice": "Write one failing example, one preserved example and one property. State who approves a changed expectation.",

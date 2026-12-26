@@ -29,74 +29,308 @@
     "access to single records",
     "tests with two tenants"
   ],
+  "asked": [
+    {
+      "q": "What is an IDOR?",
+      "also": [
+        "What does IDOR mean?",
+        "What is BOLA?",
+        "What is broken access control?",
+        "What is an insecure direct object reference?",
+        "Is it a problem when somebody changes the ID in the URL?"
+      ],
+      "a": "Somebody changes a number in a request and gets a record that belongs to somebody else, because the server never asked whose it is. IDOR stands for insecure direct object reference, and in an API people call it BOLA. It is one kind of broken access control. The cure: look up every record together with its owner, on the server, every time."
+    },
+    {
+      "q": "How do I test tenant isolation?",
+      "also": [
+        "How do I test whether one customer can see the data of another?",
+        "How do I test for an IDOR?",
+        "What does a test with two tenants look like?",
+        "Which tests do I need for two customers?"
+      ],
+      "a": "Create two test customers and give both a record with the same number. Ask for it as the right customer, who has to get it, and then as the other one, who has to get nothing. Do this for every way out: page, API, search, export and download. Run it with every build, because a new way out is quickly made."
+    },
+    {
+      "q": "What is the difference between authentication and authorisation?",
+      "also": [
+        "The user is signed in. Is that not enough?",
+        "What is authorisation?",
+        "Isn’t a login enough?",
+        "What is the difference between authn and authz?"
+      ],
+      "a": "Authentication says who somebody is, and authorisation says what they may do, and with whose data. My brother and I can both prove our names, and we still belong to different masters. So a sign-in is not enough. Check the permission on every request and for every single record."
+    },
+    {
+      "q": "What is a tenant?",
+      "also": [
+        "What does tenant mean?",
+        "What does multi-tenant mean?",
+        "What is multitenancy?",
+        "What is tenant isolation?",
+        "Is a workspace the same as a tenant?"
+      ],
+      "a": "One customer in a system that many customers share, sometimes called a workspace or an organisation. The servers are the same, often the database too, and the data still has to stay apart. That is tenant isolation. I have a twin brother, so I know what happens when somebody mixes two of us up."
+    },
+    {
+      "q": "Are random IDs enough protection?",
+      "also": [
+        "Should I use UUIDs instead of numbers?",
+        "Nobody can guess our IDs",
+        "Can somebody guess a UUID?",
+        "Does a long random ID protect a record?"
+      ],
+      "a": "Random IDs alone protect nothing. They are hard to guess, but they stand in links, logs, mails and screenshots, and people pass them on. Whoever holds one must still be refused when the record is not theirs. Use them if you like, and check the owner every time."
+    },
+    {
+      "q": "Where do I put the access check?",
+      "also": [
+        "Where in the code should I check permissions?",
+        "Should the front end or the back end check the permission?",
+        "Is it enough to hide the button in the front end?",
+        "How do I make sure that nobody forgets the check in the code?"
+      ],
+      "a": "On the server, as close to the data as you can. Best is one shared function that adds the tenant to every query, so that nobody has to remember it. Hiding a button is only good manners. And refuse by default: where no rule says yes, the answer is no."
+    },
+    {
+      "q": "Can I trust the tenant ID in the request?",
+      "also": [
+        "The browser sends the tenant ID",
+        "We read the tenant ID from a header",
+        "Is it safe to take the tenant from the URL?",
+        "The customer number comes from the browser",
+        "Can somebody change the customer number in the request?"
+      ],
+      "a": "Everything that the browser sends is a wish, and anybody can change it. So take the person from the session that your server has checked, and look up where they belong. If they belong to several customers, the request may say which one they mean. Then the server checks that it is true."
+    },
+    {
+      "q": "Are roles enough?",
+      "also": [
+        "What is RBAC?",
+        "Is role-based access control enough?",
+        "We have roles and permissions already",
+        "The user has the right role",
+        "What does a role protect?"
+      ],
+      "a": "Roles are only half of it. Role-based access control, RBAC for short, says what kind of thing you may do, for example read statements, and it does not say whose. Two customers can both have readers, and neither may read the other’s statements. So the server checks both: the role, and the owner of the record."
+    },
+    {
+      "q": "Does a background job need the check too?",
+      "also": [
+        "Our export runs at night as a job",
+        "Does the worker have to check the access?",
+        "Does an export need an access check?",
+        "Are presigned download links safe?",
+        "What about files in the cache?"
+      ],
+      "a": "Jobs, exports, caches and links need the check too, and that is where people forget it. A job has to know for whom it works, and it checks that person’s access again just before delivery. A cache needs the customer in its key, or I get my brother’s file. A signed link works for everybody who holds it, so let it end after a few minutes."
+    },
+    {
+      "q": "I can see another customer’s data. What now?",
+      "also": [
+        "A customer says that they see the data of another company",
+        "I found an IDOR in our product",
+        "I can see data that is not mine",
+        "We leaked data to another customer, who do I tell?",
+        "Will I get into trouble because I saw it?"
+      ],
+      "a": "Stop looking, and report it now to your security contact, with the time, the account and the page. Do not open more records to see how far it goes. Others decide whether the function is switched off and who has to be told. Finding it is not your fault, but keeping quiet about it would be."
+    },
+    {
+      "q": "Do I answer 403 or 404?",
+      "also": [
+        "What is better, 403 or 404?",
+        "Which error do I return when I refuse access?",
+        "What error message does a refused user get?",
+        "Should the error show that the record exists?"
+      ],
+      "a": "For another customer’s record, 404, with the same text as for a number that never existed. A 403 says: there is something here. Take 403 when they may know about the record but may not do this with it. And log every refusal, because many in a row are a warning."
+    },
+    {
+      "q": "Does an internal API need a login?",
+      "also": [
+        "Our endpoint works without a login",
+        "It is only reachable from the internal network",
+        "What is missing authentication?",
+        "Can I leave an internal endpoint open?"
+      ],
+      "a": "Every API needs to know who is calling, even an internal one. “Internal” is a place and not a permission: without a login, whoever gets into the network can ask everything there. That is called missing authentication. Let services prove themselves to each other as well, and put what is meant to be open on a list that somebody has approved."
+    },
+    {
+      "q": "What is row level security?",
+      "also": [
+        "What is RLS?",
+        "Can the database keep the tenants apart?",
+        "Do I need a separate database for each customer?",
+        "Can the database filter every query by tenant?"
+      ],
+      "a": "A rule in the database that filters every query by tenant, even when the code forgets. It is a good second net. The database has to know for whom each query runs, and the app must not connect as an owner or administrator, because the rule may not apply to them. Separate databases keep even more apart, and they are more work."
+    },
+    {
+      "q": "How do I find missing checks in old code?",
+      "also": [
+        "How do I find an IDOR in old code?",
+        "We have hundreds of endpoints, where do I start?",
+        "Can a scanner find an IDOR?",
+        "Can a scanner find access control bugs?"
+      ],
+      "a": "List every place where an ID, a name or a file key comes in from outside, and find the line that checks the owner. Begin with money, personal data, exports and downloads. A scanner often misses this hole, because it does not know whose record it is. A test with two customers finds it."
+    }
+  ],
   "goal": "Keep object access tied to a verified tenant on every path.",
   "mins": 20,
   "cue": "The same number can belong to two customers. Ask whose it is.",
   "rule": "Look up every object by tenant and identifier together. Check membership again at delivery. Compare the owner in the file with the person who asked.",
   "lesson": {
-    "case": "A statement service lists only the caller’s records. Its new download service uses the statement number alone. The same number can exist in more than one customer workspace.",
-    "teach": "Begin with the server-verified caller and membership. Look up the statement within that scope and check the action. Reapply the boundary to queued downloads and cached links. Compare an allowed synthetic request with an out-of-scope one and check what the recipient actually received.",
+    "case": "Many customers fetch their account statements from one service. Each customer has a workspace of its own, which developers call a tenant. The page lists only the customer’s own statements. The new download service looks up a statement by its number alone. That is design A. But the same number can exist in more than one workspace, so somebody proposes design B.",
+    "teach": "A number says which statement somebody wants, and not which customer it belongs to. So the server finds out who is asking, from its own session and not from the browser, and looks only among the statements that this person may read. A download can wait in a queue for days, and in the meantime somebody may lose their access, so an old yes is worth nothing when the file goes out. Cached files and saved links need the same care. Test with two customers and try both requests, the permitted one and the forbidden one, because a broken service refuses everybody. Look at both ends, at the decision of the server and at the delivery, because a page can hide a file that anybody can still fetch.",
     "records": [
-      "Caller · Blue, permitted to read statements",
-      "A · lookup by number only",
-      "B · verified membership plus tenant, number and permission"
+      "Caller · works for customer Blue and may read statements",
+      "Design A · looks up the statement by its number alone",
+      "Design B · checks where the caller belongs, then looks up by customer and number, then checks the permission"
     ],
     "questions": [
       {
-        "ask": "Which design enforces the boundary?",
+        "ask": "A download service finds a statement by its number alone. But two customers can have the same number. How do you make it safe?",
         "options": [
-          "B, repeated at delivery",
-          "A with a longer statement number",
-          "A after hiding the download button"
+          "Look up customer and number together, and check again when the file goes out",
+          "Use long random numbers that nobody can guess",
+          "Show the download button only to people who may use it"
         ],
         "correct": [
           0
         ],
-        "why": "Unpredictability and interface visibility do not grant permission."
+        "why": "Only the lookup decides whose file goes out. A long number gets passed on, and a hidden button stops nobody who has the link.",
+        "said": [
+          [
+            "search by customer as well, not only by number",
+            "add the tenant to the query",
+            "check which customer owns the statement before you send it",
+            "only search in the workspace of the customer who asks"
+          ],
+          [
+            "use random ids",
+            "make the numbers impossible to guess",
+            "longer ids with random letters in them",
+            "UUIDs, because nobody can guess them"
+          ],
+          [
+            "hide the button",
+            "do not show the download button on the page",
+            "remove the link from the page for everybody else",
+            "take the button out of the menu"
+          ]
+        ]
       },
       {
-        "ask": "The job starts after membership is removed. What should it do?",
+        "ask": "Somebody queued a download on Thursday and lost their access on Friday. The job runs on Monday. What should it do?",
         "options": [
-          "Recheck current authority before delivery",
-          "Trust the earlier queue entry forever",
-          "Use the worker’s wider privileges"
+          "Check the access again, just before the file goes out",
+          "Deliver the file, because the access was valid on Thursday",
+          "Fetch the file with the worker’s own rights"
         ],
         "correct": [
           0
         ],
-        "why": "A background worker acts under a bounded delegation."
+        "why": "The worker acts for this person, so only this person’s access counts. And it counts at the moment when the file goes out, not when somebody asked for it.",
+        "said": [
+          [
+            "check again if they still have access",
+            "look at the membership once more before sending",
+            "recheck the permission on Monday",
+            "refuse, because they have no access any more"
+          ],
+          [
+            "it was approved on Thursday, so send it",
+            "deliver it, they asked in time",
+            "the request was valid on Thursday",
+            "it is already in the queue, so deliver it"
+          ],
+          [
+            "use the rights of the worker",
+            "the worker may read everything anyway",
+            "run it with the service account",
+            "let the worker do it as admin"
+          ]
+        ]
       },
       {
-        "ask": "Both cases returned service errors. What can you conclude about isolation?",
+        "ask": "You test with two customers. One may read the file, the other may not. Both get a server error. What do you know now?",
         "options": [
-          "Isolation is inconclusive until the allowed case works",
-          "Pass because no private data appeared",
-          "Fail the access rule solely because both fixtures had errors"
+          "Nothing yet. First the customer with permission has to get the file",
+          "That the customers are well separated, because no data came out",
+          "That the access check is broken, because both requests failed"
         ],
         "correct": [
           0
         ],
-        "why": "An outage can hide an untested boundary."
+        "why": "Both got an error, so nobody has tested the rule yet. A refusal only means something when the permitted request works.",
+        "said": [
+          [
+            "nothing at all",
+            "I cannot say anything yet",
+            "we know nothing until the good case works",
+            "repair the error first, then test again"
+          ],
+          [
+            "it is safe, no data leaked",
+            "the isolation works, nobody saw foreign data",
+            "the customers cannot see each other’s data",
+            "good, no data came out"
+          ],
+          [
+            "the permission check has a bug",
+            "the access control is broken",
+            "the check does not work, it refuses both",
+            "both failed, so the access rule is wrong"
+          ]
+        ]
       },
       {
-        "ask": "Which two records best support this decision?",
+        "ask": "You want to release the download service. Which two things show that customers only get their own files?",
         "options": [
-          "A scoped decision for each fixture",
-          "Delivery log showing only the permitted record",
-          "A screenshot of a hidden link",
-          "A user interface filter with no worker check"
+          "What the server decided for each test customer: one yes, one no",
+          "The delivery log, with only the permitted file in it",
+          "A screenshot of the page without the download link",
+          "A filter in the browser that lists only their own files"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Prove both the decision and its effect."
+        "why": "The decision shows what should go out, and the log shows what really went out. What a page shows or hides does not stop a direct request.",
+        "said": [
+          [
+            "the decision for both test customers",
+            "that the server said yes to one customer and no to the other",
+            "one was allowed, the other one was refused",
+            "the answer of the server for each customer"
+          ],
+          [
+            "the log of what was sent",
+            "which files were really delivered",
+            "the log shows what went out",
+            "a record of every file that was delivered"
+          ],
+          [
+            "a screenshot",
+            "a picture of the page",
+            "that the link is gone from the page",
+            "that you cannot see the download link any more"
+          ],
+          [
+            "the filter in the front end",
+            "the browser only shows their own files",
+            "the browser filters the list",
+            "a filter on the client side"
+          ]
+        ]
       }
     ],
     "practice": "Describe the data access rule and a regression test covering an asynchronous export.",
     "rubric": [
       "Derives authority from current, verified membership",
-      "Uses fictional permitted and refused requests",
+      "Uses invented requests, permitted and refused",
       "Checks the worker and the actual delivery"
     ],
     "next": "Use the same statement number in two workspaces and compare the actual files delivered."

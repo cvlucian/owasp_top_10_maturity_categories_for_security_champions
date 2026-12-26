@@ -88,7 +88,7 @@ class Config:
             owners=tuple(sorted({item.lower() for item in re.split(r"[,\s]+", get("OWNERS")) if "@" in item})), proxies=int(get("PROXIES", "0")),
             smtp_host=get("SMTP_HOST"), smtp_port=int(get("SMTP_PORT", "465")), smtp_user=get("SMTP_USER"), smtp_password=get("SMTP_PASSWORD"), mail_from=get("MAIL_FROM"), mail_door=get("MAIL_DOOR"),
             stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"), stripe_tax=get("STRIPE_TAX", "off") == "on",
-            prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business") if get(f"PRICE_{plan.upper()}")},
+            prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business", "staff") if get(f"PRICE_{plan.upper()}")},
             doors={name: (get(f"{name.upper()}_ID"), get(f"{name.upper()}_SECRET")) for name in ("google", "linkedin") if get(f"{name.upper()}_ID") and get(f"{name.upper()}_SECRET")},
             author=get("AUTHOR", "off") == "on", study=int(get("STUDY", "2")), answers=int(get("ANSWERS", "300")), private=get("PRIVATE", "no") == "yes", upstream=upstream, upstream_key=key,
             upstream_take=get("UPSTREAM_TAKE", "no") == "yes", vault=get("VAULT"), vault_key=get("VAULT_KEY"), vault_known=get("VAULT_KNOWN", "no") == "yes")

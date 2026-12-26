@@ -29,6 +29,200 @@
     "invented sources",
     "the moment to ask a person"
   ],
+  "asked": [
+    {
+      "q": "Why does AI make things up?",
+      "also": [
+        "Why does ChatGPT invent sources?",
+        "Why does ChatGPT invent facts?",
+        "Why does ChatGPT lie to me?",
+        "What is a hallucination?",
+        "Why does AI hallucinate?"
+      ],
+      "a": "AI writes what sounds likely, and that is not always what is true. When it has nothing to go on, it often fills the gap with a nice name and a number, and it does not notice. That is called a hallucination. It sounds just as sure when it is wrong, so open the source."
+    },
+    {
+      "q": "How do I check a source?",
+      "also": [
+        "Is this source real?",
+        "The source does not exist",
+        "The link to the source does not work",
+        "The source is about something else",
+        "The answer names a source, is that enough?"
+      ],
+      "a": "Open it yourself and ask three things. Does it exist, does it really say that, and does it fit your case today? If you cannot find it within a few minutes, treat it as made up. Do not ask the assistant whether its own source is good, because it will most likely say yes."
+    },
+    {
+      "q": "Can I trust ChatGPT with legal questions?",
+      "also": [
+        "Can AI give me legal advice?",
+        "Is ChatGPT good for legal advice?",
+        "Is AI as good as a lawyer?",
+        "Do I still need a lawyer?",
+        "Can AI check whether a contract is legal?"
+      ],
+      "a": "To understand a word or to prepare your questions, yes. To decide something, no, because rules differ from country to country, and AI has even made up court cases. Lawyers have been fined for handing those in. Take its answer to your legal department, a lawyer or an advice centre, and let them decide."
+    },
+    {
+      "q": "Can I ask AI about my health?",
+      "also": [
+        "Can I ask ChatGPT about my symptoms?",
+        "Can AI diagnose my symptoms?",
+        "Can AI replace a doctor?",
+        "Can AI tell me which medicine to take?",
+        "Is it safe to ask AI about an illness?"
+      ],
+      "a": "It can explain a word in a doctor’s letter or help you to write down your questions. Do not let it decide whether something is harmless or how much medicine to take. If it is urgent, call the emergency number and leave the chat closed. A doctor can look at you, and that thing cannot."
+    },
+    {
+      "q": "When is an AI answer good enough to use?",
+      "also": [
+        "Can I trust the answer?",
+        "Is the answer reliable?",
+        "Do I have to check every answer?",
+        "Do I have to check everything?",
+        "When should I ask a person?"
+      ],
+      "a": "Ask yourself what happens if it is wrong. If the worst is a laugh, use it. If it is about pay, health, safety or somebody’s rights, open the source and ask the person who would sign for it. For all the rest, check the names, the numbers and the dates."
+    },
+    {
+      "q": "Do I have to say that I used AI?",
+      "also": [
+        "Do I have to say that it was written by AI?",
+        "Do I have to label AI texts and pictures?",
+        "Should I admit that I used ChatGPT?",
+        "Is it cheating to use ChatGPT?"
+      ],
+      "a": "Say so when the reader would want to know, for example in a report, in an assessment or under a picture that looks real. In the European Union the AI Act demands it for deepfakes and for some texts that inform the public. Your company may have a rule of its own, so ask. Using it is no shame, but hiding it looks like one."
+    },
+    {
+      "q": "What is the AI Act?",
+      "also": [
+        "What does the AI Act demand of us?",
+        "Is AI regulated by law?",
+        "What is AI literacy?",
+        "Do we have to do AI training?",
+        "Does the AI Act apply to small companies?"
+      ],
+      "a": "The law of the European Union about AI: it forbids a few uses and wants people to know when they are dealing with a machine. Strict duties for risky uses, such as choosing applicants, follow from December 2027. Companies also have to help their staff to understand AI, which is called AI literacy. What applies to yours, the legal department or a lawyer decides."
+    },
+    {
+      "q": "How can I tell if a text was written by AI?",
+      "also": [
+        "Was this text written by ChatGPT?",
+        "How do I recognise AI texts?",
+        "Are AI detectors reliable?",
+        "Is there a program that detects AI texts?",
+        "Did my colleague write this text?"
+      ],
+      "a": "Often you cannot, and programs that promise it are wrong too often, sometimes about honest people who write in a second language. So do not accuse anybody because of a score. Ask about the content instead: “Where does that number come from?” Whoever did the work can tell you."
+    },
+    {
+      "q": "How do I know whether a picture or a story is true?",
+      "also": [
+        "Is this photo real?",
+        "How do I recognise a fake picture?",
+        "Is this news story true?",
+        "How do I recognise fake news?",
+        "What is disinformation?"
+      ],
+      "a": "Ask where it comes from: who showed it first, when, and who else reports the same? If you cannot find that out, do not pass it on. Do not look for strange hands in a picture, because good fakes have none. False stories that somebody spreads on purpose are called disinformation, and they need people in a hurry."
+    },
+    {
+      "q": "How do I get better answers from AI?",
+      "also": [
+        "What is a prompt?",
+        "How do I write a good prompt?",
+        "How should I ask ChatGPT?",
+        "Why do I get such bad answers?"
+      ],
+      "a": "A prompt is just what you type, so talk to it as you would to a new helper on the first day. Say what you need, for whom, how long it should be and what it has to work from. Ask it to say when it does not know, and where each fact stands. The answer gets better, and you still have to check it."
+    },
+    {
+      "q": "Can AI do sums?",
+      "also": [
+        "Is AI good at maths?",
+        "Can ChatGPT calculate?",
+        "Can AI add up my invoices?",
+        "The numbers do not add up",
+        "Can AI write a formula for a spreadsheet?"
+      ],
+      "a": "AI is better with words than with numbers. Some tools use a real calculator in the background, and you cannot always see whether they did. Let it suggest the formula, put that into your spreadsheet and try it with a case whose result you know. For pay, tax and prices, a person checks the result."
+    },
+    {
+      "q": "Why does AI give me a different answer each time?",
+      "also": [
+        "I asked twice and got two answers",
+        "Why does it change its mind?",
+        "Why does ChatGPT always agree with me?",
+        "The AI says that it is 97% sure"
+      ],
+      "a": "AI puts every answer together afresh, with a bit of chance in it. It also likes to please, so if you say that it is wrong, it often agrees, even when it was right. How sure it claims to be means little. So do not keep asking until you like the answer, open the source instead."
+    },
+    {
+      "q": "Are the answers of AI up to date?",
+      "also": [
+        "Does AI know what happened today?",
+        "Does ChatGPT know the latest news?",
+        "How old is its knowledge?",
+        "Is the information outdated?",
+        "Does AI know today’s prices?"
+      ],
+      "a": "AI learned from texts up to a certain day. After that it knows only what it looks up or what you give it, and not every tool searches the internet. So ask for the date of the source. Get prices, rules and opening times from the place that makes them."
+    },
+    {
+      "q": "I used a wrong answer from AI. What do I do?",
+      "also": [
+        "I sent out a wrong answer",
+        "I gave a customer wrong information",
+        "I relied on AI and it was wrong",
+        "I noticed too late that the answer was wrong",
+        "There is an invented source in my report"
+      ],
+      "a": "Put it right today, and tell everybody who got it what was wrong and what is right. If somebody has already acted on it, for example with pay, safety or a contract, tell your manager first. Then write down what you will check next time. A mistake that you correct yourself is easier to forgive than one that others find."
+    },
+    {
+      "q": "Who is responsible when AI is wrong?",
+      "also": [
+        "Is it my fault when AI is wrong?",
+        "Can I be blamed for a mistake by AI?",
+        "Who pays when AI makes a mistake?",
+        "Is the maker of the AI liable?"
+      ],
+      "a": "First of all whoever uses the answer, so you and your company. In 2024 a tribunal in Canada made an airline pay, because its chatbot had promised a customer the wrong thing. “It was the chatbot” did not help them. What holds in your case, a lawyer decides, so it is cheaper to check first."
+    },
+    {
+      "q": "How does ChatGPT work?",
+      "also": [
+        "How does AI work?",
+        "What is AI?",
+        "What is a language model?",
+        "Does AI understand what I write?"
+      ],
+      "a": "It is a program that has read an enormous amount of text and learned which words usually follow which. When you ask, it writes one fitting word after the other, and that is not the same as understanding. So it sounds good even when it is wrong. It is handy for drafts, summaries and ideas that you can check."
+    },
+    {
+      "q": "May AI decide about people?",
+      "also": [
+        "Can AI decide who gets the job?",
+        "May AI reject an applicant?",
+        "Is AI biased?",
+        "Can AI discriminate against people?",
+        "Is AI fair to people?"
+      ],
+      "a": "AI learned from what people wrote and did, prejudices included, so it can be unfair in the politest words. When it is about a job, pay, a loan or a flat, a person has to look at it, decide and sign. Ask your HR department and the data protection officer before you use it for that. And if a computer has turned you down, ask for a person."
+    },
+    {
+      "q": "Will AI take my job?",
+      "also": [
+        "Will AI replace me at work?",
+        "Will there be fewer jobs because of AI?",
+        "Am I still needed?",
+        "I am worried about AI"
+      ],
+      "a": "Nobody can tell you that honestly, and I will not pretend. Some tasks are going to machines already. What helps you is to know what the tool can do and to notice when it is wrong, because somebody has to. And ask your boss what they plan, it is a fair question."
+    }
+  ],
   "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",
   "mins": 12,
   "cue": "It sounds right. Have you opened the source?",
@@ -43,54 +237,140 @@
     ],
     "questions": [
       {
-        "ask": "What makes the answer usable?",
+        "ask": "An AI assistant tells you how long a night driver has to rest, and it names a rule. When is that answer good enough to use?",
         "options": [
-          "Its source covers night drivers of this vehicle and is in force",
-          "It is clear and polite",
-          "The assistant gives it a high confidence score"
+          "When I have opened the rule, and it covers our case and still applies",
+          "When it is clear, polite and well written",
+          "When the assistant says that it is very sure"
         ],
         "correct": [
           0
         ],
-        "why": "A real source can still cover a different case."
+        "why": "A rule can be real and still be about something else. How an answer sounds, and how sure it claims to be, prove nothing.",
+        "said": [
+          [
+            "I look up the rule and see whether it fits our case",
+            "once I have read the rule myself",
+            "only if the source covers night drivers and still applies",
+            "after I have opened the source"
+          ],
+          [
+            "if the text sounds good",
+            "it is well written, so it is probably right",
+            "when the text is clear and professional",
+            "a polite and clear answer is fine for me"
+          ],
+          [
+            "if it is 97% sure",
+            "when the assistant is very confident",
+            "it told me that it was sure",
+            "the AI has no doubt about it"
+          ]
+        ]
       },
       {
-        "ask": "The source covers another vehicle. The roster closes in an hour. What now?",
+        "ask": "You plan the night shifts. The rule that the AI named is about another kind of vehicle, and the roster closes in an hour. What do you do?",
         "options": [
-          "Ask the person who owns the roster and keep the current rest time",
-          "Use the figure and correct it tomorrow",
-          "Ask the assistant again until it agrees"
+          "Keep the rest time that we have now and ask the person who decides about the roster",
+          "Take the new figure now and put it right tomorrow",
+          "Ask the assistant again until the answer fits"
         ],
         "correct": [
           0
         ],
-        "why": "Keep the safe current state and bring in the person who decides."
+        "why": "What you have now is safe for another day, and a person can decide about a change. A tired driver cannot be put right tomorrow.",
+        "said": [
+          [
+            "leave the roster as it is and call my boss",
+            "change nothing and ask whoever signs the roster",
+            "keep the old rest time for now",
+            "let the person in charge decide"
+          ],
+          [
+            "use the new figure for now and fix it later",
+            "put the new number in, we can change it tomorrow",
+            "better a wrong figure than none",
+            "take the new figure, time is short"
+          ],
+          [
+            "ask the AI once more",
+            "try again with another question",
+            "repeat the question until the answer is right",
+            "let the assistant search again"
+          ]
+        ]
       },
       {
-        "ask": "Which detail should stay out of your question to the assistant?",
+        "ask": "You ask an AI assistant about rest times for night drivers. Which detail stays out of your question?",
         "options": [
-          "The medical note of one driver",
-          "The type of vehicle",
-          "The start time of the shift"
+          "What the doctor wrote about one of the drivers",
+          "What kind of vehicle it is",
+          "When the shift starts"
         ],
         "correct": [
           0
         ],
-        "why": "The answer does not need it and the driver did not agree to it."
+        "why": "The answer does not need it, and the driver has not agreed to it.",
+        "said": [
+          [
+            "the note from the doctor",
+            "anything about a driver’s health",
+            "the illness of one of the drivers",
+            "that one of the drivers is sick"
+          ],
+          [
+            "the type of vehicle",
+            "whether it is a lorry or a van",
+            "which vehicle they drive",
+            "how big the vehicle is"
+          ],
+          [
+            "the start of the shift",
+            "what time the shift begins",
+            "the start time",
+            "how late they start"
+          ]
+        ]
       },
       {
-        "ask": "Which two records support the decision?",
+        "ask": "Next month somebody asks why the roster allows this rest time. Which two notes help you?",
         "options": [
-          "The page you opened, with its date",
+          "The page of the rule that I opened, with the date",
           "The name of the person who approved the roster",
-          "The assistant’s second answer",
-          "The length of the answer"
+          "The assistant’s second answer, which said the same",
+          "That the answer was long and detailed"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "A source and an owner can be checked later."
+        "why": "A page can be opened again, and a person can be asked. An assistant that repeats itself is still only one voice.",
+        "said": [
+          [
+            "the source and the date on which I opened it",
+            "a link to the rule",
+            "the page in the rule book",
+            "where the rule stands"
+          ],
+          [
+            "who signed the roster",
+            "who approved it",
+            "the person who decided about the roster",
+            "the signature under the roster"
+          ],
+          [
+            "that the assistant said it twice",
+            "I asked again and the AI said the same",
+            "the assistant confirmed its answer",
+            "the second reply from the assistant"
+          ],
+          [
+            "how long the answer was",
+            "it was a very detailed answer",
+            "that it explained everything in detail",
+            "two full pages of text"
+          ]
+        ]
       }
     ],
     "practice": "Take one AI answer that you used this week. Write down its source, what it covers and who would notice if it were wrong.",
@@ -177,7 +457,9 @@
   "sources": [
     "AIACT",
     "GEN",
-    "EU"
+    "EU",
+    "AIACT50",
+    "CHATBOT"
   ],
   "covers": {
     "cwe": [

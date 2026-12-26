@@ -10,7 +10,7 @@
   "currency": "GBP",
   "note": "Proposed prices. Nothing is on sale until the seller approves them.",
   "vat_note": "",
-  "chair": "One price for each person, and every person brings room for AI agents. A chair can go to somebody else at any time.",
+  "chair": "All prices are for a month and billed yearly. A chair can go to somebody else at any time, and you can add chairs on any day.",
   "plans": [
     {
       "id": "community",
@@ -55,18 +55,18 @@
     {
       "id": "business",
       "name": "Business",
-      "price": 12,
+      "price": 2,
       "per": "per person a month",
       "billed": "billed yearly, from 5 people",
       "line": "For your team, human and AI.",
       "gets": [
-        "Everything in Individual, for everybody",
-        "Three AI agents with every person",
+        "Exams, certificates and records for everybody",
+        "Three AI agents with every full chair, each with a licence",
         "Assignments with dates and reminders",
         "A pipeline gate for agents without a valid licence",
         "Findings from your scanners become lessons",
         "Evidence packs for your auditor",
-        "Call it: how far do people trust their agents?"
+        "A team exercise: how far do we trust our agents?"
       ],
       "limits": {
         "people": 5,
@@ -75,18 +75,41 @@
         "exams": true,
         "team": true
       },
-      "steps": [
+      "chairs": [
         {
-          "from": 1,
-          "price": 12
+          "id": "full",
+          "name": "Full chair",
+          "who": "For people who build, run or decide about software",
+          "gets": "All 35 teachers and room for three AI agents",
+          "steps": [
+            {
+              "from": 1,
+              "price": 12
+            },
+            {
+              "from": 50,
+              "price": 8
+            },
+            {
+              "from": 200,
+              "price": 5
+            }
+          ]
         },
         {
-          "from": 50,
-          "price": 8
-        },
-        {
-          "from": 200,
-          "price": 5
+          "id": "staff",
+          "name": "Staff chair",
+          "who": "For everybody who reads mail, pays bills or uses an AI assistant",
+          "gets": "The six teachers for everyone",
+          "rows": [
+            "Everyone"
+          ],
+          "steps": [
+            {
+              "from": 1,
+              "price": 2
+            }
+          ]
         }
       ]
     },
@@ -95,16 +118,16 @@
       "name": "Enterprise",
       "price": null,
       "per": "",
-      "billed": "from £18,000 a year",
+      "billed": "Business, plus £6,000 a year for the whole organisation",
       "line": "For 100 people and more, under your own roof.",
       "gets": [
-        "Everything in Business",
-        "Five AI agents with every person",
+        "Everything in Business, at the same price for each chair",
+        "Five AI agents with every full chair",
         "Single sign-on with your own provider",
         "People added and removed through SCIM",
         "Your own installation, in your cloud or without a network",
-        "There: the empty chair, a teacher made from your own incidents",
-        "There: your own rules for how teachers may change"
+        "A teacher of your own, made from your last incident",
+        "Your own rules for how teachers may change"
       ],
       "limits": {
         "people": 100,
@@ -115,18 +138,42 @@
         "sso": true,
         "own": true
       },
-      "steps": [
+      "base": 6000,
+      "chairs": [
         {
-          "from": 1,
-          "price": 18
+          "id": "full",
+          "name": "Full chair",
+          "who": "For people who build, run or decide about software",
+          "gets": "All 35 teachers and room for five AI agents",
+          "steps": [
+            {
+              "from": 1,
+              "price": 12
+            },
+            {
+              "from": 50,
+              "price": 8
+            },
+            {
+              "from": 200,
+              "price": 5
+            }
+          ]
         },
         {
-          "from": 50,
-          "price": 12
-        },
-        {
-          "from": 200,
-          "price": 7.5
+          "id": "staff",
+          "name": "Staff chair",
+          "who": "For everybody who reads mail, pays bills or uses an AI assistant",
+          "gets": "The six teachers for everyone",
+          "rows": [
+            "Everyone"
+          ],
+          "steps": [
+            {
+              "from": 1,
+              "price": 2
+            }
+          ]
         }
       ]
     }

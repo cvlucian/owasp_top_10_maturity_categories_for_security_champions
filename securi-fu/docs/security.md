@@ -7,7 +7,7 @@ An academy for security has to live by its own lessons. This page is for people 
 | What | Where it is | What protects it |
 |---|---|---|
 | The signing keys | `keys.json` on the server, readable only by the house | They are never in the database, in a copy or in a log. They can be changed, and a stolen key can be taken off the list. |
-| What the teachers say | database and files | Checks before each edition, a named person for everything that matters, a signed book that cannot be edited |
+| What the teachers say | database and files | Checks before each edition, a person for everything that matters, a signed book that cannot be edited |
 | Names and addresses of learners | database | One organisation cannot see another. Everybody can download their data and close their account. An organisation keeps its own records until its owner deletes them. |
 | Keys of agents and directories | database | Only as digests. They end by themselves and belong to one agent or one organisation. |
 | Secrets of customers’ sign-in services | database | Encrypted with a key that is not in the database |
@@ -45,6 +45,7 @@ No access logs, no trackers, no addresses of visitors. No text of an agent’s i
 ## What can still go wrong
 
 - Whoever controls the server controls the house. Names, roles and keys of customers carry no signature, so a change of them from outside is not noticed. The signed book helps others to notice a change of the past. It does not help against new editions that are signed with stolen keys.
+- Without the author model, what visitors write in a talk is read by the house itself and forgotten. With it, sentences that a teacher does not understand and questions beyond the lesson go to the provider of the model.
 - The author model can write something wrong that sounds right. That is why it never publishes a lesson or a rule on its own.
 - A headline can be misleading, even from a good source. It is shown as a headline from there, with its link.
 - The build card is what the customer says about an agent. The house cannot see whether it is true.

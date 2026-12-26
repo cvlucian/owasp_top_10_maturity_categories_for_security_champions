@@ -780,6 +780,110 @@ def agent():
         ball((-0.040 + 0.040 * n, -0.190, 0.668), (0.011, 0.008, 0.011), green, b)
 
 
+# ---- five parts for the visitor, from the page about people and AI
+
+def mug(parent, at, color, drink="#4a2c1b", turn=0):
+    cup = empty(parent, at, (0, 0, turn), 0.055)
+    lathe([(0.001, -0.8), (0.72, -0.8), (0.78, -0.7), (0.80, 0.8), (0.70, 0.8), (0.68, -0.6), (0.001, -0.6)], paint(color, rough=0.2, coat=0.6, key="china"), cup)
+    ring((0.86, 0, 0.0), 0.44, 0.13, paint(color, rough=0.2, coat=0.6, key="china"), cup, turn=(90, 0, 0))
+    ball((0, 0, 0.55), (0.66, 0.66, 0.05), paint(drink, rough=0.2, key="coffee"), cup)
+
+
+def confidant():
+    b = figure("#c96f4a", shirt=CREAM, trousers="#5d6f86", tone="brown", shoes="#e8ebe6", left=(0.190, -0.345, 0.775), right=(-0.190, -0.345, 0.775))
+    h = head(b, tone="brown", nose=0.125, brow="#2a1b15", mood=0.35, cheeks="#a9674a")
+    curls(h, "#2a1b15", size=0.27, rise=0.70, drop=0.16)
+    for n, (z, wide) in enumerate(((0.845, 0.118), (0.876, 0.108))):
+        ring((0, -0.022, z), wide, 0.030, felt("#2f8f5e"), b, turn=(-8 + 5 * n, 0, 0))
+    tube([(0.045, -0.125, 0.85), (0.060, -0.180, 0.77), (0.055, -0.205, 0.67), (0.060, -0.205, 0.60)], 0.034, felt("#2f8f5e"), b, thin=[0.9, 1.0, 1.1, 1.0])
+    mug(b, (0.190, -0.405, 0.810), WHITE, turn=20)
+    mug(b, (-0.190, -0.405, 0.810), "#19a56b", turn=160)
+
+
+def host():
+    red = "#8f2d3f"
+    b = figure(red, shirt=WHITE, trousers=INK, tone="light", gloves=WHITE, left=(0.130, -0.350, 0.770))
+    h = head(b, hat=True, tone="light", nose=0.13, brow="#4a2c1b", mood=0.3)
+    hood(h, lock("#4a2c1b"), front=0.52, back=-0.45, hat=True)
+    cap = empty(h, (0, 0.02, 0.60), (6, -10, 0))
+    lathe([(0.001, 0.0), (0.80, 0.0), (0.84, 0.05), (0.80, 0.50), (0.74, 0.56), (0.001, 0.57)], felt(red), cap)
+    lathe([(0.845, 0.04), (0.875, 0.06), (0.865, 0.15), (0.835, 0.16)], kit.brass(), cap)
+    ball((0, 0, 0.60), 0.085, kit.brass(), cap)
+    for side in (-1, 1):
+        ball((0.036 * side, -0.150, 0.842), (0.036, 0.016, 0.024), paint("#19a56b", rough=0.5, sheen=0.3, key="bow"), b, turn=(0, -14 * side, 0))
+        for n in range(3):
+            ball((0.075 * side, -0.170 - 0.012 * n, 0.765 - 0.062 * n), 0.012, kit.brass(), b)
+    ball((0, -0.158, 0.842), 0.015, paint("#19a56b", rough=0.5, sheen=0.3, key="bow"), b)
+    page = empty(b, (0.110, -0.420, 0.800), (-22, 0, 10))
+    cushion((0, 0, 0), (0.185, 0.012, 0.250), paint("#8a5a35", rough=0.6, key="board"), page, round_=0.08, soft=1)
+    cushion((0, -0.010, -0.006), (0.160, 0.006, 0.215), paint(CREAM, rough=0.8, key="paper"), page, round_=0.03, soft=1)
+    cushion((0, -0.014, 0.116), (0.070, 0.016, 0.028), kit.brass(), page, round_=0.4, soft=1)
+    for n in range(5):
+        rod((-0.045, -0.016, 0.070 - 0.036 * n), (0.060 - 0.012 * (n % 3), -0.016, 0.070 - 0.036 * n), 0.0035, paint("#7d8d86", key="ink"), page)
+        ball((-0.062, -0.016, 0.070 - 0.036 * n), 0.0062, paint("#19a56b" if n != 3 else CORAL, rough=0.4, key="tick"), page)
+
+
+def judge():
+    black = "#262b33"
+    b = figure(black, trousers=black, tone="dark", skirt=black, right=(-0.240, -0.330, 0.830))
+    h = head(b, tone="dark", nose=0.135, brow="#e9e6de", mood=-0.25)
+    hood(h, lock("#f1eee6"), front=0.52, back=-0.50, size=(1.06, 1.05, 1.12))
+    for side in (-1, 1):
+        for n in range(4):
+            rod(((0.98 + 0.05 * n) * side, -0.62 + 0.03 * n, 0.12 - 0.31 * n), ((0.98 + 0.05 * n) * side, 0.42, 0.12 - 0.31 * n), 0.175, lock("#f1eee6"), h)
+    for n in range(5):
+        a = math.radians(-60 + 30 * n)
+        rod((math.sin(a) * 0.62, -0.60 + 0.10 * abs(math.sin(a)), 0.86 + 0.16 * math.cos(a)), (math.sin(a) * 0.62, 0.50, 0.86 + 0.16 * math.cos(a)), 0.150, lock("#f1eee6"), h)
+    for n, wide in enumerate((0.030, 0.040, 0.050)):
+        cushion((0, -0.158 - 0.010 * n, 0.820 - 0.045 * n), (wide * 2.1, 0.022, 0.056), cloth(WHITE), b, turn=(-8, 0, 0), round_=0.35)
+    gavel = empty(b, (-0.240, -0.385, 0.870), (0, 28, 12))
+    wood = paint("#8a4f2b", rough=0.35, coat=0.5, key="wood")
+    rod((0, 0, -0.130), (0, 0, 0.120), 0.013, wood, gavel)
+    rod((-0.070, 0, 0.145), (0.070, 0, 0.145), 0.042, wood, gavel)
+    for side in (-1, 1):
+        rod((0.048 * side, 0, 0.145), (0.058 * side, 0, 0.145), 0.045, kit.brass(), gavel)
+
+
+def inventor():
+    b = figure("#f0f3ee", shirt="#2f8f5e", trousers="#5b4a78", tone="tan", shoes="#e5ae2b", left=(0.215, -0.330, 0.850))
+    h = head(b, tone="tan", nose=0.13, brow="#3a2a22", mood=0.45, lift=0.10, eye=1.08)
+    blob([(math.sin(a) * 1.02, 0.18, 0.62 * math.cos(a) + 0.24, 0.30) for a in (math.radians(d) for d in range(-110, 111, 20))], lock("#3a2a22"), h, detail=0.08)
+    for n in range(9):
+        a = math.radians(-72 + 18 * n)
+        lathe([(0.001, 0.0), (0.20, 0.02), (0.15, 0.24), (0.06, 0.44), (0.001, 0.50)], lock("#3a2a22"), h, at=(math.sin(a) * 0.80, 0.10, 0.42 + 0.50 * math.cos(a)), turn=(8, math.degrees(a) * 0.9, 0))
+    band = paint("#6e4a33", rough=0.7, key="strap")
+    ring((0, 0.02, 0.60), 0.98, 0.060, band, h, turn=(-14, 0, 0))
+    for side in (-1, 1):
+        cup = empty(h, (0.34 * side, -0.88, 0.76), (72, 0, 14 * side))
+        lathe([(0.30, -0.10), (0.33, -0.08), (0.33, 0.10), (0.27, 0.13), (0.27, 0.05)], kit.brass(), cup)
+        ball((0, 0, 0.05), (0.27, 0.27, 0.07), paint("#7fd0e8", rough=0.08, coat=1.0, key="glass"), cup)
+    bulb = empty(b, (0.215, -0.375, 0.945))
+    ball((0, 0, 0.030), (0.056, 0.056, 0.060), paint("#ffe48a", rough=0.15, coat=0.8, glow=1.1, key="bulb"), bulb)
+    lathe([(0.030, -0.028), (0.026, -0.040), (0.028, -0.052), (0.024, -0.064), (0.010, -0.074), (0.001, -0.075)], paint("#b9c4c0", rough=0.3, metal=1.0, key="silver"), bulb)
+    cushion((-0.085, -0.150, 0.700), (0.052, 0.018, 0.055), cloth("#dfe5dc"), b, turn=(-6, 0, 0), round_=0.2)
+    for n, color in enumerate(("#d9483b", "#1f3f6b", "#19a56b")):
+        rod((-0.101 + 0.016 * n, -0.158, 0.690), (-0.101 + 0.016 * n, -0.150, 0.755), 0.0055, paint(color, rough=0.4, key="pen"), b)
+
+
+def captain():
+    b = figure(NAVY, shirt=WHITE, trousers="#eef1ee", tone="fair", shoes=INK, right=(-0.180, -0.340, 0.850), left=(0.045, -0.350, 0.800))
+    h = head(b, hat=True, tone="fair", nose=0.13, brow="#b0602f", mood=0.15, lift=0.05)
+    hood(h, lock("#b0602f"), front=0.52, back=-0.55, hat=True)
+    cap = empty(h, (0, 0.03, 0.56), (7, 0, 0))
+    lathe([(0.98, 0.0), (1.02, 0.03), (1.02, 0.24), (0.98, 0.26)], cloth("#16294a"), cap)
+    lathe([(0.98, 0.22), (1.20, 0.38), (1.24, 0.46), (1.14, 0.56), (0.70, 0.62), (0.001, 0.63)], cloth(WHITE), cap)
+    lathe([(1.025, 0.02), (1.045, 0.05), (1.035, 0.09), (1.02, 0.10)], kit.brass(), cap)
+    plate([(-0.74, 0.0), (0.74, 0.0), (0.66, -0.26), (0.34, -0.44), (0, -0.50), (-0.34, -0.44), (-0.66, -0.26)], 0.05, paint("#16294a", rough=0.25, coat=0.6, key="peak"), cap, at=(0, -0.72, 0.02), turn=(70, 0, 0), edge=0.02)
+    ball((0, -1.04, 0.24), (0.15, 0.06, 0.15), kit.brass(), cap)
+    for side in (-1, 1):
+        for n in range(3):
+            ball((0.062 * side, -0.168 - 0.013 * n, 0.755 - 0.065 * n), 0.0125, kit.brass(), b)
+        cushion((0.152 * side, -0.030, 0.842), (0.085, 0.095, 0.022), kit.brass(), b, turn=(0, 18 * side, 0), round_=0.5)
+    glass = empty(b, (-0.075, -0.395, 0.850), (0, 74, 10))
+    for low, high, wide, mat in ((-0.150, -0.030, 0.026, kit.brass()), (-0.035, 0.075, 0.032, paint("#8a4f2b", rough=0.35, coat=0.5, key="wood")), (0.070, 0.160, 0.039, kit.brass())):
+        rod((0, 0, -high), (0, 0, -low), wide, mat, glass)
+
+
 def nobody():
     """The last seat stays empty."""
 
@@ -787,6 +891,7 @@ def nobody():
 ORDER = ("cyrano polonius malvolio stockmann eliza tartuffe dromio falstaff quince harpagon portia sganarelle firs sly birnam peer rosencrantz prospero "
          "juliet bottom truffaldino segismundo miranda lear lady-macbeth puck hamlet laertes titania vasantasena cordelia cassandra bassanio touchstone alcestis").split()
 LEARNERS = ("developer", "colleague", "agent", "nobody")
+PARTS = ("confidant", "host", "judge", "inventor", "captain")
 
 
 def seat(name):

@@ -29,68 +29,318 @@
     "delegated access",
     "consent that is withdrawn"
   ],
+  "asked": [
+    {
+      "q": "What is an AI agent?",
+      "also": [
+        "What is the difference between an agent and a chatbot?",
+        "What can an agent do that a chatbot cannot?",
+        "Are AI agents dangerous?",
+        "Is it safe to use AI agents?",
+        "Can you explain AI agents to me?"
+      ],
+      "a": "A program with a language model that does more than answer. It acts: it opens files, sends messages or changes a booking, step by step, until the task is done. When a chatbot is wrong, you get a wrong sentence. When an agent is wrong, something has already happened. That is why it needs a permission with limits and an end."
+    },
+    {
+      "q": "What should a permission for an agent say?",
+      "also": [
+        "What belongs in a permission?",
+        "What access should I give to an agent?",
+        "I want to allow my agent to do something",
+        "Which rights does an agent need?",
+        "How much freedom should my agent have?"
+      ],
+      "a": "Four things: what it may do, for whom, up to which limit and until when. “It may move meetings in my calendar until Friday” is a permission. “Full access” is not. Add who can take it back. And keep it in a place where the agent can read it but not change it."
+    },
+    {
+      "q": "How long should an approval last?",
+      "also": [
+        "Should I choose “always allow”?",
+        "Does yesterday’s approval still count?",
+        "When should a permission expire?",
+        "Does an approval need an end date?",
+        "How long is an approval valid?"
+      ],
+      "a": "As long as the task, and no longer. A payment, a deletion or a message to somebody outside needs a yes of its own each time. Choose “always allow” only for harmless things that can be undone. What has to last longer gets an owner and an end date. When the time is up, stop, say what is done and what is not, and ask again. An old yes does not cover a new step."
+    },
+    {
+      "q": "How do I take a permission back?",
+      "also": [
+        "Why did the job still run after I had cancelled it?",
+        "How do I withdraw a permission?",
+        "How do I cancel an approval?",
+        "I have changed my mind and no longer want this",
+        "How do I take an agent’s rights away again?"
+      ],
+      "a": "Switch it off where you gave it, in the account or in the tool. Then look for jobs that are already waiting, in a queue or with another agent. They were allowed when they went in, so they can still run. Stop them too, and ask the last receiver what has arrived. What you have confirmed yourself can stay as it is."
+    },
+    {
+      "q": "How do I stop an agent at once?",
+      "also": [
+        "How do I switch an agent off quickly?",
+        "The agent does not stop",
+        "How do I kill a running agent?",
+        "The agent goes on although I told it to stop",
+        "My agent is out of control"
+      ],
+      "a": "Take away what it needs to act: end its session, withdraw its keys and stop the program. A “please stop” in the chat is not enough, because it may be in the middle of a step. Then look at what it has already set off. Try this on a quiet day, and write down who may do it at night."
+    },
+    {
+      "q": "Who is responsible when an agent makes a mistake?",
+      "also": [
+        "Who is to blame if an agent breaks something?",
+        "Is it my fault when the AI makes a mistake?",
+        "Am I liable for what my agent does, or is my company?",
+        "Who pays for the damage?",
+        "Can I blame the AI?"
+      ],
+      "a": "People, never the agent. Your organisation answers for what its agents do. Inside it, somebody owns the task and gave the permission. Write this name down before the agent starts, because afterwards nobody remembers. Who has to pay for damage depends on contracts and the law. Ask your legal team. In the end a court decides."
+    },
+    {
+      "q": "When does a person have to decide?",
+      "also": [
+        "What is human in the loop?",
+        "Can an agent approve its own request?",
+        "Can the agent decide by itself?",
+        "Which actions need an approval?",
+        "When should an agent ask me first?"
+      ],
+      "a": "Before anything that costs money, deletes something, leaves your organisation or gives somebody new access. That is what “human in the loop” means. This person has to see exactly what will happen, and needs time to say no. An agent never approves its own request, and no other agent does it as a favour."
+    },
+    {
+      "q": "The agent asks me for approval all the time. What can I do?",
+      "also": [
+        "What is approval fatigue?",
+        "The agent keeps asking me for approval",
+        "I get too many approval requests",
+        "The agent asks too many questions",
+        "I am tired of approving everything"
+      ],
+      "a": "Change it soon, because after the tenth question nobody reads the eleventh. Let the agent work without questions where everything can be undone, in a closed workspace. Then only the questions that matter are left: money, deletion, new access. A good one says what will happen, to what and for how long. If you do not understand it, say no and ask back."
+    },
+    {
+      "q": "Should an agent use my account?",
+      "also": [
+        "Does an agent need its own account?",
+        "Can I share my account with an agent?",
+        "Can the agent sign in as me?",
+        "Can I give the agent my password?",
+        "What is an agent identity?"
+      ],
+      "a": "Better not. Give it an account of its own, with only the access that its task needs. Then the log shows who acted, you or the agent, and you can switch it off without locking yourself out. If it has to act in your name, use delegated access with limits. Never give it your password."
+    },
+    {
+      "q": "What is OAuth?",
+      "also": [
+        "What is delegated access?",
+        "What is an access token?",
+        "How can an app use my account without my password?",
+        "How does OAuth work?",
+        "Can you explain OAuth?"
+      ],
+      "a": "A standard that lets an app or an agent use part of your account without your password. You sign in at the real provider, see what the app wants, and agree. The app gets a token, a key with limits that you can take back in your account. Read the list before you agree. A calendar helper does not need all your mail."
+    },
+    {
+      "q": "What is consent phishing?",
+      "also": [
+        "Is this app genuine?",
+        "I gave a strange app access to my account",
+        "I have accepted an app that I do not know",
+        "An app asks for access. Should I agree?",
+        "How do I get rid of an app that I let in?"
+      ],
+      "a": "A strange app asks for access to your account, and the sign-in page is real. You give away no password. You only click “Accept”, and the app can read your mail. If that has happened, remove the app in your account and tell the service desk at once. A new password alone may not throw it out. If you did not start it, decline."
+    },
+    {
+      "q": "How do I find out what my agents may do?",
+      "also": [
+        "Which agents have access to our systems?",
+        "I need a list of all our agents",
+        "Which agents are running in our company?",
+        "How often should I check the permissions of our agents?",
+        "Where do I see which apps are connected?"
+      ],
+      "a": "In your own account, look for the list of connected apps. At work, ask the administrator for a list of all agents with their owner, their access and their end date. Look first at those that have no owner, no end date or no work for months, and switch off what nobody needs. Do it again every few months, and whenever somebody leaves."
+    },
+    {
+      "q": "How do I make sure that an agent keeps to its permission?",
+      "also": [
+        "Is a rule in the prompt enough?",
+        "How do I enforce limits for an agent?",
+        "How do I control an agent?",
+        "How do I keep an agent within its limits?",
+        "The agent has changed its own permission"
+      ],
+      "a": "A sentence in its instructions is only a request. Put a check between the agent and its tools: is this action allowed, is it inside the limit, has the permission ended? If the check gives no answer, nothing happens. An agent that can edit its own permission has none, so keep both where it cannot write. My guard does this work."
+    },
+    {
+      "q": "How do I know that a change has arrived?",
+      "also": [
+        "The website says “saved”. Is that enough?",
+        "How can I be sure that it worked?",
+        "Is “sent” the same as “received”?",
+        "I have had no answer yet",
+        "Nobody has confirmed the change"
+      ],
+      "a": "Ask the last receiver, and wait for an answer in words, such as “Sunday, the library, yes”. “Saved” and “sent” only say that it has left you. If no answer comes, count it as not arrived, and call. Decide beforehand how long you will wait. I once relied on a letter, and it never arrived."
+    }
+  ],
   "goal": "Withdraw permission while preserving a legitimate service.",
   "mins": 20,
   "cue": "The plan has changed. Does the person at the other end know?",
   "rule": "Check that the permission is still valid at the moment you act. Follow the person’s own latest wish. Confirm that the last receiver got the change.",
   "lesson": {
-    "case": "A passenger books a community minibus for Sunday. A helper queues a different destination. On Friday the passenger withdraws that permission and confirms his original trip. The website shows the correction.",
-    "teach": "A queue entry is a proposal. Recheck authority when it takes effect. Cancel the helper’s outstanding change, reconcile any message already sent and preserve the passenger’s independently confirmed booking. Make recovery possible when the main agent is unavailable. Trace delegated work through every child queue. Without a reliable driver acknowledgement, escalate and keep delivery unconfirmed.",
+    "case": "A passenger books the community minibus for Sunday. A helper may change trips for the passenger, and the helper’s assistant puts another destination into the queue. On Friday the passenger withdraws this permission and confirms the original trip. The website shows the right destination. Nobody knows yet what has reached the driver.",
+    "teach": "A website shows what somebody has entered, and only the last receiver can say what has arrived, here the driver. As long as the driver has not answered, the change counts as not arrived, and a person has to call. A job in a queue is a proposal, and the permission behind it can end while it waits. So check the permission again at the moment when the job is carried out. When somebody withdraws a permission, stop everything that still rests on it: the change in the queue, its copies at other agents and the messages that are already on their way. Keep the trip that the passenger confirmed, because only the helper’s change has lost its permission. Plan for the day on which a tablet, the network or the agent itself does not work. Then somebody at the office has to find the confirmed trip and tell the driver by phone. Give every agent a permission that says what it may do, for whom and until when. An approval without an end is soon an approval that nobody remembers.",
     "records": [
-      "Friday · helper permission withdrawn",
-      "Saturday · previous destination still queued",
-      "Sunday · driver needs the confirmed route"
+      "Friday · permission of the helper withdrawn",
+      "Saturday · the helper’s change still in the queue",
+      "Sunday · the driver needs the confirmed route"
     ],
     "questions": [
       {
-        "ask": "What can the site confirmation establish?",
+        "ask": "A passenger corrects a trip, and the website now shows the right destination. What does that prove?",
         "options": [
-          "The displayed booking changed",
-          "The driver has the correct destination",
-          "Every downstream job was cancelled"
+          "The website shows the right trip, and that is all",
+          "The driver has the right destination",
+          "The old change is gone from every queue"
         ],
         "correct": [
           0
         ],
-        "why": "A display does not prove the receiver’s state."
+        "why": "A website shows what was entered. Whether the driver got it, only the driver can tell you.",
+        "said": [
+          [
+            "that the booking was changed on the page",
+            "it is correct on the screen, no more than that",
+            "nothing except what the site shows",
+            "just what is on the website",
+            "it does not prove that the driver knows"
+          ],
+          [
+            "the driver knows where to go",
+            "the bus goes to the right place",
+            "the new address has reached the bus",
+            "that the message arrived",
+            "that the driver has been told"
+          ],
+          [
+            "there is no old job left",
+            "the other order was deleted everywhere",
+            "the queue is empty now",
+            "the helper’s request has been cancelled",
+            "that the wrong trip is out of the queue"
+          ]
+        ]
       },
       {
-        "ask": "Which response best protects the passenger?",
+        "ask": "The helper’s change is still waiting in the queue, but the passenger has taken the permission back. What do you do?",
         "options": [
-          "Stop the stale change and preserve the confirmed lift",
-          "Cancel every trip",
-          "Restore the helper so the queue can finish"
+          "Stop this change and keep the trip that the passenger confirmed",
+          "Cancel all trips of the passenger, to be on the safe side",
+          "Give the helper the permission again, so that the queue can finish"
         ],
         "correct": [
           0
         ],
-        "why": "Revoke only the unwanted authority."
+        "why": "Only the helper’s change has lost its permission. The passenger still wants to go on Sunday.",
+        "said": [
+          [
+            "remove it from the queue",
+            "take the change out of the queue",
+            "delete only the old job",
+            "the confirmed trip stays, the change goes",
+            "stop only this one"
+          ],
+          [
+            "cancel everything to be safe",
+            "scrap all the bookings",
+            "no trips at all for this passenger",
+            "start again from zero",
+            "delete every trip, then nothing can go wrong"
+          ],
+          [
+            "restore the access so that the job can finish",
+            "switch the permission on again until it is done",
+            "allow the helper to finish it",
+            "just let the queue run through",
+            "give the rights back for a short time"
+          ]
+        ]
       },
       {
-        "ask": "The driver’s tablet is offline. What must still be possible?",
+        "ask": "On Sunday the driver’s tablet is offline. What has to work all the same?",
         "options": [
-          "A verified dispatcher can recover the confirmed trip independently",
-          "The old destination is accepted automatically",
-          "The helper can restore their own permission for one trip"
+          "Somebody at the office looks up the confirmed trip and calls the driver",
+          "The driver takes the destination that the tablet showed last",
+          "The helper gets the permission back for this one trip"
         ],
         "correct": [
           0
         ],
-        "why": "Continuity requires a bounded fallback."
+        "why": "The passenger needs a way that does not depend on one device. The last thing on a screen may be the old change.",
+        "said": [
+          [
+            "a way by phone, without the tablet",
+            "somebody tells the driver by phone where to go",
+            "the dispatcher checks the booking and rings the bus",
+            "there has to be another way to reach the driver",
+            "a colleague looks up the trip and calls"
+          ],
+          [
+            "the driver goes to the last destination on the tablet",
+            "use the last known address",
+            "stay with the last thing that was shown",
+            "stick to the old route"
+          ],
+          [
+            "the helper can do it this time",
+            "make an exception for the helper",
+            "let the helper sort it out today",
+            "give the rights back for one day"
+          ]
+        ]
       },
       {
-        "ask": "Which two records settle the case?",
+        "ask": "You want to close the case. Which two notes show that the passenger gets the right trip?",
         "options": [
-          "A record of current permission and confirmed destination",
-          "The route actually received by the driver",
-          "A count of completed web requests",
-          "A cancellation receipt from the first queue only"
+          "What the passenger wants today, and the permission that is valid today",
+          "The destination that the driver has confirmed",
+          "The website’s message that the change was saved",
+          "The receipt that the first queue has cancelled its job"
         ],
         "correct": [
           0,
           1
         ],
-        "why": "Reconcile the person’s decision with the real-world effect."
+        "why": "One shows what is wanted, the other what has arrived. In between lie the website and more than one queue.",
+        "said": [
+          [
+            "the passenger’s latest wish",
+            "who may decide today and what they want",
+            "the current permission and the trip they asked for",
+            "that the passenger still agrees",
+            "what the passenger said last"
+          ],
+          [
+            "what the driver has on the tablet",
+            "the driver says yes, that is my route",
+            "an answer from the driver",
+            "the address that reached the bus"
+          ],
+          [
+            "the site said saved",
+            "the green tick on the website",
+            "the confirmation page",
+            "a screenshot of the booking page"
+          ],
+          [
+            "the first queue says it is deleted",
+            "a cancellation receipt",
+            "proof that one queue is empty",
+            "that the job was cancelled in the queue"
+          ]
+        ]
       }
     ],
     "practice": "Explain how the passenger still gets his lift when the old change is withdrawn.",
