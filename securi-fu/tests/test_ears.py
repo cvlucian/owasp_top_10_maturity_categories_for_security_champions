@@ -95,6 +95,24 @@ class House(Academy):
         self.assertGreater(count, 200)
         self.assertLess(len(passed) / count, 0.05, passed)
 
+    def test_one_word_is_seldom_enough(self):
+        """Nobody is told "not quite" for a word that could mean anything."""
+        self.assertTrue(ears.enough("report it", ["Report it now, with the time"]))
+        self.assertTrue(ears.enough("nothing", ["Nothing, it is patched"]))
+        self.assertFalse(ears.enough("report it", ["the coverage report"]))
+        self.assertFalse(ears.enough("ask somebody", ["Ask the caller what it is about"]))
+        wrong, count = [], 0
+        for name, doc in self.company.teachers.items():
+            for place, question in enumerate(doc["lesson"]["questions"]):
+                if len(question["correct"]) == 1:
+                    for text in ("no", "yes", "none of them", "ask somebody", "send it", "check it", "tell them", "a person", "the log", "delete it", "report it"):
+                        kind, value = self.meant(name, place, text)
+                        first = text.split()[0]
+                        lines = [question["options"][value[0]], *question["said"][value[0]]] if kind == "choice" else []
+                        wrong += [(name, place, text, lines[0])] if lines and not any(line.lower().startswith(first) or ears.signs(line)[:1] == ears.signs(text)[:1] for line in lines) else []
+                        count += 1
+        self.assertLess(len(wrong) / count, 0.01, wrong[:12])
+
     def test_a_decision_in_few_words(self):
         """A go-ahead is judged at once. So no word of doubt may ever count as one, with none of the teachers and none of their records."""
         say = {

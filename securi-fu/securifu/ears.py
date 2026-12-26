@@ -103,7 +103,7 @@ child child children kid kids son daughter
 """
 OPPOSITE = {"approve": "refuse", "refuse": "approve", "real": "fake", "fake": "real", "safe": "danger", "danger": "safe"}
 NOT = {"not", "no", "never", "without", "nor", "neither"}
-EMPTY = set("a an the this that these those it its i me my we us our you your he she they him his her their one some any all of to in on at by for from with as and or but so if then than there here is are "
+EMPTY = set("a an the this that these those it its i me my we us our you your he she they him his her them their one some any all of to in on at by for from with as and or but so if then than there here is are "
             "was were be been being am do does did doing done have has had having can could would should will shall may might must need just really please also too very much more most only even still yet "
             "about into out up down over again what which who whom whose how when where why because get got getting let lets make makes want wants like know think say says said see something somebody someone anything "
             "thing things way ways use using used kind sort lot bit going go goes come comes put take takes well okay ok yes hi hello hey thanks thank".split())
@@ -274,6 +274,7 @@ class Bank:
 SAYS_NO = re.compile(r"\b(?:not(?! (?:sure|only|just|simply)\b)|never|no(?! (?:problem|problems|matter|worries|doubt)\b)|nor|neither|nobody|nothing|none)\b")
 NEVER = re.compile(r"\s*(?:(?:no|well|and|but|so|then|i|we|you|they|would|will|should|must|do|does|can|may|probably|definitely|certainly|just|absolutely) )*(?:not(?! (?:sure|only|just|simply|know|think|believe|see|understand|care|mind|want|like|have|need|remember)\b)|never)\b")  # A sentence that begins with a no: "I would never", "do not".
 PARTS = re.compile(r"\s*[,;.]\s*|\s+\b(?:but|instead|rather|so)\b\s+", re.I)
+WIDE = set("ask call phone ring tell send use give keep look check go get let show leave set".split())  # What somebody does with these depends on the rest of the sentence.
 RULED_OUT = re.compile(r"(?:^|[,;.]|\b(?:and|but)\b)\s*(?:not|never)\s+(?!only|just|simply)(?:the|a|an|my|our|his|her|their|this|that|those|by|with|from|on|in|to|at|for)\b[^,;.]*?(?=[,;.]|\b(?:and|but)\b|$)", re.I)
 
 
@@ -304,6 +305,15 @@ def against(text, lines):
     if denies(text):  # "The short way, users will not notice." Here the "not" gives a reason. It has to hit a word of the option.
         return any(sign[0] == "~" and sign not in theirs and sign[1:] in theirs for sign in mine)
     return bool(SAYS_NO.search(close)) and any("~" + sign in theirs and sign not in theirs for sign in mine)
+
+
+def enough(text, lines):
+    """Whether a message says enough to stand for an option. One word does only when a sentence of the option begins with it: "report it" is "Report it now" and not "the coverage report"."""
+    mine = list(dict.fromkeys(signs(text)))
+    if len(mine) != 1:
+        return len(mine) > 1
+    begins = lambda line: next((CONCEPT.get(_stem(word), _stem(word)) for word in words(line)), None)  # noqa: E731
+    return not WIDE & set(words(text)) and any(begins(line) == mine[0] for line in lines)
 
 
 def choice(text, options, said):

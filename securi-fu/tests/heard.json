@@ -1,6 +1,6 @@
 {
 "about": "Messages by two AI agents in the role of visitors, from nurses to developers. They had read only the lessons and not our lists of sentences. An answer has the teacher, the question, the message and the options that it means. A question is anything else that somebody writes in the middle of a lesson. A search says what somebody is about to do, and which teachers fit. The shares say how many of them may go wrong at most: answers taken for a wrong option, answers not understood at once, questions taken for an answer, and searches without a fitting teacher among the first three.",
-"most": {"wrong": 0.015, "back": 0.27, "taken": 0.022, "lost": 0.08},
+"most": {"wrong": 0.015, "back": 0.28, "taken": 0.022, "lost": 0.08},
 "answers": [
 ["alcestis", 0, "the one where a thrown out person still got a file", [0]],
 ["alcestis", 0, "its gotten slower", [1]],

@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import against, agreed, choice, decision, denied, foreign, named, signs, words
+from .ears import against, agreed, choice, decision, denied, enough, foreign, named, signs, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -414,7 +414,9 @@ class Talk:
             if len(found) > len(half):
                 return "half", found
         elif (place := meant(text, shown, said)) is not None:
-            return ("choice", [place]) if place >= 0 else ("instead", text)
+            if place < 0:
+                return "instead", text
+            return ("choice", [place]) if enough(text, [shown[place], *said[place]]) else ("between", [place])
         places = self._ask_model(question["ask"], shown, text)
         if places:
             return ("question", text) if places == "question" else ("choice", places)
@@ -589,10 +591,10 @@ class Talk:
         return self._here(_text("Fair enough. Then say it with a letter." if self.state["step"] == "ask" else "Fair enough. Let us try it once more."))
 
     def _on_between(self, places):
-        """Two answers come close. The teacher asks and does not guess."""
+        """Two answers come close, or one word was all that somebody wrote. The teacher asks and does not guess."""
         options = self.lesson["questions"][self.state["queue"][0]]["options"]
         shown = [options[self.state["order"][n]] for n in places]
-        return [_text("Do you mean one of these?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither", "say": "Repeat the question"}]}]
+        return [_text("Do you mean one of these?" if len(shown) > 1 else "Do you mean this?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither" if len(shown) > 1 else "No", "say": "Repeat the question"}]}]
 
     def _on_instead(self, text):
         """Somebody says only what they would not do."""
