@@ -430,6 +430,20 @@
       "Do I need to know anything before I start?",
       "Is this training right for my job?",
       "What is the point of this?"
+    ],
+    "cost": [
+      "What does this cost?",
+      "Is it really free?",
+      "Is this free?",
+      "Do I have to pay for this?",
+      "How much is it?",
+      "How much does the exam cost?",
+      "What is the price?",
+      "Is there a catch?",
+      "Who pays for this?",
+      "Does it cost anything?",
+      "Is the training free of charge?",
+      "Do I need a paid plan?"
     ]
   },
   "moves": {

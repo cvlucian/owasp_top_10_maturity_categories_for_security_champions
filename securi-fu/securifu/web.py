@@ -469,7 +469,8 @@ machine("/sitemap.xml", "application/xml; charset=utf-8", lambda s: s.pages.site
 @route("GET", r"/\.well-known/security\.txt")
 def security_txt(site, ask):
     until = (now() + datetime.timedelta(days=180)).strftime("%Y-%m-01T00:00:00Z")
-    contact = site.company.plans["seller"]["contact"] or "security@" + site.config.host.split(":")[0]
+    contact = "" if site.config.private else site.company.plans["seller"]["contact"]
+    contact = contact or "security@" + site.config.host.split(":")[0]
     return text(f"Contact: {contact if ':' in contact else 'mailto:' + contact}\nExpires: {until}\nCanonical: {site.academy.site}/.well-known/security.txt\nPolicy: {site.academy.site}/trust#report\nPreferred-Languages: en\n", "text/plain")
 
 

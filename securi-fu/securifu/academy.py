@@ -4,6 +4,7 @@ import datetime
 import functools
 import hashlib
 import json
+import re
 
 from . import audit, bell, skills, stage
 from . import author as writing
@@ -57,12 +58,14 @@ class Academy:
 
     def look(self, text, most=6):
         """The same for a text that names no whole type, and whether the first one has really this subject. Otherwise it only comes closest, and a page has to say so."""
+        text = re.sub(r"(?<=[a-z] )(?<! or )(?<! vs )Go\b(?! (?:or|vs|on|ahead|to)\b)", "golang", text)  # With a capital in the middle of a sentence, it is the language. "Rust or Go" asks for both.
         heard = self.ears.find(text, most)
         best = max((mark for _, mark in heard), default=0)
         known = self.company.search(text, most) if best < 0.3 or best < 0.6 and len(text.split()) < 3 else []  # A rare word that stands only in a lesson, such as the number of a weakness.
         if known:
             return known, self.company.about(known[0], text)
-        return [name for name, _ in heard if best >= 0.3], best >= 0.6
+        names = [name for name, _ in heard if best >= 0.3]
+        return names, best >= 0.6 or bool(names) and self.company.about(names[0], text)
 
     def ask(self, teacher, question):
         """A teacher answers: with an answer from its lesson when the question is clear, then with the author model, and otherwise with the questions that it knows."""

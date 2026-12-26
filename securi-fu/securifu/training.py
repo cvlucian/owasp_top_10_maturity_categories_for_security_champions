@@ -652,6 +652,11 @@ class Talk:
     def _on_prize(self, text):
         return self._here(_text("When all goals are reached, I say so, and the date goes on your record. If you want to show it to others, take my exam afterwards. It ends with a signed certificate."))
 
+    def _on_cost(self, text):
+        if self.all.house.private:
+            return self._here(_text("It costs you nothing. Your organisation has set up this house."))
+        return self._here(_text("Learning, talking and practising cost nothing, as often as you like. You pay only for proof: for exams with a signed certificate, and for the records of a team. The page with the prices says how much."))
+
     def _on_mistake(self, text):
         """Somebody finds the lesson wrong. That is worth more than a right answer."""
         contact = self.all.company.plans["seller"]["contact"]

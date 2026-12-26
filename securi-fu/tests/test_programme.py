@@ -1,6 +1,7 @@
 """What this house trains: types of training, code to look at, new languages, members of OWASP, and new teachers who wait for a yes."""
 
 import copy
+import dataclasses
 import json
 import pathlib
 import re
@@ -141,6 +142,14 @@ class Code(Academy):
             self.assertIn("My training type is Application security, and my subject is SQL injection and safe input", said, text)
             self.assertIn("Why? One search field can be enough to read a whole database.", said)
             self.assertIn("It is made for developers and testers.", said)
+
+
+    def test_somebody_asks_what_it_costs(self):
+        for name in ("nathan", "malvolio"):
+            for text in ("Is it really free?", "what does it cost", "do I have to pay for this"):
+                out = self.academy.trainings.begin(name, "talk", peer=name + text)
+                said = " ".join(item.get("text", "") for item in self.academy.trainings.say(out["training"], {"say": text}, peer=name + text)["say"])
+                self.assertIn("Learning, talking and practising cost nothing", said, (name, text))
 
 
 class ForAgents(Academy):
@@ -320,6 +329,13 @@ class Pages(Web):
                 self.assertIn(says, shown, text)
                 self.assertIn(f'href="{there}', shown, text)
             self.assertLess(page.index('class="answers"'), page.index("data-filter"))
+        for text, says, there in (("secure coding in PHP", "The first one fits best", "/faculty/malaprop"), ("PHP developer", "This teacher knows about it", "/faculty/malaprop"), ("kubernetes engineer", "The first one fits best", "/faculty/peer"), ("how do I write safe Go", "", "/faculty/hotspur"),
+                                  ("I work in a hospital", "Then begin with Security awareness. That is for everyone.", "/training/awareness"), ("buy training for my company", "You want to know what it costs?", "/plans"), ("how much is it", "You want to know what it costs?", "/plans")):
+            part = visitor.get(f"/find?q={urllib.parse.quote(text)}").body.decode()
+            self.assertIn(says, part, text)
+            self.assertEqual(re.findall(r'href="([^"]+)"', part)[0], there, text)
+        for text in ("pay a new supplier", "check an invoice for my company", "change the price in the shop", "cloud costs exploded"):
+            self.assertNotIn("/plans", visitor.get(f"/find?q={urllib.parse.quote(text)}").body.decode(), text)
         self.assertLessEqual(visitor.get("/find?q=password").body.decode().count("<li>"), 3)
         self.assertNotIn("answers", visitor.get("/find?q=a").body.decode())
         self.assertNotIn("<script", visitor.get("/find?q=%3Cscript%3Ealert(1)%3C/script%3E").body.decode())
@@ -467,7 +483,9 @@ class Members(Web):
         client, seller = self.client(), self.company.plans["seller"]
         self.assertEqual(seller["name"], "")
         foot = lambda: client.get("/").body.decode().split("<footer")[1]  # noqa: E731
-        self.assertIn('<a href="/about">Who makes Securi Fu</a>', foot())
+        self.assertIn(f'<a href="/about">Who makes Securi Fu</a> · <a href="mailto:{seller["contact"]}">', foot())
+        self.assertIn(f"Contact: mailto:{seller['contact']}", client.get("/.well-known/security.txt").body.decode())
+        self.assertIn(f'<a href="mailto:{seller["contact"]}">Write to us</a> for it', client.get("/plans").body.decode())
         self.assertIn('These terms are between you and the person on our page <a href="http', client.get("/terms").body.decode())
         self.assertIn('The person on our page <a href="http', client.get("/privacy").body.decode())
         for name, wanted, unwanted in (("Ana Example", "The address of Ana Example is missing", "company number"), ("Example Ltd", "The company number of Example Ltd is missing", "The address of")):
@@ -479,6 +497,8 @@ class Members(Web):
             self.assertIn(f"Securi Fu is a product of {name}", foot())
             self.assertIn(f"These terms are between you and {name}. They count for", client.get("/terms").body.decode())
         seller["name"] = ""
+        self.site.config = self.academy.config = dataclasses.replace(self.academy.config, private=True)  # The house of a customer answers for itself.
+        self.assertNotIn(seller["contact"], client.get("/.well-known/security.txt").body.decode() + client.get("/trust").body.decode())
 
     def test_an_exam_says_what_it_takes(self):
         page = self.client().get("/faculty/malvolio").body.decode()

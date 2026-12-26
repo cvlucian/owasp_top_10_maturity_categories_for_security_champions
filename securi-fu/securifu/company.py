@@ -62,6 +62,9 @@ ANY = set("a an the some any my our your this i we me us to do does did done hav
           "new basic basics annual yearly mandatory compulsory required general simple short quick online free course courses lesson lessons class classes learn learning teach begin beginning start starting work job security cyber "
           "cybersecurity infosec information training trainings awareness".split())
 
+WORKERS = set("developer developers engineer engineers programmer programmers administrator administrators admin admins architect architects tester testers specialist specialists expert experts analyst analysts beginner beginners advanced "
+              "senior junior lead write writing build building use using run running safe safely secure".split())
+
 
 def _teachers(number):
     return "one teacher" if number == 1 else f"{number} teachers"
@@ -198,7 +201,7 @@ FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": 
 HEADLINE = 170  # letters
 TRAP = (lambda value, path, broken, bad: _text(str(value), 200, path, bad, trap=True), 2, 8)
 HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile(f"[{ROWS}]"), "name": 40, "text": 120}, len(ROWS), len(ROWS)), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP},
-         "wishes": {**{name: (110, 3, 30) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask", "language", "wait", "back", "invented", "mistake", "real", "prize")}, "aim": _maybe((110, 3, 30))},
+         "wishes": {**{name: (110, 3, 30) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask", "language", "wait", "back", "cost", "invented", "mistake", "real", "prize")}, "aim": _maybe((110, 3, 30))},
          "moves": {name: (110, 3, 20) for name in ("go", "hold", "ask")}}
 
 
@@ -467,7 +470,7 @@ class Company:
 
     def about(self, name, text):
         """Whether each word of a short text belongs to the subject of this teacher, and not only to some sentence of the lesson."""
-        bag, found = self._bag(self.teachers[name]), stems(text)
+        bag, found = self._bag(self.teachers[name]), stems(" ".join(word for word in re.findall("[a-z0-9]+", text.lower().replace("c#", "csharp")) if word not in ANY | WORKERS))  # "PHP developer" asks for PHP.
         return bool(found) and all(bag.get(word, 0) >= 3 for word in found) or bool(re.search(r"cwe-\d+", text.lower()))
 
     def _bag(self, doc):

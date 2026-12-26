@@ -21,6 +21,9 @@ from .billing import Billing, steps_of, yearly
 from .store import now
 
 NAV = (("/training", "Training"), ("/compare", "Compare"), ("/your-place", "Your place"), ("/agents", "For AI agents"), ("/compliance", "Compliance"), ("/plans", "Prices"), ("/about", "About"))
+BUYS = re.compile(r"(?i)\b(?:buy|purchase|pric(?:e|es|ing)|costs?|quote|licen[cs]es?|subscriptions?)\b.{0,40}\b(?:trainings?|courses?|lessons?|securi fu|for (?:my|our|the|a) (?:company|team|teams|staff|employees|organisation|department|school))\b"
+                  r"|\b(?:trainings?|courses?|lessons?|it|this)\b.{0,12}\bcosts?\b|^\W*(?:how much(?: is (?:it|this))?|(?:what are )?(?:the |your )?(?:pric(?:e|es|ing)|plans?|costs?|licen[cs]es?))\W*$")
+SPEAKS = re.compile(r"(?i)\s*(?:i['’]?m|i am|we are|we['’]re|i work|we work|my job|my company|our company|my school|our school)\b")
 SALES = ("/compare", "/plans", "/about")  # Pages that belong to our own site and to no house of a customer.
 WORDS = "Nobody One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split()
 PROGRAMS = {"c": "C", "cpp": "C++", "csharp": "C#", "go": "Go", "java": "Java", "javascript": "JavaScript", "kotlin": "Kotlin", "php": "PHP", "python": "Python", "rust": "Rust", "sql": "SQL", "swift": "Swift", "typescript": "TypeScript", "yaml": "YAML"}
@@ -168,6 +171,8 @@ class Pages:
             columns = [(name, [(url, text) for url, text in rows if url.split("#")[0] not in SALES and url != "/offline"]) for name, rows in columns]
         foot = "".join(f'<div><h2>{e(name)}</h2><ul>{"".join(f"<li><a href=\"{url}\">{e(text)}</a></li>" for url, text in rows)}</ul></div>' for name, rows in columns)
         firm = [f"Securi Fu is a product of {seller['name']}"] + [part for part in (seller["number"] and f"Company number {seller['number']}", seller["office"], seller["vat"] and f"VAT {seller['vat']}", seller["contact"]) if part]
+        write = f' · <a href="mailto:{e(seller["contact"])}">{e(seller["contact"])}</a>' if "@" in seller["contact"] else ""
+        maker = e(" · ".join(firm)) if seller["name"] else f"Securi Fu comes from {e(self.company.house['site'])}." if self.academy.config.private else f'<a href="/about">Who makes Securi Fu</a>{write}'
         url = f'<link rel="canonical" href="{e(site + path)}"><meta property="og:url" content="{e(site + path)}">' if path else '<meta name="robots" content="noindex">'
         about = about or f"Security training you can talk to: {len(self.company.teachers)} teachers for people and for AI agents."
         return f"""<!DOCTYPE html>
@@ -199,7 +204,7 @@ class Pages:
 <footer class="foot"><div class="wrap">
 <div class="foot-top"><div class="foot-brand"><img src="{self.asset('/brand/mark.svg')}" alt="" width="58" height="58"><p>Security is everyone’s responsibility. We are all in that chair.</p></div>{foot}</div>
 <p class="fine">The teachers are characters that speak through software. Headlines come in by themselves, and a person approves every change to a lesson. The names come from plays that are in the public domain.</p>
-<p class="fine">{e(' · '.join(firm)) if seller["name"] else f"Securi Fu comes from {e(self.company.house['site'])}." if self.academy.config.private else '<a href="/about">Who makes Securi Fu</a>'}</p>
+<p class="fine">{maker}</p>
 </div></footer>
 </body>
 </html>
@@ -239,6 +244,10 @@ class Pages:
             return row(f"/faculty/{doc['id']}", self.living(doc["id"]), label["subject"], f"{label['kind']['name']}, with {doc['name']}, {doc['mins']} minutes", f' data-card="{doc["id"]}"')
         group, start = self.company.group(query), self.company.start()
         near, sure = ([], True) if group else self.academy.look(query, 3)
+        if not group and not self.academy.config.private and BUYS.search(query):
+            return '<section class="answers" aria-label="What we found"><p>You want to know what it costs? Learning is free, and the page with the prices says the rest. <a class="more" href="/plans">Look at the prices</a></p></section>'
+        if not sure and SPEAKS.match(query):  # "I work in a hospital" names no subject. Then the training for everyone is the best beginning.
+            near = []
         found = [self.company.teachers[name] for name in near]
         if group:
             says, rows = f'{e(group["says"])} <a class="more" href="{group["path"]}">Look at it</a>', [kind_row(kind) for kind in group["kinds"]] if "kinds" in group else [teacher_row(doc) for doc in group["docs"][:6]]
@@ -246,7 +255,8 @@ class Pages:
             says = "Nobody teaches exactly this. Closest to it:" if not sure else "This teacher knows about it." if len(found) == 1 else "The first one fits best, and the others come close."
             rows = [teacher_row(doc) for doc in (found if sure else found[:2])]
         else:
-            says, rows = f"Nobody teaches that yet. Try other words, or begin with {e(start['name'])}. That is for everyone.", [kind_row(start)]
+            says = f"{'Then begin' if SPEAKS.match(query) else 'Nobody teaches that yet. Try other words, or begin'} with {e(start['name'])}. That is for everyone."
+            rows = [kind_row(start)]
         return f'<section class="answers" aria-label="What we found"><p>{says}</p>{f"<ol>{''.join(rows)}</ol>" if rows else ""}</section>'
 
     def found(self, query):
@@ -1036,7 +1046,7 @@ class Pages:
         return self.shell("The prompt book", body, path="/promptbook", about="Every edition of every teacher at Securi Fu, signed twice and chained, for anyone to check.")
 
     def trust(self):
-        contact = self.company.plans["seller"]["contact"]
+        contact = "" if self.academy.config.private else self.company.plans["seller"]["contact"]  # A house of one's own answers for itself.
         write = f'<a href="mailto:{e(contact)}">{e(contact)}</a>' if "@" in contact else 'the address in <a href="/.well-known/security.txt">security.txt</a>'
         model = "When a question goes beyond the lesson, an AI model answers from what the lesson says. It also writes some of the drafts." if self.academy.author else "At the moment no AI model writes drafts or answers here."
         body = self.head("Trust", "Teachers that change themselves need clear limits. These are ours.", who="segismundo", story="{who} got power for one day, as a test.") + f"""

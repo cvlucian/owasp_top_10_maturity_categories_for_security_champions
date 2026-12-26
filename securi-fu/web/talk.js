@@ -98,7 +98,15 @@
       turn({ say: text });
     }
 
-    const bottom = (node) => { const room = getComputedStyle(log).overflowY === "visible"; if (room) node.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); else log.scrollTo({ top: Math.max(0, node.offsetTop - log.offsetTop - 14), behavior: calm.matches ? "auto" : "smooth" }); };
+    let heard = null;  // The first words of the teacher in this turn. They stay in sight, unless a new question or a new request needs the room.
+    /** Show the end of what has just come, but never push the first words of this turn out of sight. Nobody wants to begin in the middle of a sentence. */
+    const bottom = (node) => {
+      const behavior = calm.matches ? "auto" : "smooth", first = heard?.isConnected ? heard : node;
+      if (getComputedStyle(log).overflowY !== "visible") { log.scrollTo({ top: Math.max(0, first.offsetTop - log.offsetTop - 14), behavior }); return; }
+      const above = $("header", panel).offsetHeight + 90, below = form.offsetHeight + 12;
+      const by = Math.min(node.getBoundingClientRect().bottom - innerHeight + below, first.getBoundingClientRect().top - above);
+      if (by > 0) scrollBy({ top: by, behavior });
+    };
     /** A question and its answers belong together: show both, or begin with the question when they do not fit. */
     const both = (top, end) => {
       const behavior = calm.matches ? "auto" : "smooth";
@@ -114,9 +122,8 @@
       if (getComputedStyle(log).overflowY !== "visible") return end.offsetTop + end.offsetHeight - top.offsetTop < log.clientHeight - 20;
       return end.getBoundingClientRect().bottom - top.getBoundingClientRect().top < innerHeight - ($("header", panel).offsetHeight + 90) - (form.offsetHeight + 12);
     };
-    let heard = null;  // The first words of the teacher in this turn. They stay in sight, unless a new question or a new request needs the room.
     const put = (node, follow = true) => { log.append(node); if (follow) bottom(node); return node; };
-    const mine = (text) => put(h("p", { class: "word mine" }, h("span", { class: "hide" }, "You: "), text));
+    const mine = (text) => { heard = null; return put(h("p", { class: "word mine" }, h("span", { class: "hide" }, "You: "), text)); };
 
     /** Put a text into the log, word by word, while the mouth moves. */
     async function speakOut(node, text, kind) {
