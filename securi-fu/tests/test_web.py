@@ -1335,6 +1335,15 @@ class Pages(Web):
                     self.assertEqual(end.exception.code, 0, line)
         self.assertGreater(seen, 12)
 
+    def test_tables_say_what_a_cell_is(self):
+        """On a phone each row of a table is a card, and a cell without the name of its column says nothing there."""
+        client = self.client()
+        for path, head, count in (("/compare", "Published price", 5), ("/trust", "Needs a person", 3), ("/promptbook", "What changed", 35)):
+            page = client.get(path).body.decode()
+            table = page[page.index('class="list"'):page.index("</table>", page.index('class="list"'))]
+            self.assertEqual(table.count(f'data-head="{head}"'), count, path)
+            self.assertEqual(re.findall(r'<(?:td|th scope="row")(?! data-head)', table), [], path)
+
     def test_what_the_house_says_about_the_author_model(self):
         """Without it no page claims that a model writes something."""
         def said():

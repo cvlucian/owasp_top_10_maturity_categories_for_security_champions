@@ -1012,6 +1012,18 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .profile .show{position:static;height:auto;justify-items:center;padding:1rem 0 0;background:var(--leaf)}
  .profile .show .figure{width:12.5rem}
  .profile .facts{padding:1.5rem 1.35rem 1.75rem}
+ .scroll:has(>.list){overflow:visible;border:0;border-radius:0}
+ .list{min-width:0}
+ .list,.list tbody,.list tr,.list :is(td,th){display:block}
+ .list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .list tr{padding:1rem 1.15rem 1.15rem;border:1.5px solid var(--line);border-radius:1.2rem}
+ .list tr+tr{margin-top:.8rem}
+ .list .ours{border-color:var(--green)}
+ .list :is(tbody th,td){padding:.7rem 0 0;border:0}
+ .list :is(tbody th,td)::before{content:attr(data-head);display:block;font-weight:400;font-size:.9375rem;color:var(--muted)}
+ .list :is(tbody th,td):first-child{padding-top:0}
+ .list tbody th:first-child{font:760 1.25rem/1.2 var(--title);letter-spacing:-.015em}
+ .list tbody th:first-child::before{content:none}
  .can{grid-template-columns:minmax(0,1fr)}
  .stub{display:grid;grid-template-columns:7rem minmax(0,1fr);column-gap:1.1rem;padding:1.1rem 1.3rem 1.3rem .9rem;align-content:start}
  .stub .face{width:7rem;margin:0;grid-row:1/4}

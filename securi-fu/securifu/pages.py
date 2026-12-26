@@ -62,6 +62,20 @@ def money(value):
     return f"£{value:,}"
 
 
+LEVELS = """<tr><th scope="row">0</th><td>Nothing. A teacher falls to this level when we roll an edition back.</td><td>Everything</td></tr>
+<tr><th scope="row">1</th><td>Headlines from a fixed list of sources. The record that most players miss. Every teacher starts here.</td><td>The case, the rule, the questions, the scene, the sources, the map</td></tr>
+<tr><th scope="row">2</th><td>Also the pressure, the names and the numbers in a scene, if the examiner agrees.</td><td>The case, the rule, the questions, the records, the sources, the map</td></tr>"""
+
+
+def table(label, heads, rows):
+    """A table. On a phone each row becomes a card, so every cell carries the name of its column."""
+    def named(row):
+        left = iter(heads)
+        return re.sub(r'<(td|th scope="row")', lambda cell: f'<{cell[1]} data-head="{html.escape(next(left))}"', row[0])
+    return (f'<div class="scroll" tabindex="0" role="region" aria-label="{label}"><table class="list"><thead><tr>{"".join(f"<th scope=\"col\">{html.escape(head)}</th>" for head in heads)}</tr></thead>'
+            f'<tbody>{re.sub(r"<tr.*?</tr>", named, rows, flags=re.S)}</tbody></table></div>')
+
+
 def code(text, label, wide=False):
     """A line to copy. An option such as --teachers stays in one piece when the line breaks."""
     text = re.sub(r"(?<!\S)--?[\w-]+", r"<span>\g<0></span>", e(text))
@@ -444,10 +458,11 @@ class Pages:
         full, staff = (steps_of(plans["business"], kind)[0]["price"] * 12 for kind in ("full", "staff"))
         inside = firm["people"] - firm["builders"]
         others = "".join(f'<article id="{item["id"]}"><h3>{e(item["name"])}</h3><p>{e(item["strong"])}</p><p><b>{e(item["take"])}</b></p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in item["sources"])}</p></article>' for item in data["others"])
+        costs = table("Prices", ["Product", "Published price", f'A software team of {team}', f'A company of {firm["people"]}, where {firm["builders"]} build software'], f'<tr class="ours"><th scope="row">Securi Fu Business</th><td>{money(full)} or {money(staff)} <span class="meta">a person and year: a full chair with all teachers and {plans["business"]["limits"]["agents"]} AI agents, or a staff chair with the teachers for everyone</span></td><td>{money(yearly(plans["business"], team))}, with {team * plans["business"]["limits"]["agents"]} AI agents</td><td>{money(yearly(plans["business"], firm["builders"], inside))} for all {firm["people"]}, with {firm["builders"] * plans["business"]["limits"]["agents"]} AI agents</td></tr>{rows}')
         body = self.head("Which one do you need?", "SecureFlag, Secure Code Warrior and SecDim teach developers to write safe code. Securi Fu teaches everyone to make safe decisions, and your AI agents too. Many teams need both.", who="portia", story="{who} reads the small print before she decides.") + f"""
 <section class="wrap" id="who"><h2>Who gets a seat</h2>{self.fit()}<p class="after">{self.fair()}</p></section>
 <section class="wrap" id="price"><h2>What a year costs</h2><p class="lead">Published prices for one year, before tax. We do not convert currencies, because rates change every day.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Prices"><table class="list"><thead><tr><th scope="col">Product</th><th scope="col">Published price</th><th scope="col">A software team of {team}</th><th scope="col">A company of {firm["people"]}, where {firm["builders"]} build software</th></tr></thead><tbody><tr class="ours"><th scope="row">Securi Fu Business</th><td>{money(full)} or {money(staff)} <span class="meta">a person and year: a full chair with all teachers and {plans["business"]["limits"]["agents"]} AI agents, or a staff chair with the teachers for everyone</span></td><td>{money(yearly(plans["business"], team))}, with {team * plans["business"]["limits"]["agents"]} AI agents</td><td>{money(yearly(plans["business"], firm["builders"], inside))} for all {firm["people"]}, with {firm["builders"] * plans["business"]["limits"]["agents"]} AI agents</td></tr>{rows}</tbody></table></div></section>
+{costs}</section>
 <section class="wrap" id="take"><h2>When another one is the better choice</h2><div class="trio">{others}</div></section>
 <section class="wrap split" id="awareness"><div><h2>And training against phishing?</h2><p>{e(aware["says"])}</p><p><b>{e(aware["take"])}</b></p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in aware["sources"])}</p></div>
 <div><h2>What we have not found elsewhere</h2><p>An exam that an AI agent sits itself, with a licence for exactly one build and a gate that asks for it. On {date(data["checked"])} we looked through the public pages of all four. We found training about agents, and tools that watch or steer them.</p><p class="acts"><a class="btn" href="/#agents">Watch an agent sit the exam</a><a class="btn quiet" href="/plans">Prices</a></p></div></section>"""
@@ -756,7 +771,7 @@ class Pages:
         body = self.head("The prompt book", "In a theatre, the prompt book holds every word and every cue of a play. Ours holds every edition of every teacher. We can add to it. We cannot change it.", who="prospero", story="{who} drowned his book at the end of the play. We keep ours.") + f"""
 <section class="wrap split"><div><h2>Why it exists</h2><p>These teachers change over time, and some of them teach your agents. You should be able to see what they said on the day of an exam, and that nobody changed it afterwards.</p><p>Each entry names the content by its digest and points to the entry before it. Two signatures close it: Ed25519 for today, and ML-DSA-65 for the day when quantum computers break the first.</p><p>A second digest covers the lesson alone, without headlines and figures. So anyone can check that an edition with only a new headline left the lesson as it was.</p></div>
 <div><h2>Check it yourself</h2>{code("python3 -m pip install cryptography", "Install the package for signatures", True)}{code("python3 securifu.pyz book verify --site-keys", "Check the book", True)}<p><a href="/promptbook.json">The whole book as a file</a> · <a href="/.well-known/did.json">The public keys</a></p><p class="meta">{seq} entries. Digest of the last one: <code>{e(digest[7:23])}</code></p><p class="meta">Fingerprint of the keys: <code class="long">{e(fingerprint(self.academy.keys.did_document(self.academy.site)))}</code></p></div></section>
-<section class="wrap"><h2>Entries</h2><div class="scroll" tabindex="0" role="region" aria-label="Entries of the prompt book"><table class="list"><thead><tr><th scope="col">No.</th><th scope="col">Date</th><th scope="col">Teacher</th><th scope="col">Edition</th><th scope="col">What changed</th><th scope="col">Content</th></tr></thead><tbody>{"".join(lines)}</tbody></table></div></section>"""
+<section class="wrap"><h2>Entries</h2>{table("Entries of the prompt book", ["No.", "Date", "Teacher", "Edition", "What changed", "Content"], "".join(lines))}</section>"""
         return self.shell("The prompt book", body, path="/promptbook", about="Every edition of every teacher at Securi Fu, signed twice and chained, for anyone to check.")
 
     def trust(self):
@@ -765,10 +780,7 @@ class Pages:
         model = "When a question goes beyond the lesson, an AI model answers from what the lesson says. It also writes some of the drafts." if self.academy.author else "At the moment no AI model writes drafts or answers here."
         body = self.head("Trust", "Teachers that change themselves need clear limits. These are ours.", who="segismundo", story="{who} got power for one day, as a test.") + f"""
 <section class="wrap" id="limits"><h2>What a teacher may change</h2><p class="lead">We compare the new file with the old one, line by line. What counts is what really changed, not what the draft says about itself.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Levels of trust"><table class="list"><thead><tr><th scope="col">Level</th><th scope="col">On its own</th><th scope="col">Needs a person</th></tr></thead><tbody>
-<tr><th scope="row">0</th><td>Nothing. A teacher falls to this level when we roll an edition back.</td><td>Everything</td></tr>
-<tr><th scope="row">1</th><td>Headlines from a fixed list of sources. The record that most players miss. Every teacher starts here.</td><td>The case, the rule, the questions, the scene, the sources, the map</td></tr>
-<tr><th scope="row">2</th><td>Also the pressure, the names and the numbers in a scene, if the examiner agrees.</td><td>The case, the rule, the questions, the records, the sources, the map</td></tr></tbody></table></div></section>
+{table("Levels of trust", ["Level", "On its own", "Needs a person"], LEVELS)}</section>
 <section class="wrap split"><div><h2>Before an edition goes live</h2><ul><li>It has to fit the form and the style of the house. Links, commands and hidden characters are refused.</li><li>The scene is played with good and bad habits. Only careful play may pass.</li><li>A draft by a model goes to a second model that looks for mistakes.</li><li>A person says yes or no, and gives a reason for a no. Only headlines and figures need nobody.</li></ul></div>
 <div><h2>When we were wrong</h2><p>We withdraw the edition and everything after it, and the one before it comes back. The withdrawn ones stay in <a href="/promptbook">the book</a>, marked as such. Certificates from them stop counting, and we write to the people behind them.</p></div></section>
 <section class="wrap split" id="who-speaks"><div><h2>Who speaks to you</h2><p>Software. Each teacher is an agent of its own: with a name, an address that other programs can call, a lesson that it cannot change alone, and signed editions. No person reads along.</p><p>What a teacher says is written beforehand and approved by a person. So it says the same to everybody, and it cannot make anything up.</p></div>
