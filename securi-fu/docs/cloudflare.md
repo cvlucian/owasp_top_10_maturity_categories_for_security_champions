@@ -16,7 +16,7 @@ visitors, assistants, agents
 
 A container loses its disk when it stops. So the house sends everything that is new to R2 every few seconds: the database and its signing keys, in blocks, encrypted before they leave the container. When the container starts again, it brings the house back from there. Until then, visitors read the last copy of each page.
 
-What was tried: all of this with Cloudflare’s own simulator (wrangler 4.177.0 with Docker), including a container that was killed in the middle of a talk, a change of version while people were there, and mail. What was not tried: a real account, and the settings for the EU, which the simulator does not know. So look at everything under the address of step 5 before you connect the domain.
+What was tried: all of this with a real account, on 26 December 2026. Both builds came from GitHub, the store and the container stood in the EU, and during a change of version a visitor called every second and noticed nothing. A container that was killed in the middle of a talk was tried with Cloudflare’s own simulator (wrangler 4.177.0 with Docker). Look at everything under the address of step 5 before you connect the domain.
 
 ## What it costs
 
@@ -47,7 +47,7 @@ R2 object storage, Create bucket: name `securi-fu`, Location: Specify jurisdicti
 ### 3. Build the house
 
 1. Workers & Pages, Create application, GitHub, and this repository. The name has to be `securi-fu-house`.
-2. Root directory: `securi-fu/deploy/cloudflare/house`. Deploy command: `npx wrangler@4.177.0 deploy`. No build command. Choose the branch that you publish from.
+2. Root directory: `securi-fu/deploy/cloudflare/house`. Deploy command: `npx wrangler@4.177.0 deploy`. No build command. Choose the branch that you publish from, and switch off the builds for other branches. From then on, every push to this branch goes live.
 3. The first build takes a few minutes. Then open the Worker, Settings, Variables and Secrets, and add these two as secrets:
 
 | Secret | What to enter |
