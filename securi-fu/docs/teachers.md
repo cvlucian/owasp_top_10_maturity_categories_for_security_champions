@@ -28,7 +28,7 @@ When two answers come close, the teacher asks which one was meant. When nothing 
 
 A live request has rules of its own, because a go-ahead is judged at once. It needs a clear yes and no word of doubt: “looks suspicious”, “not sure” and “everything is fine except the call log” never count as one. A record that is named, by its title or as “the second one”, is opened. A plain “yes” counts only when all records are open. `decision` in `securifu/ears.py` holds these rules, and a test tries them with every teacher.
 
-A “no” never counts as a go-ahead either: “I can’t approve that” and “don’t accept it” are both refusals.
+A “no” never counts as a go-ahead either: “I can’t approve that” and “don’t accept it” are both refusals. And a yes with a condition is no yes: whoever says “yes, if the supplier confirms” is asked to decide with what the records say now.
 
 “Not” is a word of its own. Whoever says “I would never use the link” has not chosen the link and has not chosen anything else either. So the teacher asks: and what instead?
 

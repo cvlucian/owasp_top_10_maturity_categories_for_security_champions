@@ -336,7 +336,7 @@ def choice(text, options, said):
 
 # ---- a decision about a live request
 
-FINE = re.compile(r"\b(?:nothing|not|no|without|never)(?: \w+){0,3} (?:wrong|odd|strange|suspicious|suspect|against|problems?|doubts?|bad|unusual|worry|worries|danger|reason to (?:hold|stop|refuse|wait|block))\b(?: (?:it|this|that|them))?|\b(?:all|everything|the rest|the others|two|both) (?:is|are|looks?|seems?) (?:fine|ok|okay|good)\b(?= (?:but|except))")
+FINE = re.compile(r"\b(?:nothing|not|no|without|never)(?: \w+){0,3} (?:wrong|odd|strange|suspicious|suspect|against|problems?|doubts?|bad|unusual|worry|worries|danger|(?:reason|need) to (?:hold|stop|refuse|wait|block|ask))\b(?: (?:it|this|that|them))?|\b(?:all|everything|the rest|the others|two|both) (?:is|are|looks?|seems?) (?:fine|ok|okay|good)\b(?= (?:but|except))|\bnothing (?:stops|prevents|speaks against|keeps) (?:me|us|it|this|that)\b")
 ODD = re.compile(r"\b(?:odd|strange|weird|suspicious|suspect|fishy|dodgy|(?:looks?|seems?|feels?|sounds?) funny|wrong|off|bad|false|fake|forged|smells?|stinks?|contradicts?|contradiction|differs?|different|differently|mismatch|disagrees?|against|doubts?|doubtful|problems?|danger|dangerous|risky|unsafe|flags?|except|apart from"
                  r"|not (?:(?:be|so|quite|really|very|too|all|even|look|looking|seem) )*(?:right|ok|okay|good|fine|correct|true|real|safe|normal|clean|consistent|approved|match|matches|matching|fit|fits|agree|agrees|add up|trust|like|believe|the same|in order))\b")
 GONE = re.compile(r"\b(?:missing|unreadable|empty|blank|unavailable|locked|broken|gone|error|closed to me|(?:does|do|did|will|would|can|could|is|are) not (?:there|open|opened|load|loading|loaded|available|work|working|readable|show|showing|come up|see|read|access|find)|can not (?:be )?(?:opened|read|loaded|seen|found)|no (?:record|text|access|content)|nothing (?:in it|there|comes up|shows))\b")
@@ -344,15 +344,18 @@ LOOKS = re.compile(r"(?: (?:at|into|it|them|those|these|first|again|closer|that|
 OPENS = re.compile(r"(?:(?:yes|but|no|wait|please|can|could|may|i|we|would|will|want|need|like|to|let|me|us|you|just|first|then|ok|okay|and|have|a|now) )*(?:open|show|see|read|view|look at|look into|look|check|give me|inspect|study|check out)\b")
 REFUSES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|therefore|hence) )(?:no|nope|nah|never(?! mind)|stop|hold|halt|reject|refuse|decline|deny|cancel|veto)\b(?! (?:idea|clue|matter|worries))|\b(?:refuse|reject|decline|deny|hold it|hold this|hold that|stop it|stop this|stop that|block|cancel|halt|veto|say no|no way|no go|switch(?:ed)? (?:it |this |that )?off|turn (?:it |this |that )?off"
                      r"|(?:do|would|will|should|must|can|could) not (?:do|let|go|pay|sign|send|release|proceed|agree|give|grant|start|merge|install|ship|close|reopen|use|keep|put|reset|show|retry|change|say yes|want)|not (?:ready|now|like this|yet))\b")
-UNSURE = re.compile(r"\b(?:not (?:so |quite |really |very |too |at all )?(?:sure|certain|convinced|clear)|unsure|maybe|perhaps|hard to say)\b")
+UNSURE = re.compile(r"\b(?:not (?:so |quite |really |very |too |at all )?(?:sure|certain|convinced|clear)|unsure|maybe|perhaps|probably|possibly|i guess|i suppose|hard to say)\b")
 LETS = re.compile(r"\b(?:not|never) (?:refuse|reject|decline|deny|hold|stop|block|cancel|halt|object)\b")
 ASKS_FIRST = re.compile(r"\b(?:ask|callback|call|ring|phone|find out|check with|speak to|talk to|need (?:to know )?more|more (?:information|info|details|facts)|clarify|enquire|inquire)\b")
-AGREES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|ok|okay|yes|and|let us|lets) )(?:yes|yep|yeah|yup|sure|go|approved)\b|\b(?:approve|accept|agree|agreed|proceed|go ahead|go on|go for it|do it|let it|let them|let him|let her|good to go|green light)\b|\b(?:good|ok|okay|fine) (?:by|with|for) me\b"
+AGREES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|ok|okay|yes|and|let us|lets) )(?:yes|yep|yeah|yup|sure|go|approved)\b|\b(?:approve|accept|agree|agreed|proceed|go ahead|go on|go for it|do it|let it|let them|let him|let her|good to go|green light)\b|\b(?:good|ok|okay|fine) (?:by|with|for) me\b|\b(?:am|are) (?:fine|ok|okay|happy) with (?:it|this|that|them)\b|\b(?:it|they|he|she|this|that) (?:can|may) (?:go|go out|go through|pass)\b"
                     r"|^(?:ok|okay|yes|yep|yeah|sure|fine),? (?:then |and |just )?(?:pay|send|release|ship|merge|install|start|close|allow|let|give|grant|reset|retry|change|put|use|show|keep|block|reopen|deliver|do)\b")
 LOOKS_FINE = re.compile(r"\b(?:all good|all fine|all clear|looks? (?:good|right|ok|okay|fine|correct|clean|normal)|(?:is|are|seems?) (?:good|ok|okay|fine|correct|right|in order|clean|true|normal)|agrees|match|matches|fits?|adds? up|consistent|in order|checks? out)\b")
+WAITS = re.compile(r"\b(?:if|unless|until|till|provided|providing|assuming|as (?:soon|long) as|on condition|in case|subject to|depend(?:s|ing)?|once(?! (?:more|again)\b)|when(?:ever)?|after(?! (?:all|reading|checking|opening|looking|seeing|having)\b)|before|later|afterwards|tomorrow|only|wait|half|part|partly|could|might|almost|nearly"
+                   r"|(?:he|she|they|you|somebody|someone|everybody|everyone|(?:the|my|our|his|her) (?:boss|manager|director|ceo|caller|sender|supplier|customer|client|colleague|team|agent|user)) (?:wants?|wanted|needs?|asks?|asked|told|tells?|says?|said|claims?|insists?|urges?)|(?:it|that|they) says?|approved by)\b")  # A yes that waits for something, or the yes of somebody else.
+MEANS_YES = re.compile(r"^(?:yes|yep|yeah|ok|okay|sure|fine|good|go)\b")
 NUMBER = {"first": 0, "1st": 0, "1": 0, "one": 0, "second": 1, "2nd": 1, "2": 1, "two": 1, "middle": 1, "third": 2, "3rd": 2, "3": 2, "three": 2, "last": -1}
 COUNTED = re.compile(r"\b(?:the|record|records|number|and|no) (first|second|third|last|middle|1st|2nd|3rd|[123]|one|two|three)\b(?: (?:one|record|paper|file))?|\b(?:open|read|show|see) (second|third|last|middle|1st|2nd|3rd|[123]|two|three)\b|\b(first|second|third|last|middle) (?:one|record|paper|file)\b|^(1|2|3|first|second|third|last)$")
-ORDERS = set("approve accept allow hold stop ask refuse reject release close send start install merge ship use show keep give grant reset retry change put block deliver reopen open let check run".split())  # "Approve" is an order, and "the approvals" are a record.
+ORDERS = set("approve accept allow hold stop ask refuse reject release close send start install merge ship use show keep give grant reset retry change put block deliver reopen open let check run provided providing assuming condition unless until once later wait after before half part only".split())  # "Approve" is an order, and "the approvals" are a record.
 EVERY = re.compile(r"\b(?:all|every|everything|each|them|(?:the )?records|the rest)\b")
 
 
@@ -379,42 +382,58 @@ def named(said, labels):
 
 
 def decision(text, act, labels):
-    """What somebody decides about a request, in the few words that people use for it. Returns go, hold, ask, open, yes or nothing, and the places of the records that they name.
+    """What somebody decides about a request, in the few words that people use for it. Returns go, hold, ask, open, yes, if or nothing, and the places of the records that they name.
 
-    A go-ahead is judged at once. So it needs a clear yes, and no word that speaks against it."""
-    said, deed = _plain(text), _plain(act)
+    A go-ahead is judged at once. So it needs a clear yes, no word that speaks against it, and no condition: "yes, if the supplier confirms" is an "if"."""
+    move, places, rest = _decide(text, act, labels)
+    if move in ("go", "yes") and re.match(r"(?:and |but |so |then )?(?:who|whose|what|why|how|where|which)\b", _plain(text)):  # "Who said I should go ahead"
+        return None, places
+    waits = move in ("go", "yes", None) and WAITS.search(rest) and (move or AGREES.search(rest) or MEANS_YES.search(rest))
+    return ("if" if waits else move), places
+
+
+def waits(text):
+    """Whether a yes in these words waits for something or belongs to somebody else."""
+    return bool(WAITS.search(_plain(text)))
+
+
+def _decide(text, act, labels):
+    said, deed = " ".join(re.sub(r"[“”\"]", " ", _plain(text)).split()), _plain(act)
     verb = deed.split()[0]
     if re.fullmatch(rf"(?:(?:yes|ok|okay|sure|then|so|and|i|we|would|will|please|just|go|ahead|the) ?[,.]? ?)*(?:{re.escape(deed)}|{re.escape(verb)} (?:it|this|that|them|him|her))[.!]*", said):  # The words of the request itself.
-        return "go", []
+        return "go", [], ""
     places, rest = named(said, labels)
+    rest = " ".join(rest.replace(deed, " do it ").split())  # The request itself may hold such words: "Pay only the first invoice".
     doing = re.compile(rf"(?:(?:yes|ok|okay|sure|then|so|and|i|we|would|will|can|you|please|just|go|us) )*{re.escape(verb)}\b(?! (?:me|us|see|look|check)\b)")
     if verb != "open" and (start := OPENS.match(rest)) and (places or EVERY.search(rest) or LOOKS.fullmatch(rest[start.end():])) and not SAYS_NO.search(rest) and not ODD.search(rest):
-        return "open", places or list(range(len(labels)))
+        return "open", places or list(range(len(labels))), rest
     if places and re.fullmatch(r"(?:(?:it|and|please|then|the|now|also|again|record|records) ?)+", rest) or re.fullmatch(r"(?:(?:please|all|three|of|them|records|the|now) ?)+", rest) and EVERY.search(rest):
-        return "open", places or list(range(len(labels)))
+        return "open", places or list(range(len(labels))), rest
+    if re.match(r"(?:is|are|was|were) not (?:that|this|it|the|there|these|those)\b", rest):  # "Isn't that suspicious" says that it is, and "it is not that suspicious" says the opposite.
+        return None, places, rest
     fine = FINE.search(rest)
     rest = " ".join(FINE.sub(" ", rest).split())
     if GONE.search(rest):
-        return "ask", places
+        return "ask", places, rest
     if ODD.search(rest):
-        return "hold", places
-    if re.search(rf"\b(?:(?:not|never) {re.escape(verb)}|{re.escape(verb)} nothing)\b", rest):
-        return "hold", places
+        return "hold", places, rest
+    if re.search(rf"\b(?:(?:not|never) (?:{re.escape(verb)}|do it)|{re.escape(verb)} nothing)\b", rest):
+        return "hold", places, rest
     if LETS.search(rest):
-        return "go", []
+        return "go", [], rest
     if UNSURE.search(rest):
-        return None, places
+        return None, places, rest
     if REFUSES.search(doing.sub(" ", rest).strip() if verb in ("block", "stop", "hold") else rest):
-        return "hold", places
+        return "hold", places, rest
     if ASKS_FIRST.search(rest):
-        return "ask", places
+        return "ask", places, rest
     if re.fullmatch(r"(?:(?:yes|yep|yeah|yup|ok|okay|sure|fine|right|good|well) ?)+", rest):  # The answer to what? It depends on what they have read.
-        return "yes", []
+        return "yes", [], rest
     if SAYS_NO.search(rest) or re.search(r"\b(?:refuse|reject|decline|deny)\b", rest):  # The last guard: with a "no" anywhere nothing goes ahead.
-        return None, places
+        return None, places, rest
     if fine or doing.match(rest) or AGREES.search(rest):
-        return "go", []
-    return ("go" if LOOKS_FINE.search(rest) and len(places) != 1 else None), places  # "The log looks normal" speaks about one record and decides nothing yet.
+        return "go", [], rest
+    return ("go" if LOOKS_FINE.search(rest) and len(places) != 1 else None), places, rest  # "The log looks normal" speaks about one record and decides nothing yet.
 
 
 CLOSE = 0.8  # Of the answers above this mark all fitted when we looked, and of those below two out of three.

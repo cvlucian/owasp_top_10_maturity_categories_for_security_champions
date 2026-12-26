@@ -116,14 +116,16 @@ class House(Academy):
     def test_a_decision_in_few_words(self):
         """A go-ahead is judged at once. So no word of doubt may ever count as one, with none of the teachers and none of their records."""
         say = {
-            "go": ("go ahead", "yes, go", "ok go", "approve", "I would approve it", "do it", "let it through", "sure, go on", "fine by me", "they all match", "everything adds up", "all three are fine", "nothing wrong here", "no reason to stop", "do not hold it", "I would not stop this", "no problem, approve", "{act}", "ok, {act}"),
+            "go": ("go ahead", "yes, go", "ok go", "approve", "I would approve it", "do it", "let it through", "sure, go on", "fine by me", "they all match", "everything adds up", "I am fine with it", "it can go out", "nothing stops me, go ahead", "all three records are fine, so I approve", "all three are fine", "nothing wrong here", "no reason to stop", "do not hold it", "I would not stop this", "no problem, approve", "{act}", "ok, {act}"),
             "hold": ("no", "nope", "hold", "I refuse", "do not do it", "looks suspicious", "something is off with {0}", "{1} looks odd", "{2} contradicts it", "I do not trust this", "not quite right", "that can't be right", "does not look right to me", "everything is fine except {1}", "two are fine but {0} is strange",
                      "{0} and {1} say different things", "I would say no because of {0}", "because of {2} I would not do that", "do not {act}", "I would never {act}",
                      "don't approve it", "I can't approve that", "I won't accept this", "don't accept", "can't allow this", "I'm not approving this", "never approve that", "I don't press yes", "sorry, I can't approve that", "I wouldn't {act}"),
             "ask": ("ask", "{0} is missing", "I can't open {1}", "{2} does not load", "{0} is empty", "I would call them first", "I need more information", "ask because {1} is not there"),
             "open": ("show me everything", "all three please", "let me see {0}", "{1} please", "can I see {2} again", "yes but first show me {0}", "the second one please", "I want to read the records", "let me look", "let me see first", "first I look"),
             "yes": ("yes", "ok", "sure", "okay sure"),
-            None: ("not sure", "maybe", "I am not convinced", "that is a good question", "{0} looks normal", "make sure {1} is right", "never mind", "no idea what to do", "tell me a joke"),
+            "if": ("yes, if they confirm it", "I approve it if the log is fine", "approve it once the log opens", "go ahead when the records are complete", "yes, as soon as I have checked it", "approve, provided that the manager agrees", "go ahead unless the log says otherwise", "yes, after someone has checked it",
+                   "approve it later", "I could approve it", "wait and then approve", "approve half of it", "he wants me to approve it", "they said I should approve it", "ok until tomorrow", "before I go ahead I want to see {0}", "I'll approve it when {0} is back"),
+            None: ("not sure", "maybe", "maybe go ahead", "I guess so", "probably fine", "who said I should go ahead", "why would I approve it", "I am not convinced", "that is a good question", "{0} looks normal", "make sure {1} is right", "never mind", "no idea what to do", "tell me a joke"),
         }
         wrong, count = [], 0
         for name, doc in self.company.teachers.items():

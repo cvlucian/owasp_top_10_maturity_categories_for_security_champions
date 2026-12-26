@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import against, agreed, choice, decision, denied, enough, foreign, named, signs, words
+from .ears import against, agreed, choice, decision, denied, enough, foreign, named, signs, waits, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -481,17 +481,21 @@ class Talk:
             if places and len(places) == 1 or not command[2]:
                 return ("move", (command[1], names[places[0]] if places else None)) if command[1] != "open" else ("unclear", text)
         what, places = decision(text, act, labels)
-        known, asking = self.ears.asked(self.teacher["id"], text), asks(text)
+        known, asking = self.ears.asked(self.teacher["id"], text), asks(text) or bool(re.match(r"\W*(?:(?:and|but|so) )?(?:who|whose|what|why|how|where|which)\b", text, re.I))  # Nobody decides in such words.
         about, only = known[0][1] if known else 0, names[places[0]] if len(places) == 1 else None
         if what == "open" or asking and places:  # "What does the call log say?"
             return "open", [names[n] for n in places]
         if (wish := self._wish(text, about)) and (what is None or self.ears.wish(text)[1] == 1 and wish[0] not in ("teach", "again", "stop", "upset")):
             return wish
+        if what == "if":
+            return ("question", text) if asking or about >= 0.62 else ("condition", text)
         if what == "yes":  # Somebody who has read everything means the request. Before that it may mean anything.
             return ("move", ("go", None)) if all(record["text"] is not None for record in records) else ("unclear", text)
         if what and not asking:
             return "move", (what, None if what == "go" else only)
         what, mark = self.ears.move(text, act)
+        if what == "go" and waits(text):
+            return "condition", text
         if what and mark >= (0.85 if what == "go" else 0.7) and not asking:
             return "move", (what, None if what == "go" else only)
         return ("question", text) if asking or about >= KNOWN else ("open", [names[n] for n in places]) if places else ("unclear", text)
@@ -628,6 +632,10 @@ class Talk:
         options = self.lesson["questions"][self.state["queue"][0]]["options"]
         shown, self.state["offer"] = [options[self.state["order"][n]] for n in places], list(places)
         return [_text("Do you mean one of these?" if len(shown) > 1 else "Do you mean this?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither" if len(shown) > 1 else "No", "say": "Repeat the question"}]}]
+
+    def _on_condition(self, text):
+        """Yes, if. In the scene somebody has to decide with what they can read now."""
+        return [_text("A yes with a condition is no yes yet. Open the records. Then say go ahead when all three are fine, or say hold or ask, with the name of the record that stops you."), self._request()]
 
     def _on_no(self, text):
         return [_text("Then say it in other words, or choose one."), self._shown(self.state["queue"][0])]
