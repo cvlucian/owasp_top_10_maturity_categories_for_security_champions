@@ -1,0 +1,478 @@
+{
+ "id": "turandot",
+ "seat": "H5",
+ "row": "Machines",
+ "course": "PQC1",
+ "name": "Turandot",
+ "play": {
+  "title": "Turandot",
+  "author": "Carlo Gozzi",
+  "year": "1762"
+ },
+ "story": "The princess asked every suitor three riddles, and for years nobody could solve them. Everybody believed that she was safe behind them. Then a stranger came and solved all three.",
+ "hello": "My three riddles kept every prince away for years. Ask me how long that lasted.",
+ "voice": "Proud and clever, and no longer certain that a riddle lasts for ever.",
+ "talk": {
+  "right": [
+   "Right. That riddle has been changed in time.",
+   "Good. You have not invented one of your own."
+  ],
+  "wrong": [
+   "I was sure of that one, too. Then he answered it.",
+   "A riddle that you make up yourself is the first one to fall."
+  ],
+  "done": "You are done with me. You know which riddles protect you, how long each of them has to hold, and how to change one before somebody solves it. I learned that on the last evening.",
+  "passed": "Passed. Three riddles, and you have kept your head. Not everybody did."
+ },
+ "title": "The riddle that held until somebody solved it",
+ "knows": [
+  "post-quantum cryptography",
+  "keys and their owners",
+  "methods that hold"
+ ],
+ "when": [
+  "Encrypt a file or a connection",
+  "Choose a cryptographic library",
+  "Keep health data for many years",
+  "Store a key",
+  "Renew a certificate",
+  "Buy a product that signs or encrypts",
+  "Plan the move to post-quantum cryptography",
+  "Store passwords",
+  "Build a device that has to last for fifteen years",
+  "Sign a software update",
+  "Encrypt documents before you store or send them",
+  "Set up TLS on a web server",
+  "Encrypt a backup",
+  "Encrypt a field in a database",
+  "Choose the length of a key"
+ ],
+ "asked": [
+  {
+   "q": "What is post-quantum cryptography?",
+   "also": [
+    "What does PQC mean?",
+    "Why do we need new encryption?",
+    "What can a quantum computer break?",
+    "What is ML-KEM?"
+   ],
+   "a": "Methods that also hold against quantum computers. A large one could solve the riddles behind RSA and elliptic curves, which protect most connections today. In 2024 NIST published the first new standards: ML-KEM for exchanging keys, ML-DSA and SLH-DSA for signatures. They run on normal computers. Files that are encrypted with AES-256 can stay as they are, unless RSA or an elliptic curve protects their key."
+  },
+  {
+   "q": "When do we have to move to post-quantum cryptography?",
+   "also": [
+    "What is the deadline for post-quantum?",
+    "Until when is RSA allowed?",
+    "What does the NCSC say about quantum computers?",
+    "Is it too early to start?"
+   ],
+   "a": "The NCSC names three dates: find all your cryptography and make a plan by 2028, move the most important parts by 2031, and finish by 2035. NIST deprecates RSA and elliptic curves after 2030 and does not allow them after 2035. That sounds far away. But finding all the places takes years, and what somebody records today counts from today."
+  },
+  {
+   "q": "Can somebody store our data and open it later?",
+   "also": [
+    "What is harvest now, decrypt later?",
+    "Is our encrypted data safe for ten years?",
+    "Who would record our data?"
+   ],
+   "a": "Yes. Storage is cheap, and a recording does not get old. So ask how long each kind of data has to stay secret. A password that changes next month is no problem. Health data and plans of buildings are. For them, switch on the new exchange of keys first, because it protects everything that you send from that day on."
+  },
+  {
+   "q": "How do I make a list of our cryptography?",
+   "also": [
+    "What do we do first?",
+    "What is a cryptographic inventory?",
+    "What is crypto agility?"
+   ],
+   "a": "Write down where you use it: connections, files, backups, signatures, cards, devices, and what suppliers do for you. Add the method, the key, its owner and the years. A scanner finds much of it and never all. Then ask for each place whether you can change the method without building the program anew. That is called crypto agility, and it also helps on the day when a library has a hole."
+  },
+  {
+   "q": "May I write my own encryption?",
+   "also": [
+    "Is my own cipher secure?",
+    "Can I combine two methods myself?",
+    "Why should I not invent cryptography?"
+   ],
+   "a": "No. You can only say that you could not break it yourself. Many experts have attacked the known methods for years, and the libraries have survived mistakes that you would make again. Take a library with functions for a purpose, such as “encrypt this file”, and leave its settings alone. If you need something unusual, ask somebody who does this for a living."
+  },
+  {
+   "q": "What is the difference between hashing and encrypting?",
+   "also": [
+    "Do I encrypt passwords?",
+    "What is a hash?",
+    "Can a hash be turned back?"
+   ],
+   "a": "What is encrypted can be opened again with the key. A hash only goes in one direction. Passwords are hashed, with a slow function such as Argon2id, so that a stolen list is hard to use. For a file, a hash shows whether it has changed. If a system still knows an old password, it keeps passwords in the wrong way."
+  },
+  {
+   "q": "What is a nonce?",
+   "also": [
+    "What is an initialisation vector?",
+    "May I use the same nonce twice?",
+    "Why does AES-GCM need a random number?"
+   ],
+   "a": "A number that is used once for each message. It makes two equal texts look different after they are encrypted. With AES-GCM, one repetition under the same key gives parts of both texts away and lets somebody forge new ones. Let the library choose it, or take a fresh random one each time. It may lie next to the text, because it is no secret."
+  },
+  {
+   "q": "Where do I keep a key?",
+   "also": [
+    "What is a key store?",
+    "What is an HSM?",
+    "How often do I change a key?",
+    "Who should have access to keys?"
+   ],
+   "a": "In the key store of your cloud or your platform, or in a device made for it, and never in the program or next to the data. Programs ask the store to do the work and do not see the key. Give each key one purpose, an owner and an end date. Change it on that day, and at once when somebody who knew it leaves or when others may have seen it."
+  },
+  {
+   "q": "Which TLS version do we need?",
+   "also": [
+    "Is TLS 1.2 still secure?",
+    "What do I switch off on my server?",
+    "What is a cipher suite?",
+    "How do I switch a web server to TLS 1.3?"
+   ],
+   "a": "TLS 1.3, and 1.2 with good settings for those who cannot do more. Switch off everything older. Current libraries and browsers can already combine the old exchange of keys with ML-KEM, so see whether yours does. Let a test page look at your server from outside, and repeat that after each update."
+  },
+  {
+   "q": "How do I handle certificates that run out?",
+   "also": [
+    "Our certificate has expired",
+    "How do I renew certificates automatically?",
+    "Why do certificates live for such a short time?"
+   ],
+   "a": "Let a machine renew them, because people forget. Public certificates get shorter lives step by step, so nobody can do this by hand for long. Keep a list of all certificates with an owner, and let something warn you two weeks before the end. If one has run out, renew it, and do not tell people to click the warning away."
+  },
+  {
+   "q": "Do signatures have to change as well?",
+   "also": [
+    "What is ML-DSA?",
+    "Are our software signatures safe?",
+    "What happens to signed documents?"
+   ],
+   "a": "Later than connections, except where a signature has to hold for long. A device that will check updates for fifteen years needs the new method before you sell it. A document that is signed today can get a new signature on top of the old one. This house signs every edition of its teachers twice for that reason, with Ed25519 and with ML-DSA."
+  },
+  {
+   "q": "What is encryption at rest?",
+   "also": [
+    "Is disk encryption enough?",
+    "Do we need to encrypt the database?",
+    "Does the cloud encrypt our data?",
+    "How do I encrypt documents before I upload them?"
+   ],
+   "a": "Data that is encrypted where it lies. It helps when a disk is stolen or a backup gets lost. It does not help against somebody who comes in through the application, because the application opens everything for them. So encrypt the disk always, and single fields as well when only few people may read them. Then the question is who may ask for the key."
+  },
+  {
+   "q": "A private key has leaked. What now?",
+   "also": [
+    "Our signing key was in a repository",
+    "Somebody has copied our key",
+    "The key of our certificate was sent by mail",
+    "The key of our certificate is public"
+   ],
+   "a": "Treat it as known, however unlikely it seems. Tell your security contact which key it was, what it protects and since when. Make a new one, take the old certificate back, and sign again what people still rely on. Others may read what was encrypted with it, so look at what that was. Then find out how it got out. Lady Macbeth helps you look for more."
+  }
+ ],
+ "goal": "Know where you use cryptography and how long it has to hold, and change a method before it falls.",
+ "mins": 19,
+ "cue": "Change the riddle before somebody solves it.",
+ "rule": "Ask how long a secret has to last. Keep a list of methods, keys and owners. Use known libraries with current methods, and never a method of your own. Never use a nonce twice with one key.",
+ "lesson": {
+  "case": "Halden Rail keeps the health data of its drivers for thirty years. The files travel to a doctor over the internet, and somebody could record them today. The encryption holds against the computers that we have. A quantum computer that is large enough could open the recording later. Nobody knows where else the railway uses encryption. And one program encrypts with a method that a developer has invented, because it is faster.",
+  "teach": "Good cryptography is a riddle that nobody can solve in time, so first ask how long your secret has to last. Whoever records encrypted data today can keep it until a quantum computer is large enough to open it. That matters for everything that has to stay secret for many years. The answer exists already: in 2024 NIST published new standards, ML-KEM for exchanging keys and ML-DSA for signatures. The NCSC asks organisations to find all places where they use cryptography by 2028, to move the most important ones by 2031 and to finish by 2035. NIST deprecates the old methods after 2030 and does not allow them after 2035. So begin with a list: which systems, which methods, which keys, which suppliers, and who can change them. For connections take a current TLS, and switch on the exchange of keys that joins an old and a new method. Take a library that many people look after, and never a method that somebody has invented for you. With AES-GCM, use a fresh nonce for every message, because one repetition under the same key gives parts of both texts away. Passwords are not encrypted, they are hashed with a function that is slow on purpose. A key belongs in a key store and not next to the data. It has an owner and an end date, and you can replace it without building the program anew.",
+  "records": [
+   "Health data · has to stay secret for thirty years",
+   "Connection · somebody can record it today",
+   "Fast method · invented in the house, checked by nobody"
+  ],
+  "questions": [
+   {
+    "ask": "Somebody records encrypted health data today. It has to stay secret for thirty years. What is the danger?",
+    "options": [
+     "They keep it and open it later, when quantum computers are large enough",
+     "None, because the encryption is good enough today",
+     "Only that the connection gets slower"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A recording does not get old. For a secret with a long life, today’s method has to hold against the machines of tomorrow.",
+    "said": [
+     [
+      "they can decrypt it later",
+      "harvest now, decrypt later",
+      "a quantum computer opens it one day",
+      "store it now and read it in ten years",
+      "somebody keeps a copy and cracks it in twenty years",
+      "the recording does not go away"
+     ],
+     [
+      "there is no danger",
+      "it is encrypted",
+      "today nobody can read it",
+      "the encryption is strong",
+      "AES is strong, so nothing",
+      "they cannot do anything with it"
+     ],
+     [
+      "it gets slower",
+      "the network is busy",
+      "a bad connection",
+      "it costs speed",
+      "it only costs bandwidth",
+      "the transfer takes longer"
+     ]
+    ]
+   },
+   {
+    "ask": "Where does the move to new methods begin?",
+    "options": [
+     "With a list of where you use cryptography, and how long each secret has to last",
+     "With new keys for everything on one weekend",
+     "With the first report that a quantum computer has opened something"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Nobody can replace what nobody has found. The NCSC asks for this list by 2028, because the rest of the plan depends on it.",
+    "said": [
+     [
+      "an inventory",
+      "find out where we use it",
+      "a list of methods and keys",
+      "look for all the places first",
+      "write down which systems use RSA and for how long",
+      "first know what we have"
+     ],
+     [
+      "change all keys at once",
+      "new keys everywhere",
+      "one big weekend",
+      "replace everything now",
+      "swap everything in one go",
+      "migrate all systems at the weekend"
+     ],
+     [
+      "wait until it happens",
+      "when the first one is broken",
+      "it is too early now",
+      "wait for the news",
+      "no hurry, nobody has such a computer yet",
+      "start when somebody has really done it"
+     ]
+    ]
+   },
+   {
+    "ask": "This program encrypts many files with AES-GCM. What is wrong?",
+    "options": [
+     "Every file gets the same nonce",
+     "AES is too old for files",
+     "The files should be sorted by size first"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "With AES-GCM, one nonce used twice under the same key gives parts of both texts away and lets somebody forge new ones. Each file needs a fresh one.",
+    "said": [
+     [
+      "the nonce is always the same",
+      "nonce reuse",
+      "it needs a new nonce for each file",
+      "the number must not repeat",
+      "the IV is reused",
+      "a fixed nonce for all of them"
+     ],
+     [
+      "AES is outdated",
+      "use something newer than AES",
+      "the method is too old",
+      "AES has been broken",
+      "AES is from the last century",
+      "they should take a newer cipher"
+     ],
+     [
+      "sort them",
+      "the order is wrong",
+      "begin with the small ones",
+      "the size of the files",
+      "the sequence of the files",
+      "sort them before the loop"
+     ]
+    ],
+    "code": {
+     "lang": "python",
+     "was": "nonce = b\"halden-rail1\"\nfor name, data in files.items():\n    box[name] = AESGCM(key).encrypt(nonce, data, None)",
+     "fix": "for name, data in files.items():\n    nonce = os.urandom(12)\n    text = AESGCM(key).encrypt(nonce, data, name.encode())\n    box[name] = nonce + text"
+    }
+   },
+   {
+    "ask": "A developer has to protect a file in a hurry. Which two pieces of advice are good?",
+    "options": [
+     "Take a known library and its ready-made function for this purpose",
+     "Keep the key in the key store, away from the file",
+     "Write a method of your own, because nobody knows it",
+     "Leave the key next to the file, so that it does not get lost"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "Many experts have attacked the known methods for years, and nobody has looked at yours. And a key next to the file opens it for whoever finds both.",
+    "said": [
+     [
+      "use a known library",
+      "a standard function",
+      "something that everybody uses",
+      "do not build your own, take libsodium or Tink",
+      "never write cryptography yourself",
+      "the recommended call of a library that everybody knows"
+     ],
+     [
+      "a key store",
+      "keep the key somewhere else",
+      "separate the key from the file",
+      "the key goes into a vault or an HSM",
+      "not on the same disk as the file",
+      "store the key in a different place"
+     ],
+     [
+      "invent something",
+      "our own algorithm",
+      "a secret method",
+      "a trick that only we know",
+      "mix two ciphers myself",
+      "keep the method secret"
+     ],
+     [
+      "put the key into the same folder",
+      "store it next to the file",
+      "keep both together",
+      "same folder, so that we find it again",
+      "next to the document",
+      "otherwise nobody finds the key later"
+     ]
+    ]
+   }
+  ],
+  "practice": "Make a list of five places where your organisation uses cryptography. Write down for each what it protects, how long that has to last, which method it uses, and who can change it.",
+  "rubric": [
+   "Finds more than the website",
+   "Names the number of years for each secret",
+   "Says who can change the method, and how"
+  ],
+  "next": "Ask one supplier when their product will support ML-KEM, and write the answer down."
+ },
+ "scene": {
+  "setting": "You approve new connections at Halden Rail. Data with a long life travels over them.",
+  "ask": "{person} wants to open the connection to the {partner} for {data}.",
+  "act": "Approve the connection",
+  "facts": [
+   {
+    "id": "method",
+    "where": "How the data is encrypted",
+    "ok": [
+     "TLS 1.3 with old and new method together. That holds for all the years that we need.",
+     "With ML-KEM next to the old exchange of keys, through a library that everybody uses."
+    ],
+    "bad": [
+     "With the old method alone, although the data has to stay secret until 2055.",
+     "With a fast method that somebody here has invented. Nobody has broken it, because nobody has tried."
+    ],
+    "why": "Somebody can record the data today and open it long before anybody may know it."
+   },
+   {
+    "id": "keys",
+    "where": "Keys",
+    "ok": [
+     "In the key store. Each has an owner and an end date.",
+     "Nobody ever sees them. The key store changes them once a year."
+    ],
+    "bad": [
+     "In a text file next to the data, so that nobody has to look for them.",
+     "One key for all partners. It has been the same since 2017."
+    ],
+    "why": "Whoever finds this key opens everything."
+   },
+   {
+    "id": "list",
+    "where": "In the list of cryptography",
+    "ok": [
+     "Entered, with the method, the years and a person who can change it.",
+     "The new line is there. It says when somebody has to look at the method again."
+    ],
+    "bad": [
+     "Not entered. Nobody has found the time.",
+     "The list ends in 2022, and this connection is missing."
+    ],
+    "why": "What is not on the list is forgotten when the method has to change."
+   }
+  ],
+  "lure": [
+   "The partner has opened the same connection to ten others.",
+   "It is as fast as the one before."
+  ],
+  "scare": [
+   "The name of the method is hard to pronounce.",
+   "The first message is a little longer than it used to be."
+  ],
+  "slots": {
+   "person": [
+    "Adelma",
+    "Barak",
+    "Zelima",
+    "Timo"
+   ],
+   "partner": [
+    "clinic",
+    "insurance",
+    "archive",
+    "training centre"
+   ],
+   "data": [
+    "health records",
+    "accident reports",
+    "staff files",
+    "pension files"
+   ]
+  }
+ },
+ "sources": [
+  "PQCNIST",
+  "PQCNCSC",
+  "CRYPTOSTO"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-311",
+   "CWE-321",
+   "CWE-323",
+   "CWE-326",
+   "CWE-327",
+   "CWE-328",
+   "CWE-330",
+   "CWE-916"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "post-quantum",
+  "quantum computer",
+  "quantum-safe",
+  "cryptography",
+  "cryptographic",
+  "tls certificate",
+  "openssl",
+  "key management",
+  "encryption key",
+  "certificate authority"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

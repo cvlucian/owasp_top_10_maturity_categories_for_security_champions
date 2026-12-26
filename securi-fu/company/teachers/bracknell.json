@@ -1,0 +1,470 @@
+{
+ "id": "bracknell",
+ "seat": "G4",
+ "row": "Languages",
+ "course": "NET1",
+ "name": "Lady Bracknell",
+ "play": {
+  "title": "The Importance of Being Earnest",
+  "author": "Oscar Wilde",
+  "year": "1895"
+ },
+ "story": "A young man asked for her daughter’s hand. She took out a notebook and a pencil. “You are not down on my list of eligible young men,” she said, and began to ask questions.",
+ "hello": "Sit down. I have a list, and I doubt that you are on it.",
+ "voice": "Grand, certain and hard to please. Accepts nothing that she has not asked about.",
+ "talk": {
+  "right": [
+   "Quite so. It stands on my list.",
+   "A satisfactory answer. I am not used to them."
+  ],
+  "wrong": [
+   "One field too many is a misfortune. To accept it looks like carelessness.",
+   "That is not down on my list."
+  ],
+  "done": "You are done with me. You ask first, you accept what stands on the list, and nothing else gets into the family. I could not have brought you up better myself.",
+  "passed": "Passed. I have put your name on my list. The Duchess has the same one."
+ },
+ "title": "The field that nobody had asked for",
+ "knows": [
+  "fields that nobody asked for",
+  "pages that are closed by default",
+  "old formatters and secrets"
+ ],
+ "when": [
+  "Build a page in ASP.NET Core",
+  "Save a form in a .NET application",
+  "Add a controller",
+  "Write a query with Entity Framework",
+  "Move an old application to a new .NET",
+  "Read old files from a .NET program",
+  "Keep a connection string",
+  "Return a record from an API",
+  "Add a package from NuGet",
+  "Let an AI write a C# class",
+  "Write an API in C#",
+  "Build an application with Blazor",
+  "Leave .NET Framework",
+  "Let people upload files in ASP.NET"
+ ],
+ "asked": [
+  {
+   "q": "What is overposting?",
+   "also": [
+    "What is mass assignment?",
+    "Can somebody send more fields than my form shows?",
+    "How does IsAdmin get into my record?",
+    "What is model binding?"
+   ],
+   "a": "Your page shows two fields, and the browser sends three. The framework fills every field of your class for which something arrives, so a person can set their own role. Bind to a class that holds only the fields of this page, and copy them into the record yourself. A list of allowed names on the big class works too, until somebody adds a field and forgets the list."
+  },
+  {
+   "q": "How do I close all pages by default?",
+   "also": [
+    "What is a fallback policy?",
+    "What does the Authorize attribute do?",
+    "I forgot the Authorize attribute, what happens?",
+    "When do I use AllowAnonymous?"
+   ],
+   "a": "Set a fallback policy that asks for a sign-in. Then a controller that nobody has thought of stays closed, and you open single pages with AllowAnonymous. The Authorize attribute alone depends on memory. And remember that a sign-in says who somebody is, and not whether this record belongs to them. That needs a check of its own."
+  },
+  {
+   "q": "Why does BinaryFormatter throw an error in .NET 9?",
+   "also": [
+    "What is wrong with BinaryFormatter?",
+    "What do I use instead of BinaryFormatter?",
+    "May I install the compatibility package?"
+   ],
+   "a": "On purpose. It can run code while it reads, and Microsoft says that nothing makes it secure. Use System.Text.Json for data. For old files Microsoft has NrbfDecoder in the package System.Formats.Nrbf. It reads what is in them and builds no objects, so convert them once with it. The compatibility package brings the danger back, so it is no repair."
+  },
+  {
+   "q": "Is Entity Framework safe against SQL injection?",
+   "also": [
+    "What is the difference between FromSql and FromSqlRaw?",
+    "Can LINQ be injected?",
+    "How do I write raw SQL in EF Core?"
+   ],
+   "a": "With LINQ it is. FromSql turns the values in your text into parameters. FromSqlRaw does not, so a text that you have joined yourself is open there. Search the project for FromSqlRaw and ExecuteSqlRaw, and read those places first. Names of columns cannot be parameters, so take them from a list of your own."
+  },
+  {
+   "q": "Where do secrets belong in .NET?",
+   "also": [
+    "May a password stand in appsettings.json?",
+    "What is the secret manager?",
+    "How do I use a key vault?"
+   ],
+   "a": "Never into appsettings.json, because that file lies in the repository. On your own machine take the secret manager, which keeps them outside the project. In production let a key vault hand them over, and use a managed identity, so that the program needs no password for the vault itself. If a secret was in the repository, it is known, so change it."
+  },
+  {
+   "q": "Does Razor protect me from cross-site scripting?",
+   "also": [
+    "What is wrong with Html.Raw?",
+    "Is Blazor safe against XSS?",
+    "How do I show HTML in Razor?"
+   ],
+   "a": "Razor and Blazor encode what they print. The gap opens with Html.Raw, with MarkupString, and where you write a value into a script inside the page. If people may send formatted text, clean it with a known library right before you show it."
+  },
+  {
+   "q": "How do I protect a minimal API?",
+   "also": [
+    "Do minimal APIs need authorisation?",
+    "How do I check input in a minimal API?"
+   ],
+   "a": "The same rules count. Put the addresses into groups, ask for authorisation on the whole group, and keep the fallback policy as a net below. Bind to small records, check their values, and return records made for the answer. A short program is quickly written, and a missing rule does not catch the eye in it."
+  },
+  {
+   "q": "Do I need the antiforgery token?",
+   "also": [
+    "What is CSRF in ASP.NET?",
+    "Can I switch off antiforgery?",
+    "Does an API need an antiforgery token?"
+   ],
+   "a": "Yes, for every form that changes something and relies on a cookie. Otherwise another website can send the form in the name of your visitor. Razor Pages check it by themselves, and in MVC you can switch it on for everything. An API that takes a token in a header, and no cookie, does not need it."
+  },
+  {
+   "q": "Which version of .NET should we use?",
+   "also": [
+    "Is .NET Framework still safe?",
+    "Do we have to leave .NET Framework?",
+    "How long is a .NET version supported?"
+   ],
+   "a": "One that still gets security updates. Look at the end date of your version today, and plan the move before that day comes. The old .NET Framework 4.8 still gets repairs with Windows, but newer protections are missing there. A version without updates that strangers can reach is an open finding, whatever else you do."
+  },
+  {
+   "q": "How do I take uploads safely in ASP.NET?",
+   "also": [
+    "How do I check an uploaded file?",
+    "May I trust the file name of an upload?"
+   ],
+   "a": "Give the file a new name, store it outside the folder that the web server shows, and limit its size. Look at the content and not at the ending, because anybody can rename a file. Let a scanner read it before others get it. And hand it out as a download, so that the browser does not run it."
+  },
+  {
+   "q": "How do I check .NET packages for known holes?",
+   "also": [
+    "Is NuGet safe?",
+    "What is NuGet audit?",
+    "Can somebody slip a package into my build?"
+   ],
+   "a": "Current versions report packages with known weaknesses while they restore them. Let the build stop when a serious one appears. Fix versions in a lock file, and tell NuGet which package may come from which source. Then nobody can slip in a package with the name of one of yours. Vasantasena knows more about this."
+  },
+  {
+   "q": "How much may an error page tell?",
+   "also": [
+    "Is the developer exception page dangerous?",
+    "What does ASPNETCORE_ENVIRONMENT do?"
+   ],
+   "a": "Visitors may see that something went wrong, and a number for your support. The page for developers shows code, cookies and headers, so it must never run in production. Check the environment of your live system today, because one wrong variable switches it on."
+  },
+  {
+   "q": "Somebody has made themselves an administrator. What now?",
+   "also": [
+    "An employee suddenly has admin rights",
+    "A normal account can suddenly do everything",
+    "Somebody has changed their own role",
+    "I found a field IsAdmin in the requests of a user"
+   ],
+   "a": "Take the right away and end the sessions of this account, but do not delete it, because it holds the traces. Tell your security contact the account and the time. Then look in the log for other requests with this field, and at what the account did as an administrator: new users, new keys, exports. Close the page until it accepts only its own fields."
+  }
+ ],
+ "goal": "Accept only the fields that you have asked for, close every page by default, and leave unsafe formatters behind.",
+ "mins": 18,
+ "cue": "If it is not on the list, it does not come in.",
+ "rule": "Bind to a class that holds only what this person may change. Close every page by default and open single ones. Check whose record it is. Never read data from outside with BinaryFormatter.",
+ "lesson": {
+  "case": "Staff at Halden Rail change their own phone number on a page made with ASP.NET Core. The page shows two fields. The program takes everything that the browser sends and writes it into the record of the employee. Somebody adds a field that the page does not show, called IsAdmin, and it works. Another part of the program still reads its old settings with BinaryFormatter.",
+  "teach": "In .NET, model binding fills an object with whatever the browser sends, and not only with the fields that your page shows. So bind to a small class that holds exactly what this person may change, and copy the values into the record yourself. The same counts on the way out: return a class made for the answer, or the next new column goes out to everybody. Every controller needs a rule about who may call it, and people forget. Set a fallback policy that asks everybody to sign in, and open single pages by name. A sign-in says who somebody is, so check as well whether this record belongs to them. BinaryFormatter can run code while it reads. Microsoft says that it cannot be made secure, and since .NET 9 it only throws an error. Read and write JSON instead. NrbfDecoder, a package of Microsoft, reads old files and runs nothing, so convert them once with it, and do not bring the old formatter back. Entity Framework keeps values apart from the query as long as you write LINQ or hand them over as parameters, and the gap opens where you join text yourself. Razor encodes what it prints, until you write Html.Raw. Keep secrets out of appsettings.json: on your own machine use the secret manager, and in production a key vault.",
+  "records": [
+   "Page · shows phone and room",
+   "Browser · also sends IsAdmin",
+   "Old part · reads its settings with BinaryFormatter"
+  ],
+  "questions": [
+   {
+    "ask": "The page shows phone and room. What happens when the browser also sends a field called IsAdmin?",
+    "options": [
+     "It is saved, and the employee is an administrator",
+     "Nothing, because the page does not show this field",
+     "The program stops, because the field is unknown"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Model binding fills every field of the class for which something arrives, whether your page shows it or not. So bind to a class that holds only what a person may change.",
+    "said": [
+     [
+      "it gets saved",
+      "they become an admin",
+      "the field ends up in the record",
+      "the role changes",
+      "it is accepted",
+      "the model binder takes it and saves it"
+     ],
+     [
+      "nothing happens",
+      "the field is not on the page",
+      "it is ignored",
+      "the form has no such field",
+      "it is not on the form, so nothing",
+      "the browser cannot send that"
+     ],
+     [
+      "an error",
+      "the program refuses it",
+      "it is unknown, so it fails",
+      "the server rejects the request",
+      "the validation fails",
+      "it throws an exception"
+     ]
+    ],
+    "code": {
+     "lang": "csharp",
+     "was": "[HttpPost(\"/me\")]\npublic async Task<IActionResult> Save(Employee sent)\n{\n    db.Update(sent);\n    await db.SaveChangesAsync();\n    return NoContent();\n}",
+     "fix": "public record MyContact(string Phone, string Room);\n\n[HttpPost(\"/me\")]\npublic async Task<IActionResult> Save(MyContact sent)\n{\n    var me = await db.Employees.FindAsync(User.EmployeeId());\n    me.Phone = sent.Phone;\n    me.Room = sent.Room;\n    await db.SaveChangesAsync();\n    return NoContent();\n}"
+    }
+   },
+   {
+    "ask": "Somebody adds a controller and forgets to say who may call it. Which setting keeps it closed?",
+    "options": [
+     "A fallback policy that asks everybody to sign in",
+     "A note in the wiki that reminds the team of the attribute",
+     "A long address that nobody can guess"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "With a fallback policy, whatever nobody has thought of is closed. A reminder and a secret address both rely on luck.",
+    "said": [
+     [
+      "the fallback policy",
+      "closed by default",
+      "everything needs a sign-in",
+      "a rule for all the rest",
+      "require authenticated users everywhere",
+      "everybody has to log in, except where I open it"
+     ],
+     [
+      "a reminder",
+      "a note for the team",
+      "write it into the wiki",
+      "tell everybody to use the attribute",
+      "a checklist for reviews",
+      "hope that nobody forgets it"
+     ],
+     [
+      "a secret address",
+      "a URL that nobody knows",
+      "hide the page",
+      "an address that is hard to guess",
+      "a strange route",
+      "nobody will guess the URL"
+     ]
+    ],
+    "code": {
+     "lang": "csharp",
+     "was": "builder.Services.AddAuthorization();",
+     "fix": "builder.Services.AddAuthorizationBuilder()\n    .SetFallbackPolicy(new AuthorizationPolicyBuilder()\n        .RequireAuthenticatedUser()\n        .Build());"
+    }
+   },
+   {
+    "ask": "These lines look for a name. Which change keeps the name out of the instruction?",
+    "options": [
+     "Write it in LINQ, or hand the name over as a parameter",
+     "Remove all quotes from the name first",
+     "Use a database account with a longer password"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "LINQ and parameters keep the value apart from the query. Removing quotes harms honest names such as O’Neill, and such a list is never complete.",
+    "said": [
+     [
+      "use LINQ",
+      "a parameter",
+      "bind the value",
+      "let Entity Framework do it",
+      "FromSql with a parameter",
+      "a Where with a lambda"
+     ],
+     [
+      "strip the quotes",
+      "remove the apostrophes",
+      "delete special characters",
+      "clean the name first",
+      "replace the quote with nothing",
+      "double the quotes"
+     ],
+     [
+      "a better password",
+      "another database account",
+      "a longer password for the database",
+      "secure the login",
+      "change the password of the database",
+      "a stronger login for the SQL server"
+     ]
+    ],
+    "code": {
+     "lang": "csharp",
+     "was": "var sql = \"SELECT * FROM Employees WHERE Name = '\" + name + \"'\";\nvar found = db.Employees.FromSqlRaw(sql).ToList();",
+     "fix": "var found = db.Employees\n    .Where(person => person.Name == name)\n    .ToList();"
+    }
+   },
+   {
+    "ask": "After an update, the old part throws an error, because BinaryFormatter does not work any more. Which two steps are right?",
+    "options": [
+     "Read and write the settings as JSON from now on",
+     "Convert the old files once, with a reader that only decodes them",
+     "Bring the old formatter back with the compatibility package",
+     "Catch the error and go on with empty settings"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The formatter throws an error on purpose, because it can run code while it reads. Whoever brings it back opens the hole again, and whoever swallows the error hides the problem.",
+    "said": [
+     [
+      "use JSON",
+      "System.Text.Json",
+      "store the settings as JSON",
+      "save it as JSON from now on",
+      "switch to System.Text.Json",
+      "a new format for the settings"
+     ],
+     [
+      "convert the old files",
+      "a one-time migration",
+      "read the old files one last time and save them anew",
+      "transform the old files one time on a separate machine",
+      "migrate them once and throw the old code away",
+      "a small tool that converts them a single time"
+     ],
+     [
+      "install the compatibility package",
+      "put BinaryFormatter back",
+      "use the old formatter again",
+      "there is a package that brings it back",
+      "add the NuGet package and it works again",
+      "the compat package"
+     ],
+     [
+      "ignore the error",
+      "catch the exception",
+      "start with empty settings",
+      "swallow the exception",
+      "try and catch, then default settings",
+      "reset the settings to nothing"
+     ]
+    ]
+   }
+  ],
+  "practice": "Choose one page of your application that saves something. Write down which fields the page shows, which fields the class behind it has, and who may call it.",
+  "rubric": [
+   "Compares the fields of the page with those of the class",
+   "Binds to a class that was made for this page",
+   "Tries an extra field and a person who is not allowed"
+  ],
+  "next": "On a test system, send one field too many to your own application and see what happens."
+ },
+ "scene": {
+  "setting": "You approve changes to the .NET applications of Halden Rail. Staff use them for their own data.",
+  "ask": "{person} wants to publish the new {page} page.",
+  "act": "Publish the page",
+  "facts": [
+   {
+    "id": "fields",
+    "where": "What the page can change",
+    "ok": [
+     "A class with two fields, made for this page. An extra field is ignored.",
+     "Only what stands on the page. A test has sent more, and nothing else was saved."
+    ],
+    "bad": [
+     "The whole record of the employee. The page simply shows less of it.",
+     "Whatever the browser sends goes into the record, also fields that nobody sees."
+    ],
+    "why": "Somebody can send a field that the page never shows, such as their own role."
+   },
+   {
+    "id": "access",
+    "where": "Who may open it",
+    "ok": [
+     "Signed-in staff, and each person only their own record.",
+     "Without a sign-in nothing opens. The record is looked up from the session."
+    ],
+    "bad": [
+     "All signed-in staff. The number in the address decides whose record appears.",
+     "Nobody has set a rule for this page, and there is no rule for the rest."
+    ],
+    "why": "Somebody can open the record of a colleague."
+   },
+   {
+    "id": "files",
+    "where": "How old files are read",
+    "ok": [
+     "As JSON. The old formatter is gone from the project.",
+     "With System.Text.Json, into a class with fixed fields."
+    ],
+    "bad": [
+     "With BinaryFormatter, through the compatibility package.",
+     "The old formatter is back, because the error was a nuisance."
+    ],
+    "why": "BinaryFormatter can run code while it reads."
+   }
+  ],
+  "lure": [
+   "It looks exactly like the old page.",
+   "The staff council has seen it and likes it."
+  ],
+  "scare": [
+   "The page has more buttons than before.",
+   "It was written in two days."
+  ],
+  "slots": {
+   "person": [
+    "Cecily",
+    "Aaron",
+    "Marta",
+    "Idris"
+   ],
+   "page": [
+    "phone number",
+    "parking permit",
+    "holiday",
+    "uniform size"
+   ]
+  }
+ },
+ "sources": [
+  "DOTNET",
+  "BINFORM",
+  "OVERPOST"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-284",
+   "CWE-502",
+   "CWE-862",
+   "CWE-915"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "asp.net",
+  "dotnet",
+  "blazor",
+  "nuget",
+  "entity framework",
+  "sharepoint",
+  "mass assignment",
+  "overposting",
+  "csharp"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

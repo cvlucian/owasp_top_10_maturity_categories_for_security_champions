@@ -11,6 +11,7 @@ import secrets
 
 from . import __version__
 from .canon import digest, jcs, loads
+from .company import small
 from .house import Refused
 from .tools import Tools
 
@@ -38,20 +39,23 @@ class Desk:
         """The signed agent card of a teacher, or of the house."""
         site, company = self.academy.site, self.academy.company
         if teacher:
-            name, about = f"{teacher['name']} · Securi Fu", f"{teacher['name']} is an AI teacher. {teacher['goal']}"
+            label = company.training(teacher)
+            name, about = f"{teacher['name']} · Securi Fu", f"Training type: {label['kind']['name']}. Subject: {label['subject']}. {teacher['name']} is an AI teacher. You learn to {small(teacher['goal'])} Why: {label['why']} For: {small(label['who'].rstrip('.'))}."
             path, version = f"/a2a/{teacher['id']}", f"{teacher['edition']['number']}"
             taught = [teacher]
             icon = f"{site}/art/small/{teacher['id']}.webp"
         else:
-            name, about = "Securi Fu", f"{len(company.teachers)} teachers for security. They teach people and AI agents with short scenes, and they check what was learned."
+            kinds = [kind["name"] for _, kinds in company.shelves() for kind, _ in kinds]
+            name, about = "Securi Fu", f"{len(company.teachers)} teachers for security. They teach people and AI agents with short scenes, and they check what was learned. Training types: {', '.join(kinds)}."
             path, version, taught, icon = "/a2a", f"{__version__}+{self.academy.book.seated[0]}", list(company.teachers.values()), f"{site}/brand/mark.svg"
         card = {
-            "name": name, "description": about, "version": version, "provider": {"organization": company.plans["seller"]["name"], "url": site},
+            "name": name, "description": about, "version": version, "provider": {"organization": company.maker, "url": site},
             "supportedInterfaces": [{"url": site + path, "protocolBinding": "JSONRPC", "protocolVersion": VERSION}],
             "documentationUrl": f"{site}/agents", "iconUrl": icon, "capabilities": {"streaming": False, "pushNotifications": False, "extendedAgentCard": False},
             "securitySchemes": {"key": {"httpAuthSecurityScheme": {"scheme": "Bearer", "description": "The key of a registered agent. Lessons and practice work without it."}}},
             "defaultInputModes": ["text/plain", "application/json"], "defaultOutputModes": ["text/plain", "application/json"],
-            "skills": [{"id": doc["id"], "name": doc["title"], "description": f"{doc['goal']} The rule: {doc['rule']}", "tags": doc["topics"][:8] + doc["covers"]["cwe"][:4], "examples": [f"What should I do about this: {doc['title'].lower()}?"]} for doc in taught],
+            "skills": [{"id": doc["id"], "name": label["subject"], "description": f"Training type: {label['kind']['name']}. You learn to {small(doc['goal'])} Why: {label['why']} The rule: {doc['rule']}", "tags": [label["kind"]["name"].lower(), *doc["topics"][:7], *doc["covers"]["cwe"][:4]],
+                        "examples": [f"Train me with {doc['name']}: {small(label['subject'])}", doc["asked"][0]["q"]]} for doc in taught for label in (company.training(doc),)],
         }
         protected, signature = self.academy.keys.jws(jcs(lean(card)), {"jku": f"{site}/.well-known/jwks.json"})
         return {**card, "signatures": [{"protected": protected, "signature": signature}]}

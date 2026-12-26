@@ -32,7 +32,7 @@ from securifu.keys import Keys, fingerprint
 from securifu.promptbook import check_book
 from securifu.store import moved, now, stamp
 
-from .base import CARD, SITE, Academy, own
+from .base import CARD, CAST, SITE, Academy, own
 
 HOST = "securi.foo"
 
@@ -163,7 +163,7 @@ class Door(Web):
         self.assertEqual([path for path in paths if before[path] == after[path]], [])
         did = json.loads(after["/.well-known/did.json"])
         self.assertEqual([item["id"].split("#")[1] for item in did["verificationMethod"]], ["badge-2", "book-2", "book-pq-2"])
-        self.assertEqual((check_book(after["/promptbook.json"], did), len(check_book(before["/promptbook.json"], did))), ([], 35))
+        self.assertEqual((check_book(after["/promptbook.json"], did), len(check_book(before["/promptbook.json"], did))), ([], CAST))
 
     def test_errors_tell_visitors_nothing(self):
         self.site.pages.plans = lambda: 1 / 0
@@ -869,7 +869,7 @@ class Offline(Web):
             home = pathlib.Path(folder) / "securi-fu"
             building = Building(Config(site=SITE, data=home / "data", company=home / "company", private=True, owners=("ana@example.com",)))
             self.addCleanup(building.store.close)
-            self.assertEqual((len(building.company.teachers), building.company.teachers["puck"]["cue"], building.company.check()), (35, "Count what they do.", []))
+            self.assertEqual((len(building.company.teachers), building.company.teachers["puck"]["cue"], building.company.check()), (CAST, "Count what they do.", []))
             front = Client(web.Site(building)).get("/").body.decode()
             self.assertFalse([word for word in ("Coding labs", "£12", 'href="/plans"', 'href="/compare"', 'href="/about"') if word in front])
             self.assertIn("It talks with you", front)
@@ -901,6 +901,8 @@ class Money(Web):
                     old["quantity"] = count
                 else:
                     items.append({**items[0], "id": f"si_{price}", "price": {"id": price}, "quantity": count})
+        if path.startswith("subscriptions?customer="):
+            return {"data": [item for item in self.subs.values() if item["customer"] == path.split("=")[1].split("&")[0]]}
         return {"url": "https://checkout.stripe.com/c/pay"} if path == "checkout/sessions" else {"url": "https://billing.stripe.com/p/x"} if path.startswith("billing") else self.subs[path.split("/")[1]]
 
     def sub(self, number, price="price_b", chairs=20, status="active", days=365):
@@ -988,6 +990,36 @@ class Money(Web):
         for change in ({"tiers_mode": "volume"}, {"tiers": steps["tiers"][:2]}, {"every": "month"}):
             wrong = say(right | {"price_b?expand%5B%5D=tiers": {**steps, "every": "year", **change}})
             self.assertEqual(wrong, ["The price for business in Stripe has to be active, graduated, in GBP and by the year, with these steps: 144.00 up to 49 people, 96.00 up to 199 people, 60.00 from there on."])
+
+    def test_google_pay(self):
+        """The payment page of Stripe shows it as soon as it is switched on there. We look whether it is, tell the owner, and promise customers nothing else."""
+        ways = {"google_pay": {"available": True}, "apple_pay": {"available": False}, "card": {"available": True}}
+        rows = [{"id": "pmc_1", "is_default": False, "active": True, "application": None, "google_pay": {"available": False}}, {"id": "pmc_2", "is_default": True, "active": True, "application": None, **ways}]
+        ask = lambda *found: lambda method, path, fields=None: self.calls.append((method, path)) or {"data": list(found)}  # noqa: E731
+
+        def silent(*_):
+            raise billing.Refused("The payment service did not answer.", 502)
+        self.assertEqual((billing.wallets(None, ask(*rows)), billing.wallets(None, ask(rows[0])), billing.wallets(None, ask()), billing.wallets(None, silent)), (["Google Pay"], [], [], None))
+        said = lambda call: " ".join(text for _, text in launch.check(self.academy.config, self.growth, lambda *_: [], pays=lambda config: billing.wallets(config, call)))  # noqa: E731
+        self.assertNotIn("Google Pay", said(ask(*rows)))
+        self.assertIn("Google Pay is not switched on", said(ask({**rows[1], "google_pay": {"available": False}})))
+        self.assertIn("Stripe does not say", said(silent))
+        self.academy.config = dataclasses.replace(self.academy.config, stripe_tax=True)
+        self.assertIn("only to customers whose shipping address it knows", said(ask(*rows)))
+        page = lambda: self.client().get("/plans").body.decode()  # noqa: E731
+        self.assertIn("You pay with a card on a page of Stripe", page())
+        self.site.billing._call = ask(*rows)
+        self.assertEqual(self.site.billing.look(), ["Google Pay"])
+        self.assertIn("You pay with a card or Google Pay on a page of Stripe, and we never see the number of your card.", page())
+        self.assertIn("You pay with a card or Google Pay", self.ana.get("/app").body.decode())
+        self.site.billing._call = ask({**rows[1], "apple_pay": {"available": True}})
+        self.site.billing.look()
+        self.assertIn("You pay with a card, Google Pay or Apple Pay on", page())
+        self.site.billing._call = silent
+        self.assertIsNone(self.site.billing.look())
+        self.assertIn("Google Pay", page())  # Silence for a moment changes nothing.
+        self.company.plans["approved"] = False
+        self.assertNotIn("Google Pay", page())  # Nothing is on sale, so nobody hears how to pay.
 
     def test_the_prices_follow_a_rule(self):
         """Whoever needs less pays less, more chairs never cost less in total, and Enterprise is Business with one amount on top."""
@@ -1123,7 +1155,7 @@ class Pages(Web):
         ana, visitor, eve = self.client("ana@example.com"), self.client(), self.client("eve@example.com")
         page = visitor.get(f"/c/{paper}").body.decode()
         self.assertIn("<span>Somebody</span> passed the exam of Nick Bottom", page)
-        self.assertIn("Issued by Securitystack Ltd", page)
+        self.assertIn("Issued by Securi Fu", page)
         self.assertNotIn("data-name", page)
         self.assertIn("data-name", ana.get(f"/c/{paper}").body.decode())
         self.assertIn("linkedin.com/profile/add?startTask=CERTIFICATION_NAME", ana.get(f"/c/{paper}").body.decode())
@@ -1182,7 +1214,7 @@ class Pages(Web):
 
     def test_a_teacher_of_our_own_takes_the_last_seat(self):
         visitor, owner = self.client(), self.client("owner@example.com")
-        self.assertIn("35 teachers and one empty seat", visitor.get("/").body.decode())
+        self.assertIn("Your seat", visitor.get("/faculty").body.decode())
         self.company.first["our-friday"] = own(topics=["night shift"])
         self.growth.take_files()
         self.assertEqual(visitor.get("/faculty/our-friday").status, 404)
@@ -1190,8 +1222,9 @@ class Pages(Web):
         self.assertEqual((asked["name"], asked["kind"], asked["state"], len(asked["parts"]), asked["parts"][0]["old"], asked["sources"]), ("Friday", "new", "waiting", len(own()), None, []))
         self.assertEqual(owner.post("/api/v1/backstage/decide", {"proposal": asked["id"], "yes": True}).json["state"], "published")
         self.assertIn("/faculty/our-friday/editions/1.json", self.walk()["/faculty/our-friday"].links)
-        front, chair = (visitor.get(path).body.decode() for path in ("/", "/empty-chair"))
-        self.assertIn("36 teachers, and one of them is ours", front)
+        front, chair = (visitor.get(path).body.decode() for path in ("/faculty", "/empty-chair"))
+        self.assertIn(f"{CAST + 1} teachers with one subject each", front)
+        self.assertIn("Our own cases", front)  # A teacher of your own without a label gets a shelf of its own.
         self.assertNotIn("Your seat", front)
         self.assertIn("In this house", chair)
         self.assertEqual(visitor.get("/api/v1/find?q=night+shift").json["teachers"][0], "our-friday")
@@ -1244,7 +1277,7 @@ class Pages(Web):
         with mock.patch("securifu.academy.stage.habits", wraps=stage.habits) as count:
             seen = self.crowd(self.site)
             self.assertEqual(({answer.status for answer in seen}, len({answer.body for answer in seen}), count.call_count), ({200}, 1, 1))
-            self.assertIn("700 of 700", seen[0].body.decode())
+            self.assertIn(f"{CAST * 20} of {CAST * 20}", seen[0].body.decode())
             building = Building(self.academy.config)
             self.addCleanup(building.store.close)
             other = web.Site(building)
@@ -1295,7 +1328,7 @@ class Pages(Web):
         import argparse
         import importlib
         lines = [(name, line) for name, item in json.loads((self.company.home / "guards.json").read_text("utf-8"))["guards"].items() for line in item["lines"]]
-        self.assertEqual(len(lines), 18)
+        self.assertEqual(len(lines), 21)
         for name, line in lines:
             words = shlex.split(line)
             self.assertEqual(words[:2], ["guard", name])
@@ -1345,7 +1378,7 @@ class Pages(Web):
     def test_tables_say_what_a_cell_is(self):
         """On a phone each row of a table is a card, and a cell without the name of its column says nothing there."""
         client = self.client()
-        for path, head, count in (("/compare", "Price", 3), ("/trust", "Needs a person", 3), ("/promptbook", "What changed", 35)):
+        for path, head, count in (("/compare", "Price", 3), ("/trust", "Needs a person", 3), ("/promptbook", "What changed", CAST)):
             page = client.get(path).body.decode()
             table = page[page.index('class="list"'):page.index("</table>", page.index('class="list"'))]
             self.assertEqual(table.count(f'data-head="{head}"'), count, path)
@@ -1418,7 +1451,7 @@ class Pages(Web):
 
     def test_the_launch_list(self):
         found = dict((text, level) for level, text in launch.check(self.academy.config, self.growth))
-        self.assertTrue(any("company number" in text for text in found))
+        self.assertTrue(any("Nobody is named as the seller" in text for text in found))
         self.assertTrue(any("gaps to fill" in text for text in found))
 
     def test_what_nobody_has_compared_says_so(self):

@@ -19,11 +19,17 @@ def coverage(house, org):
     for row in house.store.all("SELECT DISTINCT chair, teacher FROM trainings WHERE org=? AND done>?", org, stamp(now() - datetime.timedelta(days=365))):
         trained.setdefault(row["chair"], set()).add(row["teacher"])
     for rule in house.company.crosswalk["rules"]:
-        wanted = set(rule["teachers"])
+        wanted, more = set(rule["teachers"]), rule["more"] and [name for name in rule["more"]["teachers"] if name in house.company.teachers]  # A teacher who has no seat yet asks nobody for anything.
         got = [held.get(p["id"], set()) & wanted for p in people]
-        out.append({"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(wanted), "more": rule["more"], "staff": house.company.staff_fits(wanted), "people": len(people), "trained": sum(wanted <= trained.get(p["id"], set()) | held.get(p["id"], set()) for p in people),
+        out.append({"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(wanted), "more": {**rule["more"], "teachers": more} if more else None, "staff": house.company.staff_fits(wanted), "people": len(people), "trained": sum(wanted <= trained.get(p["id"], set()) | held.get(p["id"], set()) for p in people),
                     "complete": sum(len(g) == len(wanted) for g in got), "begun": sum(0 < len(g) < len(wanted) for g in got)})
     return out
+
+
+def _named(company, teacher):
+    """What a lesson trains, in words that an auditor understands."""
+    label = company.training(company.known(teacher))
+    return {"type": label["kind"]["name"], "lesson": label["subject"]}
 
 
 def pack(house, org, since=None, until=None):
@@ -42,11 +48,11 @@ def pack(house, org, since=None, until=None):
         "organisation": {"id": org, "name": row["name"]}, "from": since, "to": until, "made": stamp(),
         "learners": [{"chair": c["id"], "kind": c["kind"], "name": c["person_name"] or c["name"] or ("" if c["email"] else "Former member"), "email": c["email"],
                       "keeper": c["keeper_name"] or c["keeper_email"], "build": c["build_digest"], "since": c["created"], "left": c["left"]} for c in chairs],
-        "assignments": [{"chair": t["chair"], "teacher": t["teacher"], "lesson": house.company.known(t["teacher"])["title"], "reason": t["reason"], "given": t["created"],
+        "assignments": [{"chair": t["chair"], "teacher": t["teacher"], **_named(house.company, t["teacher"]), "reason": t["reason"], "given": t["created"],
                          "due": t["due"], "needs": t["needs"], "done": t["done"], "late": t["late"]} for t in tasks],
-        "trainings": [{"chair": t["chair"], "teacher": t["teacher"], "lesson": house.company.known(t["teacher"])["title"], "edition": t["edition"], "way": t["way"], "begun": t["created"], "done": t["done"]} for t in
+        "trainings": [{"chair": t["chair"], "teacher": t["teacher"], **_named(house.company, t["teacher"]), "edition": t["edition"], "way": t["way"], "begun": t["created"], "done": t["done"]} for t in
                       house.store.all("SELECT * FROM trainings WHERE org=? AND done BETWEEN ? AND ? ORDER BY done", org, since, until)],
-        "exams": [{"chair": e["chair"], "teacher": e["teacher"], "edition": e["edition"], "content": e["content"], "build": e["build"], "at": e["finished"],
+        "exams": [{"chair": e["chair"], "teacher": e["teacher"], **_named(house.company, e["teacher"]), "edition": e["edition"], "content": e["content"], "build": e["build"], "at": e["finished"],
                    "right": e["right_"], "of": 6, "passed": bool(e["passed"])} for e in exams],
         "credentials": [{"id": c["id"], "chair": c["chair"], "teacher": c["teacher"], "edition": c["edition"], "issued": c["issued"], "until": c["until"],
                          "state": house.standing(c)[0], "check": f"{house.site}/c/{c['id']}"} for c in held],
@@ -63,10 +69,10 @@ def sheet(evidence):
     out = io.StringIO()
     writer = csv.writer(out, quoting=csv.QUOTE_ALL)
     names = {learner["chair"]: learner for learner in evidence["pack"]["learners"]}
-    writer.writerow(["Name", "Email", "Person or agent", "Keeper", "Teacher", "Lesson", "Reason", "Given", "Due", "Needs", "Done", "Late"])
+    writer.writerow(["Name", "Email", "Person or agent", "Keeper", "Training type", "Lesson", "Teacher", "Reason", "Given", "Due", "Needs", "Done", "Late"])
     for task in evidence["pack"]["assignments"]:
         who = names.get(task["chair"], {})
-        writer.writerow([safe(value) for value in (who.get("name"), who.get("email"), who.get("kind"), who.get("keeper"), task["teacher"], task["lesson"], task["reason"],
+        writer.writerow([safe(value) for value in (who.get("name"), who.get("email"), who.get("kind"), who.get("keeper"), task["type"], task["lesson"], task["teacher"], task["reason"],
                                                    task["given"][:10], task["due"], task["needs"], (task["done"] or "")[:10], "yes" if task["late"] else "")])
     return "\ufeff" + out.getvalue()
 
@@ -85,9 +91,9 @@ def sample(house):
     for chair, kind, _, done in people:
         for place, doc in enumerate(every):
             at = day(70 - 9 * place) if place < done else None
-            tasks.append({"chair": chair, "teacher": doc["id"], "lesson": doc["title"], "reason": "Security basics for everyone", "given": day(90), "due": day(20)[:10], "needs": "exam", "done": at, "late": at is None})
+            tasks.append({"chair": chair, "teacher": doc["id"], **_named(house.company, doc["id"]), "reason": "Security basics for everyone", "given": day(90), "due": day(20)[:10], "needs": "exam", "done": at, "late": at is None})
             if at:
-                exams.append({"chair": chair, "teacher": doc["id"], "edition": doc["edition"]["number"], "content": digest(doc), "build": "sha256:" + "0" * 64 if kind == "agent" else None, "at": at, "right": 6 - place % 2, "of": 6, "passed": True})
+                exams.append({"chair": chair, "teacher": doc["id"], **_named(house.company, doc["id"]), "edition": doc["edition"]["number"], "content": digest(doc), "build": "sha256:" + "0" * 64 if kind == "agent" else None, "at": at, "right": 6 - place % 2, "of": 6, "passed": True})
     lines, last = [], ZERO
     for seq, exam in enumerate(sorted(exams, key=lambda item: item["at"]), 1):
         line = {"seq": seq, "at": exam["at"], "org": "org_sample", "actor": exam["chair"], "action": "exam.passed", "subject": f"pl_sample_{seq}", "data": {"teacher": exam["teacher"]}, "prev": last}

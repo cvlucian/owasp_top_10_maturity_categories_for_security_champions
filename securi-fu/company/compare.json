@@ -9,6 +9,7 @@
       "colleague": ["yes", "Money, data, sign-ins and work with assistants."],
       "agent": ["yes", "The same lessons and the same exam. A licence for each build."]
     },
+    "languages": ["yes", "The traps of their own language, design and pipelines. No coding labs."],
     "strong": "Every job has its own risky decisions: a payment, a sign-in, a customer file, a tool for an agent. Here people and agents practise them, and you get proof that an auditor can check.",
     "take": "Take Securi Fu when your risk sits in decisions, and when AI agents work with you."
   },
@@ -25,7 +26,7 @@
       "year": [250, 400],
       "whom": "builders",
       "strong": "Developers find a weakness in a running application, repair it and see at once whether it holds. That is a skill of the hands, and a talk cannot replace it.",
-      "take": "Take coding labs when your developers need practice in their own programming language."
+      "take": "Take coding labs when your developers need hands-on practice in their own programming language."
     },
     {
       "id": "awareness",

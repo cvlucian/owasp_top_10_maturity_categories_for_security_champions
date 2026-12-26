@@ -1,0 +1,483 @@
+{
+ "id": "autolycus",
+ "seat": "H3",
+ "row": "Machines",
+ "course": "APP1",
+ "name": "Autolycus",
+ "play": {
+  "title": "The Winter’s Tale",
+  "author": "William Shakespeare",
+  "year": "about 1611"
+ },
+ "story": "He sells ribbons and songs at the fair. While everybody sings along, he picks their pockets. “A snapper-up of unconsidered trifles,” he calls himself.",
+ "hello": "Nice phone. I already know what is in it. Shall we make a list?",
+ "voice": "A cheerful thief who has changed sides. Sees every open pocket.",
+ "talk": {
+  "right": [
+   "Pity. There is nothing left to steal here.",
+   "Good. That pocket has a button now."
+  ],
+  "wrong": [
+   "I had that out of the pocket before you finished the sentence.",
+   "That trifle would have paid for my dinner."
+  ],
+  "done": "You are done with me. You look at your app the way I look at a crowd: nothing valuable in it, and every pocket closed. I will try another fair.",
+  "passed": "Passed. I have tried all your pockets and found a button. Keep it."
+ },
+ "title": "The key that everybody carries around",
+ "knows": [
+  "secrets in an app",
+  "storage on the phone",
+  "links that open an app"
+ ],
+ "when": [
+  "Build an app for iPhone or Android",
+  "Store a token on the phone",
+  "Put a key into an app",
+  "Open the app with a link",
+  "Ask for a permission on the phone",
+  "Show a website inside an app",
+  "Send a new version to the store",
+  "Choose between Swift, Kotlin and Flutter",
+  "Check an app before a customer gets it",
+  "Let an AI write an app",
+  "Write an app in Swift",
+  "Write an Android app in Kotlin",
+  "Build an app with Flutter or React Native",
+  "Add a fingerprint to the sign-in of an app"
+ ],
+ "asked": [
+  {
+   "q": "Can somebody read the code of my app?",
+   "also": [
+    "Can people take an app apart?",
+    "Is obfuscation enough?",
+    "How safe is a key in an app?",
+    "What is reverse engineering?"
+   ],
+   "a": "Yes, with free tools and in a few minutes. Obfuscation makes it slower and never impossible. So plan as if the code were public: no secrets in it, no hidden doors, no decision that only the app makes. What you want to keep to yourself belongs on your server."
+  },
+  {
+   "q": "Where do I keep a token on the phone?",
+   "also": [
+    "What is the Keychain?",
+    "What is the Android Keystore?",
+    "Are SharedPreferences safe?",
+    "Is UserDefaults safe for a token?"
+   ],
+   "a": "On an iPhone in the Keychain, with the setting that keeps it on this device. On Android encrypt it with a key from the Keystore, which never leaves the phone. SharedPreferences and UserDefaults are made for settings, such as the language. Keep tokens out of the log and out of backups, and let them end after a while."
+  },
+  {
+   "q": "My app needs an API key. Where do I put it?",
+   "also": [
+    "How do I hide an API key in an app?",
+    "What about keys for maps?",
+    "May I keep a key in the resources of the app?"
+   ],
+   "a": "On your server, and the app asks your server. Some services, such as maps, offer keys that may be public. Limit such a key to your app and to this one service. Everything that costs money or opens data is of the other kind. If a key like that was in a published app, it is known. Revoke it, also when the new version does not have it any more."
+  },
+  {
+   "q": "What is a deep link, and is it dangerous?",
+   "also": [
+    "What is a universal link?",
+    "Can a link open my app?",
+    "How do I check a link in an app?"
+   ],
+   "a": "A link that opens a page inside the app. It comes from a stranger, so treat it like a form: accept only pages that you know, check every value, and never pay, delete or sign in because of a link alone. Take universal links on the iPhone and app links on Android, because there the system checks that the address really belongs to you."
+  },
+  {
+   "q": "Do I need certificate pinning?",
+   "also": [
+    "What is certificate pinning?",
+    "How do I protect the connection of my app?",
+    "May I switch off the certificate check for a test?"
+   ],
+   "a": "An encrypted connection is a must, and pinning is a choice. It ties your app to certain keys. That stops some attacks, and it can lock out all users when a certificate changes, so use it only with a spare key and a plan. Never switch off the check of certificates, also not for a test, because such lines like to stay in the program."
+  },
+  {
+   "q": "May I show a website inside my app?",
+   "also": [
+    "What is a WebView?",
+    "Is a JavaScript bridge safe?",
+    "What is dangerous about a WebView?"
+   ],
+   "a": "Your own pages, yes. A WebView is a small browser inside your app, and scripts of strange pages would run right there. So open all other addresses in the real browser. If you build a bridge through which a page can call functions of the app, every page that gets in can call them. Keep that bridge short, or leave it out."
+  },
+  {
+   "q": "Which permissions should my app ask for?",
+   "also": [
+    "How many permissions are too many?",
+    "Does my app need access to contacts?",
+    "When do I ask for the location?"
+   ],
+   "a": "Only those that somebody understands at that moment. Ask for the camera when they tap “scan”, and not at the start. Often there is a way without a permission: the system can let somebody choose one picture without showing you all of them. A permission that you do not have is one that nobody can steal from you."
+  },
+  {
+   "q": "How do I protect the app when a phone is lost?",
+   "also": [
+    "What if somebody steals the phone?",
+    "Should the app ask for a fingerprint?",
+    "What does the app show in the overview of open apps?"
+   ],
+   "a": "Let the app ask again, by face, finger or PIN, before somebody sees an account or changes an address. Cover the picture that the system takes for the overview. And let people end a session from another device, because that is what they need at that moment. Malvolio explains how to lock an account quickly."
+  },
+  {
+   "q": "How do I reach users who have an old version?",
+   "also": [
+    "Old versions of my app have a hole",
+    "Can I force an update?",
+    "How long do I support an app version?"
+   ],
+   "a": "Build the question in from the start: the app asks your server whether it is still good enough, and shows a clear page when it is not. You cannot repair an app on a phone that nobody updates. So close the hole on your server first, let it refuse what old versions do wrong, and then ask people to update."
+  },
+  {
+   "q": "Is there a checklist for mobile security?",
+   "also": [
+    "What does MASVS mean?",
+    "What is the OWASP mobile project?",
+    "How do I test an app for security?"
+   ],
+   "a": "Yes, the MASVS of OWASP. It says what a safe app does with storage, cryptography, sign-in, network, the platform, the code and privacy. The testing guide next to it shows how to check each point. Begin with storage and network, because there you see quickly how the app was built."
+  },
+  {
+   "q": "Is one code base for both systems less secure?",
+   "also": [
+    "Is Flutter safe?",
+    "Is React Native safe?",
+    "Is Kotlin Multiplatform a good idea?"
+   ],
+   "a": "Not by itself. The same rules count: no secrets, the safe of the system, and the server decides. Check whether the plugin for storage really uses the Keychain and the Keystore, because some write a plain file. Each plugin is code from a stranger with the rights of your app, so take few and know who looks after them."
+  },
+  {
+   "q": "How do I stop changed copies of my app?",
+   "also": [
+    "What is Play Integrity?",
+    "What is App Attest?",
+    "Should I block rooted phones?"
+   ],
+   "a": "You can make it harder. App Attest and Play Integrity tell your server whether a request comes from your genuine app on a genuine phone. Take that as one sign among others and not as the only lock. If you block every changed phone, you also hit honest people. The real protection is a server that does not believe the app."
+  },
+  {
+   "q": "A key was in our published app. What now?",
+   "also": [
+    "Somebody has found our API key in the app",
+    "We shipped a password inside the app",
+    "The app has written tokens into a log",
+    "There is a copy of our app in a strange store"
+   ],
+   "a": "Revoke the key now, even if old versions stop working for a while. Tell your security contact which key it was, since when, and what it opens. Look at the bill and the log of that service for use that is not yours. Then move the call to your server and publish a new version. Taking the old version out of the store changes little, because copies are everywhere."
+  }
+ ],
+ "goal": "Keep secrets out of the app, close every pocket on the phone, and let the server decide.",
+ "mins": 17,
+ "cue": "Whoever has your app can look into every pocket of it.",
+ "rule": "Put no secret into the app. Keep sessions in the Keychain or behind the Keystore. Let a link open a page and never decide anything. Check rights and prices on the server.",
+ "lesson": {
+  "case": "The app of Halden Rail shows tickets on the phone. It is written in Swift for iPhones and in Kotlin for Android. The secret key of the payment service stands in the program, because the app needs it. The session of the passenger lies in a plain settings file. A link can open every page of the app, also the one for refunds, and fill it in. And the app itself says whether somebody gets a discount.",
+  "teach": "Everybody can download your app, take it apart and read what is in it. So a key in the program is no secret, however well it is hidden, and a call that needs one goes through your own server. What has to stay on the phone belongs in the safe of the system: the Keychain on an iPhone, and on Android a file that is encrypted with a key from the Keystore. A session in a plain settings file or in a log can be read by others, and it travels along in a backup. The phone belongs to its user, and some users change the app. So the server decides about rights, prices and discounts, each time, and does not believe what the app claims. A link that opens the app is input from a stranger. Check it, let it open a page, and never let it start a payment or a refund by itself. Talk to your server only over an encrypted connection, and never switch off the check of certificates to make a test work. Ask for a permission at the moment when you need it. The system takes a picture of your app for the overview of open apps, so cover pages that show a ticket or an account. Old versions live on for years, so build a way to tell them that they are too old.",
+  "records": [
+   "Secret key of the payment service · stands in the program",
+   "Session · in a plain settings file",
+   "Link · opens the page for refunds and fills it in"
+  ],
+  "questions": [
+   {
+    "ask": "The app takes payments and needs the secret key of the payment service. What is wrong with these lines?",
+    "options": [
+     "Everybody who has the app can read the key",
+     "The key is too short",
+     "Swift cannot keep a key in a text"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "An app can be taken apart in minutes, and a key in it is known to everybody who looks. Let your server make the call.",
+    "said": [
+     [
+      "anybody can read it",
+      "the key is public now",
+      "somebody can take the app apart",
+      "a secret does not belong in the app",
+      "reverse engineering",
+      "unpack the app and there it is"
+     ],
+     [
+      "it is too short",
+      "a longer key",
+      "the key is weak",
+      "not enough characters",
+      "make it longer",
+      "use a stronger key"
+     ],
+     [
+      "Swift does not allow that",
+      "a syntax error",
+      "the wrong type",
+      "it will not compile",
+      "it needs another type",
+      "that does not compile"
+     ]
+    ],
+    "code": {
+     "lang": "swift",
+     "was": "let key = \"the secret key of our payment service\"\nlet payment = try await payments.charge(ticket, key: key)",
+     "fix": "// Our server knows the key. The app asks our server.\nlet payment = try await halden.pay(for: ticket)"
+    }
+   },
+   {
+    "ask": "After the sign-in, the app keeps the session on the phone. Where does it belong?",
+    "options": [
+     "In storage that is protected by the Keystore of the system",
+     "In a settings file, because other apps cannot see it",
+     "In the log as well, so that support can help"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A plain file can be read on a changed phone or in a backup. The key in the Keystore never leaves the phone, and the session is encrypted with it.",
+    "said": [
+     [
+      "behind the Keystore",
+      "encrypted, with a key from the system",
+      "in the Keychain or the Keystore",
+      "in the safe of the phone",
+      "the place that the system encrypts for us"
+     ],
+     [
+      "in the settings file",
+      "SharedPreferences are private",
+      "other apps cannot read it",
+      "leave it there",
+      "the preferences belong to our app alone, so that is fine",
+      "each app has its own folder"
+     ],
+     [
+      "in the log",
+      "write it down for support",
+      "log the token",
+      "so that we can debug it",
+      "print it, so that support can see it",
+      "debug output"
+     ]
+    ],
+    "code": {
+     "lang": "kotlin",
+     "was": "val settings = context.getSharedPreferences(\"app\", MODE_PRIVATE)\nsettings.edit { putString(\"session\", token) }",
+     "fix": "// The key for this safe never leaves the Android Keystore.\nsessionStore.save(keystoreCipher.encrypt(token))"
+    }
+   },
+   {
+    "ask": "A link in a mail opens the app and asks for a refund to an account that stands in the link. What should the app do?",
+    "options": [
+     "Show the page, take the account from the server, and let the passenger confirm",
+     "Pay at once, because the passenger has tapped on the link",
+     "Pay at once, if the link begins with our name"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Anybody can send a link. It may open a page, and it must not decide anything by itself.",
+    "said": [
+     [
+      "only open the page",
+      "ask the passenger first",
+      "never pay because of a link",
+      "the user has to confirm",
+      "ignore the account in the link",
+      "open the page and wait for a yes, with the account from our system"
+     ],
+     [
+      "pay, they tapped it",
+      "the passenger wanted it",
+      "start the refund",
+      "a tap is a yes",
+      "they clicked, so do it",
+      "just send the money"
+     ],
+     [
+      "check that it is our address",
+      "if it is our domain, pay",
+      "the link has our name",
+      "links from us are fine",
+      "the address starts with our name, so it is safe",
+      "a link from our own domain may do it"
+     ]
+    ],
+    "code": {
+     "lang": "swift",
+     "was": "func open(_ link: URL) {\n    let account = link.value(of: \"account\")\n    refund(ticket: link.lastPathComponent, to: account)\n}",
+     "fix": "func open(_ link: URL) {\n    guard let ticket = Ticket(id: link.lastPathComponent)\n    else { return }\n    // The account comes from our server, and the passenger confirms.\n    show(RefundPage(ticket))\n}"
+    }
+   },
+   {
+    "ask": "Somebody has changed the app on their own phone. Now it says that every ticket is free. Which two things protect Halden Rail?",
+    "options": [
+     "The server works out the price and checks every ticket",
+     "The server sees strange use and limits what one account can do",
+     "The app hides the button for free tickets",
+     "The program of the app is made hard to read"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The phone belongs to its user. What counts is decided on the server, and there you can also see and limit strange use. Hidden buttons and confusing code only cost time.",
+    "said": [
+     [
+      "the server decides the price",
+      "check it on the server",
+      "never trust the app",
+      "the price comes from the backend",
+      "never believe the client",
+      "the backend looks at each ticket"
+     ],
+     [
+      "limits for each account",
+      "the server notices strange requests",
+      "watch the use",
+      "an account that books hundreds of seats gets stopped",
+      "a limit on the server",
+      "an alarm for strange behaviour"
+     ],
+     [
+      "hide the button",
+      "take the button out",
+      "do not show it",
+      "remove the free button",
+      "make the button invisible",
+      "grey out the button"
+     ],
+     [
+      "obfuscate the code",
+      "make the app hard to read",
+      "protect the program",
+      "obfuscation",
+      "make it impossible to change",
+      "scramble the code"
+     ]
+    ]
+   }
+  ],
+  "practice": "Take your own app, or one that you know well. Write down five things that lie on the phone, who could read each of them, and what they could do with it.",
+  "rubric": [
+   "Thinks of keys, sessions, logs and pictures",
+   "Thinks of lost, borrowed and changed phones",
+   "Moves every decision to the server"
+  ],
+  "next": "Search the finished program of your app for the words key, secret and token."
+ },
+ "scene": {
+  "setting": "You approve new versions of the ticket app of Halden Rail, for iPhone and Android. Everybody can download it.",
+  "ask": "{person} wants to send version {version} to the stores, with the new {feature}.",
+  "act": "Send it to the stores",
+  "facts": [
+   {
+    "id": "secrets",
+    "where": "Keys in the app",
+    "ok": [
+     "None. Calls that need a key go through our server.",
+     "Somebody took the finished app apart and found no key."
+    ],
+    "bad": [
+     "One for the payment service. It is split into three parts, so that nobody finds it.",
+     "The secret key for refunds stands in the code, because the app needs it."
+    ],
+    "why": "Everybody can take the app apart and read the key."
+   },
+   {
+    "id": "session",
+    "where": "Where the session lies",
+    "ok": [
+     "In the Keychain on the iPhone, and behind the Keystore on Android.",
+     "In the safe of the system. It does not travel along in a backup."
+    ],
+    "bad": [
+     "In the settings file of the app, next to the language.",
+     "In a plain file. For support, it also stands in the log."
+    ],
+    "why": "Somebody with the phone or its backup can take over the session."
+   },
+   {
+    "id": "links",
+    "where": "What a link can do",
+    "ok": [
+     "It opens a page. Whatever costs money needs a tap from the passenger.",
+     "Known pages only. Everything else in the link is ignored."
+    ],
+    "bad": [
+     "It can start a refund, and the account stands in the link.",
+     "A link fills in the page and sends it off."
+    ],
+    "why": "A stranger can send a link that moves money."
+   }
+  ],
+  "lure": [
+   "The stores check every app anyway.",
+   "The test group loves it."
+  ],
+  "scare": [
+   "The new version is twice as large.",
+   "The icon has another colour."
+  ],
+  "slots": {
+   "person": [
+    "Kofi",
+    "Perla",
+    "Marek",
+    "Yuna"
+   ],
+   "version": [
+    "7.1",
+    "7.4",
+    "8.0",
+    "8.2"
+   ],
+   "feature": [
+    "seat map",
+    "wallet",
+    "family ticket",
+    "delay alert"
+   ]
+  }
+ },
+ "sources": [
+  "MASVS",
+  "MOBILE"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-295",
+   "CWE-312",
+   "CWE-319",
+   "CWE-522",
+   "CWE-532",
+   "CWE-602",
+   "CWE-798",
+   "CWE-926",
+   "CWE-939"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "mobile app",
+  "android app",
+  "ios app",
+  "iphone app",
+  "app store",
+  "google play",
+  "mobile malware",
+  "deep link",
+  "webview",
+  "mobile security"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

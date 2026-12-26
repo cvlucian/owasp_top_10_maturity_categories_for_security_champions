@@ -1,0 +1,502 @@
+{
+ "id": "nathan",
+ "seat": "H4",
+ "row": "Machines",
+ "course": "RW1",
+ "name": "Nathan the Wise",
+ "play": {
+  "title": "Nathan the Wise",
+  "author": "Gotthold Ephraim Lessing",
+  "year": "1779"
+ },
+ "story": "A sultan asked him which of three faiths was the true one. He told him of a father with one ring and three sons. The father had two copies made, so perfect that he could not tell them apart himself. Let each ring show its worth, said the judge.",
+ "hello": "Which language is the right one? A sultan once asked me something like that.",
+ "voice": "A patient merchant who answers a question with a story. Has seen many new things arrive, and some of them stay.",
+ "talk": {
+  "right": [
+   "True. Nobody could tell the two rings apart.",
+   "A wise answer. Let it show its worth."
+  ],
+  "wrong": [
+   "So said the second son, and the third one, too.",
+   "You are in love with the new ring. Have you compared it?"
+  ],
+  "done": "You are done with me. You do not ask any more which language is the best. You ask what this work needs, and you show that the new ring does what the old one did.",
+  "passed": "Passed. Three rings lay in front of you, and you asked for proof. The sultan would be pleased."
+ },
+ "title": "The old ring and the new one",
+ "knows": [
+  "whether a rewrite pays",
+  "old and new code side by side",
+  "new programming languages"
+ ],
+ "when": [
+  "Rewrite an old program",
+  "Choose a programming language",
+  "Translate code with an AI",
+  "Replace an old system step by step",
+  "Move from C or C++ to a memory safe language",
+  "Look at a brand new programming language",
+  "Take over a program without documentation",
+  "Decide whether a rewrite is worth it",
+  "Move data into a new system",
+  "Switch off the old version of a program",
+  "Convert a Java program to Kotlin",
+  "Let an agent translate a whole code base",
+  "Replace a COBOL program",
+  "Leave Visual Basic 6 behind",
+  "Split up a monolith"
+ ],
+ "asked": [
+  {
+   "q": "Is a rewrite worth it?",
+   "also": [
+    "Should we rewrite our software?",
+    "When does a rewrite pay?",
+    "Our code is old, do we have to start again?",
+    "What speaks against a rewrite?"
+   ],
+   "a": "When it buys something that you can name: mistakes with memory that keep coming back, a platform without updates, or nobody left who can repair it. Taste is no reason. A rewrite also costs something that nobody sees, because old code holds many small repairs. So ask first what an update, a repair or one new part would buy."
+  },
+  {
+   "q": "Which language should we choose?",
+   "also": [
+    "What is the best programming language?",
+    "Rust or Go?",
+    "Which language is the most secure?",
+    "What do we use instead of C++?"
+   ],
+   "a": "The one that this part needs. Ask four things: who checks the memory, may the program pause, where does it run, and who will look after it in five years. For a service, Go, Java, Kotlin or C# are often enough. For a device, or in the middle of a C program, Rust fits well. On my page you can answer a few questions, and I propose something."
+  },
+  {
+   "q": "Can you propose a new language to us?",
+   "also": [
+    "Are there languages that we do not know yet?",
+    "Which new programming languages are interesting?",
+    "Should we invent a language of our own?",
+    "What comes after Rust?"
+   ],
+   "a": "Yes, and I say how grown-up each one is. Gleam and Mojo have reached version 1. Zig has not, and Carbon calls itself an experiment. Rattle proves programs down to the machine code, as a research preview. A language of your own needs a compiler, tools and people for many years, so try a small language inside an existing one first."
+  },
+  {
+   "q": "What is Rattle?",
+   "also": [
+    "Can we use Rattle in production?",
+    "What does the new language from Anthropic do?",
+    "What is a language with proofs?"
+   ],
+   "a": "A language close to Rust, in which you write down what a function promises. A checker then proves it, down to the machine code. Anthropic published it in December 2026 as a research preview. The authors say that nobody has audited it, that it has known holes, and that they do not maintain it. So it is nothing for real systems. Read it and learn from it, because its ideas will turn up in other languages."
+  },
+  {
+   "q": "May an AI translate our code?",
+   "also": [
+    "Can an agent rewrite our program?",
+    "Is a translation by AI safe?",
+    "How do we check code that an AI has translated?",
+    "Can an AI agent convert our monolith to another language?",
+    "Can an AI turn our Java into Kotlin?"
+   ],
+   "a": "It can do the typing, and you keep the judgement. Give it one small part at a time, together with the tests of the old one. Tell it to keep odd cases and to ask about them. Then let both versions answer the same requests. An agent likes to tidy up, and what it tidies away may be a permission check. Falstaff teaches how to read such code."
+  },
+  {
+   "q": "How do I compare the old and the new program?",
+   "also": [
+    "What is differential testing?",
+    "What is a shadow run?",
+    "How do I test a rewrite?",
+    "How long should both run side by side?"
+   ],
+   "a": "Send each request to both, use the answer of the old one, and write down where the new one differs. Add nonsense from a fuzzer, because real requests are too polite. Every difference gets a name: a mistake of the new part, or an old mistake that somebody relies on. Let it run for a whole month, so that the last day of the month is in it, too."
+  },
+  {
+   "q": "How do I replace an old system step by step?",
+   "also": [
+    "What is the strangler pattern?",
+    "Do we have to switch everything on one day?",
+    "How do we begin a migration?"
+   ],
+   "a": "Put a thin layer in front of the old system. Behind it, lead one kind of request after the other to the new part, and keep the old one until nobody calls it any more. Begin with something small that has a clear border. You can stop after each step, and that is the point. A big switch on one day has no such stops."
+  },
+  {
+   "q": "How do I find the rules that only the code knows?",
+   "also": [
+    "Nobody knows what the old program does",
+    "The old program has no documentation",
+    "How do I document legacy code?"
+   ],
+   "a": "Read for what looks odd: numbers without a name, a special case for one customer, a refusal without a message. Ask the people who answer the phone, because they know the exceptions. Look at old tickets for the reason. Write each rule down as an example, and let somebody confirm it. That list is worth more than the new code."
+  },
+  {
+   "q": "Why do big rewrites fail?",
+   "also": [
+    "What is wrong with one big rewrite?",
+    "Can we stop everything for a year and start again?",
+    "Is a complete rewrite a good idea?"
+   ],
+   "a": "For a long time you have two systems and no benefit, and the old one keeps changing meanwhile. Nobody can compare so much at once. And in the end there is one day on which everything has to work. With one part at a time you learn from the first one, and you can stop at any point with a system that works."
+  },
+  {
+   "q": "Can old and new languages live in one program?",
+   "also": [
+    "Can I mix C and Rust?",
+    "How do Kotlin and Java work together?",
+    "What is a language border?"
+   ],
+   "a": "Often. Kotlin lives next to Java, TypeScript next to JavaScript, Swift next to C, and C can call Rust. The border is the dangerous place: lengths, pointers, missing values, and the question who frees the memory. Keep it narrow, check everything that crosses it, and let two people know it well."
+  },
+  {
+   "q": "How do we keep the data when we rewrite?",
+   "also": [
+    "How do we move the database?",
+    "What happens to old data in a rewrite?",
+    "How do I migrate data safely?"
+   ],
+   "a": "Change the program first and the form of the data later, and never both on one day. For a while the new part reads and writes the old form. When you move data, count and compare on both sides, keep the old copy, and try the way back once. Old tables are also a good moment to ask what you still need at all. Desdemona helps with that."
+  },
+  {
+   "q": "Can a program be proved correct?",
+   "also": [
+    "What is formal verification?",
+    "Is a proof better than a test?",
+    "What can a proof not show?"
+   ],
+   "a": "You write down what has to be true, and a checker shows that the program can never break it. A test shows single cases, and a proof covers all of them. But it only speaks about the rules that you wrote down, and it trusts its own tools. SPARK was made for systems that must not fail, and Dafny turns proved code into Go, Java or Python. Use it for the small part where a mistake is unthinkable."
+  },
+  {
+   "q": "Nobody here knows the old language any more. How do we begin?",
+   "also": [
+    "Our COBOL developer is retiring",
+    "The only person who knows the program is leaving",
+    "We have a program in Visual Basic 6"
+   ],
+   "a": "Begin with the person, while they are still here. Let them explain the odd rules, and write examples together. Test the program from the outside before anybody changes it. An AI can explain old code quite well, and the person can tell you where it is wrong. Then replace the part that changes most often, because there it hurts most."
+  },
+  {
+   "q": "How do I explain a rewrite to my manager?",
+   "also": [
+    "How do I get money for a rewrite?",
+    "What does a rewrite cost?",
+    "How do I convince my boss that we need a new system?"
+   ],
+   "a": "With one part and one number. Show which part causes the most trouble: repairs, outages, findings of the last audit. Say what one new part costs, what it ends, and how you will see that it has worked. Nobody can judge a plan over three years. After the first part you have evidence, and the next talk is short."
+  },
+  {
+   "q": "Since the switch, customers get wrong answers. What now?",
+   "also": [
+    "The new version behaves differently",
+    "Since the migration, people see wrong data",
+    "The rewrite has lost a check",
+    "After the rewrite, strangers can see bookings"
+   ],
+   "a": "Switch back to the old part now, and look for the reason afterwards. Write down when the new one was on and which customers it answered. If somebody saw the data of others, tell your security contact and your data protection contact today. Then give old and new exactly these requests, and keep them as tests. Switch over again only when you can explain every difference."
+  }
+ ],
+ "goal": "Decide whether a rewrite pays, choose a language by what the part needs, and show that old and new do the same.",
+ "mins": 20,
+ "cue": "Nobody should be able to tell the two rings apart.",
+ "rule": "Say what the rewrite buys before you begin. Replace one part at a time, with the old one next to it. Give both the same requests and explain every difference. Take a new language only where you can leave it again.",
+ "lesson": {
+  "case": "Halden Rail wants to write its old program for seat reservations anew. It has 60,000 lines of C, two people know it, and it reads data from strangers. An AI agent offers to translate everything into Rust over the weekend. Somebody has read about a brand new language that can prove that a program is right. And the old program refuses a booking for a child who travels alone, but no document says why.",
+  "teach": "First ask what the rewrite has to buy. “The old language is ugly” is no reason. “It reads data from strangers and checks no length” is one, and so is “nobody can repair it any more”. Often an update, a repair or one new part buys the same for less. Old code holds rules that nobody has written down, so collect them before you touch it: odd cases, permission checks, limits. Do not translate everything at once. Choose the part where the danger is greatest and the border is small, put the new part next to the old one, and lead the work over step by step. Let both answer the same requests for a while, real ones and nonsense, and look at every difference. A difference is either a mistake of the new part or a secret of the old one. Choose the language by what this part needs: who checks the memory, may it pause, where does it run, and who will look after it in five years. A brand new language can be right for a small part that you can replace again. Ask how old it is, who has audited it, who maintains it, and how you would leave it. Rattle, for example, carries proofs down to the machine code, and its authors call it a research preview that nobody should use for real systems yet. And keep the way back open until the new part has seen everything that a whole month brings.",
+  "records": [
+   "Old program · 60,000 lines of C, known to two people",
+   "Offer · everything in Rust, over the weekend",
+   "Odd rule · a child alone is refused, and nobody knows why"
+  ],
+  "questions": [
+   {
+    "ask": "The agent offers to translate all 60,000 lines over the weekend. How do you begin?",
+    "options": [
+     "With the part that reads data from strangers, next to the old one",
+     "With everything at once, so that it is done",
+     "Not at all, until the old program breaks"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "One part with a small border can be compared, released and taken back. Nobody can check 60,000 new lines on a Monday.",
+    "said": [
+     [
+      "one part first",
+      "the most dangerous part",
+      "step by step",
+      "the part that reads from outside",
+      "a small piece next to the old program",
+      "the part that reads messages first, and the old version keeps running"
+     ],
+     [
+      "everything at once",
+      "let it translate the whole thing",
+      "one big switch",
+      "over the weekend, then it is over",
+      "translate all of it and delete the old code",
+      "do the whole lot in one go"
+     ],
+     [
+      "wait",
+      "leave it as it is",
+      "only when it breaks",
+      "do nothing for now",
+      "never change a running system",
+      "do not touch it"
+     ]
+    ]
+   },
+   {
+    "ask": "How do you show that the new part does the same as the old one?",
+    "options": [
+     "Both answer the same requests, and you explain every difference",
+     "The new part compiles without a warning",
+     "The agent confirms that the behaviour is the same"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Nobody could tell the rings apart, and that is the test. A compiler checks the language and not your rules, and an assurance is no evidence.",
+    "said": [
+     [
+      "run both side by side",
+      "compare the answers",
+      "a shadow run",
+      "differential testing",
+      "send the same requests to both",
+      "send real traffic to both and look at what differs"
+     ],
+     [
+      "it compiles",
+      "no warnings",
+      "the compiler accepts it",
+      "the build is green",
+      "it builds, so it is fine",
+      "the compiler is happy"
+     ],
+     [
+      "the agent says so",
+      "the AI has checked it",
+      "trust the translation",
+      "it told me that nothing has changed",
+      "the model said that it is identical",
+      "ask the agent whether it is the same"
+     ]
+    ]
+   },
+   {
+    "ask": "The old program has these lines, and no document mentions them. The new part has left them out. What do you do?",
+    "options": [
+     "Find out who needs this rule, write it down with a test, and keep it",
+     "Leave it out, because nobody has documented it",
+     "Copy the lines and ask no questions"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Rules without a document are often the reason why the old program works. Somebody has to say whether this one still counts, and then it needs a name and a test.",
+    "said": [
+     [
+      "ask who needs the rule",
+      "ask Ulla",
+      "find the reason first",
+      "document it and test it",
+      "keep it and write down why",
+      "somebody put it there for a reason, so find out why"
+     ],
+     [
+      "leave it out",
+      "nobody knows it, so it can go",
+      "it is not documented",
+      "delete it",
+      "drop it, dead code",
+      "no document, no rule"
+     ],
+     [
+      "just copy it",
+      "take it over as it is",
+      "do not ask",
+      "keep the line without knowing why",
+      "carry it over one to one",
+      "translate it blindly"
+     ]
+    ],
+    "code": {
+     "lang": "c",
+     "was": "if (age < 12 && companions == 0)\n    return REFUSE;  /* ask Ulla */",
+     "into": "rust",
+     "fix": "// A child under 12 needs somebody who travels along.\n// Customer service has confirmed this rule.\nif passenger.age < 12 && companions == 0 {\n    return Err(Refusal::ChildAlone);\n}"
+    }
+   },
+   {
+    "ask": "Somebody proposes a brand new language that can prove that a program is right. It is a research preview. Which two answers are wise?",
+    "options": [
+     "Try it on a small part that can be replaced, away from real passengers",
+     "Ask who has audited it, who maintains it and how you would leave it",
+     "Write the whole reservation in it, because a proof is better than a test",
+     "Refuse it for ever, because it is new"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "A proof speaks about the rules that you wrote down, as long as the tools behind it hold. Try it where a mistake costs little, and look again when it has grown up.",
+    "said": [
+     [
+      "an experiment on a small part",
+      "try it where nothing can happen",
+      "a prototype without passengers",
+      "a small tool that nobody depends on",
+      "try it on a side project",
+      "only where a failure hurts nobody"
+     ],
+     [
+      "ask about the audit",
+      "who looks after it",
+      "how do we get out again",
+      "who keeps it alive in a few years",
+      "is there a plan for the way out",
+      "has anybody independent looked at it"
+     ],
+     [
+      "use it for everything",
+      "a proof is always better",
+      "write the whole system in it",
+      "go all in",
+      "build everything with it from now on",
+      "the proof makes tests unnecessary"
+     ],
+     [
+      "never",
+      "it is too new",
+      "refuse it",
+      "too risky, forget it",
+      "we only use old and proven languages",
+      "no experiments"
+     ]
+    ]
+   }
+  ],
+  "practice": "Choose one old part of your software. Write down what a rewrite would buy, which rules only the code knows, and how you would notice that the new part behaves differently.",
+  "rubric": [
+   "Names a reason that is more than taste",
+   "Finds at least three rules that stand in no document",
+   "Has a way back"
+  ],
+  "next": "Ask the person who has known the old program longest for one odd rule, and write it down with its reason."
+ },
+ "scene": {
+  "setting": "You approve the steps of a rewrite at Halden Rail. New parts take the place of old ones, and passengers should not notice.",
+  "ask": "{person} wants to switch the {part} over to the new version, written in {language}.",
+  "act": "Switch it over",
+  "facts": [
+   {
+    "id": "compare",
+    "where": "Old and new side by side",
+    "ok": [
+     "Both answered the same requests for four weeks. Every difference has an explanation.",
+     "A month with real requests. Six differences were mistakes of the new part, and they are repaired."
+    ],
+    "bad": [
+     "The new part has tests of its own, and they are green. Nobody has compared the two.",
+     "Thirty answers are different. The team believes that the old part was wrong."
+    ],
+    "why": "Nobody knows yet whether passengers get the same answers."
+   },
+   {
+    "id": "rules",
+    "where": "Rules that only the code knew",
+    "ok": [
+     "Listed, confirmed by the people who need them, and each one has a test.",
+     "Eleven odd rules were found. Nine stay, and the owner has signed that two may go."
+    ],
+    "bad": [
+     "Some lines without a reason were left out.",
+     "The agent has tidied up. Cases that looked strange are gone."
+    ],
+    "why": "A check that nobody had written down may be gone."
+   },
+   {
+    "id": "back",
+    "where": "The way back",
+    "ok": [
+     "One switch brings the old part back. Somebody tried it yesterday.",
+     "The old part goes on running next to it for another month."
+    ],
+    "bad": [
+     "The old part is deleted as soon as the new one runs.",
+     "There is none. The data has already been moved into the new form."
+    ],
+    "why": "If something goes wrong, nobody can go back."
+   }
+  ],
+  "lure": [
+   "The new part is five times as fast.",
+   "The team is proud of it and wants to celebrate on Friday."
+  ],
+  "scare": [
+   "The old part has run without a break since 2009.",
+   "The new part has a third of the lines."
+  ],
+  "slots": {
+   "person": [
+    "Recha",
+    "Conrad",
+    "Selim",
+    "Daya"
+   ],
+   "part": [
+    "seat search",
+    "price table",
+    "ticket check",
+    "waiting list"
+   ],
+   "language": [
+    "Rust",
+    "Go",
+    "Kotlin",
+    "Swift"
+   ]
+  }
+ },
+ "sources": [
+  "MEMSAFE",
+  "LEGACY",
+  "C2RUST",
+  "RATTLE",
+  "RATTLETM"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-477",
+   "CWE-1059"
+  ],
+  "asi": [
+   "ASI08"
+  ],
+  "controls": [
+   "SC15"
+  ],
+  "maturity": null
+ },
+ "topics": [
+  "programming language",
+  "code migration",
+  "legacy code",
+  "code translation",
+  "formal verification",
+  "memory safe language",
+  "technical debt",
+  "cobol",
+  "end of life software",
+  "application modernization"
+ ],
+ "guard": {
+  "command": "nathan",
+  "does": "Reads a code base on your own machine, shows where its languages let mistakes through, and proposes where to begin and in which language.",
+  "runs": "On a copy of the code, before a rewrite or when somebody asks whether one is worth it"
+ },
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

@@ -22,7 +22,7 @@ const inline = (name, kind) => `data:${kind};base64,${file(name).toString("base6
 ${figure("malvolio", 560, 330)}${figure("titania", 745, 330)}${figure("agent", 920, 330)}
 <div style="position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:18px;font:780 38px B;letter-spacing:-.035em"><img src="${mark}" style="width:74px">Securi Fu</div>
 <p style="position:absolute;left:64px;top:206px;margin:0;width:600px;font:780 78px/.98 B;letter-spacing:-.045em">Security training you can talk to</p>
-<p style="position:absolute;left:64px;top:500px;margin:0;width:480px;font:400 27px/1.4 D;color:#2b4438">35 AI teachers for people and for AI agents</p>`);
+<p style="position:absolute;left:64px;top:424px;margin:0;width:500px;font:400 27px/1.4 D;color:#2b4438">Awareness, secure coding, application security, DevSecOps, cloud, SecOps, AI security. One teacher for each subject, for people and for AI agents.</p>`);
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode())]));
   await page.screenshot({ path: path.join(web, "brand/card.jpg"), type: "jpeg", quality: 86 });
   await browser.close();

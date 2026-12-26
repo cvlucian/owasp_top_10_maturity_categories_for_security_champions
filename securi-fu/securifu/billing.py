@@ -20,6 +20,7 @@ from .store import now, stamp
 
 API = "https://api.stripe.com/v1/"
 GRACE = 5 * 86400  # Seconds between the end of a paid period and the fall back to the free plan.
+WALLETS = {"google_pay": "Google Pay", "apple_pay": "Apple Pay"}  # What Stripe calls them, and what people do
 
 
 def talk(config, method, path, fields=None):
@@ -73,6 +74,16 @@ def compare(config, plans, call=None):
     return out
 
 
+def wallets(config, call=None):
+    """Which wallets the payment page offers next to a card, or None when Stripe does not say. Nothing here decides that. The page shows what is switched on in the dashboard, so we look there."""
+    try:
+        found = (call or functools.partial(talk, config))("GET", "payment_method_configurations?limit=100")
+    except Refused:
+        return None
+    usual = next((item for item in found.get("data") or [] if item.get("is_default") and item.get("active") and not item.get("application")), {})
+    return [name for key, name in WALLETS.items() if (usual.get(key) or {}).get("available")]
+
+
 class Billing:
     def __init__(self, academy, call=None):
         self.academy, self.config, self.house, self.store = academy, academy.config, academy.house, academy.store
@@ -81,6 +92,18 @@ class Billing:
     def ready(self):
         """On sale only when the seller approved the prices and everything for a payment is in place."""
         return bool(self.academy.company.plans["approved"] and self.config.stripe_key and self.config.stripe_hook and self.config.prices)
+
+    def look(self, *_):
+        """Ask Stripe once a day what people can pay with, so that the website promises nothing else."""
+        found = wallets(self.config, self._call) if self.config.stripe_key else None
+        if found is not None:
+            self.store.meta("wallets", json.dumps(found))
+        return found
+
+    def ways(self):
+        """What people pay with today, for the page with the prices."""
+        ways = ["a card", *json.loads(self.store.meta("wallets") or "[]")]
+        return f"You pay with {', '.join(ways[:-1])}{' or ' if len(ways) > 1 else ''}{ways[-1]} on a page of Stripe, and we never see the number of your card."
 
     def _count(self, org, found, people, staff):
         """Whether these numbers of chairs are enough for everybody who is there."""
@@ -155,9 +178,9 @@ class Billing:
 
     def must_be_over(self, org):
         """Before an organisation closes: its plan must not go on costing money."""
-        if org["subscription"] and self.config.stripe_key:
-            found = self._call("GET", f"subscriptions/{org['subscription']}")
-            if found["status"] in ("active", "trialing", "past_due", "unpaid") and not found.get("cancel_at_period_end") and not found.get("cancel_at"):
+        if org["customer"] and self.config.stripe_key:  # All of them, because the house may have got another plan since then.
+            found = self._call("GET", f"subscriptions?customer={org['customer']}&status=all&limit=100")["data"]
+            if any(item["status"] in ("active", "trialing", "past_due", "unpaid") and not item.get("cancel_at_period_end") and not item.get("cancel_at") for item in found):
                 raise Refused(f"{org['name']} still has a plan that is paid again and again. Cancel it first: Settings, Plan, Cards, people and invoices.", 409)
 
     def _address(self, answer):
@@ -198,8 +221,8 @@ class Billing:
         item = items.get(plan)
         if not row or not plan:
             return "unknown"
-        if row["subscription"] and row["subscription"] != number and found["status"] not in ("active", "trialing"):
-            return "old"  # An earlier subscription ended after a new one began.
+        if row["subscription"] != number and found["status"] not in ("active", "trialing") and (row["subscription"] or found["status"] != "past_due"):
+            return "old"  # Another subscription than the one that counts here. It ended after a new one began, or after the house got its plan in another way.
         if found["status"] in ("active", "trialing", "past_due"):
             edge = "current_period_start" if found["status"] == "past_due" else "current_period_end"  # Nobody has paid for the period that has begun.
             until = found.get(edge) or item[edge]

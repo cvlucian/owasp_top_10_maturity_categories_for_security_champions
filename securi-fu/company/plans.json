@@ -1,6 +1,6 @@
 {
   "seller": {
-    "name": "Securitystack Ltd",
+    "name": "",
     "number": "",
     "office": "",
     "vat": "",
@@ -11,6 +11,18 @@
   "note": "Proposed prices. Nothing is on sale until the seller approves them.",
   "vat_note": "",
   "chair": "All prices are for a month and billed yearly. A chair can go to somebody else at any time, and you can add chairs on any day.",
+  "members": {
+    "club": "OWASP",
+    "domain": "owasp.org",
+    "plan": "individual",
+    "days": 365,
+    "url": "https://owasp.org/membership/",
+    "line": "Free for OWASP members",
+    "says": "The Community version is offered through OWASP. Members of OWASP also get the Individual licence for free.",
+    "about": "OWASP is a worldwide community for secure software, run by a non-profit foundation.",
+    "agreed": false,
+    "mark": "OWASP is a registered trademark of the OWASP Foundation, Inc. The Foundation does not endorse or recommend any product, and that includes this one."
+  },
   "plans": [
     {
       "id": "community",
@@ -19,17 +31,18 @@
       "per": "",
       "line": "Learn, talk and practise as much as you like.",
       "gets": [
-        "All 35 teachers: talk to them or follow the path",
+        "Every teacher in every type of training: talk to them or follow the path",
         "Practice requests, as often as you like",
         "The daily scene and its feeds",
-        "The nine guards for your own machines",
+        "The guards for your own machines",
         "The teachers as tools for your AI agents"
       ],
       "limits": {
         "people": 1,
         "agents": 0,
         "exams": false
-      }
+      },
+      "through": "Offered through OWASP"
     },
     {
       "id": "individual",
@@ -56,7 +69,7 @@
       "id": "business",
       "name": "Business",
       "price": 2,
-      "per": "per person a month",
+      "per": "per person per month",
       "billed": "billed yearly, from 5 people",
       "line": "For your team, human and AI.",
       "gets": [
@@ -80,7 +93,7 @@
           "id": "full",
           "name": "Full chair",
           "who": "For people who build, run or decide about software",
-          "gets": "All 35 teachers and room for three AI agents",
+          "gets": "All teachers and room for three AI agents",
           "steps": [
             {
               "from": 1,
@@ -144,7 +157,7 @@
           "id": "full",
           "name": "Full chair",
           "who": "For people who build, run or decide about software",
-          "gets": "All 35 teachers and room for five AI agents",
+          "gets": "All teachers and room for five AI agents",
           "steps": [
             {
               "from": 1,

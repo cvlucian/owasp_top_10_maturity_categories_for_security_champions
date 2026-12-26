@@ -55,7 +55,7 @@ class Words(unittest.TestCase):
         for text in ("ich verstehe das nicht", "je ne comprends pas la question", "no entiendo la pregunta", "nie rozumiem pytania", "non capisco la domanda", "kann ich das überspringen"):
             self.assertTrue(ears.foreign(text), text)
         heard = json.loads(HEARD.read_text("utf-8"))
-        self.assertEqual([text for text in (*(row[2] for row in heard["answers"]), *(row[1] for row in heard["questions"]), *(row[0] for row in heard["search"]), "MCP und A2A", "B and C", "3 of 6") if ears.foreign(text)], [])
+        self.assertEqual([text for text in (*(row[2] for row in heard["answers"]), *(row[1] for row in heard["questions"]), *(row[0] for row in heard["search"]), "MCP und A2A", "B and C", "3 of 6", "bcrypt or scrypt", "jwt oder saml", "plc scada hmi", "laravel symfony django") if ears.foreign(text)], [])
 
     def test_a_no_stands_between(self):
         lines = ["Use the link in the mail", "click on the link", "sign in with the link"]

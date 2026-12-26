@@ -1,0 +1,479 @@
+{
+ "id": "figaro",
+ "seat": "G3",
+ "row": "Languages",
+ "course": "JVM1",
+ "name": "Figaro",
+ "play": {
+  "title": "The Marriage of Figaro",
+  "author": "Pierre-Augustin Caron de Beaumarchais",
+  "year": "1784"
+ },
+ "story": "He borrowed money and signed a paper: pay it back or marry the lady. In court they fought about one word. Did it say “and” or did it say “or”? He had not read it closely.",
+ "hello": "I do everything in this house. So do your libraries. Have you read what you signed?",
+ "voice": "The servant who does everything at once: cuts hair, writes songs, wins lawsuits. Talks fast, and has learned to read slowly.",
+ "talk": {
+  "right": [
+   "Bravo. One word less to fight about in court.",
+   "That is what the paper says, and now you have read it."
+  ],
+  "wrong": [
+   "I signed something like that once. It nearly got me married.",
+   "Read it again, and slowly. I did not."
+  ],
+  "done": "You are done with me. You know now what your libraries do when you are not looking. Read before you sign, and marry whom you like.",
+  "passed": "Passed. No judge could find a gap in that. Shall I cut your hair as well?"
+ },
+ "title": "The library that read too much",
+ "knows": [
+  "objects from outside",
+  "XML, logs and libraries",
+  "rules in Spring"
+ ],
+ "when": [
+  "Write a service in Java or Kotlin",
+  "Read an object that another system has saved",
+  "Read an XML file from a partner",
+  "Update a Java library",
+  "Open a new address in Spring",
+  "Put a name from a form into a log",
+  "Write a query with JPA or Hibernate",
+  "Look after an old Java application",
+  "Let an AI write a Spring service",
+  "Start a new project in Kotlin",
+  "Build a backend with Spring Boot",
+  "Add a library with Maven or Gradle",
+  "Search in a database from Java or Kotlin",
+  "Find out whether Log4j is still in use"
+ ],
+ "asked": [
+  {
+   "q": "What is insecure deserialization?",
+   "also": [
+    "Why is ObjectInputStream dangerous?",
+    "What does deserialization mean?",
+    "How can an object run code?",
+    "Is Java serialization safe?"
+   ],
+   "a": "A program saves an object as bytes, and later another one builds it again from them. If the bytes come from outside, the sender decides which classes are built, and some classes do something while that happens. So code can run before your first check. Exchange plain data such as JSON instead, and read it into a class with fixed fields."
+  },
+  {
+   "q": "We cannot get rid of Java serialization. What helps?",
+   "also": [
+    "What is an ObjectInputFilter?",
+    "How do I secure an old RMI service?",
+    "How do I allow only some classes when I read an object?"
+   ],
+   "a": "Set a filter for ObjectInputStream that allows only the classes you name and refuses all the others. Java has it since version 9, and in late updates of versions 6, 7 and 8. Let only known systems on your own network talk to this service, run it with few rights, and write down the day when it goes. A signature over the bytes helps as well, because then nobody else can send any."
+  },
+  {
+   "q": "Is Jackson safe?",
+   "also": [
+    "Is Gson safer than Java serialization?",
+    "What is default typing in Jackson?",
+    "How do I read JSON into a class?"
+   ],
+   "a": "Yes, as long as you read into a class with fixed types. The danger begins when the JSON itself may name the class, which Jackson calls default typing. Leave that switched off, and use names of your own when you need several kinds. Limit the size, and refuse fields that you do not know."
+  },
+  {
+   "q": "What was Log4Shell?",
+   "also": [
+    "What happened with Log4j?",
+    "Are we still affected by Log4j?",
+    "Can a log entry run code?"
+   ],
+   "a": "In December 2021 it became known that Log4j followed instructions inside the text that it was only meant to write down. A name in a form was enough to load code from outside. The library sat in countless products, and many owners did not know that they had it. So keep a list of your libraries, also of those that others bring along, and update them quickly."
+  },
+  {
+   "q": "How do I prevent XXE in Java?",
+   "also": [
+    "What is an XML external entity?",
+    "How do I read XML safely in Java?",
+    "Which settings does an XML parser need?"
+   ],
+   "a": "An XML file can point to other files or addresses, and some parsers fetch them. Then your server hands out its own files or calls machines inside your network. Switch document types off, forbid external references and limit the size. Every parser in Java has switches of its own, so write one function for the whole house and use only that one."
+  },
+  {
+   "q": "Is JPA safe against SQL injection?",
+   "also": [
+    "Can JPQL be injected?",
+    "Is Hibernate safe?",
+    "How do I write a safe query in Spring Data?",
+    "How do I search by name without injection in Kotlin?"
+   ],
+   "a": "As long as values go in as parameters. A query that you put together from pieces of text is open in JPQL just as in SQL, and in Kotlin a variable slips into a text very easily. When people may choose the sort order, look their choice up in a list of your own. Peter Quince teaches the whole subject."
+  },
+  {
+   "q": "What do I have to set in Spring Security?",
+   "also": [
+    "How do I secure a Spring Boot application?",
+    "What is wrong with permitAll?",
+    "Which addresses are open in Spring?"
+   ],
+   "a": "Write the narrow rules first and end with one that refuses everything else. Then a new address stays closed until somebody opens it. Check the rights again at the method that does the work, and not only at the address. Test with somebody who is not allowed. And read what you switch off, because many examples on the web switch off more than you need."
+  },
+  {
+   "q": "Is Spring Actuator dangerous?",
+   "also": [
+    "Which Actuator endpoints may be public?",
+    "What does a heap dump show?",
+    "Can strangers read our Spring settings?"
+   ],
+   "a": "It is made for you and not for strangers. A dump of the memory can hold passwords and tokens, and the settings show how your service is built. Open only the health check, and put the rest behind a sign-in and on a port of its own. Then look from outside whether that is true."
+  },
+  {
+   "q": "Does Kotlin make my program safer?",
+   "also": [
+    "Is Kotlin more secure than Java?",
+    "What are the security advantages of Kotlin?",
+    "Should we move from Java to Kotlin?"
+   ],
+   "a": "A little. Kotlin makes you think about missing values, and that prevents crashes. It runs on the same machine and uses the same libraries, so objects from outside, XML and queries are as dangerous as in Java. New code in Kotlin next to old Java works well. Rewriting everything for security alone is not worth it. Ask Nathan about that."
+  },
+  {
+   "q": "Where do I put the password of the database?",
+   "also": [
+    "May a secret stand in application.properties?",
+    "How do I handle secrets in Spring?",
+    "Is an environment variable safe for a password?"
+   ],
+   "a": "Not into a file that lies in the repository. Let the platform hand it over from a store for secrets when the service starts, and let it change by itself if you can. An environment variable is better than a file in the project, but it shows up in dumps and error reports. Give this account only the rights that the service needs."
+  },
+  {
+   "q": "How do I find out which Java libraries we use?",
+   "also": [
+    "What is an SBOM for Java?",
+    "How do I check Maven dependencies?",
+    "Does Gradle show what other libraries bring along?",
+    "How do I find vulnerable jar files?",
+    "Maven says that a library is outdated"
+   ],
+   "a": "Let the build write the list. Maven and Gradle can both print the whole tree, with the libraries that others bring along. A scanner compares it with known weaknesses. Do that with every build, because the list of weaknesses grows while your program stays the same. Firs and Vasantasena know more about this."
+  },
+  {
+   "q": "What may an error page show?",
+   "also": [
+    "Is a stack trace dangerous?",
+    "How much may an error message say?",
+    "Should users see the exception?"
+   ],
+   "a": "Strangers may see that something went wrong, and a number that your support can look up. The stack trace goes into your log. It names classes, versions and sometimes data, and that is a map for somebody who looks for a way in."
+  },
+  {
+   "q": "Somebody sent strange objects to our Java service. What now?",
+   "also": [
+    "The log shows jndi",
+    "Our Java server starts programs that we do not know",
+    "We found an old Log4j on a server that is open to the internet",
+    "A scanner says that our Java service was attacked"
+   ],
+   "a": "Assume that code may have run. Take the service off the network, but leave the machine switched on, so that the traces stay. Tell your security contact, with the time and the first strange line of the log. Change the keys and passwords that this service knew. Then look at its neighbours, because a server like this is often only the first step."
+  }
+ ],
+ "goal": "Read data from outside into plain classes of your own, and switch off what a Java library does beyond that.",
+ "mins": 18,
+ "cue": "Read what you sign. Your library already has.",
+ "rule": "Read plain data into classes of your own, and never whole objects from outside. Switch off external references in XML. Hand values to a query as parameters. Let the last rule refuse every address.",
+ "lesson": {
+  "case": "A service at Halden Rail books seats for groups. It is written in Java, and a new part is in Kotlin. It takes a saved booking from a travel agency as a Java object and wakes it up. It reads the price list as XML, with the settings that the parser has from the start. And a name that somebody types goes into the log, where an old library looks for instructions in it.",
+  "teach": "Java libraries do a lot for you, and some do more than you asked. When ObjectInputStream reads an object from outside, the sender decides which classes wake up, and that can run code before your first check. So exchange plain data such as JSON, and read it into a class of your own with fixed types. If an old system leaves you no choice, set a filter that allows only the classes you name. An XML file can hold references to other files and addresses, so tell the parser not to follow them. A query gets its values as parameters, in JPQL just as in SQL, and in Kotlin a variable slips into a text very easily. A log is no place for surprises either: in December 2021 it became known that Log4j, a widely used library, followed instructions inside the text that it was only meant to write down. So know which libraries you have, also those that others bring along, and keep them current. In Spring Security, end your rules with one that refuses everything else, and a new address stays closed until you open it. Pages for management, such as Actuator, need a sign-in of their own. A password does not belong in the settings file of the project, and a full stack trace does not belong on a page for strangers.",
+  "records": [
+   "Saved booking · a Java object from the travel agency",
+   "Price list · XML, read with the settings from the start",
+   "Log · names from outside, written by an old library"
+  ],
+  "questions": [
+   {
+    "ask": "A travel agency sends a saved booking, and these lines read it. Who decides which code runs here?",
+    "options": [
+     "The sender, because the bytes name the classes that wake up",
+     "We do, because the word Booking stands in brackets",
+     "The version of Java on our server"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Java looks at the word in brackets only after the object has been built. By then, classes that the sender has chosen may already have run something.",
+    "said": [
+     [
+      "the sender",
+      "whoever sends the bytes",
+      "the travel agency",
+      "the other side chooses the classes",
+      "an attacker who sends the object",
+      "they do, and the cast comes too late"
+     ],
+     [
+      "we do, there is a cast",
+      "our program decides",
+      "only a Booking can come out",
+      "the cast protects us",
+      "us, it is cast to a Booking",
+      "we only accept a Booking"
+     ],
+     [
+      "the Java version",
+      "the virtual machine",
+      "the server",
+      "Java itself",
+      "whichever Java is installed",
+      "the JVM"
+     ]
+    ],
+    "code": {
+     "lang": "java",
+     "was": "var in = new ObjectInputStream(socket.getInputStream());\nBooking booking = (Booking) in.readObject();",
+     "fix": "var body = socket.getInputStream();\nBooking booking = new ObjectMapper().readValue(body, Booking.class);"
+    }
+   },
+   {
+    "ask": "The price list comes from a partner as XML. What is missing in these lines?",
+    "options": [
+     "The order not to follow references to files and addresses",
+     "A check that the name of the file ends with .xml",
+     "More memory for large lists"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "An XML file can point to files on your server or to addresses inside your network. The parser has to be told not to follow them.",
+    "said": [
+     [
+      "switch off external entities",
+      "forbid external references",
+      "protection against XXE",
+      "it must not load other files",
+      "disable the DTD",
+      "turn off document types and external entities"
+     ],
+     [
+      "check the file extension",
+      "see whether it is really XML",
+      "look at the file name",
+      "the ending of the file",
+      "check the type of the file",
+      "look whether it ends in xml"
+     ],
+     [
+      "more memory",
+      "a bigger heap",
+      "it needs more space",
+      "the file is too large",
+      "give the server more memory",
+      "large files need more room"
+     ]
+    ],
+    "code": {
+     "lang": "java",
+     "was": "var factory = DocumentBuilderFactory.newInstance();\nvar prices = factory.newDocumentBuilder().parse(file);",
+     "fix": "var factory = DocumentBuilderFactory.newInstance();\nfactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);\nfactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\nfactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\nvar prices = factory.newDocumentBuilder().parse(file);"
+    }
+   },
+   {
+    "ask": "This part is written in Kotlin. A guest types a name, and the program looks for the booking. What is wrong?",
+    "options": [
+     "The name becomes a part of the query",
+     "Kotlin cannot put a variable into a text",
+     "The query reads more columns than it needs"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A name with a quote in it changes the query. As a parameter it stays a name, in JPQL just as in SQL.",
+    "said": [
+     [
+      "the name is part of the query",
+      "it can be injected",
+      "SQL injection",
+      "the value should be a parameter",
+      "a name with an apostrophe breaks it",
+      "take a named parameter instead of the dollar sign"
+     ],
+     [
+      "the variable does not work there",
+      "Kotlin does not know this syntax",
+      "the dollar sign is wrong",
+      "a syntax error",
+      "you cannot use a dollar sign like that",
+      "the template is wrong"
+     ],
+     [
+      "it selects too much",
+      "only the needed columns",
+      "it is too slow",
+      "it reads the whole record",
+      "fetch two fields and not the whole booking",
+      "select only what you show"
+     ]
+    ],
+    "code": {
+     "lang": "kotlin",
+     "was": "val query = \"select b from Booking b where b.guest = '$name'\"\nval found = entities.createQuery(query, Booking::class.java).resultList",
+     "fix": "val query = \"select b from Booking b where b.guest = :name\"\nval found = entities.createQuery(query, Booking::class.java)\n    .setParameter(\"name\", name).resultList"
+    }
+   },
+   {
+    "ask": "The service is built with Spring. Which two things do you want to see before it goes live?",
+    "options": [
+     "The last rule refuses every address that no other rule has opened",
+     "The pages for management need a sign-in of their own",
+     "The password of the database stands in the settings file of the project",
+     "The error page shows the full stack trace, so that support can help"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "A new address stays closed until somebody opens it, and strangers do not see the inside of the service. A password in the project and a full stack trace help the wrong people.",
+    "said": [
+     [
+      "everything else is denied",
+      "a last rule that refuses the rest",
+      "closed by default",
+      "denyAll at the end",
+      "whatever we forgot stays closed",
+      "the last matcher denies the rest"
+     ],
+     [
+      "Actuator is protected",
+      "a sign-in for the management pages",
+      "the admin pages are not public",
+      "actuator only with a login",
+      "actuator cannot be reached from outside",
+      "the health and heap pages are locked"
+     ],
+     [
+      "the password in the settings",
+      "the database password in the properties file",
+      "secrets in the project",
+      "the database password in application.yml",
+      "credentials in the settings file",
+      "the password lies in git"
+     ],
+     [
+      "the stack trace",
+      "a detailed error page",
+      "show the whole error",
+      "print the exception so that support sees it",
+      "all details of the error for the user",
+      "the complete error on the page"
+     ]
+    ]
+   }
+  ],
+  "practice": "List the places where one of your services reads something from outside: requests, files, queues, other systems. Write down which library does the reading, and what this library does beyond that.",
+  "rubric": [
+   "Finds more places than the web requests",
+   "Names the library and its version",
+   "Says what is switched off, and where in the code"
+  ],
+  "next": "Ask your build for the list of all libraries, and look at the three oldest."
+ },
+ "scene": {
+  "setting": "You approve Java and Kotlin services at Halden Rail. They take data from travel agencies and other partners.",
+  "ask": "{person} wants to release the new {service} service.",
+  "act": "Release the service",
+  "facts": [
+   {
+    "id": "reading",
+    "where": "How data from partners is read",
+    "ok": [
+     "As JSON, into a class of our own with fixed fields.",
+     "Plain data only. The sender cannot choose which class is built."
+    ],
+    "bad": [
+     "As a Java object, with ObjectInputStream. The partner’s system has always done that.",
+     "Partners send whole objects, and the service wakes them up as they come."
+    ],
+    "why": "The sender decides which classes run while the object is built."
+   },
+   {
+    "id": "rules",
+    "where": "Who may call it",
+    "ok": [
+     "Each open address has a rule, and the last rule refuses all the others.",
+     "Nothing answers without a sign-in, except the timetable. A test tries every address."
+    ],
+    "bad": [
+     "New addresses are open until somebody writes a rule for them.",
+     "Four addresses have a rule. The rest answer everybody."
+    ],
+    "why": "An address without a rule is open to everybody."
+   },
+   {
+    "id": "libraries",
+    "where": "Libraries",
+    "ok": [
+     "The list was made with this build. No known hole is open.",
+     "All of them are current, and the scanner has looked at this build."
+    ],
+    "bad": [
+     "The logging library is from 2020, and its hole is well known.",
+     "The scanner names one known hole. The team will look at it after the release."
+    ],
+    "why": "A known hole goes live with this release."
+   }
+  ],
+  "lure": [
+   "The service has answered every test in time.",
+   "The old version has run for nine years."
+  ],
+  "scare": [
+   "The new service is half as long as the old one.",
+   "It is the first one with parts in Kotlin."
+  ],
+  "slots": {
+   "person": [
+    "Adrian",
+    "Sofia",
+    "Matteo",
+    "Ines"
+   ],
+   "service": [
+    "group booking",
+    "price list",
+    "seat change",
+    "refund"
+   ]
+  }
+ },
+ "sources": [
+  "DESER",
+  "XXE",
+  "ASVS"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-117",
+   "CWE-209",
+   "CWE-470",
+   "CWE-502",
+   "CWE-611",
+   "CWE-917",
+   "CWE-1104"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "java",
+  "kotlin",
+  "spring boot",
+  "spring framework",
+  "log4j",
+  "apache tomcat",
+  "apache struts",
+  "java library",
+  "maven",
+  "xml external entity"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

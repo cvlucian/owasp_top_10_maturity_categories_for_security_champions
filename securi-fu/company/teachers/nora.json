@@ -1,0 +1,476 @@
+{
+ "id": "nora",
+ "seat": "H2",
+ "row": "Machines",
+ "course": "RS1",
+ "name": "Nora",
+ "play": {
+  "title": "A Doll’s House",
+  "author": "Henrik Ibsen",
+  "year": "1879"
+ },
+ "story": "She needed money to save her husband, and she borrowed it with a signature that was not genuine. For years nobody checked. In the end she left the house, because she wanted to own her own life.",
+ "hello": "I know about borrowing. I also know what a false signature costs.",
+ "voice": "Bright, quick, and done with being told that everything is fine. Reads every promise to the end.",
+ "talk": {
+  "right": [
+   "Yes. That promise holds, and you have said why.",
+   "Good. One owner, and everybody knows who."
+  ],
+  "wrong": [
+   "I signed something like that once. It came back.",
+   "That is a false signature. The compiler believed it."
+  ],
+  "done": "You are done with me. You know what you own, what you have borrowed, and what you have signed for. I am leaving now. This time I close the door quietly.",
+  "passed": "Passed. That is a genuine signature. I have learned to see the difference."
+ },
+ "title": "The signature that the compiler believed",
+ "knows": [
+  "unsafe and its promises",
+  "numbers and errors in Rust",
+  "crates that you can trust"
+ ],
+ "when": [
+  "Write a program in Rust",
+  "Use an unsafe block",
+  "Call C from Rust",
+  "Add a crate",
+  "Calculate with a number from outside",
+  "Write unwrap in a service",
+  "Review a Rust project",
+  "Move a part from C to Rust",
+  "Test unsafe code",
+  "Let an AI write Rust code",
+  "Read a message in Rust",
+  "Write a service with Tokio",
+  "Publish a crate",
+  "Deal with an error in Rust"
+ ],
+ "asked": [
+  {
+   "q": "Is Rust always safe?",
+   "also": [
+    "Can a Rust program have a security hole?",
+    "What does Rust protect me from?",
+    "What does Rust not protect me from?"
+   ],
+   "a": "Safe Rust protects you from mistakes with memory and from two tasks that write to the same value at once. It does not know who may see what, which order is paid, or whether a password is good. A missing check is missing in every language. And where somebody writes unsafe, the promise of a person takes the place of the check."
+  },
+  {
+   "q": "What does unsafe mean in Rust?",
+   "also": [
+    "When may I use unsafe?",
+    "Is unsafe bad?",
+    "How do I review an unsafe block?",
+    "What is undefined behaviour?"
+   ],
+   "a": "It marks a place where you promise something that the compiler cannot check, for example that an index lies inside. The word does not make the code wrong. A false promise does, and then even the safe code around it may go wrong. Keep the block small, write above it why it holds, and ask for each line: who could make this untrue?"
+  },
+  {
+   "q": "How do I forbid unsafe code?",
+   "also": [
+    "Can I stop my team from using unsafe?",
+    "What does forbid(unsafe_code) do?",
+    "How do I find unsafe in my crates?"
+   ],
+   "a": "Put the line that forbids unsafe code at the top of the crate, and the compiler refuses every such block. It does not look into the crates that you use. For those, a tool such as cargo geiger counts the unsafe parts. A number above zero is no verdict, because some crates need them. It tells you where to look."
+  },
+  {
+   "q": "What happens when a number is too large in Rust?",
+   "also": [
+    "Does Rust check for integer overflow?",
+    "What is checked_add?",
+    "Why does my release build behave differently?"
+   ],
+   "a": "In a test build the program stops. In a release build the number starts again at a small one, unless you switch the check on. So use checked_add and checked_mul for everything that comes from outside, and answer the error. You can also turn overflow-checks on for the release, if the program does not have to count as fast as possible."
+  },
+  {
+   "q": "Is unwrap dangerous?",
+   "also": [
+    "When may I use unwrap?",
+    "What is a panic in Rust?",
+    "What do I use instead of unwrap?",
+    "Is expect better than unwrap?"
+   ],
+   "a": "It ends the work when something is missing. In a test that is fine. In a service, one strange request can stop the program for everybody. Hand the error on with a question mark, or answer it with match. If a case really cannot happen, use expect and write the reason into it, so that the next person knows."
+  },
+  {
+   "q": "How do I call C from Rust safely?",
+   "also": [
+    "What is FFI?",
+    "What is bindgen?",
+    "Can I mix Rust and C++?",
+    "What does extern C do?"
+   ],
+   "a": "Write a thin layer: a safe function outside, the call inside. The layer checks lengths and pointers, and says who frees the memory. Rust cannot look into the C code, so a mistake there is as bad as before. bindgen writes the declarations for C. For C++ there are bridges such as cxx, which take many of the traps away."
+  },
+  {
+   "q": "How do I check crates?",
+   "also": [
+    "What does cargo audit do?",
+    "Is crates.io safe?",
+    "How many crates are too many?",
+    "What is cargo vet?"
+   ],
+   "a": "cargo audit compares your crates with the list of known holes. cargo deny also checks licences and sources, and cargo vet writes down who has read which version. Keep Cargo.lock in the repository. Look at a name twice, because there are copies with one letter changed. And remember that a build script runs on your machine before your program does."
+  },
+  {
+   "q": "What is Miri?",
+   "also": [
+    "How do I find undefined behaviour in Rust?",
+    "How do I test unsafe code?"
+   ],
+   "a": "A tool that runs your tests step by step and watches every access. It finds many false promises in unsafe code: a pointer that is too old, an index outside, two references that must not exist together. It is slow, and it sees only what your tests run. So write tests for the edges, and let it look at the crates that contain unsafe."
+  },
+  {
+   "q": "Is it worth moving from C or C++ to Rust?",
+   "also": [
+    "Should new code be written in Rust?",
+    "How do we begin with Rust?",
+    "Does Rust replace C++?"
+   ],
+   "a": "For new parts that read data from strangers, often yes. Begin with one such part, keep the rest, and connect the two. A team needs some months until it feels at home. What has worked for years and is never touched can stay. Nathan teaches how you find the right part, and how you show that the new one does the same."
+  },
+  {
+   "q": "Can an AI write Rust code for us?",
+   "also": [
+    "Is AI-written Rust safe?",
+    "The AI uses unsafe to make it compile",
+    "May an agent translate C to Rust?"
+   ],
+   "a": "It can, and the compiler is a strict reader. Watch for three things: unsafe that only silences an error, unwraps that hide a question, and logic that has quietly changed. Forbid unsafe in its task, and let old and new answer the same inputs. Falstaff teaches how to read what an AI has written."
+  },
+  {
+   "q": "Can I prove that a Rust program is correct?",
+   "also": [
+    "What is Verus?",
+    "What is Kani?",
+    "What does verified Rust mean?"
+   ],
+   "a": "For small parts you can. Kani and Verus check Rust code against rules that you write down. Verus is still young, and its authors say that features may be missing. A proof needs time, and it only speaks about the rules that you have written. So keep it for the part where a mistake is unthinkable. Nathan knows languages that go further."
+  },
+  {
+   "q": "How do I keep a key out of memory in Rust?",
+   "also": [
+    "How do I delete a secret from memory?",
+    "What is zeroize?"
+   ],
+   "a": "A value that is no longer used is forgotten, but its bytes may stay until something else lies there. The crate zeroize writes over them. Wrap a key in a type that does not print itself, so that it never lands in a log, and keep it only as long as you need it. The safest key is one that your program never sees, because a service does the signing."
+  },
+  {
+   "q": "Our program crashes on strange input. What now?",
+   "also": [
+    "Somebody stops our Rust service with one request",
+    "The service panics again and again",
+    "A strange ticket stops our gate"
+   ],
+   "a": "Keep the input that does it, and tell your security contact, because somebody may be doing this on purpose. Let the service restart by itself, and refuse that kind of input at the door. Then replace the unwrap with an answer, and add the input as a test. Search for other unwraps that strangers can reach. If the crash comes from an unsafe block, treat it as a hole."
+  }
+ ],
+ "goal": "Keep unsafe blocks small and explained, handle numbers and errors from outside, and know which crates you trust.",
+ "mins": 17,
+ "cue": "Unsafe is a signature. Sign only what you can keep.",
+ "rule": "Write above every unsafe block why it is allowed, and let a second person check it. Use checked arithmetic for numbers from outside. Answer errors instead of using unwrap. Look at a crate before you take it.",
+ "lesson": {
+  "case": "Halden Rail has written the reader for ticket codes anew in Rust. The team is proud, because Rust keeps memory safe. But the reader holds a block marked unsafe, copied from the old program, and nobody has written down why it is allowed. It takes a length from the code and calculates with it without a check. And it calls unwrap on every answer, so one torn ticket stops the gate for everybody.",
+  "teach": "Safe Rust gives every value one owner, and the compiler checks who may use it and for how long. So a whole family of mistakes with memory cannot happen there. The word unsafe marks the place where you sign for something that the compiler cannot check. If your promise is wrong, even the safe code around it can go wrong. So keep such blocks small, write above each one why it is allowed, and let a second person read the reason. Where you do not need them, forbid them for the whole crate. Calls into C are unsafe too, because Rust cannot look inside, so check lengths and pointers on your side before the call. A number that does not fit stops a test build, and in a release build it starts again at a small one. So use checked functions such as checked_mul for every number that comes from outside. A panic ends the work, so answer the errors of data from strangers, and keep unwrap for cases that cannot happen. Rust does not know who may see what, and a missing permission check is missing in every language. A crate is code from a stranger, and its build script runs on your machine. The tool cargo audit compares your crates with known holes, and Miri runs your tests and finds many false promises in unsafe code.",
+  "records": [
+   "Block · marked unsafe, copied, and without a reason",
+   "Length · from the ticket, used without a check",
+   "Errors · unwrap everywhere"
+  ],
+  "questions": [
+   {
+    "ask": "The first byte of a ticket code names a length. Who makes sure that this block stays inside the code?",
+    "options": [
+     "Nobody. The author has signed for it, and the ticket decides",
+     "The compiler, because Rust is memory safe",
+     "The operating system, because it stops every wrong access"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "In an unsafe block the compiler believes you. Here a stranger chooses the length, so the promise does not hold. The safe function get returns nothing instead.",
+    "said": [
+     [
+      "nobody",
+      "nobody checks it",
+      "the author has to",
+      "whoever wrote the unsafe block",
+      "the ticket decides, and that is the problem",
+      "nobody does, that is what unsafe means"
+     ],
+     [
+      "the compiler",
+      "Rust checks it",
+      "the borrow checker",
+      "Rust is safe",
+      "the compiler would not let it through",
+      "rustc"
+     ],
+     [
+      "the operating system",
+      "Linux stops it",
+      "it would crash",
+      "the system protects the memory",
+      "the kernel",
+      "it crashes, and that is fine"
+     ]
+    ],
+    "code": {
+     "lang": "rust",
+     "was": "fn station(code: &[u8]) -> &[u8] {\n    let length = code[0] as usize;\n    unsafe { code.get_unchecked(1..1 + length) }\n}",
+     "fix": "fn station(code: &[u8]) -> Option<&[u8]> {\n    let length = *code.first()? as usize;\n    code.get(1..1 + length)\n}"
+    }
+   },
+   {
+    "ask": "In the test build, this line stops the program when the number is too large. What does it do in the release build?",
+    "options": [
+     "The number starts again at a small one, and nobody notices",
+     "It stops the program there as well",
+     "It chooses a larger kind of number by itself"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A release build does not check this by default. With checked_mul, a number that is too large becomes an error that you can answer.",
+    "said": [
+     [
+      "it wraps around",
+      "it starts again at zero",
+      "the result is wrong and small",
+      "an overflow that nobody sees",
+      "it is not checked there",
+      "it overflows and says nothing"
+     ],
+     [
+      "it stops",
+      "a panic",
+      "the same as in the test",
+      "the program ends",
+      "it panics too",
+      "the program crashes there as well"
+     ],
+     [
+      "it takes a bigger type",
+      "it becomes a u64",
+      "Rust makes room for it",
+      "it grows by itself",
+      "it switches to 64 bits",
+      "the type gets bigger"
+     ]
+    ],
+    "code": {
+     "lang": "rust",
+     "was": "let size: u32 = count * 64;",
+     "fix": "let size = count.checked_mul(64).ok_or(Error::TooLarge)?;"
+    }
+   },
+   {
+    "ask": "One torn ticket stops the gate for everybody. Which change helps?",
+    "options": [
+     "Answer the error, and let the gate go on",
+     "Start the gate again after each crash",
+     "Print the tickets on stronger paper"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "unwrap ends the work when something does not fit. What strangers hold in front of a gate will sometimes not fit, so that is a normal case and no accident.",
+    "said": [
+     [
+      "handle the error",
+      "use match",
+      "no unwrap there",
+      "show a message and go on",
+      "return a Result",
+      "match on the result and show a red light"
+     ],
+     [
+      "restart it",
+      "a script that starts it again",
+      "reboot the gate",
+      "start it automatically",
+      "a watchdog that restarts it",
+      "the system starts it again"
+     ],
+     [
+      "better paper",
+      "stronger tickets",
+      "print them again",
+      "no more torn tickets",
+      "laminate the tickets",
+      "ask people to be careful with the tickets"
+     ]
+    ],
+    "code": {
+     "lang": "rust",
+     "was": "let ticket = parse(code).unwrap();\nopen_gate(&ticket);",
+     "fix": "match parse(code) {\n    Ok(ticket) => open_gate(&ticket),\n    Err(problem) => show(\"Please ask our staff.\", &problem),\n}"
+    }
+   },
+   {
+    "ask": "A crate that you want to use contains unsafe blocks. Which two things speak for taking it?",
+    "options": [
+     "Each block says why it is allowed, and somebody has reviewed it",
+     "Its tests run under Miri, and cargo audit knows no open hole",
+     "It has thousands of stars",
+     "It is written in Rust, so it is safe"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "A reason that somebody has checked is evidence, and so are tests that look for false promises. Stars and the name of a language are not.",
+    "said": [
+     [
+      "a reason above each block",
+      "the unsafe code is explained and reviewed",
+      "somebody has checked the blocks",
+      "there is a SAFETY comment everywhere",
+      "a second person has read the unsafe code",
+      "every block is justified"
+     ],
+     [
+      "Miri",
+      "cargo audit finds nothing",
+      "tests that look for undefined behaviour",
+      "Miri is clean",
+      "no advisory in cargo audit",
+      "the tests pass under Miri"
+     ],
+     [
+      "many stars",
+      "it is popular",
+      "everybody uses it",
+      "a lot of downloads",
+      "a famous crate",
+      "so many people cannot be wrong"
+     ],
+     [
+      "it is Rust",
+      "Rust is safe",
+      "written in a safe language",
+      "Rust cannot have such bugs",
+      "it is Rust, so I would take it",
+      "the language guarantees it"
+     ]
+    ]
+   }
+  ],
+  "practice": "Search a Rust project for unsafe and for unwrap. Write one sentence for each unsafe block that says why it is allowed, and decide for each unwrap whether a stranger can reach it.",
+  "rubric": [
+   "Says for each unsafe block what has to be true",
+   "Finds every unwrap that data from outside can reach",
+   "Leaves unsafe out where a safe function exists"
+  ],
+  "next": "Add the line that forbids unsafe code to every crate that does not need it."
+ },
+ "scene": {
+  "setting": "You approve programs in Rust for the gates of Halden Rail. Strangers hold all kinds of things in front of them.",
+  "ask": "{person} wants to bring the new {part} to all {gates} gates.",
+  "act": "Bring it to the gates",
+  "facts": [
+   {
+    "id": "unsafe",
+    "where": "Unsafe blocks",
+    "ok": [
+     "One, with four lines. Above it stands why it is allowed, and a second person has checked that.",
+     "None. The crate forbids them."
+    ],
+    "bad": [
+     "Three, copied from the old program. Nobody has written down why they are allowed.",
+     "There is one without a reason. Its author has left the company."
+    ],
+    "why": "Nobody can say whether the promise in the unsafe block holds."
+   },
+   {
+    "id": "numbers",
+    "where": "Numbers from outside",
+    "ok": [
+     "All of them go through checked functions. One that is too large becomes an error.",
+     "A test sent the largest possible length, and the gate said no."
+    ],
+    "bad": [
+     "They are multiplied as they come. In the release build, one that is too large starts again at zero.",
+     "The length from the ticket goes into a sum without a check."
+    ],
+    "why": "A number that is too large becomes a small one, and nobody notices."
+   },
+   {
+    "id": "errors",
+    "where": "When a ticket cannot be read",
+    "ok": [
+     "The gate shows a message and takes the next passenger.",
+     "Every error has an answer. A torn ticket did not stop the gate in the test."
+    ],
+    "bad": [
+     "The program ends, and somebody has to start the gate again.",
+     "It calls unwrap, so one torn ticket stops the gate."
+    ],
+    "why": "One broken ticket stops the gate for everybody."
+   }
+  ],
+  "lure": [
+   "It is written in Rust, so nothing can happen.",
+   "It reads four times as fast as the old one."
+  ],
+  "scare": [
+   "It brings ninety crates along.",
+   "The compiler needed eleven minutes."
+  ],
+  "slots": {
+   "person": [
+    "Mina",
+    "Torben",
+    "Leyla",
+    "Oskar"
+   ],
+   "part": [
+    "ticket reader",
+    "card reader",
+    "phone ticket",
+    "day pass"
+   ],
+   "gates": [
+    "40",
+    "75",
+    "120",
+    "160"
+   ]
+  }
+ },
+ "sources": [
+  "RUSTUNSAFE",
+  "RUSTBOOK",
+  "MEMSAFE"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-190",
+   "CWE-248",
+   "CWE-617",
+   "CWE-758"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "rust crate",
+  "crates.io",
+  "unsafe rust",
+  "rust library",
+  "rust project",
+  "cargo package",
+  "undefined behavior"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

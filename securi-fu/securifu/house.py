@@ -7,6 +7,7 @@ agents and the command line.
 
 import datetime
 import hashlib
+import hmac
 import json
 import re
 import secrets
@@ -179,6 +180,61 @@ class House:
             db.execute("UPDATE orgs SET plan=?, chairs=?, staff=?, customer=COALESCE(?,customer), subscription=COALESCE(?,subscription), paid_until=? WHERE id=?",
                        (plan, chairs, staff, customer, subscription, paid_until, org))
             self.store.note(org, actor, "org.plan", org, plan=plan, chairs=chairs, staff=staff, paid_until=paid_until)
+
+    # ---- members of a club, such as OWASP, get a plan for free
+
+    def club(self, person, address=None):
+        """Somebody has just shown that an address of the club is theirs, or has used the code for members (then without an address). Their own house gets the plan for a year. Returns the last day, or None when there is nothing to give. One mailbox gives one licence, however many accounts it opens."""
+        club = self.company.plans.get("members")
+        if self.private or not club or address and address.split("@")[1] != club["domain"]:
+            return None
+        until, own = (now() + datetime.timedelta(days=club["days"])).date().isoformat() + "T23:59:59Z", [row for row in self.orgs_of(person) if row["role"] == "owner"]
+        have = [row for row in own if row["plan"] == club["plan"] and not row["subscription"]]
+        org = next(iter([*have, *(row for row in own if row["plan"] == "community")]), None)  # First the house that has the licence already. A plan that somebody pays for stays as it is.
+        if not org:
+            return None
+        if org["plan"] == club["plan"] and (org["paid_until"] or "9999") > (now() + datetime.timedelta(days=club["days"] - 30)).date().isoformat():
+            return org["paid_until"]
+        whose = {"whose": hmac.new(self.keys.pepper.encode(), re.sub(r"\+[^@]*(?=@)", "", address.lower()).encode(), "sha256").hexdigest()} if address else {}  # ana+1@ and ana+2@ lead to the same person. The key is not in the database, so nobody can try addresses against a copy of it.
+        with self.store.tx() as db:
+            if whose and any((row["paid_until"] or "9999") > stamp() for row in db.execute("SELECT paid_until FROM orgs WHERE state='open' AND plan=? AND id<>? AND subscription IS NULL AND json_extract(settings, '$.member.whose')=?", (club["plan"], org["id"], whose["whose"]))):
+                return None
+            db.execute("UPDATE orgs SET settings=?, subscription=NULL WHERE id=?",  # A subscription from an earlier time has ended, or the plan would not be free.
+                       (json.dumps({**json.loads(org["settings"]), "member": {"club": club["club"], "by": "address" if address else "code", "since": stamp()[:10], **whose}}), org["id"]))
+            self.set_plan(org["id"], club["plan"], self.company.plan(club["plan"])["limits"]["people"], "the house", paid_until=until)
+        return until
+
+    def member(self, org):
+        """How a house got its plan as a member of the club, or None."""
+        row = org if not isinstance(org, str) else self.org(org)
+        club = self.company.plans.get("members")
+        found = json.loads(row["settings"]).get("member") if club and row["plan"] == club["plan"] and not row["subscription"] else None
+        return found and {key: found[key] for key in ("club", "by", "since")}
+
+    def club_code(self, person):
+        """Make a new code for members who have no address of the club. The old one ends. Only its digest is kept."""
+        club, signs = self.company.plans["members"], "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        code = "-".join([club["club"], *("".join(secrets.choice(signs) for _ in range(4)) for _ in range(4))])
+        self.store.meta("club", json.dumps({"code": hashlib.sha256(code.encode()).hexdigest(), "made": stamp()[:10], "until": (now() + datetime.timedelta(days=365)).date().isoformat(), "used": 0}))
+        self.store.note(None, person, "club.code", club["club"])
+        return code
+
+    def use_code(self, person, code):
+        """A member types the code. Returns the last day of the free plan."""
+        if not self.store.allow(f"code:{person}", 6, 3600):  # Nobody guesses a code of 80 bits. This only keeps the noise down.
+            raise Refused("Those were many tries. Wait an hour.", 429)
+        kept, typed = json.loads(self.store.meta("club") or "null"), hashlib.sha256(re.sub(r"\s", "", str(code)).upper().encode()).hexdigest()
+        if not kept or kept["until"] < stamp()[:10] or not secrets.compare_digest(kept["code"], typed):
+            raise Refused("This code does not count. Look at it again. When it is right, it is an old one, and we give you the new one.", 403)
+        before = {row["paid_until"] for row in self.orgs_of(person)}
+        until = self.club(person)
+        if not until:
+            raise Refused("Your house has a plan already, so there is nothing to change.", 409)
+        if until not in before:
+            with self.store.tx():
+                now_ = json.loads(self.store.meta("club"))
+                self.store.meta("club", json.dumps({**now_, "used": now_["used"] + 1}))
+        return until
 
     def rename(self, org, actor, name):
         self.need(org, actor, "owner")
@@ -565,7 +621,7 @@ class House:
                 break
         number, issued = secrets.token_hex(12), stamp()
         until = later(days=LASTS[chair["kind"]])
-        doc = credentials.badge(self.site, self.keys, teacher, credentials.sealed_play(row, play), credential_id=number, chair=chair, person=person, issued=issued, until=until, slot=slot)
+        doc = credentials.badge(self.site, self.keys, teacher, credentials.sealed_play(row, play), credential_id=number, chair=chair, person=person, issued=issued, until=until, slot=slot, label=self.company.training(teacher))
         db.execute("INSERT INTO credentials(id,chair,org,teacher,edition,play,build,issued,until,slot,doc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                    (number, chair["id"], row["org"], row["teacher"], row["edition"], row["id"], row["build"], issued, until, slot, json.dumps(doc, ensure_ascii=False)))
         self.store.note(row["org"], "the house", "credential.issued", number, teacher=row["teacher"], chair=chair["id"], until=until)

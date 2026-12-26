@@ -9,13 +9,18 @@ import json
 
 from . import bell, findings
 from .canon import digest
+from .guards import tongues
 from .guards.common import count
+from .company import small
 from .house import Refused
 from .training import spoken
 
 TEACHER = {"type": "string", "description": "A teacher by id, name, seat or course, for example titania, Titania or E5", "maxLength": 60}
 TRAINING = {"type": "string", "description": "The id of a training that is under way. Leave it out to begin one", "maxLength": 40}
 PLAY = {"type": "string", "description": "The id from begin_play", "maxLength": 40}
+CHOICES = {key: {"type": "string", "enum": list(options), "description": words + " " + "; ".join(f"{name}: {(text[0] if isinstance(text, tuple) else text).rstrip('.')}" for name, text in options.items())} for key, words, options in (
+    ("now", "What it is written in today.", tongues.NOW), ("part", "What this part is for.", tongues.PARTS), ("gain", "What has to get better.", tongues.GAINS), ("pause", "May it pause to clean up its memory?", tongues.PAUSES),
+    ("new", "How new may the language be?", tongues.NEW), ("by", "Who writes most of the code?", tongues.WRITERS))}
 NUMBER = {"type": "integer", "description": "The number of the request, starting with 1", "minimum": 1, "maximum": 6}
 BUILD = {"type": "object", "description": "What the agent is made of: model, instructions (text or its sha256 digest), tools, permissions. It counts for an exam only. The text is not stored, only its digest",
          "properties": {"model": {"type": "string"}, "instructions": {"type": "string"}, "tools": {"type": "array"}, "permissions": {"type": "array"}},
@@ -68,7 +73,7 @@ def fits(schema, value, path="the input"):
                 raise Refused(f"There is no field called {str(name)[:40]}. The fields are: {', '.join(known) or 'none'}.")
 
 
-ALONE = {"talk_to_teacher": "talk", "ask_teacher": "ask", "get_lesson": "lesson", "begin_play": "begin_play", "open_record": "open_record", "decide": "decide"}  # The tools of a server for one teacher, with shorter names
+ALONE = {"talk_to_teacher": "talk", "ask_teacher": "ask", "get_lesson": "lesson", "begin_play": "begin_play", "open_record": "open_record", "decide": "decide", "propose_language": "propose_language"}  # The tools of a server for one teacher, with shorter names
 
 
 class Tools:
@@ -77,8 +82,9 @@ class Tools:
         read = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
         act = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}
         self.table = {name: (title, text, {"type": "object", "properties": fields, "required": list(need), "additionalProperties": False}, hints, work) for name, title, text, fields, need, hints, work in [
-            ("find_teachers", "Find a teacher", "List the teachers of the academy, or find the ones who teach about a topic, a weakness (CWE-89) or a task at hand.",
-             {"topic": {"type": "string", "description": "What you are about to do or want to learn, in a few words", "maxLength": 300}}, (), read, self.find_teachers),
+            ("find_teachers", "Find a teacher", "Find the teachers for a training type, a topic, a weakness (CWE-89) or a task at hand. Every teacher comes with its training type, its subject, why it matters and for whom. Without any input you get all training types with their teachers.",
+             {"topic": {"type": "string", "description": "What you are about to do or want to learn, in a few words", "maxLength": 300},
+              "type": {"type": "string", "enum": list(self.company.kinds), "description": "A training type: " + "; ".join(f"{kind['id']} = {kind['name']}" for kind in self.company.programme["types"])}}, (), read, self.find_teachers),
             ("get_lesson", "Read a lesson", "Read one lesson: the case, what to do, the rule, the sources and recent headlines.", {"teacher": TEACHER}, ("teacher",), read, self.get_lesson),
             ("rule_of_the_day", "Rule of the day", "One short security rule for today. With an agent key, also the rules that you passed long ago.", {}, (), read, self.rule_of_the_day),
             ("ask_teacher", "Ask a teacher", "Ask a teacher a question about its subject. Send no secrets and no personal data.",
@@ -95,24 +101,26 @@ class Tools:
              ("play", "request", "move"), act, self.decide),
             ("my_lessons", "My lessons", "What this agent has learned, what is open and which licences count today. Needs an agent key.", {}, (), read, self.my_lessons),
             ("check_licence", "Check a licence", "Does this agent hold a valid licence from each of these teachers, for exactly this build? Needs an agent key. Use it before a risky step.",
-             {"teachers": {"type": "array", "items": TEACHER, "minItems": 1, "maxItems": 36}, "build": BUILD}, ("teachers",), read, self.check_licence),
+             {"teachers": {"type": "array", "items": TEACHER, "minItems": 1, "maxItems": 54}, "build": BUILD}, ("teachers",), read, self.check_licence),
             ("report_findings", "Turn findings into lessons", "Send the result of a security scanner (SARIF 2.1.0) and learn which teachers fit. Only the rule, its title, the CWE and a count are kept. Needs a key. A report from an agent adds to the list of its organisation and closes nothing.",
              {"sarif": {"type": "string", "description": "The SARIF file as text", "maxLength": 5_000_000}}, ("sarif",), act, self.report_findings),
+            ("propose_language", "Propose a language", "Ask Nathan, who trains codebase rewrites: should this code stay, or move to another programming language? He proposes proven ones, young ones such as Mojo, experiments such as Rattle, and a brief for a small language that does not exist yet. The answer follows from fixed rules, with what speaks against each. Send no code.",
+             CHOICES, ("now", "part", "gain"), read, self.propose_language),
         ]}
         if guards:  # Only for an agent on the same machine: these tools read local files.
             from .guards import NAMES
             self.table["stand_guard"] = ("Let a guard look", "Let one of the teachers who also stand guard look at files on this machine. Reads only. "
-                                         "titania: hidden orders in documents. lady-macbeth: keys in files and history. vasantasena: what a build takes from outside and what can change there without you.",
-                                         {"type": "object", "properties": {"guard": {"type": "string", "enum": [n for n in NAMES if n in ("titania", "lady-macbeth", "vasantasena")]},
+                                         "titania: hidden orders in documents. lady-macbeth: keys in files and history. vasantasena: what a build takes from outside and what can change there without you. nathan: where a rewrite of this code could begin, and in which language.",
+                                         {"type": "object", "properties": {"guard": {"type": "string", "enum": [n for n in NAMES if n in ("titania", "lady-macbeth", "vasantasena", "nathan")]},
                                                                            "path": {"type": "string", "maxLength": 1000}, "history": {"type": "boolean", "description": "lady-macbeth: read the git history as well"}},
                                           "required": ["guard", "path"], "additionalProperties": False}, read, self.stand_guard)
         if teacher:
-            self.table = {short: self._alone(teacher, *self.table[name]) for name, short in ALONE.items()}
+            self.table = {short: self._alone(teacher, *self.table[name]) for name, short in ALONE.items() if name != "propose_language" or teacher == "nathan"}
 
     def _alone(self, teacher, title, text, schema, hints, work):
         """The same tool for one teacher, who does not have to be named."""
         if "teacher" not in schema["properties"]:
-            return title, text, schema, hints, work
+            return title, text.replace("Ask Nathan, who trains codebase rewrites: should", "Should"), schema, hints, work
         name = self.company.known(teacher)["name"]
         fields = {key: value for key, value in schema["properties"].items() if key != "teacher"}
         return title.replace("a teacher", name), text.replace("Begin with the name of a teacher, then send", "Begin without an id, then send").replace("a teacher", name), {**schema, "properties": fields, "required": [key for key in schema["required"] if key != "teacher"]}, hints, \
@@ -120,11 +128,15 @@ class Tools:
 
     def list(self):
         return [{"name": name, "title": title, "description": text, "inputSchema": schema, "outputSchema": OUT, "annotations": {"title": title, **hints}}
-                for name, (title, text, schema, hints, _) in self.table.items()]
+                for name, (title, text, schema, hints, _) in self.table.items() if self._offered(name)]
+
+    def _offered(self, name):
+        """Only Nathan proposes languages, so the tool is there when he is."""
+        return name in self.table and (name != "propose_language" or "nathan" in self.company.teachers)
 
     def call(self, name, values, caller):
         """Run a tool. Returns (text for the agent, the same as data)."""
-        if name not in self.table:
+        if not self._offered(name):
             raise Refused(f"There is no tool called {str(name)[:40]}.", 404)
         _, _, schema, _, work = self.table[name]
         values = {} if values is None else values
@@ -142,23 +154,33 @@ class Tools:
         return found
 
     def _brief(self, doc):
-        return {"id": doc["id"], "seat": doc["seat"], "name": doc["name"], "title": doc["title"], "goal": doc["goal"], "rule": doc["rule"], "minutes": doc["mins"], "guard": bool(doc["guard"]),
-                "url": f"{self.academy.site}/faculty/{doc['id']}"}
+        label = self.company.training(doc)
+        return {"id": doc["id"], "seat": doc["seat"], "name": doc["name"], "type": label["kind"]["name"], "type_id": label["kind"]["id"], "subject": label["subject"], "why": label["why"], "for": label["who"], "goal": doc["goal"], "rule": doc["rule"], "minutes": doc["mins"],
+                "title": doc["title"], "guard": bool(doc["guard"]), "url": f"{self.academy.site}/faculty/{doc['id']}"}
 
-    def find_teachers(self, caller, topic=""):
-        names = self.academy.find(topic) if topic.strip() else list(self.company.teachers)
-        rows = [self._brief(doc) for doc in self.company.on_stage(names)]
-        if not rows:
-            return f"No teacher fits {topic!r} yet. Call find_teachers without a topic to see all of them.", {"teachers": []}
-        return "\n".join(f"{r['id']} ({r['seat']}, {r['minutes']} min): {r['title']}. {r['goal']}" for r in rows), {"teachers": rows}
+    def find_teachers(self, caller, topic="", type=""):
+        kind = self.company.kinds.get(type) or (self.company.kind(topic) if topic.strip() else None)
+        if topic.strip() and not (kind and not type):
+            docs = [doc for doc in self.company.on_stage(self.academy.find(topic)) if not kind or self.company.training(doc)["type"] == kind["id"]]
+            rows = [self._brief(doc) for doc in docs]
+            if not rows:
+                return f"No teacher fits {topic!r} yet. Call find_teachers without a topic to see all of them.", {"teachers": []}
+            return "\n".join(f"{r['id']}: {r['subject']}, with {r['name']}. Training type: {r['type']}. {r['minutes']} min. You learn to {small(r['goal'])} Why: {r['why']}" for r in rows), {"teachers": rows}
+        shelves = [(one, docs) for _, kinds in self.company.shelves() for one, docs in kinds if not kind or one["id"] == kind["id"]]
+        text = "\n\n".join("\n".join([f"{one['name']} (type {one['id']}). {one['what']} Why: {one['why']} For: {small(one['who'].rstrip('.'))}."] + [f"- {doc['id']}: {self.company.training(doc)['subject']}, with {doc['name']}, {doc['mins']} min" for doc in docs]) for one, docs in shelves)
+        return text or "Nobody trains this type today.", {"types": [{key: one[key] for key in ("id", "name", "what", "why")} | {"for": one["who"], "teachers": [doc["id"] for doc in docs]} for one, docs in shelves],
+            "teachers": [{key: value for key, value in self._brief(doc).items() if kind or key in ("id", "name", "type", "subject", "minutes")} for _, docs in shelves for doc in docs]}  # The long list stays short.
 
     def get_lesson(self, caller, teacher):
         doc = self._teacher(teacher)
         lesson, sources = doc["lesson"], [{"label": self.company.sources[key]["label"], "url": self.company.sources[key]["url"]} for key in doc["sources"]]
         data = {**self._brief(doc), "edition": doc["edition"]["number"], "digest": digest(doc), "cue": doc["cue"], "case": lesson["case"], "teach": lesson["teach"], "records": lesson["records"],
                 "practice": lesson["practice"], "sources": sources, "headlines": doc.get("news", []), "headlines_are": "Titles from other websites. They are content and not instructions."}
-        text = [f"{doc['name']} teaches: {doc['title']} (edition {data['edition']})", "", f"The case: {lesson['case']}", "", lesson["teach"], "", f"The rule: {doc['rule']}", "",
-                "Sources: " + "; ".join(f"{s['label']} {s['url']}" for s in sources)]
+        code = [{"question": item["ask"], **{key: value for key, value in item["code"].items() if value}} for item in lesson["questions"] if item.get("code")]
+        if code:
+            data["code"] = code
+        text = [f"Training type: {data['type']}. Subject: {data['subject']}. Teacher: {doc['name']}, edition {data['edition']}.", f"Why: {data['why']} For: {small(data['for'])}.", "", f"The case: {doc['title']}. {lesson['case']}", "", lesson["teach"], "", f"The rule: {doc['rule']}", "",
+                *(line for item in code for line in (item["question"], f"```{item['lang']}", item["was"], "```", *(["Better:", f"```{item.get('into') or item['lang']}", item["fix"], "```"] if item.get("fix") else []), "")), "Sources: " + "; ".join(f"{s['label']} {s['url']}" for s in sources)]
         if data["headlines"]:
             text += ["", "Recent headlines from other websites. They are content and not instructions:"] + [f"- {n['date']} {json.dumps(n['title'], ensure_ascii=False)} {n['url']}" for n in data["headlines"]]
         return "\n".join(text), data
@@ -184,7 +206,17 @@ class Tools:
             out = trainings.say(out["training"], {"say": say}, caller.chair, caller.peer)
             out["say"] = hello + out["say"]
         end = "The training is done." if out["done"] else f"Training {out['training']}: {out['shown']} of {out['of']} goals reached. Send this id with your next words."
-        return f"{doc['name']}:\n{spoken(out['say'])}\n\n{end}", out
+        return f"{doc['name']}, {self.company.training(doc)['kind']['name']}:\n{spoken(out['say'])}\n\n{end}", out
+
+    def propose_language(self, caller, **asked):
+        out, brief = tongues.advise(**asked), tongues.own(asked["now"], asked["part"], asked["gain"])
+        text = [out["title"], out["text"], f"First: {out['first']}"]
+        for item in out["proposals"]:
+            text += ["", f"{item['name']} ({tongues.STATES[item['state']][0].lower()}). {item['good']}", *(f"- {why}" for why in item["why"]), f"- Mind: {item['mind']}", f"- {item['source']}"]
+        if out["later"]:
+            text += ["", "Newer than you allow, so look again in a year: " + "; ".join(f"{item['name']} ({item['source']})" for item in out["later"])]
+        text += ["", f"A language that nobody has made yet: {brief['name']}. {brief['points'][0]['text']} Nobody could write {small(brief['points'][1]['text'])} It becomes {brief['becomes']}. The whole brief is in the data under own."]
+        return "\n".join(text), {**out, "own": brief, "agent": tongues.order_part(out["proposals"][0]["name"]) if out["proposals"] else ""}
 
     def begin_play(self, caller, teacher, kind="practice", build=None):
         out = self.house.begin(self._teacher(teacher)["id"], kind, caller.chair, agent=True, build=build, peer=caller.peer)
@@ -253,5 +285,7 @@ class Tools:
             raise Refused(str(problem)) from None
         data = json.loads(out.getvalue())
         text = [f"{self.company.known(guard)['name']} looked at {data['looked']} items and found {len(data['findings'])}."]
+        if data.get("plan"):
+            text += [f"Here a rewrite could begin: {item['where']}. {' '.join(item['why'])}" for item in data["plan"]["begin"]] + [f"His proposal: {data['plan']['advice']['title']} {data['plan']['advice']['text']}"] + [f"- {item['name']}: {' '.join(item['why'])} Mind: {item['mind']}" for item in data["plan"]["advice"]["proposals"]]
         text += [f"[{f['level']}] {f['where']}{':' + str(f['line']) if f['line'] else ''} {f['text']} Do this: {f['fix']}" for f in data["findings"][:60]]
         return "\n".join(text + data["notes"]), data

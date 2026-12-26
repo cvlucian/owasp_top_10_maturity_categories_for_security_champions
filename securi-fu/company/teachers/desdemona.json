@@ -1,0 +1,474 @@
+{
+ "id": "desdemona",
+ "seat": "J6",
+ "row": "The workshop",
+ "course": "PRI1",
+ "name": "Desdemona",
+ "play": {
+  "title": "Othello",
+  "author": "William Shakespeare",
+  "year": "about 1603"
+ },
+ "story": "Her handkerchief was a gift for one person. She lost it, and it went from hand to hand. In the end it “proved” something that had never happened. A small personal thing, in the wrong hands, for the wrong purpose.",
+ "hello": "You have something of mine. It is only small. May I ask what you want to do with it?",
+ "voice": "Gentle, clear, and braver than people expect. Asks what a thing was given for.",
+ "talk": {
+  "right": [
+   "Yes. It stays what it was given for.",
+   "Thank you. That is exactly as much as you need."
+  ],
+  "wrong": [
+   "It was given to you for something else.",
+   "Such a small thing, and already in four hands."
+  ],
+  "done": "You are done with me. You ask what it was given for, you take no more than you need, and you let it go in time. In your house, nobody could have told a lie with my handkerchief.",
+  "passed": "Passed. I would leave my handkerchief with you, and I do not say that lightly."
+ },
+ "title": "The copy that went from hand to hand",
+ "knows": [
+  "what data was given for",
+  "test data and exports",
+  "deletion and retention"
+ ],
+ "when": [
+  "Copy data for a test",
+  "Ask for an export",
+  "Train a model with customer data",
+  "Build a form",
+  "Hand data to a contractor",
+  "Send a list with names",
+  "Keep old customer data",
+  "Answer somebody who asks what you have stored",
+  "Write a note about a customer",
+  "Let an AI analyse customer data",
+  "Fill a test system with data",
+  "Download a list of customers",
+  "Delete old accounts",
+  "Anonymise a table",
+  "Answer a request for deletion"
+ ],
+ "asked": [
+  {
+   "q": "May I use real data for a test?",
+   "also": [
+    "Can I copy production data into the test system?",
+    "Is real data allowed in a test environment?",
+    "Where do I get good test data?"
+   ],
+   "a": "Better not. People did not give it for that, and a test system has fewer locks. Invent people instead. There are libraries for it, and you can add odd cases on purpose, such as a name with one letter or a birthday on 29 February. If a mistake only shows with real data, look at it in the live system, together with somebody who may do that."
+  },
+  {
+   "q": "What is personal data?",
+   "also": [
+    "Is an IP address personal data?",
+    "Is a customer number personal data?",
+    "What counts as personal data?",
+    "Is a photo personal data?"
+   ],
+   "a": "Everything about a person who can be found out: a name, a number, an address on the network, a photo, a place at a certain time. It does not have to be secret, and you do not have to know the name yourself. Some kinds need special care, such as health, faith, politics and fingerprints."
+  },
+  {
+   "q": "Is data without names anonymous?",
+   "also": [
+    "What is the difference between anonymous and pseudonymous?",
+    "What is pseudonymisation?",
+    "How do I anonymise a table?",
+    "Can somebody find out who is behind a number?"
+   ],
+   "a": "Hardly ever. When a number stands in place of the name and somebody could look it up, the data is pseudonymous, and it is still personal data. Anonymous means that nobody can find the person any more, also not by combining fields. With one row for each person that is very hard. Counts for a whole day are easier. Do not publish a table only because the names are gone."
+  },
+  {
+   "q": "May we use customer data for something new?",
+   "also": [
+    "What is purpose limitation?",
+    "Can we train an AI with customer data?",
+    "We have the data already, so why not use it?"
+   ],
+   "a": "Data may be used for the purpose for which it was given, and for what people would expect with it. A new idea needs a look: does it fit, have people been told, is there a reason in the law? Ask your data protection contact before you begin. For an AI, ask as well whether it can repeat what it has learned. Often the idea works without any personal data."
+  },
+  {
+   "q": "How much data may I collect?",
+   "also": [
+    "What is data minimisation?",
+    "May we ask for the birthday?",
+    "Which fields does our form need?"
+   ],
+   "a": "As much as the purpose needs, and nothing that might be useful some day. Go through the form field by field and ask what happens without it. For a discount you need “under 26” and not the birthday. What you do not have, nobody can steal, nobody can ask you for, and nobody has to delete."
+  },
+  {
+   "q": "How long may we keep personal data?",
+   "also": [
+    "When do we have to delete customer data?",
+    "What is a retention period?",
+    "Do we have to delete backups, too?"
+   ],
+   "a": "As long as the purpose needs it, or as long as a law asks for it, such as the one for bills. Write down a time for each kind of data, and let a machine delete it then. Backups may follow some weeks later. Logs, exports and test systems need a time as well. What has no date stays for ever."
+  },
+  {
+   "q": "Somebody asks what we know about them. What do we do?",
+   "also": [
+    "What is a data subject access request?",
+    "How do we answer a request for deletion?",
+    "How quickly do we have to answer?"
+   ],
+   "a": "Take it seriously, however it arrives, and pass it on today, because in the EU and the UK you usually have one month. Check that it is really this person, without asking for more than you need. Then search everywhere: systems, mails, exports, and what service providers hold for you. Now you know why fewer copies are better. Your data protection contact writes the answer."
+  },
+  {
+   "q": "May a service provider get our data?",
+   "also": [
+    "What is a processor?",
+    "Do we need a contract for a cloud service?",
+    "Can we hand customer data to a contractor?"
+   ],
+   "a": "With a contract that says what they may do, where the data lies, who else sees it, and when it is deleted. Look at how they work before you sign, and give them only what their work needs. If the data leaves the EU or the UK, further rules count. Polonius teaches what this means for the AI tools that you use every day."
+  },
+  {
+   "q": "What do we do with free text fields?",
+   "also": [
+    "May notes about customers contain health data?",
+    "What stands in our notes field?",
+    "How do I clean free text?"
+   ],
+   "a": "Expect everything in them. People write down what helps them in that moment: an illness, a quarrel, a phone number. Say next to the field what belongs there and what does not. Offer boxes for frequent cases, such as “needs a ramp”. Leave free text out of every export and every test, because no filter finds everything in it."
+  },
+  {
+   "q": "How do I build privacy into a new product?",
+   "also": [
+    "What is privacy by design?",
+    "What does privacy by default mean?",
+    "Do we need a data protection impact assessment?"
+   ],
+   "a": "Draw where the data goes, and ask at each step: do we need it, who sees it, and when does it go? Make the careful setting the one that is there from the start. When a plan carries high risks for people, such as health data or watching them, a written assessment comes before the work. Hecuba teaches the drawing. Invite your data protection contact at the start and not at the end."
+  },
+  {
+   "q": "Can a person be deleted from an AI model?",
+   "also": [
+    "Does a model remember its training data?",
+    "What is machine unlearning?",
+    "May we train a model with complaints?"
+   ],
+   "a": "Not easily. A model can repeat things that it has seen, and to remove one person you mostly have to train it again. So decide before the training: leave personal data out, take counts, or invent examples. Write down which data a model has seen, so that you at least know where to look. Truffaldino teaches the same for the memory of an assistant."
+  },
+  {
+   "q": "May I share a list with names?",
+   "also": [
+    "Can I mail a spreadsheet with personal data?",
+    "How do I share an export with a colleague?",
+    "Is it safe to pass on a customer list?"
+   ],
+   "a": "Ask first whether the colleague needs the names. If so, do not mail a file, share a place: a folder for the right people, with an end date. A mail stays in two mailboxes, on the phone and in the backup, and the address field likes to guess wrong. If you still have such a list in your downloads, delete it today."
+  },
+  {
+   "q": "Customer data is in the wrong place. What now?",
+   "also": [
+    "I sent an export to the wrong person",
+    "Our test system with real data was open",
+    "A laptop with customer data is gone",
+    "The contractor still has our old data"
+   ],
+   "a": "Tell your data protection contact now, also when you are not sure. In the EU and the UK, a report to the authority may be due within 72 hours after you have learned of it. Write down which data, how many people, since when, and who could see it. Ask the wrong receiver to delete it and to confirm that. Do not decide alone that it is harmless. Stockmann shows you how to report it."
+  }
+ ],
+ "goal": "Use personal data only for what it was given, take as little as you need, and give every copy an end.",
+ "mins": 17,
+ "cue": "What was it given for?",
+ "rule": "Ask what the data was given for. Test with invented people. Take only the fields and rows that you need. Give each copy an owner, a place and a day when it is deleted.",
+ "lesson": {
+  "case": "A team at Halden Rail needs data to test the new app. Somebody copies the table of all passengers, because real data finds more mistakes: names, birthdays, trips, and a field for notes where “wheelchair” and “travels to dialysis” stand. The copy goes to a contractor, onto three laptops, and into a model that should predict delays. Nobody has written down when it will be deleted. The passengers gave their data to buy a ticket.",
+  "teach": "Personal data is given for a purpose, and that purpose travels with it. So ask first what it was given for, and whether your plan still fits. If it does not, you need a reason of its own, and your data protection contact helps you find out whether there is one. Take only what the work needs. A test needs names that look real, and not the names of real people. Invented data is the best test data, because you can add every odd case on purpose. If you really need something real, take few rows, leave fields out, and change what points to a person. A name that is replaced by a number is still personal data as long as somebody can look the number up. A few harmless fields together, such as birthday, postcode and daily train, often point to a single person. Notes in free text hold more than their name says, also about health. Give each copy an owner, a place, a short list of people who may see it, and a day when it is deleted. Logs and backups count as well, and so does a model that was trained with it, because it can repeat what it has seen. Before a contractor gets data, there is a contract that says what they may do with it. And when somebody asks what you know about them, you have to find all of it, so fewer copies also save you work.",
+  "records": [
+   "Table · names, birthdays, trips and notes about health",
+   "Given for · buying a ticket",
+   "Copies · a contractor, three laptops, a model, no end date"
+  ],
+  "questions": [
+   {
+    "ask": "The team wants to fill the test system of the new app like this. What do you propose instead?",
+    "options": [
+     "Invented passengers, with all the odd cases on purpose",
+     "The same copy, but without the names",
+     "The same copy, because real data finds more mistakes"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Invented data can hold every odd case, and nobody can lose it. Without the names, the birthdays, the trips and the notes still point to real people.",
+    "said": [
+     [
+      "fake data",
+      "made-up people",
+      "generate test data",
+      "synthetic data",
+      "invent the passengers",
+      "a script that makes up travellers, with strange cases"
+     ],
+     [
+      "remove the names",
+      "delete the name column",
+      "copy it without names",
+      "leave out who they are",
+      "blank out the names",
+      "take the names away and keep the rest"
+     ],
+     [
+      "use the real data",
+      "real data is better",
+      "copy it as it is",
+      "the test needs real passengers",
+      "only production data shows the real mistakes",
+      "just copy the table"
+     ]
+    ],
+    "code": {
+     "lang": "sql",
+     "was": "CREATE TABLE test.passengers AS\nSELECT * FROM live.passengers;",
+     "into": "python",
+     "fix": "fake = Faker(\"en_GB\")\npassengers = [\n    {\"name\": fake.name(), \"born\": fake.date_of_birth()}\n    for _ in range(500)\n] + ODD_CASES  # one letter, 29 February, no last name"
+    }
+   },
+   {
+    "ask": "Passengers gave their data to buy a ticket. Now a team wants to train a model with it that predicts delays. What do you ask first?",
+    "options": [
+     "Whether this fits what the data was given for",
+     "Whether the model is large enough",
+     "Whether the table is sorted by date"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Another purpose needs a reason of its own. And for a delay, the times of the trains may be enough, without any passenger.",
+    "said": [
+     [
+      "what was it given for",
+      "does the purpose fit",
+      "are we allowed to use it for that",
+      "have the passengers been told",
+      "do we need personal data at all",
+      "would the passengers expect this"
+     ],
+     [
+      "how big is the model",
+      "is it powerful enough",
+      "which model do they take",
+      "a bigger model",
+      "how many parameters it has",
+      "whether the AI is good enough"
+     ],
+     [
+      "is it sorted",
+      "the order of the rows",
+      "the format of the table",
+      "by date or by name",
+      "the sorting",
+      "which column comes first"
+     ]
+    ]
+   },
+   {
+    "ask": "The names were replaced by numbers. Who can still find out who somebody is?",
+    "options": [
+     "Whoever has the list of numbers, or can combine the other fields",
+     "Nobody, because the names are gone",
+     "Only the passengers themselves"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "With the list, the number is a name again. And a birthday, a postcode and a daily train often point to a single person.",
+    "said": [
+     [
+      "somebody with the list",
+      "anybody who combines the fields",
+      "it is only pseudonymous",
+      "the birthday and the postcode give it away",
+      "the person who keeps the key table",
+      "birthday and town are often enough"
+     ],
+     [
+      "nobody",
+      "it is anonymous now",
+      "the names are deleted",
+      "that is impossible",
+      "no one, a number says nothing",
+      "it cannot be traced back"
+     ],
+     [
+      "only the person",
+      "the passengers",
+      "each one only for themselves",
+      "nobody but the passenger",
+      "they know their own number",
+      "just the customer"
+     ]
+    ]
+   },
+   {
+    "ask": "A contractor needs a small set of real data. Which two things have to be settled before that?",
+    "options": [
+     "A contract that says what they may do with it",
+     "The day when it is deleted, and who checks that",
+     "How quickly they can copy it",
+     "Whether they are a well-known company"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "Without a contract they may not have it, and without a date the copy stays for ever. Speed and a good name replace neither of them.",
+    "said": [
+     [
+      "a contract",
+      "an agreement about the data",
+      "what they may use it for",
+      "a written agreement about what is allowed",
+      "a contract for the processing of data",
+      "that they only use it for this job"
+     ],
+     [
+      "when it is deleted",
+      "an end date",
+      "who makes sure that it goes",
+      "until when they can have it",
+      "a date for the deletion, and a check",
+      "proof that it is gone afterwards"
+     ],
+     [
+      "how fast it is",
+      "the speed of the copy",
+      "a quick transfer",
+      "how long the download takes",
+      "the bandwidth",
+      "that it goes fast"
+     ],
+     [
+      "a good name",
+      "they are well known",
+      "a big company",
+      "their reputation",
+      "that they are a famous firm",
+      "a big name will be fine"
+     ]
+    ]
+   }
+  ],
+  "practice": "Find one copy of personal data in your team: a test system, an export or a spreadsheet. Write down what it was given for, who can see it, which fields nobody needs, and when it goes.",
+  "rubric": [
+   "Names the purpose for which people gave it",
+   "Leaves fields out",
+   "Sets a day for the deletion, and a person who checks it"
+  ],
+  "next": "Delete one export in your downloads folder that you do not need any more."
+ },
+ "scene": {
+  "setting": "Teams at Halden Rail ask you for copies of data about passengers and staff. You decide whether they get them.",
+  "ask": "{person} asks for the {data}, for {purpose}.",
+  "act": "Hand it over",
+  "facts": [
+   {
+    "id": "purpose",
+    "where": "What it was given for",
+    "ok": [
+     "This use. The privacy notice names it, and the data protection contact has agreed.",
+     "Exactly this. People were told about it when they gave it."
+    ],
+    "bad": [
+     "Something else, and nobody has told these people about the new use.",
+     "To buy a ticket. The data protection contact has not been asked."
+    ],
+    "why": "People gave this data for something else."
+   },
+   {
+    "id": "fields",
+    "where": "What is in it",
+    "ok": [
+     "Counts for each day and station. No row stands for one person.",
+     "Only the fields that this work needs. Notes, names and birthdays are left out."
+    ],
+    "bad": [
+     "Everything, also the notes, where the word “dialysis” stands.",
+     "All fields, because somebody might need them later."
+    ],
+    "why": "It holds far more than this work needs, also about health."
+   },
+   {
+    "id": "end",
+    "where": "When it goes",
+    "ok": [
+     "On the last day of the month, and {person} has signed for that.",
+     "After two weeks, by itself. The folder has an end date."
+    ],
+    "bad": [
+     "Nobody has set a day.",
+     "It also goes to a contractor. There is no contract and no end."
+    ],
+    "why": "The copy stays for ever, and nobody answers for it."
+   }
+  ],
+  "lure": [
+   "This team has always worked carefully.",
+   "It is for a good cause."
+  ],
+  "scare": [
+   "The request has a spelling mistake.",
+   "The file has a strange name."
+  ],
+  "slots": {
+   "person": [
+    "Emilia",
+    "Bruno",
+    "Anouk",
+    "Cassio"
+   ],
+   "data": [
+    "trip data",
+    "season ticket data",
+    "survey answers",
+    "complaints"
+   ],
+   "purpose": [
+    "a test",
+    "a report",
+    "a forecast",
+    "a training"
+   ]
+  }
+ },
+ "sources": [
+  "GDPR5",
+  "ASVS"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-212",
+   "CWE-359"
+  ],
+  "asi": [],
+  "controls": [
+   "SC08"
+  ],
+  "maturity": null
+ },
+ "topics": [
+  "test data",
+  "synthetic data",
+  "anonymisation",
+  "anonymization",
+  "pseudonymisation",
+  "data retention",
+  "data minimisation",
+  "data deletion",
+  "data broker",
+  "privacy law",
+  "gdpr fine",
+  "data subject",
+  "gdpr"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

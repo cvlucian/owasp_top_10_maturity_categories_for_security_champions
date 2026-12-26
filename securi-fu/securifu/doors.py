@@ -83,6 +83,8 @@ class Doors:
         if known:
             with self.store.tx() as db:
                 db.execute("UPDATE identities SET used=? WHERE service=? AND number=?", (stamp(), service, number))
+            if claims.get("email_verified") in (True, "true") and claims.get("email") and self._sure(service, claims, email(claims["email"])):
+                self.house.club(known["person"], email(claims["email"]))
             return self.auth.open(known["person"], service), None
         if claims.get("email_verified") not in (True, "true") or not claims.get("email"):
             raise Refused(f"{name} did not tell us an address that it has confirmed. Sign in with a link by email first. Then you can connect {name} in the settings.", 403)
@@ -93,6 +95,7 @@ class Doors:
         if not person:
             raise Refused("You have no chair here yet. Ask the person who manages the list.", 403)
         self.tie(service, number, person["id"])
+        self.house.club(person["id"], address)
         return self.auth.open(person["id"], service), None
 
     @staticmethod

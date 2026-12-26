@@ -81,7 +81,7 @@
       "basis": "text",
       "says": "Risk measures include basic cyber hygiene practices and cybersecurity training.",
       "who": "Staff of essential and important entities",
-      "helps": "The first row for everyone, and the daily scene as a reminder.",
+      "helps": "The six teachers for everyone, and the daily scene as a reminder.",
       "caveat": "Your national law may add details.",
       "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng#art_21",
       "teachers": [
@@ -131,7 +131,7 @@
       "basis": "text",
       "says": "The data protection officer monitors compliance. That includes awareness-raising and training of staff who process personal data, and the related audits.",
       "who": "Staff who work with personal data",
-      "helps": "Polonius teaches what may go into an assistant, and Truffaldino what it may remember. Dr Stockmann teaches how to report a breach. Dated records show who was trained.",
+      "helps": "Polonius teaches what may go into an assistant, Desdemona how to test without real people, and Dr Stockmann how to report a breach. Dated records show who was trained.",
       "caveat": "The rights of the people behind the data and the legal grounds are no lessons here, so add that part. The United Kingdom has its own version of this law.",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_39",
       "teachers": [
@@ -139,8 +139,9 @@
         "stockmann"
       ],
       "more": {
-        "who": "People who set up assistants with a memory",
+        "who": "People who copy, test or report with personal data, or set up assistants with a memory",
         "teachers": [
+          "desdemona",
           "truffaldino"
         ]
       },
@@ -174,20 +175,35 @@
       "basis": "summary",
       "says": "People who develop bespoke or custom software are trained at least once every 12 months in software security for their job and languages, in secure design and coding, and in testing tools.",
       "who": "Software developers",
-      "helps": "The Build row covers design, code and tests. The guards show how testing tools are used.",
-      "caveat": "The training has to fit the languages that your team uses. Our lessons do not depend on a language, so add your own part.",
+      "helps": "Teachers for application security, secure design and code that AI wrote, and one for each of the most common languages. The guards show how testing tools are used.",
+      "caveat": "The training has to fit the languages that your team uses. If we have no teacher for one of them, add your own part.",
       "url": "https://www.pcisecuritystandards.org/document_library/",
       "teachers": [
-        "dromio",
-        "falstaff",
         "quince",
+        "dromio",
         "harpagon",
         "portia",
+        "falstaff",
         "sganarelle",
         "vasantasena",
         "lady-macbeth"
       ],
-      "more": null,
+      "more": {
+        "who": "Developers, each with the teacher for their own language, and people who design software",
+        "teachers": [
+          "cleopatra",
+          "viola",
+          "figaro",
+          "bracknell",
+          "hotspur",
+          "malaprop",
+          "faustus",
+          "nora",
+          "autolycus",
+          "hecuba",
+          "porter"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -260,7 +276,9 @@
         "who": "People who run your systems",
         "teachers": [
           "sly",
-          "birnam"
+          "birnam",
+          "socrates",
+          "domin"
         ]
       },
       "checked": "2026-12-25"
@@ -273,7 +291,7 @@
       "basis": "summary",
       "says": "People whose work affects the performance of AI are competent and know the AI policy.",
       "who": "People who build, run or oversee AI systems",
-      "helps": "The Agents row for people, and exam records for the agents they look after.",
+      "helps": "The teachers of AI security for people, and exam records for the agents that they look after.",
       "caveat": "The record of an agent is evidence of testing. It is not evidence of a person’s competence.",
       "url": "https://www.iso.org/standard/42001",
       "teachers": [
@@ -297,7 +315,7 @@
       "basis": "text",
       "says": "Personnel receive awareness and training, so that they can work with cybersecurity risks in mind. People in specialised roles receive training for their tasks.",
       "who": "All personnel and specialised roles",
-      "helps": "One row for everyone and five rows for special roles.",
+      "helps": "The six teachers for everyone, and types of training for special roles.",
       "caveat": "You can adopt the framework by choice, or because a policy asks for it. It names no certificate.",
       "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=25",
       "teachers": [
@@ -309,11 +327,14 @@
         "tartuffe"
       ],
       "more": {
-        "who": "People in specialised roles, such as development and operation",
+        "who": "People in specialised roles, such as development, operation and defence",
         "teachers": [
           "quince",
           "sly",
-          "puck"
+          "puck",
+          "hecuba",
+          "domin",
+          "dogberry"
         ]
       },
       "checked": "2026-12-25"
@@ -341,7 +362,8 @@
         "who": "People with security roles",
         "teachers": [
           "cordelia",
-          "cassandra"
+          "cassandra",
+          "dogberry"
         ]
       },
       "checked": "2026-12-25"
@@ -384,7 +406,7 @@
     {
       "id": "everyone",
       "name": "Everyone",
-      "mins": 70,
+      "mins": 80,
       "teachers": [
         "cyrano",
         "polonius",
@@ -396,41 +418,113 @@
       "text": "For all staff. Money, data, sign-ins, assistants and reporting."
     },
     {
+      "id": "champions",
+      "name": "Security champions",
+      "mins": 90,
+      "teachers": [
+        "portia",
+        "hecuba",
+        "falstaff",
+        "sganarelle",
+        "stockmann",
+        "cassandra"
+      ],
+      "text": "For the person in each team who brings security along, from the first plan to the last finding."
+    },
+    {
       "id": "builders",
       "name": "Builders",
-      "mins": 100,
+      "mins": 165,
       "teachers": [
-        "dromio",
-        "falstaff",
         "quince",
+        "dromio",
+        "porter",
         "harpagon",
+        "hecuba",
         "portia",
+        "falstaff",
         "sganarelle",
         "lady-macbeth",
         "vasantasena"
       ],
-      "text": "For people who write, test and review software."
+      "text": "For people who write, test and review software. Add the teacher for your language."
+    },
+    {
+      "id": "coding-agents",
+      "name": "Coding with AI",
+      "mins": 85,
+      "teachers": [
+        "falstaff",
+        "prospero",
+        "miranda",
+        "titania",
+        "bottom",
+        "rosencrantz"
+      ],
+      "text": "For developers who let an agent write, test or release code."
     },
     {
       "id": "operators",
       "name": "Operators",
-      "mins": 95,
+      "mins": 165,
       "teachers": [
-        "firs",
+        "rosencrantz",
+        "domin",
         "sly",
+        "socrates",
+        "snout",
         "birnam",
         "peer",
-        "rosencrantz",
+        "firs",
         "prospero",
-        "puck",
         "alcestis"
       ],
       "text": "For people who release and run systems."
     },
     {
+      "id": "security-team",
+      "name": "Security team",
+      "mins": 90,
+      "teachers": [
+        "dogberry",
+        "puck",
+        "hamlet",
+        "lady-macbeth",
+        "alcestis",
+        "cassandra"
+      ],
+      "text": "For people who read alerts, look for intruders and bring systems back."
+    },
+    {
+      "id": "personal-data",
+      "name": "People and their data",
+      "mins": 85,
+      "teachers": [
+        "desdemona",
+        "polonius",
+        "dromio",
+        "truffaldino",
+        "stockmann"
+      ],
+      "text": "For people who test, report or build with personal data."
+    },
+    {
+      "id": "rewriters",
+      "name": "Leaving old code",
+      "mins": 80,
+      "teachers": [
+        "nathan",
+        "hecuba",
+        "portia",
+        "falstaff",
+        "rosencrantz"
+      ],
+      "text": "For teams that replace an old program, one part at a time."
+    },
+    {
       "id": "agent-keepers",
       "name": "Agent keepers",
-      "mins": 90,
+      "mins": 115,
       "teachers": [
         "juliet",
         "bottom",
@@ -459,7 +553,7 @@
     {
       "id": "leaders",
       "name": "Decision makers",
-      "mins": 75,
+      "mins": 80,
       "teachers": [
         "cordelia",
         "cassandra",
@@ -470,5 +564,100 @@
       ],
       "text": "For managers and board members."
     }
-  ]
+  ],
+  "top10": {
+    "name": "OWASP Top 10:2025",
+    "url": "https://owasp.org/Top10/2025/",
+    "checked": "2026-12-26",
+    "risks": [
+      {
+        "id": "A01",
+        "name": "Broken Access Control",
+        "teachers": [
+          "dromio",
+          "birnam",
+          "bracknell"
+        ]
+      },
+      {
+        "id": "A02",
+        "name": "Security Misconfiguration",
+        "teachers": [
+          "birnam",
+          "peer",
+          "socrates"
+        ]
+      },
+      {
+        "id": "A03",
+        "name": "Software Supply Chain Failures",
+        "teachers": [
+          "vasantasena",
+          "firs",
+          "domin"
+        ]
+      },
+      {
+        "id": "A04",
+        "name": "Cryptographic Failures",
+        "teachers": [
+          "turandot",
+          "lady-macbeth"
+        ]
+      },
+      {
+        "id": "A05",
+        "name": "Injection",
+        "teachers": [
+          "quince",
+          "viola",
+          "malaprop"
+        ]
+      },
+      {
+        "id": "A06",
+        "name": "Insecure Design",
+        "teachers": [
+          "hecuba",
+          "portia",
+          "harpagon"
+        ]
+      },
+      {
+        "id": "A07",
+        "name": "Authentication Failures",
+        "teachers": [
+          "porter",
+          "malvolio",
+          "tartuffe"
+        ]
+      },
+      {
+        "id": "A08",
+        "name": "Software or Data Integrity Failures",
+        "teachers": [
+          "rosencrantz",
+          "vasantasena",
+          "cleopatra"
+        ]
+      },
+      {
+        "id": "A09",
+        "name": "Security Logging & Alerting Failures",
+        "teachers": [
+          "dogberry",
+          "hamlet",
+          "stockmann"
+        ]
+      },
+      {
+        "id": "A10",
+        "name": "Mishandling of Exceptional Conditions",
+        "teachers": [
+          "hotspur",
+          "falstaff"
+        ]
+      }
+    ]
+  }
 }

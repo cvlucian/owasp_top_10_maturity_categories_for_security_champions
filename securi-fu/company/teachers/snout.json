@@ -1,0 +1,482 @@
+{
+ "id": "snout",
+ "seat": "K1",
+ "row": "The walls",
+ "course": "NET2",
+ "name": "Snout",
+ "play": {
+  "title": "A Midsummer Night’s Dream",
+  "author": "William Shakespeare",
+  "year": "about 1595"
+ },
+ "story": "He mends kettles for a living. In the play within the play he has to be a wall, with plaster on his coat and two fingers spread for the hole. Everybody remembers the lovers. The whole trouble went through the hole.",
+ "hello": "I am Wall. Do not laugh. One half of my work is to stand here, and the other half is to know every hole in me.",
+ "voice": "Patient, dusty and proud of doing one thing well. Knocks on everything before he believes it.",
+ "talk": {
+  "right": [
+   "Solid. I could lean on that.",
+   "Good. No draught there."
+  ],
+  "wrong": [
+   "I feel a draught. Look at it again.",
+   "That is a hole with a nice name."
+  ],
+  "done": "You are done with me. You let through only what you can name, you close a hole on the day that stands next to it, and you know that being inside proves nothing. Now the lovers have to write letters.",
+  "passed": "Passed. This wall holds. I may go back to my kettles."
+ },
+ "title": "The hole that was only for a week",
+ "knows": [
+  "openings in the firewall",
+  "zones inside the network",
+  "remote access and Wi-Fi"
+ ],
+ "when": [
+  "Open a port in the firewall",
+  "Change a rule of the firewall",
+  "Let somebody work from home",
+  "Connect two networks",
+  "Set up a VPN",
+  "Set up Wi-Fi for guests",
+  "Put a server on the internet",
+  "Divide a network into zones",
+  "Reach the settings page of a router",
+  "Plan the network for a new office",
+  "Replace an old firewall",
+  "Plug an unknown device into the network",
+  "Use the Wi-Fi of a hotel",
+  "Connect a branch office",
+  "Put a camera into the network"
+ ],
+ "asked": [
+  {
+   "q": "What is a firewall?",
+   "also": [
+    "What does a firewall do?",
+    "Do we need a firewall?",
+    "Is a firewall enough?",
+    "How do firewall rules work?"
+   ],
+   "a": "A device or a program between two networks. It reads a list of what may pass, from where to where, and refuses the rest. That stops most of the noise. It does not stop a mail that somebody opens, or a visitor with a stolen password, because both come through an opening that you have made on purpose. So you need one, and alone it is not enough."
+  },
+  {
+   "q": "Somebody needs a port opened. What do I ask?",
+   "also": [
+    "May I open a port in the firewall?",
+    "How do I check a firewall change?",
+    "What belongs into a firewall request?",
+    "They want a rule for any address"
+   ],
+   "a": "Four things. From which address to which machine? For which service? Who answers for it? And until which day? If one answer is “everything” or “for ever”, the request is not ready yet. Ask what somebody wants to do, and you often find a smaller way. Then set the end in the firewall itself, so that it closes without anybody thinking of it."
+  },
+  {
+   "q": "How do I find old rules that nobody needs?",
+   "also": [
+    "How do I clean up firewall rules?",
+    "How often do I review the firewall?",
+    "There is a rule that nobody can explain",
+    "May I remove an old rule?"
+   ],
+   "a": "Sort the list by the last use. What nothing has used for ninety days is switched off first and removed a month later. If somebody calls in between, you have found the owner, and that is a success as well. Do it once a quarter, and begin with everything that is open to the whole internet."
+  },
+  {
+   "q": "Is a VPN still safe?",
+   "also": [
+    "Do we need a VPN?",
+    "What is better than a VPN?",
+    "What is ZTNA?",
+    "What does zero trust mean for a network?"
+   ],
+   "a": "It protects the way, and then it often lets people into the whole house. That is its weak side. If you have one, update it before everything else, ask for a second factor that nobody can pass on, and let each person reach only what belongs to their work. The newer way is called zero trust network access. Each service is opened for one person and one device after a check, and the network alone opens nothing."
+  },
+  {
+   "q": "How do I divide a network?",
+   "also": [
+    "What is network segmentation?",
+    "What is a VLAN?",
+    "What is a DMZ?",
+    "Which zones do we need?"
+   ],
+   "a": "Begin with four zones: what the internet may reach, the desks, the servers with important data, and guests. Between them everything is closed, and you open single ways with a name. A VLAN draws the line in the switch, and the firewall decides who may cross it. A DMZ is the zone for machines that strangers may reach. Put backups and administration into zones of their own as soon as you can."
+  },
+  {
+   "q": "How do I set up Wi-Fi for guests?",
+   "also": [
+    "Is our Wi-Fi safe?",
+    "May guests use our Wi-Fi?",
+    "WPA2 or WPA3?",
+    "Is one Wi-Fi password for everybody all right?",
+    "Is public Wi-Fi dangerous?"
+   ],
+   "a": "Guests get a network of their own that leads to the internet and nowhere else. Your own people sign in one by one, because a password that everybody shares leaves the house with each colleague who goes. Take WPA3 where your devices can do it, and WPA2 with a long password where they cannot. In a café, updates on your device matter more than the network, because nearly every page and app encrypts the way today."
+  },
+  {
+   "q": "Where do I manage routers and firewalls from?",
+   "also": [
+    "May the settings page be on the internet?",
+    "Is it safe to reach the router from outside?",
+    "How do I protect the management interface?"
+   ],
+   "a": "From a network that only administrators reach, after a sign-in with a second factor, and never from the open internet. In the United States, CISA gives federal authorities 14 days to take such a page off the internet or to put a separate check in front of it, because attackers have come into whole networks that way. If you need it from home, use your normal remote access first, and go to this network from there."
+  },
+  {
+   "q": "Our firewall gets no updates any more. What now?",
+   "also": [
+    "What is end of support?",
+    "Can we keep an old router?",
+    "The VPN box is ten years old",
+    "When do I replace a network device?"
+   ],
+   "a": "Replace it. Strangers see a device at the edge first, and without updates a new weakness in it stays for ever. In February 2026, CISA told federal authorities in the United States to find such devices and to take all of them out within 18 months. Until the new one arrives, switch off everything that it does not have to do, close its settings page to the outside, and watch it closely."
+  },
+  {
+   "q": "Why should I control what goes out?",
+   "also": [
+    "Do I need outbound rules?",
+    "What is egress filtering?",
+    "May our servers reach the internet?"
+   ],
+   "a": "Because a break-in needs the way out as well: to fetch tools, to take orders and to carry your data away. A server that speaks to three addresses needs three openings and not the whole world. Begin with the servers, where the list is short. For people, let the name service refuse known bad addresses. And look at large amounts that leave at night."
+  },
+  {
+   "q": "What is wrong with an open remote desktop?",
+   "also": [
+    "May I open RDP to the internet?",
+    "How do I reach my office computer from home?",
+    "Is SSH on the internet safe?",
+    "How do I work from home safely?"
+   ],
+   "a": "Strangers try passwords on it day and night, and one weak password is enough to sit at your desk. Never open it to the internet. Go through the remote access of your organisation, with a second factor, and reach only your own machine from there. For SSH, allow keys and no passwords, and only from places that you know."
+  },
+  {
+   "q": "What can strangers see of our network?",
+   "also": [
+    "How do I find open ports?",
+    "How do I see our network from outside?",
+    "May I scan our own network?",
+    "How do I know what is exposed?"
+   ],
+   "a": "Scan your own addresses from outside, and get the permission in writing when somebody else runs them. Compare the result with the list of what should be open. Everything that stands only in the result is a surprise, and each surprise gets an owner or gets closed. Let a machine do that every week, because a new opening takes only one click. Laertes teaches how such tests stay inside their limits."
+  },
+  {
+   "q": "Can I trust our internal network?",
+   "also": [
+    "Do we need encryption inside our own network?",
+    "Is HTTP fine inside?",
+    "Do I need TLS in the intranet?",
+    "Our network is closed, is that not enough?"
+   ],
+   "a": "No. The NCSC advises to trust no network, and that includes your own. Somebody who is inside can read along and change what passes. So use TLS between your services as well, and let both sides show who they are where it matters. A closed network lowers the number of people who can try. More it does not do."
+  },
+  {
+   "q": "Where do I put cameras, printers and other small devices?",
+   "also": [
+    "What do I do with IoT devices?",
+    "Is our printer a risk?",
+    "Who looks after the cameras?"
+   ],
+   "a": "Into a zone of their own that reaches nothing important. They are computers that nobody thinks of. Many arrive with a password from the factory, get few updates, and talk to their maker. Change the password before the first cable, write down who looks after each one, and let them speak only to the server that they need."
+  },
+  {
+   "q": "A stranger is in our network. What now?",
+   "also": [
+    "Somebody got through the firewall",
+    "There is an unknown device in our network",
+    "Our VPN was hacked",
+    "One of our servers talks to a strange address"
+   ],
+   "a": "Cut the way and keep the traces. Close the opening through which they came, and take the machine off the network, but do not switch it off. Save the logs of the firewall and of the remote access, because they are often overwritten soon. Tell your security contact now. Then find out what this machine could reach, end all open sessions, and change the passwords and keys that lay on it. Alcestis helps with the way back."
+  }
+ ],
+ "goal": "Let through only what you can name, close each opening on time, and trust nobody only because they are inside.",
+ "mins": 17,
+ "cue": "A hole in the wall is a door.",
+ "rule": "Refuse everything, and let through what you can name: from where, to which machine, for whom and until when. Keep the settings pages of your devices off the internet. Divide the inside into zones, and let each service check who is asking.",
+ "lesson": {
+  "case": "Halden Rail had one thick wall around its network, and everybody was proud of it. Three years ago somebody made a hole in it for the repair of the ticket machines, only for a week. It lets in the whole internet and leads to an old maintenance server. On Sunday a stranger came through. Behind the wall there was no second one, so payroll, the timetable and the cameras were one step away. The page with the settings of the firewall was open to the internet as well.",
+  "teach": "A firewall is a wall with a list of holes. A good one refuses everything, in both directions, and lets through only what somebody has named: from which address, to which machine, for which service, until which day, and who answers for it. An opening without an end becomes a part of the wall, and nobody dares to close it. So each one gets a day on which it closes, and once a quarter you close what nobody can explain. The pages with the settings of routers, firewalls and remote access do not belong on the internet, because one weakness in them opens everything behind. The devices at the edge are computers, too. Update them first, and replace them before their maker stops sending updates. Then think of the day when somebody is inside, because one bad link is enough for that. Divide the inside into zones, so that a computer in the office cannot reach payroll, and guests reach only the internet. Being inside is no proof. Each service checks who is asking, and the way to it is encrypted, even between two rooms. People from outside get the one service that they need, after a sign-in with a second factor, and not the whole network. Watch also what leaves the house, because stolen data goes out through the same holes. And look at your wall from outside, because that is where strangers stand.",
+  "records": [
+   "Opening for the ticket machines · from everywhere, no end, three years old",
+   "Maintenance server · last update four years ago",
+   "Inside · every machine can reach every other one"
+  ],
+  "questions": [
+   {
+    "ask": "A supplier needs to reach one ticket server this week. What do you open?",
+    "options": [
+     "The way from their address to this one server, until Friday",
+     "The server for the whole internet, because their address may change",
+     "The way into the whole network, so that they find what they need"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Everybody who finds an opening can try it. One address, one machine and an end keep it small, and on Friday it is gone.",
+    "said": [
+     [
+      "only their address to that server",
+      "one source, one target, with an end date",
+      "a rule that ends on Friday",
+      "from the supplier to this server only",
+      "just this port for their address",
+      "let them reach this one machine and nothing else, only this week"
+     ],
+     [
+      "open it to everybody",
+      "any source",
+      "their address changes, so open it for all",
+      "from anywhere",
+      "the whole internet may reach it",
+      "no filter on the source"
+     ],
+     [
+      "access to our network",
+      "let them into the whole network",
+      "a connection to everything",
+      "then they can look for it themselves",
+      "the complete subnet",
+      "a VPN with access to everything"
+     ]
+    ]
+   },
+   {
+    "ask": "From where may somebody reach the settings page of the firewall?",
+    "options": [
+     "From a network for administrators only, after a sign-in with a second factor",
+     "From the internet, with a long password",
+     "From every desk in the office, because these are our own people"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Programs search the internet for such pages all day long, and one weakness in the page opens the whole wall. A long password does not help against that.",
+    "said": [
+     [
+      "only from the admin network",
+      "from a separate management network",
+      "never from the internet",
+      "through a jump host with a second factor",
+      "only for the administrators",
+      "a locked network that only our admins can enter"
+     ],
+     [
+      "from anywhere with a strong password",
+      "over the internet, it has a password",
+      "online, so that we can reach it at night",
+      "the password is thirty characters long",
+      "from the web, with a good password",
+      "from everywhere, the password is strong enough"
+     ],
+     [
+      "from any computer in the office",
+      "inside it is fine",
+      "from every workplace",
+      "everybody in the building may see the page",
+      "our own network is safe",
+      "anybody who sits in our building"
+     ]
+    ]
+   },
+   {
+    "ask": "Somebody in the office has clicked on a bad link. What keeps payroll safe now?",
+    "options": [
+     "A zone of its own that the office cannot reach, and a sign-in for each service",
+     "The thick wall around the whole network",
+     "The name of the payroll server, which only a few people know"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The stranger is behind the wall already. Only a wall inside, and a service that asks who is there, still stand in the way.",
+    "said": [
+     [
+      "segmentation",
+      "a separate network for payroll",
+      "zones",
+      "payroll checks every sign-in itself",
+      "the office network cannot talk to payroll",
+      "a wall between the office and payroll"
+     ],
+     [
+      "the firewall",
+      "our perimeter",
+      "the big wall outside",
+      "the firewall to the internet",
+      "nobody gets in from outside",
+      "our firewall is very good"
+     ],
+     [
+      "nobody knows where it is",
+      "a secret server name",
+      "it is hidden",
+      "the address is not written down anywhere",
+      "they would have to find it first",
+      "strangers do not know what the server is called"
+     ]
+    ]
+   },
+   {
+    "ask": "An old rule in the firewall lets traffic in, and nobody can explain it. Which two steps are right?",
+    "options": [
+     "Look in the log whether anything still uses it",
+     "Switch it off on a quiet day, with a way back, and see who calls",
+     "Leave it, because something could depend on it",
+     "Write “do not touch” next to it"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The log shows whether somebody needs it, and a switch that you can turn back costs little. What nobody can explain is of use mostly to strangers.",
+    "said": [
+     [
+      "check the log",
+      "see whether there is traffic",
+      "look who uses it",
+      "the counter shows whether the rule is used",
+      "read the log of the last ninety days",
+      "find out if anybody still needs it"
+     ],
+     [
+      "disable it for a test",
+      "switch it off and wait",
+      "close it with a way back",
+      "turn it off and see who complains",
+      "block it for a day and be ready to undo that",
+      "deactivate it in a quiet hour"
+     ],
+     [
+      "leave it",
+      "do not change it",
+      "never touch a running system",
+      "better not touch it",
+      "somebody may need it",
+      "let it be, it has always been there"
+     ],
+     [
+      "add a comment",
+      "a note that says do not touch",
+      "mark it as important",
+      "write a warning next to it",
+      "put a comment on the rule",
+      "label it and move on"
+     ]
+    ]
+   }
+  ],
+  "practice": "Choose one opening in your firewall, or one in the router at home. Write down from where to where it leads, who needs it, and on which day it closes.",
+  "rubric": [
+   "Names from where and to where",
+   "Names a person who answers for it",
+   "Has a day on which it ends"
+  ],
+  "next": "Ask for the list of openings in your firewall, and close one that nobody can explain."
+ },
+ "scene": {
+  "setting": "You look after the firewall at Halden Rail. People ask you for openings in it, and most of them are in a hurry.",
+  "ask": "{person} needs an opening in the firewall for the {system} by noon.",
+  "act": "Let the traffic through",
+  "facts": [
+   {
+    "id": "way",
+    "where": "What it lets through",
+    "ok": [
+     "From one address of the supplier to one server, for one service.",
+     "Only from our own station for maintenance to this one system."
+    ],
+    "bad": [
+     "From every address in the world to the whole network.",
+     "Everything from the network of the supplier, because a list would be too long."
+    ],
+    "why": "This lets in far more than the one thing that somebody needs."
+   },
+   {
+    "id": "end",
+    "where": "Who answers for it, and until when",
+    "ok": [
+     "A named engineer, until Friday at six. Then it closes by itself.",
+     "The lead of the ticket team, for two weeks. The end is set in the firewall."
+    ],
+    "bad": [
+     "No end. The form says: we will close it later.",
+     "It belongs to a project that ended in spring, and nobody answers for it."
+    ],
+    "why": "Nobody will ever close this opening."
+   },
+   {
+    "id": "behind",
+    "where": "What stands behind it",
+    "ok": [
+     "A server in a zone of its own, with the update of this month.",
+     "One machine that can reach nothing else, and it asks for a second factor."
+    ],
+    "bad": [
+     "The page with the settings of the firewall itself.",
+     "An old server without updates. From there you can reach payroll."
+    ],
+    "why": "Whoever comes through can reach much more from there."
+   }
+  ],
+  "lure": [
+   "The supplier has worked for us for years.",
+   "The form carries three signatures."
+  ],
+  "scare": [
+   "The rule has a strange number.",
+   "The supplier sits in another time zone."
+  ],
+  "slots": {
+   "person": [
+    "Leif",
+    "Samira",
+    "Odette",
+    "Bruno"
+   ],
+   "system": [
+    "ticket machines",
+    "platform screens",
+    "parking barriers",
+    "lost property office"
+   ]
+  }
+ },
+ "sources": [
+  "FIREWALL",
+  "MGMTPAGE",
+  "EDGEOLD",
+  "ZTNA"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-319",
+   "CWE-653",
+   "CWE-923",
+   "CWE-1327",
+   "CWE-1329"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "network security",
+  "firewall",
+  "vpn",
+  "wifi",
+  "wi-fi",
+  "network segmentation",
+  "edge device",
+  "router",
+  "zero trust network access",
+  "fortinet",
+  "ivanti",
+  "sonicwall"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

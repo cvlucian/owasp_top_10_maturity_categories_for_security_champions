@@ -44,29 +44,74 @@
     "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/04-phases-and-stages.md",
     "checked": "2026-12-21"
   },
+  "BADPRAC": {
+    "label": "CISA and FBI · product security bad practices",
+    "url": "https://www.cisa.gov/resources-tools/resources/product-security-bad-practices",
+    "checked": "2026-12-26"
+  },
   "BDD": {
     "label": "Cucumber · Gherkin reference",
     "url": "https://cucumber.io/docs/gherkin/reference/",
     "checked": "2026-12-21"
+  },
+  "BINFORM": {
+    "label": "Microsoft · risks of BinaryFormatter",
+    "url": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide",
+    "checked": "2026-12-26"
+  },
+  "C2RUST": {
+    "label": "C2Rust · from C to Rust, first step",
+    "url": "https://github.com/immunant/c2rust",
+    "checked": "2026-12-26"
   },
   "CCM": {
     "label": "Cloud Security Alliance · CCM",
     "url": "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
     "checked": "2026-12-21"
   },
+  "CHARDEN": {
+    "label": "OpenSSF · compiler options that harden C and C++",
+    "url": "https://best.openssf.org/Compiler-Hardening-Guides/Compiler-Options-Hardening-Guide-for-C-and-C++.html",
+    "checked": "2026-12-26"
+  },
   "CHATBOT": {
     "label": "Civil Resolution Tribunal of British Columbia · an airline answers for its chatbot, February 2024",
     "url": "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do",
     "checked": null
+  },
+  "CICD": {
+    "label": "OWASP · CI/CD security",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html",
+    "checked": "2026-12-26"
   },
   "COPILOT": {
     "label": "GitHub · agent review",
     "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/review-copilot-output",
     "checked": "2026-12-21"
   },
+  "CRYPTOSTO": {
+    "label": "OWASP · cryptographic storage",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
   "CYBERESS": {
     "label": "NCSC · Cyber Essentials, requirements 3.3",
     "url": "https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf",
+    "checked": "2026-12-26"
+  },
+  "DESER": {
+    "label": "OWASP · deserialization",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "DOTNET": {
+    "label": "OWASP · .NET security",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/DotNet_Security_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "EDGEOLD": {
+    "label": "CISA BOD 26-02 · old devices at the edge, February 2026",
+    "url": "https://www.cisa.gov/news-events/directives/bod-26-02-mitigating-risk-end-support-edge-devices",
     "checked": "2026-12-26"
   },
   "EDU": {
@@ -89,20 +134,50 @@
     "url": "https://www.ic3.gov/CSA/2026/260731.pdf",
     "checked": null
   },
+  "FIREWALL": {
+    "label": "NIST SP 800-41 Rev. 1 · firewalls and their rules",
+    "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-41r1.pdf",
+    "checked": "2026-12-26"
+  },
   "FIX": {
     "label": "Kiro · bug fix specifications",
     "url": "https://kiro.dev/docs/specs/bugfix-specs/",
     "checked": "2026-12-21"
+  },
+  "FORGOT": {
+    "label": "OWASP · forgotten passwords",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+    "checked": "2026-12-26"
   },
   "GDPR33": {
     "label": "GDPR · Article 33, telling the authority about a breach",
     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_33",
     "checked": "2026-12-26"
   },
+  "GDPR5": {
+    "label": "GDPR · Article 5, principles for personal data",
+    "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_5",
+    "checked": "2026-12-26"
+  },
   "GEN": {
     "label": "NIST AI 600-1 · generative AI profile",
     "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
     "checked": "2026-12-25"
+  },
+  "GHASEC": {
+    "label": "GitHub · secure use of Actions",
+    "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+    "checked": "2026-12-26"
+  },
+  "GORACE": {
+    "label": "Go · the race detector",
+    "url": "https://go.dev/doc/articles/race_detector",
+    "checked": "2026-12-26"
+  },
+  "GOSEC": {
+    "label": "Go · security best practices",
+    "url": "https://go.dev/doc/security/best-practices",
+    "checked": "2026-12-26"
   },
   "HARNESS": {
     "label": "OpenAI · harness engineering",
@@ -144,10 +219,35 @@
     "url": "https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/",
     "checked": "2026-12-25"
   },
+  "LEGACY": {
+    "label": "OWASP · old applications",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Legacy_Application_Management_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "MASVS": {
+    "label": "OWASP · MASVS, storage on the phone",
+    "url": "https://mas.owasp.org/MASVS/05-MASVS-STORAGE/",
+    "checked": "2026-12-26"
+  },
   "MCP": {
     "label": "OWASP MCP Top 10 · 2025 beta",
     "url": "https://owasp.org/projects/mcp-top-10",
     "checked": "2026-12-21"
+  },
+  "MEMSAFE": {
+    "label": "CISA and partners · the case for memory safe roadmaps",
+    "url": "https://www.cisa.gov/case-memory-safe-roadmaps",
+    "checked": "2026-12-26"
+  },
+  "MGMTPAGE": {
+    "label": "CISA BOD 23-02 · settings pages on the internet",
+    "url": "https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02",
+    "checked": "2026-12-26"
+  },
+  "MOBILE": {
+    "label": "OWASP · mobile application security",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Mobile_Application_Security_Cheat_Sheet.html",
+    "checked": "2026-12-26"
   },
   "MSAOF": {
     "label": "Microsoft Threat Intelligence · beyond ARTEX, what CyberStrikeAI teaches defenders",
@@ -184,10 +284,30 @@
     "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng#art_23",
     "checked": "2026-12-26"
   },
+  "NODEJS": {
+    "label": "OWASP · Node.js security",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
   "NYDFSAI": {
     "label": "New York DFS · AI and cyber risk letter",
     "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20241016-cyber-risks-ai-and-strategies-combat-related-risks",
     "checked": "2026-12-25"
+  },
+  "OTCONN": {
+    "label": "NCSC and partners · secure connectivity for operational technology",
+    "url": "https://www.ncsc.gov.uk/collection/operational-technology/secure-connectivity",
+    "checked": "2026-12-26"
+  },
+  "OTNIST": {
+    "label": "NIST SP 800-82 Rev. 3 · operational technology",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
+    "checked": "2026-12-26"
+  },
+  "OVERPOST": {
+    "label": "Microsoft · preventing overposting",
+    "url": "https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/crud",
+    "checked": "2026-12-26"
   },
   "PAA": {
     "label": "OWASP Personal AI Agents · draft 0.1",
@@ -204,10 +324,55 @@
     "url": "https://www.ncsc.gov.uk/guidance/phishing",
     "checked": "2026-12-25"
   },
+  "PHPCMP": {
+    "label": "PHP · comparison operators",
+    "url": "https://www.php.net/manual/en/language.operators.comparison.php",
+    "checked": "2026-12-26"
+  },
+  "PHPSER": {
+    "label": "PHP · unserialize and untrusted input",
+    "url": "https://www.php.net/manual/en/function.unserialize.php",
+    "checked": "2026-12-26"
+  },
+  "PQCNCSC": {
+    "label": "NCSC · timelines for post-quantum cryptography",
+    "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines",
+    "checked": "2026-12-26"
+  },
+  "PQCNIST": {
+    "label": "NIST IR 8547 · moving to post-quantum cryptography, October 2026",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf",
+    "checked": "2026-12-26"
+  },
   "PROFILE": {
     "label": "AWS Labs · workflow profiles",
     "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/workflow-profiles.md",
     "checked": "2026-12-21"
+  },
+  "PROTO": {
+    "label": "OWASP · preventing prototype pollution",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Prototype_Pollution_Prevention_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "PYPICKLE": {
+    "label": "Python · pickle is not secure",
+    "url": "https://docs.python.org/3/library/pickle.html",
+    "checked": "2026-12-26"
+  },
+  "PYSEC": {
+    "label": "Python · security considerations of the standard library",
+    "url": "https://docs.python.org/3/library/security_warnings.html",
+    "checked": "2026-12-26"
+  },
+  "RATTLE": {
+    "label": "Rattle · a language with proofs, research preview",
+    "url": "https://github.com/anthropics/rattle",
+    "checked": "2026-12-26"
+  },
+  "RATTLETM": {
+    "label": "Rattle · threat model and known holes",
+    "url": "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md",
+    "checked": "2026-12-26"
   },
   "RMF": {
     "label": "NIST AI RMF 1.0 · baseline functions",
@@ -219,10 +384,30 @@
     "url": "https://arxiv.org/pdf/2609.26555",
     "checked": "2026-12-25"
   },
+  "RUSTBOOK": {
+    "label": "Rust · unsafe Rust, in the book",
+    "url": "https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html",
+    "checked": "2026-12-26"
+  },
+  "RUSTUNSAFE": {
+    "label": "Rust · how safe and unsafe interact",
+    "url": "https://doc.rust-lang.org/nomicon/safe-unsafe-meaning.html",
+    "checked": "2026-12-26"
+  },
   "SCOPE": {
     "label": "AWS Labs · stage and profile matrix",
     "url": "https://github.com/awslabs/aidlc-workflows/blob/v2.12.0/docs/guide/05-scopes-and-depth.md#stage-by-scope-matrix",
     "checked": "2026-12-21"
+  },
+  "SESSION": {
+    "label": "OWASP · session management",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "SHARED": {
+    "label": "NCSC · who is responsible for what in the cloud",
+    "url": "https://www.ncsc.gov.uk/collection/cloud/understanding-cloud-services/cloud-security-shared-responsibility-model",
+    "checked": "2026-12-26"
   },
   "SLSA": {
     "label": "SLSA 1.2",
@@ -249,9 +434,29 @@
     "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",
     "checked": "2026-12-25"
   },
+  "THREAT": {
+    "label": "OWASP · threat modelling",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "XSS": {
+    "label": "OWASP · preventing cross-site scripting",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
+  "XXE": {
+    "label": "OWASP · preventing XML external entities",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html",
+    "checked": "2026-12-26"
+  },
   "ZMAP": {
     "label": "USENIX Security · ZMap, fast internet-wide scanning",
     "url": "https://www.usenix.org/conference/usenixsecurity13/zmap-fast-internet-wide-scanning-and-its-security-applications",
     "checked": "2026-12-25"
+  },
+  "ZTNA": {
+    "label": "NCSC · trust no network, including your own",
+    "url": "https://www.ncsc.gov.uk/collection/zero-trust/architecture-design-principles/dont-trust-any-network",
+    "checked": "2026-12-26"
   }
 }

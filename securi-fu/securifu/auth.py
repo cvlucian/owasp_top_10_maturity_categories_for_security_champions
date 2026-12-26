@@ -121,6 +121,7 @@ class Auth:
             self.doors.tie(door[0], door[1], person["id"])
         if row["tell"]:
             self.wish(person["id"], True)
+        self.house.club(person["id"], row["email"])
         return self.open(person["id"], "email")
 
     def wish(self, person, on):

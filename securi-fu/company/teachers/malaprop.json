@@ -1,0 +1,485 @@
+{
+ "id": "malaprop",
+ "seat": "G6",
+ "row": "Languages",
+ "course": "PHP1",
+ "name": "Mrs Malaprop",
+ "play": {
+  "title": "The Rivals",
+  "author": "Richard Brinsley Sheridan",
+  "year": "1775"
+ },
+ "story": "She takes words that sound alike for the same word. A girl was “as headstrong as an allegory on the banks of Nile”, she said. She meant an alligator, and saw no difference.",
+ "hello": "Equal, identical, where is the indifference? I mean the difference. You shall see.",
+ "voice": "Proud of her long words, and nearly always right about them. Nearly is the trouble.",
+ "talk": {
+  "right": [
+   "Exactly. And exactly is not the same as nearly.",
+   "The very pineapple of an answer. I mean the pinnacle."
+  ],
+  "wrong": [
+   "That sounds right to me. That is how I know that it is not.",
+   "You have taken the allegory for the alligator."
+  ],
+  "done": "You are done with me. You know now that two things can sound alike and not be the same. Count the equals signs. Three are better than two.",
+  "passed": "Passed. I am filled with emulsion. I mean emotion. Nearly the same, and you know what that means."
+ },
+ "title": "Nearly equal is not equal",
+ "knows": [
+  "loose and exact comparison",
+  "uploads and objects in PHP",
+  "plugins and old versions"
+ ],
+ "when": [
+  "Write a PHP page",
+  "Look after a WordPress site",
+  "Install a plugin on a website",
+  "Compare a code or a password",
+  "Take an upload from a visitor",
+  "Read a cookie",
+  "Move to a new version of PHP",
+  "Include a file by its name",
+  "Repair an old web shop",
+  "Let an AI write a PHP script",
+  "Build a site with Laravel or Symfony",
+  "Let customers upload photos to a PHP site",
+  "Update WordPress",
+  "Write a contact form in PHP"
+ ],
+ "asked": [
+  {
+   "q": "How many equals signs do I need in PHP?",
+   "also": [
+    "What is the difference between == and === in PHP?",
+    "What is type juggling?",
+    "What is a loose comparison?",
+    "Why are two different texts equal in PHP?"
+   ],
+   "a": "Three. Two equals signs turn both sides into the same kind and then compare, so the texts 1e2 and 100 count as equal. Three equals signs compare the kind and the value, and nothing is turned into anything. PHP 8 has removed some of the strangest cases, and not all of them."
+  },
+  {
+   "q": "How do I compare a token or a password in PHP?",
+   "also": [
+    "What is hash_equals?",
+    "How do I check a reset code?",
+    "What is a timing attack?",
+    "What does password_verify do?",
+    "How do I build a password reset in Laravel?"
+   ],
+   "a": "A token with hash_equals: it compares exactly, and it needs the same time whether the first or the last letter is wrong. So nobody can guess a token letter by letter from the time. For passwords, password_hash makes the stored value and password_verify checks it. Never build this yourself."
+  },
+  {
+   "q": "Is unserialize dangerous?",
+   "also": [
+    "What is object injection?",
+    "What do I use instead of unserialize?",
+    "Is allowed_classes enough?",
+    "May I keep an object in a cookie?"
+   ],
+   "a": "With text from outside it is. It builds the objects that the text describes, and some of them do something while that happens. The manual of PHP warns about it, also when you limit the classes. Use json_decode for data. If you have to keep old texts, sign them, so that you accept only your own."
+  },
+  {
+   "q": "How do I take uploads safely in PHP?",
+   "also": [
+    "How do I check an uploaded file in PHP?",
+    "Can somebody upload a PHP file?",
+    "What is a web shell?",
+    "How do I let customers upload pictures in PHP?"
+   ],
+   "a": "Choose the name yourself, store the file outside the public folder, and limit its size. Look at the content, because the ending and the type that the browser names prove nothing. If you only need pictures, make a new picture from each of them. Then switch PHP off in every folder that visitors can write to, as a second net."
+  },
+  {
+   "q": "How safe are WordPress plugins?",
+   "also": [
+    "Which plugin can I trust?",
+    "How many plugins are too many?",
+    "Do I have to update plugins?",
+    "Is WordPress secure?"
+   ],
+   "a": "The core is looked after well. Most trouble comes through plugins, because each one can do everything that the site can. Take few, take those that somebody still maintains, and switch on automatic updates. Delete what you do not use, because switched off is not gone. And look at who owns a plugin today, since some have been sold."
+  },
+  {
+   "q": "Which PHP version do we need?",
+   "also": [
+    "Is PHP 7 still safe?",
+    "How long is a PHP version supported?",
+    "Do we have to move to PHP 8?"
+   ],
+   "a": "One that still gets security updates. PHP 7 does not, and each version of PHP 8 has an end date of its own. Moving is work, so start with a test copy, read the warnings, and repair them step by step. Until you have moved, keep the old site away from everything valuable."
+  },
+  {
+   "q": "How do I prevent SQL injection in PHP?",
+   "also": [
+    "What is PDO?",
+    "Is mysqli_real_escape_string enough?",
+    "How do I write a prepared statement in PHP?"
+   ],
+   "a": "Use PDO with placeholders. The query has gaps, and the values go in beside it. Escaping by hand is easily forgotten and does not help in every place. Names of columns cannot be values, so look them up in a list of your own. Peter Quince explains the whole subject."
+  },
+  {
+   "q": "How do I show text from visitors in PHP?",
+   "also": [
+    "What does htmlspecialchars do?",
+    "How do I prevent XSS in PHP?",
+    "Do Twig or Blade encode my text?"
+   ],
+   "a": "Print it through htmlspecialchars, each time and at the last moment. Better, let a template engine do it: Twig and Blade encode by themselves. Both also have a way to leave a text as it is, so search your templates for that first, and ask who has written the text."
+  },
+  {
+   "q": "The address says which page to include. Is that safe?",
+   "also": [
+    "What is file inclusion?",
+    "May I use a variable with include?",
+    "Somebody changes the page parameter in our address"
+   ],
+   "a": "No. Then a visitor chooses which file your program runs. Keep a fixed list: the address says “prices”, and your list says which file belongs to that. For everything else show a page that says “not found”. Make sure as well that include cannot fetch files from other servers."
+  },
+  {
+   "q": "What may an error show in PHP?",
+   "also": [
+    "Should display_errors be on?",
+    "Is phpinfo dangerous?",
+    "Where do PHP errors go?"
+   ],
+   "a": "On your own machine everything, on the live site nothing. There, switch display_errors off and log_errors on. A message can show paths, queries and names of tables. Search your site for a page with phpinfo, too. Somebody has often made one for a test and forgotten it, and it tells strangers how your server is built."
+  },
+  {
+   "q": "How do I keep a PHP session safe?",
+   "also": [
+    "When do I call session_regenerate_id?",
+    "Which cookie settings does PHP need?",
+    "Can somebody steal a PHP session?"
+   ],
+   "a": "Give the session a new number right after the sign-in, with session_regenerate_id, so that an old one is worth nothing. Set the cookie to HttpOnly, Secure and SameSite. End the session on the server when somebody signs out, and after some time without use. The Porter teaches this part for every language."
+  },
+  {
+   "q": "Should we rewrite our PHP site in another language?",
+   "also": [
+    "Is PHP insecure?",
+    "Is it worth leaving PHP?"
+   ],
+   "a": "Not for security alone. Modern PHP with a maintained framework is a sound base, and a rewrite loses many small repairs that nobody remembers. Bring the version up to date first, throw out what nobody needs, and let a tool such as PHPStan or Psalm check the types. If you still want to move, talk to Nathan."
+  },
+  {
+   "q": "There is a strange PHP file on our server. What now?",
+   "also": [
+    "I found a web shell",
+    "Our website has been hacked",
+    "Our WordPress site sends visitors to another page",
+    "There are new administrators in our WordPress"
+   ],
+   "a": "Take the site off line, but do not delete the file, because it shows how they came in. Tell your security contact and your host. Save the site, the database and the logs. Then set the site up anew from a clean copy, with new passwords and keys for everything that it knew. Cleaning single files is seldom enough, because there is often a second one."
+  }
+ ],
+ "goal": "Compare exactly, turn no text from outside into an object, and keep uploads where nobody can start them.",
+ "mins": 17,
+ "cue": "Nearly equal is not equal.",
+ "rule": "Use three equals signs, and hash_equals for secrets. Never give unserialize anything from outside. Store uploads outside the website and under names of your own. Run only versions and plugins that still get repairs.",
+ "lesson": {
+  "case": "The web shop of Halden Rail runs on PHP. A link for a new password carries a code, and the program compares it with two equals signs. Some codes begin with 0e and go on with digits, and PHP takes each of them for the number zero. The basket comes back from a cookie and is turned into an object with unserialize. And a picture of a ticket lands in the folder that everybody can open.",
+  "teach": "PHP has two ways to compare. Two equals signs turn both sides into the same kind first, so the texts 1e2 and 100 count as equal, and so do two codes that begin with 0e and go on with digits. Three equals signs compare the kind and the value, so use them everywhere. For secret codes take hash_equals, which also needs the same time for each of them, and for passwords take password_hash and password_verify. Never give unserialize anything that comes from a cookie or a form, because it builds objects and can run code on the way. Take json_decode for data. An upload gets a new name and goes into a folder that the website does not show, after you have looked at its content. If it lands in the public folder and holds PHP, anybody can start it by its address. Values go into a query as parameters through PDO. Whatever people have written goes through htmlspecialchars or through the template engine of your framework. The file for an include comes from a fixed list and never from the address. An old version of PHP gets no repairs, so know the end date of yours. Count the plugins as well, because each one is code with all the rights of the site. Errors belong in the log and not on the page.",
+  "records": [
+   "Reset code · compared with two equals signs",
+   "Basket · comes from a cookie and goes through unserialize",
+   "Upload · lands in the public folder"
+  ],
+  "questions": [
+   {
+    "ask": "The stored code is 0e462097. Somebody opens the reset link with the code 0e119283. What do these lines say?",
+    "options": [
+     "Equal, because PHP reads both codes as the number zero",
+     "Not equal, because the digits are different",
+     "An error, because a text is not a number"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "With two equals signs, two texts that look like numbers are compared as numbers, and 0e with digits is zero. Three equals signs or hash_equals compare the texts.",
+    "said": [
+     [
+      "equal",
+      "it says yes",
+      "both are zero",
+      "PHP thinks that they are the same",
+      "they get the form",
+      "true, the 0e makes both of them zero"
+     ],
+     [
+      "not equal",
+      "the codes are different",
+      "it says no",
+      "nothing happens",
+      "false, they are two different texts",
+      "of course they differ"
+     ],
+     [
+      "an error",
+      "it stops",
+      "a warning about types",
+      "PHP refuses to compare them",
+      "a type error",
+      "an exception"
+     ]
+    ],
+    "code": {
+     "lang": "php",
+     "was": "if ($_GET['code'] == $stored) {\n    show_form_for_new_password();\n}",
+     "fix": "$code = (string) ($_GET['code'] ?? '');\nif ($stored !== '' && hash_equals($stored, $code)) {\n    show_form_for_new_password();\n}"
+    }
+   },
+   {
+    "ask": "The basket comes back from a cookie. What is wrong with this line?",
+    "options": [
+     "The visitor can send objects that run code while they are built",
+     "A cookie is too small for a whole basket",
+     "The basket is lost when the visitor closes the browser"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "unserialize builds whatever the text describes, and the visitor writes the cookie. Keep only the numbers of the articles in it, and look up the rest.",
+    "said": [
+     [
+      "it can run code",
+      "object injection",
+      "unserialize builds any object",
+      "the visitor controls the cookie",
+      "remote code execution",
+      "whoever edits the cookie decides which object gets built"
+     ],
+     [
+      "the cookie is too small",
+      "there is not enough room",
+      "a basket does not fit",
+      "cookies have a limit",
+      "four kilobytes are not enough",
+      "too much data for a cookie"
+     ],
+     [
+      "the basket is gone later",
+      "the cookie expires",
+      "it is not saved for long",
+      "the visitor loses the basket",
+      "it is gone when they come back",
+      "the basket belongs in the database, or it gets lost"
+     ]
+    ],
+    "code": {
+     "lang": "php",
+     "was": "$basket = unserialize($_COOKIE['basket']);",
+     "fix": "$ids = json_decode($_COOKIE['basket'] ?? '[]', true);\n$basket = find_articles(array_map('intval', (array) $ids));"
+    }
+   },
+   {
+    "ask": "Passengers upload a picture of their ticket. Where should the file go?",
+    "options": [
+     "Into a folder outside the website, under a name of our own",
+     "Into the public folder, as long as the name ends with .jpg",
+     "Into the public folder, because only passengers can upload something"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "In the public folder, a file with PHP in it can be started by its address. An ending proves nothing, and a passenger can be the attacker.",
+    "said": [
+     [
+      "outside the web folder",
+      "somewhere that has no address",
+      "with a random name",
+      "not in the public folder",
+      "a private folder and a new name",
+      "not reachable from the web, and we rename it"
+     ],
+     [
+      "check the extension",
+      "only allow jpg",
+      "if it ends with .jpg it is fine",
+      "look at the ending",
+      "allow only the endings of pictures",
+      "public is fine if the ending is right"
+     ],
+     [
+      "they are our customers",
+      "only passengers can do it",
+      "they have an account",
+      "leave it in the public folder",
+      "we trust our passengers",
+      "you need a login for it, so it is fine"
+     ]
+    ],
+    "code": {
+     "lang": "php",
+     "was": "move_uploaded_file($_FILES['ticket']['tmp_name'],\n    'public/uploads/' . $_FILES['ticket']['name']);",
+     "fix": "$type = mime_content_type($_FILES['ticket']['tmp_name']);\nif (!in_array($type, ['image/jpeg', 'image/png'], true)) {\n    refuse('Only JPEG and PNG, please.');\n}\nmove_uploaded_file($_FILES['ticket']['tmp_name'],\n    '/srv/tickets/' . bin2hex(random_bytes(16)));"
+    }
+   },
+   {
+    "ask": "The shop runs on PHP 7.4 with forty plugins. Which two things come first?",
+    "options": [
+     "Move to a version of PHP that still gets repairs",
+     "Remove the plugins that nobody needs, and update the others",
+     "Hide the version number, so that nobody sees it",
+     "Add one more plugin that promises security"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "PHP 7.4 gets no repairs any more, and each plugin has all the rights of the site. Hiding the number changes nothing, and one more plugin is one more door.",
+    "said": [
+     [
+      "update PHP",
+      "a newer PHP version",
+      "move to PHP 8",
+      "7.4 gets no repairs any more, so that first",
+      "go to a supported version",
+      "upgrade the language itself"
+     ],
+     [
+      "fewer plugins",
+      "delete plugins that nobody uses",
+      "update the plugins",
+      "throw out half of the plugins",
+      "update all plugins and delete the rest",
+      "the plugins, less is more"
+     ],
+     [
+      "hide the version",
+      "do not show the PHP version",
+      "remove the header with the number",
+      "do not tell anybody which version it is",
+      "turn off expose_php",
+      "nobody should see that it is PHP"
+     ],
+     [
+      "a security plugin",
+      "install a firewall plugin",
+      "another plugin",
+      "get a plugin for security",
+      "one of those security plugins",
+      "a firewall as a plugin"
+     ]
+    ]
+   }
+  ],
+  "practice": "Search your project for two equals signs next to a password, a code or a token, for unserialize, and for an include with a variable. Write down for each place who can choose the value.",
+  "rubric": [
+   "Finds the places where a visitor chooses the value",
+   "Uses three equals signs, and hash_equals for secrets",
+   "Keeps uploads away from the public folder"
+  ],
+  "next": "Look up how long your version of PHP gets security updates, and write the date into the calendar of the team."
+ },
+ "scene": {
+  "setting": "You approve changes to the web shop of Halden Rail. It runs on PHP, and anybody can visit it.",
+  "ask": "{person} wants to add the {part} to the shop this {day}.",
+  "act": "Add it to the shop",
+  "facts": [
+   {
+    "id": "compare",
+    "where": "How codes are compared",
+    "ok": [
+     "With hash_equals. A test tried two codes that only look alike, and both were refused.",
+     "Exactly, letter by letter, with a function that is made for secrets."
+    ],
+    "bad": [
+     "With two equals signs. That has always worked.",
+     "PHP compares them loosely, so a number and a text can count as equal."
+    ],
+    "why": "Two different codes can count as equal."
+   },
+   {
+    "id": "cookie",
+    "where": "What comes back from the browser",
+    "ok": [
+     "Only the numbers of the articles. The shop looks up everything else.",
+     "A short list as JSON, and each entry is checked."
+    ],
+    "bad": [
+     "The whole basket as an object, read with unserialize.",
+     "The shop builds its objects from a text in the visitor’s cookie."
+    ],
+    "why": "The visitor can send an object that runs code while it is built."
+   },
+   {
+    "id": "uploads",
+    "where": "Where uploads go",
+    "ok": [
+     "Into a folder that the website does not show, under a random name.",
+     "Outside the public folder. The shop looks at the content first."
+    ],
+    "bad": [
+     "Into the public folder, with the name that the visitor gave them.",
+     "Next to the pictures of the shop, where every file has an address."
+    ],
+    "why": "An uploaded program can be started through its address."
+   }
+  ],
+  "lure": [
+   "Ten thousand other shops use the same code.",
+   "The demonstration went without a hitch."
+  ],
+  "scare": [
+   "It has more settings than anybody needs.",
+   "The manual is forty pages long."
+  ],
+  "slots": {
+   "person": [
+    "Lydia",
+    "Julius",
+    "Faith",
+    "Bo"
+   ],
+   "part": [
+    "voucher plugin",
+    "ticket upload",
+    "seat reservation",
+    "season ticket"
+   ],
+   "day": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday"
+   ]
+  }
+ },
+ "sources": [
+  "PHPCMP",
+  "PHPSER",
+  "ASVS"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-98",
+   "CWE-208",
+   "CWE-434",
+   "CWE-502",
+   "CWE-697",
+   "CWE-843"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "php",
+  "wordpress",
+  "wordpress plugin",
+  "drupal",
+  "joomla",
+  "magento",
+  "laravel",
+  "symfony",
+  "web shell",
+  "content management system"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

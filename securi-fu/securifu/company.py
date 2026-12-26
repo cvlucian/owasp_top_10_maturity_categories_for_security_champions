@@ -1,4 +1,4 @@
-"""The company: 35 teachers, their sources, the compliance map and the plans.
+"""The company: the teachers, what they train and for whom, their sources, the compliance map and the plans.
 
 The files in `company/` are the first edition. Later editions live in the database and replace
 the file version when they are published.
@@ -35,6 +35,10 @@ UNNAMED = set(("028366240d19 1de5498e162e 1dec710b3b1d 28822db838d6 2e8ba39438d0
                "f1dcf7e40ac4 f4e2c6233a25").split())
 LINK = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/[A-Za-z0-9._~%/?&=+,:;@#-]{0,280}")
 DAY = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
+ROWS = "ABCDEFGHJK"  # Theatres leave out the row I, because it looks like a one.
+SEATS = tuple(f"{row}{number}" for row in ROWS for number in range(1, 7))
+EMPTY = "F6"  # The chair that stays free for a teacher of your own.
+LANGS = ("c", "cpp", "csharp", "go", "java", "javascript", "kotlin", "php", "python", "rust", "sql", "swift", "typescript", "yaml")
 
 COMMON = set("about above after again against agent all also and any are asks because been before being but can could did does doing done each few for from had has have how into its just more most not now "
              "off once one only other our out over own protect same she should some somebody someone such task than that the their them then there these they thing this those through too two under until very want "
@@ -53,10 +57,20 @@ def stems(text):
     return [re.sub(r"(?:ies|es|s|ing|ed|e)$", "", word) if len(word) > 4 else word for word in found if word not in COMMON]
 
 
+# Words that everybody uses who looks for "some training" and nothing in particular
+ANY = set("a an the some any my our your this i we me us to do does did done have has had need needs want wants must should would like take taking make get go in on of at with for as about and or is am are be it that who people team teams "
+          "new basic basics annual yearly mandatory compulsory required general simple short quick online free course courses lesson lessons class classes learn learning teach begin beginning start starting work job security cyber "
+          "cybersecurity infosec information training trainings awareness".split())
+
+
+def _teachers(number):
+    return "one teacher" if number == 1 else f"{number} teachers"
+
+
 @functools.lru_cache(4000)
 def _phrase(text):
     """The words of a text in a common form. "Coding agents" and "coding-agent" look the same, and so do "authorised" and "authorized"."""
-    text = " ".join(re.findall("[a-z0-9]+|[.:;?!]", text.lower()))
+    text = " ".join(re.findall("[a-z0-9]+|[.:;?!]", text.lower().replace("c#", "csharp")))
     for old, new in ((r"is(?=(?:ations?|e[ds]?|ing)\b)", "iz"), (r"(?<![siu\W])s\b", ""), (r"(?:ie|y)\b", "i"), (r"e\b", "")):
         text = re.sub(old, new, text)
     return f" {text} "
@@ -109,9 +123,40 @@ def _fit(value, form, path, broken, bad):
         _text(value, form, path, bad)
 
 
+def small(text):
+    """The same text inside a sentence. Names keep their capital: "Kubernetes and container rights", "Python developers"."""
+    word = text.split(" ")[0].rstrip(",")
+    return text if any(sign.isupper() for sign in word[1:]) or word in ("Java", "Kubernetes", "Python", "Rust") or text.startswith("Go developers") else text[:1].lower() + text[1:]
+
+
 def _maybe(form):
     """The same form, or nothing."""
     return lambda value, *rest: None if value is None else _fit(value, form, *rest)
+
+
+def _code(value, path, broken, bad):
+    """A few lines of a program, to look at. Nobody runs them, and they hold no address and no ready-made attack."""
+    if not isinstance(value, str) or not value.strip():
+        broken.append(f"{path} is missing or has the wrong type")
+        return
+    lines = value.split("\n")
+    if len(lines) > 14 or max(map(len, lines)) > 72:
+        bad.append(f"{path} has more than 14 lines or a line with more than 72 characters")
+    if not all(" " <= sign <= "~" for line in lines for sign in line):
+        bad.append(f"{path} contains characters that do not belong in a program")
+    if CODE.search(value):
+        bad.append(f"{path} contains a link or something that looks like an attack")
+    elif screen(value):
+        bad.append(f"{path} gives orders to an assistant")
+
+
+def _labels(value, path, broken, bad):
+    """What each teacher trains, why and for whom."""
+    if not isinstance(value, dict):
+        broken.append(f"{path} is missing or has the wrong type")
+        return
+    for name, label in value.items():
+        _fit(label, LABEL, f"{path}.{name}", broken, bad)
 
 
 def _slots(value, path, broken, bad):
@@ -129,11 +174,11 @@ def _slots(value, path, broken, bad):
 
 # A number is a text of at most that length. A pattern has to fit as a whole. A tuple is a list: what is in it, the fewest and the most entries.
 FORM = {
-    "id": re.compile(r"[a-z][a-z-]{1,30}"), "seat": re.compile(r"[A-F][1-6]"), "row": 40, "course": re.compile(r"[A-Z0-9-]{3,10}"), "name": 40,
+    "id": re.compile(r"[a-z][a-z-]{1,30}"), "seat": re.compile(rf"[{ROWS}][1-6]"), "row": 40, "course": re.compile(r"[A-Z0-9-]{3,10}"), "name": 40,
     "play": {"title": 80, "author": 60, "year": 40}, "story": 330, "hello": 130, "voice": 160,
     "talk": {"right": (110, 2, 4), "wrong": (110, 2, 4), "done": 240, "passed": 160},
     "title": 80, "knows": (44, 3, 3), "when": (90, 5, 20), "asked": ({"q": 110, "also": (110, 2, 12), "a": 420}, 3, 40), "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
-    "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200, "said": ((110, 1, 6), 3, 6)}, 3, 8),
+    "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200, "said": ((110, 1, 6), 3, 6), "code": _maybe({"lang": re.compile("|".join(LANGS)), "into": _maybe(re.compile("|".join(LANGS))), "was": _code, "fix": _maybe(_code)})}, 3, 8),
                "practice": 300, "rubric": (160, 1, 6), "next": 240},
     "scene": {"setting": 190, "ask": 170, "act": 32, "facts": ({"id": re.compile(r"[a-z][a-z-]{1,20}"), "where": 60, "ok": (170, 2, 6), "bad": (170, 2, 6), "why": 150}, 3, 3),
               "lure": (200, 2, 6), "scare": (200, 2, 6), "slots": _slots},
@@ -144,12 +189,16 @@ FORM = {
     "edition": {"number": range(1, 1_000_000), "released": DAY, "reviewed": DAY, "review_by": DAY, "note": 300},
 }
 SOURCE = {"label": 120, "url": LINK, "checked": _maybe(DAY)}  # no day: nobody has read it yet
-RULE = {"id": re.compile(r"[a-z][a-z0-9-]{1,20}"), "name": 60, "where": 60, "clause": 60, "basis": re.compile("text|summary"), "says": 300, "who": 160, "helps": 200, "caveat": 200, "url": LINK, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 12), "more": _maybe({"who": 100, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 8)}), "checked": DAY}
+RULE = {"id": re.compile(r"[a-z][a-z0-9-]{1,20}"), "name": 60, "where": 60, "clause": 60, "basis": re.compile("text|summary"), "says": 300, "who": 160, "helps": 200, "caveat": 200, "url": LINK, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 12), "more": _maybe({"who": 100, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 12)}), "checked": DAY}
+TOP = {"name": 40, "url": LINK, "checked": DAY, "risks": ({"id": re.compile(r"A\d\d"), "name": 60, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 6)}, 1, 12)}
+KIND = {"id": re.compile(r"[a-z]{2,20}"), "name": 40, "what": 110, "why": 90, "who": 90, "called": (40, 0, 12)}  # A training type.
+LABEL = {"type": KIND["id"], "also": (KIND["id"], 0, 3), "subject": 60, "why": 110, "who": 80, "languages": _maybe((30, 1, 4)), "learn": _maybe(160)}
+PROGRAMME = {"about": 400, "groups": ({"id": KIND["id"], "name": 40, "short": 20, "types": (KIND["id"], 1, 8), "called": _maybe((40, 0, 20))}, 1, 10), "types": (KIND, 1, 30), "own": KIND, "teachers": _labels}
 FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "tag": _maybe(40), "read": _maybe(DAY)}
 HEADLINE = 170  # letters
 TRAP = (lambda value, path, broken, bad: _text(str(value), 200, path, bad, trap=True), 2, 8)
-HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile("[A-F]"), "name": 40, "text": 120}, 6, 6), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP},
-         "wishes": {name: (110, 3, 30) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask", "language", "wait", "back", "invented", "mistake", "real", "prize")},
+HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile(f"[{ROWS}]"), "name": 40, "text": 120}, len(ROWS), len(ROWS)), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP},
+         "wishes": {**{name: (110, 3, 30) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask", "language", "wait", "back", "invented", "mistake", "real", "prize")}, "aim": _maybe((110, 3, 30))},
          "moves": {name: (110, 3, 20) for name in ("go", "hold", "ask")}}
 
 
@@ -157,6 +206,8 @@ def check_scene(scene):
     """What a scene of the right form can still have wrong."""
     names = [fact["id"] for fact in scene["facts"]]
     bad = ["two records have the same name"] if len(set(names)) < len(names) else []
+    if re.match(r"(?:open|hold|ask)\b", scene["act"], re.I):  # "Open all" has to mean the records.
+        bad.append("act begins with a word that visitors use for the records or for another decision. Choose another verb than open, hold or ask")
     texts = [scene["ask"], *scene["lure"], *scene["scare"]]
     for fact in scene["facts"]:
         texts += fact["ok"] + fact["bad"]
@@ -258,6 +309,8 @@ class Company:
         self.sources = self._read("sources.json")
         self.crosswalk = self._read("crosswalk.json")
         self.plans = self._read("plans.json")
+        self.programme = json.loads((folder("company") / "programme.json").read_text("utf-8")) if not (self.home / "programme.json").exists() else self._read("programme.json")  # A folder from an older version has none.
+        self.kinds = {kind["id"]: kind for kind in [*self.programme["types"], self.programme["own"]]}
         self.feeds = self._read("feeds.json")["feeds"]
         found = {path.stem: self._read(f"teachers/{path.name}") for path in sorted((self.home / "teachers").glob("*.json"))}
         for name, doc in found.items():
@@ -319,6 +372,66 @@ class Company:
         """All teachers that we suggest for a rule: the ones for everybody, and then the ones for people with more responsibility."""
         return [*rule["teachers"], *((rule.get("more") or {}).get("teachers") or [])]
 
+    # ---- what a teacher trains
+
+    def training(self, doc):
+        """The training type of a teacher, its subject in plain words, why it matters and for whom. A teacher of your own without an entry in the programme speaks for itself."""
+        own = self.programme["own"]
+        label = self.programme["teachers"].get(doc["id"]) or {"type": own["id"], "also": [], "subject": doc["title"], "why": doc["goal"], "who": own["who"]}
+        return {"learn": doc["goal"], **label, "kind": self.kinds[label["type"]]}
+
+    def trains(self, kind):
+        """Who teaches this training type today, in the order of the programme. The second list holds those who belong to another type and touch this one."""
+        labels = self.programme["teachers"]
+        cast = [(self.teachers[name], self.training(self.teachers[name])) for name in dict.fromkeys([*labels, *self.teachers]) if name in self.teachers]
+        return [doc for doc, label in cast if label["type"] == kind], [doc for doc, label in cast if kind in label["also"]]
+
+    def shelves(self):
+        """The groups of the programme, each with its training types and their teachers. Types without a teacher today are left out."""
+        own = self.programme["own"]
+        groups = [*self.programme["groups"], {"id": own["id"], "name": own["name"], "short": own["name"], "types": [own["id"]]}]
+        out = [(group, [(self.kinds[kind], docs) for kind in group["types"] if (docs := self.trains(kind)[0])]) for group in groups]
+        return [(group, kinds) for group, kinds in out if kinds]
+
+    def kind(self, text):
+        """The training type that somebody names, such as "DevSecOps", "cloud security training" or "GRC"."""
+        plain = lambda words: " ".join(re.findall("[a-z0-9]+", words.lower()))
+        text = re.sub(r"^(?:a |the )?|(?: (?:training|trainings|course|courses|teacher|teachers|agent|agents))+$", "", plain(text))
+        return next((kind for kind in self.kinds.values() if text and text in {plain(name) for name in (kind["id"], kind["name"], *kind["called"])}), None)
+
+    def group(self, text):
+        """What somebody names as a whole: a training type, a route, the Top 10 or a kind of work. With a sentence for the visitor, the page about it and the teachers of today. None when it is something else."""
+        said = re.findall("[a-z0-9#+.]+", text.lower())
+        rest = " ".join(word for word in said if word not in ANY)
+        kind = self.kind(text) or self.kind(rest) or (self.start() if not rest and set(said) & {"security", "cyber", "cybersecurity", "infosec", "training", "trainings", "course", "courses", "awareness", "basics"} else None)
+        if kind:
+            docs = self.trains(kind["id"])[0]
+            return {"name": kind["name"], "path": f"/training/{kind['id']}", "says": f"{kind['name']} is a type of training with {_teachers(len(docs))}.", "docs": docs} if docs else None
+        names = {_phrase(text), _phrase(rest)}
+        for route in self.crosswalk["routes"]:
+            docs = self.on_stage(route["teachers"])
+            if _phrase(route["name"]) in names and docs and docs[0]["id"] == route["teachers"][0]:
+                return {"name": route["name"], "path": f"/training#route-{route['id']}", "says": f"{route['name']} is a route with {_teachers(len(docs))}.", "docs": docs}
+        top = self.crosswalk.get("top10")
+        if top and names & {_phrase(name) for name in (top["name"], top["name"].split(":")[0], "owasp", "top 10", "top ten", "owasp top ten")}:
+            return {"name": top["name"], "path": "/training/appsec#top10", "says": f"We have a teacher for each risk of the {top['name'].split(':')[0]}.", "docs": self.on_stage(dict.fromkeys(next((name for name in risk["teachers"] if name in self.teachers), "") for risk in top["risks"])), "kinds": []}
+        for group, kinds in self.shelves():
+            if rest and names & {_phrase(name) for name in (group["name"], *(group.get("called") or ()))}:
+                docs = [doc for _, some in kinds for doc in some]
+                if len(kinds) == 1:
+                    return self.group(kinds[0][0]["name"])
+                return {"name": group["name"], "path": f"/training#{group['id']}", "says": f"“{group['name']}” has {len(kinds)} types of training.", "docs": docs, "kinds": [kind for kind, _ in kinds]}
+        return None
+
+    def start(self):
+        """Where somebody begins whom no search can place: the first type for everyone."""
+        return self.shelves()[0][1][0][0] if self.teachers else None
+
+    @property
+    def maker(self):
+        """Who stands on certificates, on cards for agents and in the plugin: the seller, or the name of the house while nobody sells yet."""
+        return self.plans["seller"]["name"] or self.house["name"]
+
     def plan(self, name):
         return next((plan for plan in self.plans["plans"] if plan["id"] == name), None)
 
@@ -352,12 +465,18 @@ class Company:
         best = max(scores.values(), default=0)
         return [name for name in sorted(scores, key=lambda n: (-scores[n], self.teachers[n]["seat"])) if best >= 4 and scores[name] >= best * 0.4][:most]
 
+    def about(self, name, text):
+        """Whether each word of a short text belongs to the subject of this teacher, and not only to some sentence of the lesson."""
+        bag, found = self._bag(self.teachers[name]), stems(text)
+        return bool(found) and all(bag.get(word, 0) >= 3 for word in found) or bool(re.search(r"cwe-\d+", text.lower()))
+
     def _bag(self, doc):
         """The words of a lesson with their weight. Kept until the next edition."""
         key = (doc["id"], doc["edition"]["number"])
         if key not in self._bags:
             bag = {}
-            for weight, texts in ((4, doc["topics"] + [doc["title"], doc["name"]]), (3, [doc["goal"], doc["lesson"]["case"], doc["scene"]["ask"]]), (2, [doc["rule"], *(fact["where"] for fact in doc["scene"]["facts"])]), (1, [doc["lesson"]["teach"]])):
+            label = self.training(doc)
+            for weight, texts in ((4, doc["topics"] + [doc["title"], doc["name"], label["subject"], label["kind"]["name"], *label.get("languages", ())]), (3, [doc["goal"], doc["lesson"]["case"], doc["scene"]["ask"]]), (2, [doc["rule"], *(fact["where"] for fact in doc["scene"]["facts"])]), (1, [doc["lesson"]["teach"]])):
                 for word in {word for item in texts for word in stems(item)}:
                     bag[word] = max(bag.get(word, 0), weight)
             self._bags[key] = bag
@@ -368,9 +487,18 @@ class Company:
         rows = {row["id"]: row["name"] for row in self.house["rows"]}
         bad = [f"{name}: {problem}" for name, doc in self.first.items() for problem in self.problems(doc)]
         bad += [f"{name}: the row of seat {doc.get('seat')} is called {rows.get(str(doc.get('seat'))[:1])}" for name, doc in self.first.items() if doc.get("row") != rows.get(str(doc.get("seat"))[:1])]
-        for place, form, value in [("house.json", HOUSE, self.house), *((f"feeds.json: {feed.get('id')}", FEED, feed) for feed in self.feeds), *((f"sources.json: {key}", SOURCE, item) for key, item in self.sources.items()), *((f"crosswalk.json: {rule.get('id')}", RULE, rule) for rule in self.crosswalk["rules"])]:
+        for place, form, value in [("house.json", HOUSE, self.house), ("programme.json", PROGRAMME, self.programme), *((f"feeds.json: {feed.get('id')}", FEED, feed) for feed in self.feeds), *((f"sources.json: {key}", SOURCE, item) for key, item in self.sources.items()), *((f"crosswalk.json: {rule.get('id')}", RULE, rule) for rule in self.crosswalk["rules"])]:
             found = []
             _fit(value, form, "", found, found)
             bad += [f"{place}: {problem}" for problem in found]
-        named = [name for rule in self.crosswalk["rules"] for name in self.suggested(rule)] + [name for route in self.crosswalk["routes"] for name in route["teachers"]]
+        labels, kinds = self.programme["teachers"], {kind["id"] for kind in self.programme["types"]}
+        bad += [f"programme.json: {name} trains {kind}, and there is no such type" for name, label in labels.items() for kind in (label["type"], *label["also"]) if kind not in self.kinds]
+        bad += [f"programme.json: {name} has no entry, so nobody sees what this teacher trains" for name, doc in self.first.items() if name not in labels and doc["seat"] != EMPTY and not str(doc.get("course")).startswith("OWN-")]
+        if sorted(kinds) != sorted(kind for group in self.programme["groups"] for kind in group["types"]):
+            bad.append("programme.json: each training type belongs to exactly one group")
+        if "top10" in self.crosswalk:
+            found = []
+            _fit(self.crosswalk["top10"], TOP, "", found, found)
+            bad += [f"crosswalk.json: top10: {problem}" for problem in found]
+        named = [name for risk in (self.crosswalk.get("top10") or {"risks": []})["risks"] for name in risk["teachers"]] + [name for rule in self.crosswalk["rules"] for name in self.suggested(rule)] + [name for route in self.crosswalk["routes"] for name in route["teachers"]]
         return bad + [f"the compliance map names {name}, who does not teach here" for name in sorted(set(named) - set(self.first))]

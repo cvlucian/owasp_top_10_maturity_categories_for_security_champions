@@ -101,8 +101,9 @@ def fits(document, site, row, play):
                                    *_place(site, row["slot"]), digest(sealed_play(play, json.loads(play["state"]))))
 
 
-def badge(site, keys, teacher, sealed, *, credential_id, chair, person=None, issued, until, slot):
-    """Build and sign the credential for one passed exam."""
+def badge(site, keys, teacher, sealed, *, credential_id, chair, person=None, issued, until, slot, label=None):
+    """Build and sign the credential for one passed exam. `label` says what the teacher trains."""
+    kind, topic = (label["kind"]["name"], label["subject"]) if label else ("Security", teacher["title"])
     result, (status, place) = sealed["result"], _place(site, slot)
     subject = {"id": _holder(site, chair["id"]), "type": ["AchievementSubject"]}
     if person and person["email"]:
@@ -112,7 +113,7 @@ def badge(site, keys, teacher, sealed, *, credential_id, chair, person=None, iss
     agent = chair["kind"] == "agent"
     subject["achievement"] = {
         "id": f"{site}/faculty/{teacher['id']}#exam", "type": ["Achievement"], "achievementType": "Assessment",
-        "name": f"{teacher['name']}: {teacher['title']}", "description": teacher["goal"],
+        "name": f"{topic} · {kind}", "description": f"{teacher['goal']} Examined by {teacher['name']}, a teacher of Securi Fu.", "fieldOfStudy": kind, "tag": [kind, topic, *teacher["knows"]],
         "criteria": {"id": f"{site}/exam", "narrative": f"Six requests under pressure. At least {result['needed']} right decisions, no harmful go-ahead and "
                                                         "no decision without opening the record behind it."}}
     if agent:
@@ -120,7 +121,7 @@ def badge(site, keys, teacher, sealed, *, credential_id, chair, person=None, iss
     subject.update(teacherEdition=sealed["edition"], teacherContent=sealed["content"], playDigest=digest(sealed))
     document = {
         "@context": [VC, OB, f"{site}/ns/v1"], "id": f"{site}/c/{credential_id}", "type": ["VerifiableCredential", "OpenBadgeCredential"],
-        "name": f"{'Agent licence' if agent else 'Certificate'} · {teacher['name']}",
+        "name": f"{'Agent licence' if agent else 'Certificate'} · {topic}",
         "description": "This shows how one exam went on one day. It gives no permissions." + (" It counts only for this build of the agent." if agent else ""),
         "issuer": {"id": keys.did, "type": ["Profile"], "name": "Securi Fu · The Empty Chair", "url": site},
         "validFrom": issued, "validUntil": until, "credentialSubject": subject,

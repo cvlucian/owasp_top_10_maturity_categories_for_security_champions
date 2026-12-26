@@ -11,9 +11,9 @@ This edition gives a Champion and a service owner a way to answer those question
 
 ## <img src="securi-fu/web/brand/mark.svg" width="36" align="absmiddle" alt=""> Securi Fu · The Empty Chair 4
 
-**35 teachers. One empty chair.** The next version of the Academy, made for securi.foo. Every course is a teacher with a name and a face from an old play. Talk to one in your own words or follow the path, and the teacher tells you when you are done. The teachers follow the news, propose their own next edition and teach people, AI agents and pipelines. Nine of them also stand guard on your own machines.
+**54 teachers in 16 training types. One empty chair.** The next version of the Academy, made for securi.foo. Choose a training type, such as DevSecOps, cloud security, application security, SecOps or secure coding in your language. Every course is a teacher with one subject, a name and a face from an old play. Talk to one in your own words or follow the path, and the teacher tells you when you are done. The teachers follow the news, propose their own next edition and teach people, AI agents and pipelines. Ten of them also stand guard on your own machines.
 
-[See what is inside](securi-fu/README.md) · [Try it on your machine](securi-fu/README.md#try-it) · [How the teachers develop](securi-fu/docs/teachers.md) · [Agents and pipelines](securi-fu/docs/agents.md) · [The nine guards](securi-fu/docs/guards.md)
+[See what is inside](securi-fu/README.md) · [Try it on your machine](securi-fu/README.md#try-it) · [How the teachers develop](securi-fu/docs/teachers.md) · [Agents and pipelines](securi-fu/docs/agents.md) · [The ten guards](securi-fu/docs/guards.md)
 
 Version 3 below stays free and online.
 

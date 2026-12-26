@@ -4,6 +4,7 @@
 """
 
 import datetime
+import importlib.resources
 import importlib.util
 import json
 import os
@@ -11,14 +12,28 @@ import re
 import shutil
 import stat
 
-from .billing import compare
+from .billing import compare, wallets
+from .canon import digest
 from .company import Company
 from .doors import SERVICES
 from .mail import knock
 from .store import later, now
 
 
-def check(config, growth=None, prices=compare, post=knock):
+def _problems(company, growth):
+    """What is wrong with the teachers' files. Every scene is played for this, which takes seconds on a small machine, so the answer is kept until a file or the rules change."""
+    if not growth:
+        return company.check()
+    rules = [importlib.resources.files(__package__).joinpath(name).read_bytes() for name in ("company.py", "stage.py")]
+    state = digest([[path.name, digest(path.read_bytes())] for path in sorted(company.home.rglob("*.json"))] + [digest(text) for text in rules])
+    kept = json.loads(growth.store.meta("files") or "{}")
+    if kept.get("state") != state:
+        kept = {"state": state, "problems": company.check()}
+        growth.store.meta("files", json.dumps(kept, ensure_ascii=False))
+    return kept["problems"]
+
+
+def check(config, growth=None, prices=compare, post=knock, pays=wallets):
     """`growth` belongs to the running academy. With it, the check also sees how the daily rounds go."""
     found = []
 
@@ -51,15 +66,18 @@ def check(config, growth=None, prices=compare, post=knock):
         look(old > 60, f"The comparison with other kinds of training is {old} days old. Look at the pages of a few providers again, and change the prices and the day in company/compare.json. A comparison has to be true on the day when somebody reads it.")
         closed = [f"{item['by']}, {item['date']}" for item in company._read("place.json")["studies"].values() if not item["opened"]]
         look(closed, f"These figures come from press releases that nobody has opened from here: {'; '.join(closed)}. Compare them, ask Gartner whether you may quote them on a sales page, and set opened to true in company/place.json.")
-        names = {"number": "company number", "office": "registered office", "contact": "contact address"}
+        stop(not seller["name"], "Nobody is named as the seller in company/plans.json. That can be a company, or a person who sells in their own name. The law asks for it on the website.")
+        firm = bool(re.search(r"(?i)\b(?:ltd|limited|llp|plc)\b", seller["name"]))
+        names = {**({"number": "company number", "office": "registered office"} if firm else {"office": "address"}), "contact": "contact address"}
         for key, text in names.items():
-            stop(not seller[key], f"The {text} of {seller['name']} is missing in company/plans.json. The law asks for it on the website.")
-        look(not seller["vat"], "No VAT number is set. Leave it empty only if the company is not registered for VAT.")
+            stop(not seller[key], f"The {text} of {seller['name'] or 'the seller'} is missing in company/plans.json. The law asks for it on the website.")
+        look(not seller["vat"], "No VAT number is set. Leave it empty only if the seller is not registered for VAT.")
         for page in ("privacy", "terms"):
             text = (company.home / "legal" / f"{page}.md").read_text("utf-8")
             stop("Draft" in text.split("\n", 3)[2] if text.count("\n") > 2 else True, f"company/legal/{page}.md is still marked as a draft. Have it checked, then remove the line.")
             gaps = re.findall(r"\[([^\]]+)\](?!\()", text)
             stop(gaps, f"company/legal/{page}.md still has gaps to fill: {'; '.join(gaps)}")
+        look(plans.get("members") and not plans["members"].get("agreed"), f"The pages say that Community is offered through {plans.get('members', {}).get('club')}, and that its members get a licence for free. The brand rules of OWASP ask for an arrangement with the OWASP Foundation. When you have it in writing, set agreed to true under members in company/plans.json.")
         look(not plans["approved"], "The prices are not approved, so nothing is on sale. Set approved to true in company/plans.json when you have decided.")
     if plans["approved"] and not config.private:
         stop(not re.match(r"(sk|rk)_live_", config.stripe_key), "The prices are approved and there is no live key for Stripe.")
@@ -68,6 +86,11 @@ def check(config, growth=None, prices=compare, post=knock):
         stop(not plans["vat_note"], "The plans page does not say whether prices include VAT. Consumers have to see the full price. Fill in vat_note in company/plans.json.")
         for difference in prices(config, plans) if config.stripe_key else ():
             stop(True, difference)
+    if config.stripe_key and not config.private:
+        offered = pays(config)
+        look(offered is None, "Stripe does not say which ways to pay are switched on. Give the key the right to read payment method configurations.")
+        look(offered is not None and "Google Pay" not in offered, "Google Pay is not switched on. Turn it on in the dashboard of Stripe under Settings, Payments, Payment methods. The payment page then offers it by itself to everybody who has a card in Google Pay.")
+        look(config.stripe_tax, "SECURIFU_STRIPE_TAX is on. With it, Stripe offers Google Pay and Apple Pay only to customers whose shipping address it knows, and our payment page asks for none. Decide which of the two you need.")
     feeds = json.loads((company.home / "feeds.json").read_text("utf-8"))["feeds"]
     unread = [feed["id"] for feed in feeds if not feed.get("read")]
     look(unread, f"These feeds were never read from here: {', '.join(unread)}. The first daily round shows whether their addresses are right.")
@@ -75,11 +98,11 @@ def check(config, growth=None, prices=compare, post=knock):
     look(unread, f"Nobody has read these sources yet: {'; '.join(unread)}. Compare them with the lessons and write the day into company/sources.json.")
     unread = [f"{rule['name']} {rule['clause']}" for rule in company.crosswalk["rules"] if rule["basis"] != "text"]
     look(unread, f"The compliance map rests on summaries for {'; '.join(unread)}. Compare them with the texts. Then set basis to text in company/crosswalk.json.")
-    problems = company.check()
+    problems = _problems(company, growth)
     drafts = sorted({problem.split(":")[0] for problem in problems if problem.endswith("still waits for your words")})
     look(drafts, f"These teachers are not finished, so their seats stay empty: {', '.join(drafts)}. See: securifu company check")
     others = [problem for problem in problems if problem.split(":")[0] not in drafts]
-    stop(others, f"The teachers' files have {len(others)} problems. See: securifu company check")
+    stop(others, f"The teachers' files have {'a problem' if len(others) == 1 else f'{len(others)} problems'}. See: securifu company check")
     if growth:
         for name, clash in growth.clash.items():
             look(True, f"The file of {name} has new words that do not fit on top of the live edition: {clash[0]}.")

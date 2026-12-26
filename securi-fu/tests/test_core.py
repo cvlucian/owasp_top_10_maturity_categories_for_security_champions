@@ -22,7 +22,7 @@ from securifu.keys import Keys, fingerprint
 from securifu.promptbook import PromptBook, check_book
 from securifu.store import NUMBER, Store, moved, stamp
 
-from .base import CARD, SITE, Academy, Building, own
+from .base import CARD, CAST, SITE, Academy, Building, own
 
 
 class Canon(Academy):
@@ -52,7 +52,7 @@ class Canon(Academy):
 class TheCompany(Academy):
     def test_all_teachers_are_sound(self):
         self.assertEqual(self.company.check(), [])
-        self.assertEqual(len(self.company.teachers), 35)
+        self.assertEqual(len(self.company.teachers), CAST)
         self.assertNotIn("F6", {doc["seat"] for doc in self.company.teachers.values()})
 
     def test_checks_bite(self):
@@ -431,9 +431,9 @@ class TheEmptyChair(Academy):
         return [row["id"] for row in self.store.all("SELECT id FROM proposals WHERE state='waiting' ORDER BY rowid")]
 
     def test_a_new_teacher_waits_for_a_person(self):
-        self.assertEqual((self.arrive(empty_chair(Company(), "our-friday")), list(self.book.drafts), len(self.company.teachers)), ([], ["our-friday"], 35))
+        self.assertEqual((self.arrive(empty_chair(Company(), "our-friday")), list(self.book.drafts), len(self.company.teachers)), ([], ["our-friday"], CAST))
         first = self.arrive(own())
-        self.assertEqual((len(first), self.book.drafts, len(self.company.teachers)), (1, {}, 35))
+        self.assertEqual((len(first), self.book.drafts, len(self.company.teachers)), (1, {}, CAST))
         self.assertEqual(self.arrive(own()), first)  # Another start does not ask again.
         self.assertEqual(self.growth.decide(first[0], "owner", False, "Not yet."), "rejected")
         self.assertEqual(self.arrive(own()), [])
@@ -442,7 +442,7 @@ class TheEmptyChair(Academy):
         self.assertEqual((len(second), len(third), self.store.one("SELECT state FROM proposals WHERE id=?", second[0])["state"]), (1, 1, "stale"))
         self.assertEqual(self.growth.diary("our-friday"), [])
         self.assertEqual(self.growth.decide(third[0], "owner", True), "published")
-        self.assertEqual((len(self.company.teachers), self.book.edition("our-friday", 1)[1], self.book.editions("our-friday")[0]["kind"], self.book.editions("our-friday")[0]["by"]), (36, "live", "first", "a person"))
+        self.assertEqual((len(self.company.teachers), self.book.edition("our-friday", 1)[1], self.book.editions("our-friday")[0]["kind"], self.book.editions("our-friday")[0]["by"]), (CAST + 1, "live", "first", "a person"))
         self.assertEqual(check_book(self.book.export(SITE)), [])
         play, result = self.sit("our-friday", kind="practice")
         self.assertEqual(result["right"], result["of"])
@@ -458,7 +458,7 @@ class TheEmptyChair(Academy):
         self.company.first["our-monday"] = own("our-monday", name="Monday", course="OWN-M")
         with self.assertRaises(Refused):  # Things have changed since the offer was made.
             self.growth.decide(waiting[0], "owner", True)
-        self.assertEqual(len(self.company.teachers), 35)
+        self.assertEqual(len(self.company.teachers), CAST)
 
     def test_the_first_start_takes_every_finished_file(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -467,7 +467,7 @@ class TheEmptyChair(Academy):
             (home / "teachers" / "our-friday.json").write_text(json.dumps(own()))
             building = Building(dataclasses.replace(self.academy.config, data=pathlib.Path(folder) / "data", company=str(home)))
             self.addCleanup(building.store.close)
-            self.assertEqual((len(building.company.teachers), building.store.one("SELECT COUNT(*) AS n FROM proposals")["n"]), (36, 0))
+            self.assertEqual((len(building.company.teachers), building.store.one("SELECT COUNT(*) AS n FROM proposals")["n"]), (CAST + 1, 0))
 
 
 class TheHouse(Academy):
@@ -932,7 +932,7 @@ class TheHouse(Academy):
 SARIF = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Scan", "rules": [
     {"id": "sql", "shortDescription": {"text": "Query built from user input"}, "properties": {"tags": ["external/cwe/cwe-089"]}},
     {"id": "key", "shortDescription": {"text": "Hard-coded credentials"}, "properties": {"tags": ["external/cwe/cwe-798"]}},
-    {"id": "odd", "shortDescription": {"text": "Buffer copied without a size check"}, "properties": {"tags": ["external/cwe/cwe-120"]}}]}},
+    {"id": "odd", "shortDescription": {"text": "Window drawn twice"}, "properties": {"tags": ["external/cwe/cwe-1007"]}}]}},
     "results": [{"ruleIndex": 0, "locations": [{"physicalLocation": {"artifactLocation": {"uri": "secret/path.py"}}}]}, {"ruleId": "sql"}, {"ruleId": "key"},
                 {"ruleId": "key", "suppressions": [{"kind": "external"}]}, {"ruleId": "odd"}]}]}
 
@@ -942,9 +942,9 @@ class Findings(Academy):
         org, person, _ = self.team()
         out = findings.record(self.house, org, person, json.dumps(SARIF))
         self.assertEqual([(g["teacher"], g["hits"]) for g in out["teachers"]], [("quince", 2), ("lady-macbeth", 1)])
-        self.assertEqual(out["without"][0]["cwe"], ["CWE-120"])
+        self.assertEqual(out["without"][0]["cwe"], ["CWE-1007"])
         self.assertNotIn("secret/path", " ".join(str(tuple(r)) for r in self.store.all("SELECT * FROM findings")))
-        self.assertEqual(self.growth.wanted()[0]["cwe"], "CWE-120")
+        self.assertEqual(self.growth.wanted()[0]["cwe"], "CWE-1007")
 
     def test_fixed_findings_disappear(self):
         org, person, _ = self.team()

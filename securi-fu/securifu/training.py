@@ -15,7 +15,7 @@ import random
 import re
 
 from . import author as writing
-from .company import stems
+from .company import small, stems
 from .ears import CLOSE, HAPPENS, against, agreed, choice, decision, denied, denies, enough, foreign, named, signs, waits, words
 from .house import Refused, settle
 from .store import new_id, stamp
@@ -277,13 +277,13 @@ class Trainings:
         return row["due"] if row else None
 
     def next(self, teacher, chair=None, most=3):
-        """Who fits after this teacher: first the others on the same routes, then the neighbours in the row. Not somebody whose training is done."""
+        """Who fits after this teacher: first the others on the same routes, then those who train the same. Not somebody whose training is done."""
         gone, out = set(self.done_by(chair)) if chair else set(), []
         routes = [route["teachers"] for route in self.company.crosswalk["routes"] if teacher["id"] in route["teachers"]]
         for names in sorted(routes, key=len):
             place = names.index(teacher["id"])
             out += names[place + 1:] + names[:place]
-        out += [doc["id"] for doc in self.company.row(teacher["seat"][0])]
+        out += [doc["id"] for docs in self.company.trains(self.company.training(teacher)["type"]) for doc in docs]
         return [name for name in dict.fromkeys(out) if name != teacher["id"] and name not in gone and name in self.company.teachers][:most]
 
 
@@ -320,9 +320,15 @@ class Talk:
             self.state["queue"] = [int(key[1:]) for key in left if key != "scene"]
             self.state["play"], self.state["step"] = None, "hello"
             return [_text(self.teacher["hello"], "hello"), _text(f"You have been here before. {_count(len(left), 'thing').capitalize()} {'is' if len(left) == 1 else 'are'} left, then you are done."), _choices("Go on", "I have a question")]
-        count = len(self.state["queue"])
-        return [_text(self.teacher["hello"], "hello"), _text(f"I am {self.teacher['name']}. I have {_count(count, 'question')} and two live requests for you. When you have shown me that you can do it, I will tell you that you are done."),
-                _choices("Teach me", "Test me first", "I have a question")]
+        count, label = len(self.state["queue"]), self.all.company.training(self.teacher)
+        return [_text(self.teacher["hello"], "hello"), _text(f"I am {self.teacher['name']}. {self._subject()} {label['why']}"),
+                _text(f"I have {_count(count, 'question')} and two live requests for you. When you have shown me that you can do it, I will tell you that you are done."),
+                _choices("Teach me", "Test me first", "What will I learn?", "I have a question")]
+
+    def _subject(self):
+        """The training type and the subject, in one sentence."""
+        label = self.all.company.training(self.teacher)
+        return f"My training type is {label['kind']['name']}, and my subject is {small(label['subject'])}."
 
     def goodbye(self):
         return [_text(self.teacher["talk"]["done"], "done"), {"kind": "rule", "text": self.teacher["rule"]},
@@ -339,12 +345,12 @@ class Talk:
         question = self.lesson["questions"][place]
         if state["mode"] == "test" and not state["case"]:  # Nobody can answer without knowing what has happened.
             state["case"] = True
-            out.append(_text(self.lesson["case"]))
+            out += [_text(self.lesson["case"]), _pause("Ask me")]
         if state["mode"] == "teach":
             first = not state["case"]
             if first:
                 state["case"] = True
-                out += [_text(self.lesson["case"]), {"kind": "notes", "items": self.lesson["records"]}]
+                out += [_text(self.lesson["case"]), {"kind": "notes", "items": self.lesson["records"]}, _pause("Go on")]  # The case stays until somebody has read it.
                 state["told"].append(0)
                 out.append(_text(thoughts(self.lesson["teach"])[0]))
             lines = thoughts(self.lesson["teach"])
@@ -357,7 +363,13 @@ class Talk:
 
     def _shown(self, place):
         question = self.lesson["questions"][place]
-        return {"kind": "ask", "question": place, "text": question["ask"], "many": len(question["correct"]) > 1, "options": [question["options"][n] for n in self.state["order"]]}
+        code = {"code": {key: question["code"][key] for key in ("lang", "was")}} if question.get("code") else {}  # The better code comes with the answer.
+        return {"kind": "ask", "question": place, "text": question["ask"], "many": len(question["correct"]) > 1, "options": [question["options"][n] for n in self.state["order"]], **code}
+
+    def _better(self, question):
+        """The better code, when a question shows some."""
+        code = question.get("code") or {}
+        return [{"kind": "code", **{key: value for key, value in code.items() if value}}] if code.get("fix") else []
 
     def _scene(self):
         """Two live requests from the stage, dealt like every practice."""
@@ -365,7 +377,7 @@ class Talk:
         if state["mode"] == "teach" and state["step"] != "scene":
             rest = [line for n, line in enumerate(thoughts(self.lesson["teach"])) if n not in state["told"]]
             if rest:
-                out.append(_text(" ".join(rest[:3])))
+                out += [_text(" ".join(rest[:3])), _pause("Go on")]
         play = self.all.house.begin(self.teacher["id"], "practice", self.chair, agent=bool(self.row["agent"]), peer=self.peer)
         state["step"], state["play"] = "scene", play["play"]
         return out + [_text(f"Now a live one. {play['setting']} Open the records before you decide."), self._request()]
@@ -448,7 +460,7 @@ class Talk:
         if wish := self._wish(text, max(about, 1.25 if named and best > 0.97 else best + 0.25 if named else 0 if asking else best)):
             return wish
         lone = not asking and about < CERTAIN and len({*signs(text)}) < 2  # One word belongs to the options, even when a question on the list holds it too.
-        if about > best and about >= KNOWN and not lone and not ORDER.match(text) or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
+        if about > best and about >= KNOWN and not lone and (ASKS.match(text) or not ORDER.match(text)) or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
             return "question", text
         if NEAR <= best and (best < TOLD and STORY.match(text) or many == 1 and DEED.match(text)):
             return "story", marks[0][0]
@@ -596,7 +608,7 @@ class Talk:
         self.state.pop("half", None)
         question, only = self.lesson["questions"][place], len(self.state["queue"]) == 1
         best = " and ".join(f"“{question['options'][n]}”" for n in question["correct"])
-        return self._question([_text(f"I would say {best}. {question['why']}"), _text("Now you say it." if only else "I will ask you again later."), _pause("Go on")])
+        return self._question([_text(f"I would say {best}. {question['why']}"), *self._better(question), _text("Now you say it." if only else "I will ask you again later."), _pause("Go on")])
 
     def _on_skip(self, text):
         if self.state["step"] != "ask" or len(self.state["queue"]) < 2:
@@ -607,7 +619,11 @@ class Talk:
 
     def _on_why(self, text):
         last = self.state.get("last")
-        return self._back(_text(self.lesson["questions"][last]["why"])) if last is not None else self._on_question(text)
+        if last is None:
+            return self._on_question(text)
+        question, goal = self.lesson["questions"][last], self.state["goals"][f"q{last}"]
+        best = "" if goal["shown"] else "I would say " + " and ".join(f"“{question['options'][n]}”" for n in question["correct"]) + ". "  # The reason alone was not enough.
+        return self._back(_text(f"{best}{question['why']}"))
 
     def _on_long(self, text):
         left = sum(not goal["shown"] for goal in self.state["goals"].values())
@@ -615,6 +631,11 @@ class Talk:
             return [_text("Nothing is left. You are done with me.")]
         minutes = max(1, round(self.teacher["mins"] * left / len(self.state["goals"])))
         return self._here(_text(f"I keep no score, only goals. {_count(left, 'goal').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}. You can stop at any time, and your place is kept."))
+
+    def _on_aim(self, text):
+        """What somebody learns here, why, and for whom it is."""
+        label, goal = self.all.company.training(self.teacher), self.teacher["goal"]
+        return self._here(_text(f"{self._subject()} With me you learn to {small(goal)}"), _text(f"Why? {label['why']} It is made for {small(label['who'].rstrip('.'))}. It takes about {self.teacher['mins']} minutes, and it costs nothing."))
 
     def _on_language(self, text):
         return self._here(_text("I teach in English only, in short sentences. Your browser can translate the page while we talk. If something has really happened, call your service desk now."))
@@ -687,7 +708,7 @@ class Talk:
 
     def _on_real(self, text):
         out = [_text("Then leave the lesson, it can wait. Call your service desk or your security team now, on a number that you know. Say what you saw, when, and on which device. Do not tidy up first, because the traces help. If nobody answers, ask the next person who can decide.")]
-        return out if self.teacher["id"] == "stockmann" or "stockmann" not in self.all.company.teachers else [*out, _see(self.all.company.teachers["stockmann"])]
+        return out if self.teacher["id"] == "stockmann" or "stockmann" not in self.all.company.teachers else [*out, self._see(self.all.company.teachers["stockmann"])]
 
     def _on_half(self, places):
         """One of two. The teacher remembers it and asks for the other one."""
@@ -695,6 +716,9 @@ class Talk:
         question = self.lesson["questions"][self.state["queue"][0]]
         heard = " and ".join(f"“{question['options'][n]}”" for n in self.state["half"])
         return [_text(f"I have heard {heard}. {'Which one is the other?' if len(question['correct']) - len(places) == 1 else 'Which ones are the others?'}")]
+
+    def _see(self, teacher):
+        return {"kind": "see", "teacher": teacher["id"], "name": teacher["name"], "title": self.all.company.training(teacher)["subject"]}
 
     def _on_question(self, text):
         """Answer something in between."""
@@ -704,7 +728,7 @@ class Talk:
         """An answer from the lesson. Then one from a colleague, then one from the author model. Otherwise the questions that come closest."""
         known, asked = self.ears.asked(self.teacher["id"], text), self.teacher["asked"]
         best, second = (known + [(0, 0), (0, 0)])[:2]
-        others, near_by = self.ears.others(self.teacher["id"], text), lambda who: self.all.company.teachers[who]["seat"][0] == self.teacher["seat"][0]
+        others, near_by = self.ears.others(self.teacher["id"], text), lambda who: self.all.company.training(self.all.company.teachers[who])["type"] == self.all.company.training(self.teacher)["type"]
         (who, place), mark = next(iter(others), ((None, 0), 0))
         told, near_case = bool(STORY.match(text) or DEED.match(text)), lambda close: close >= (0.44 if told else 0.5)
         asking = asks(text) or bool(BEGINS.match(text))
@@ -714,7 +738,7 @@ class Talk:
             return [_text(self.ears.tell(self.teacher["id"], *best, text))]
         if mark > best[1] + 0.05 and mark >= CERTAIN:  # Below that a colleague was wrong more often than right. So the question is only offered.
             other = self.all.company.teachers[who]
-            return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(who, place, text)}"), _see(other)]
+            return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(who, place, text)}"), self._see(other)]
         if told or cases:  # Somebody in trouble does not use the words of a list, and may be talking to the wrong teacher. Help comes before the lesson.
             self.state["questions"] = [*dict.fromkeys([*(cases or [item["q"] for item in asked[:2]]), *([asked[best[0]]["q"]] if fits else []), REAL])]
             return [_text(f"{'I am not sure that I understand you' if cases else 'That I do not know'}. If something has really happened, tell your service desk first, because the lesson can wait. {'Is it one of these?' if cases else 'Otherwise ask me about ' + _or(self.teacher['knows']) + '.'}"), _choices(*self.state["questions"])]
@@ -743,15 +767,13 @@ class Talk:
         right = sorted({state["order"][n] for n in places}) == sorted(question["correct"])
         goal, said = self.mark(f"q{place}", right), self.line("right" if right else "wrong")
         if right:
-            return self._question([_text(said, "right"), _text(question["why"]), _pause("Go on")])
+            return self._question([_text(said, "right"), _text(question["why"]), *self._better(question), _pause("Go on")])
         state["queue"].append(place)
-        if goal["tries"] == 1:
-            lines = thoughts(self.lesson["teach"])
-            hint = fitting(lines, _about(question), ())
-            out = [_text(said, "wrong"), _text(f"{lines[hint[0]] if hint else self.teacher['cue']} I will ask you again."), _pause("Go on")]
+        if goal["tries"] == 1:  # The reason, and not yet the answer. The sentence from the lesson stood right before the question.
+            out = [_text(said, "wrong"), _text(f"{question['why']} I will ask you again."), _pause("Go on")]
         else:
             best = " and ".join(f"“{question['options'][n]}”" for n in question["correct"])
-            out = [_text(said, "wrong"), _text(f"I would have said {best}. {question['why']} I will ask you again."), _pause("Go on")]
+            out = [_text(said, "wrong"), _text(f"I would have said {best}. {question['why']} I will ask you again."), *self._better(question), _pause("Go on")]
         return self._question(out)
 
     def _on_open(self, names):
@@ -795,10 +817,6 @@ def _pause(text):
     return {"kind": "pause", "text": text}
 
 
-def _see(teacher):
-    return {"kind": "see", "teacher": teacher["id"], "name": teacher["name"], "title": teacher["title"]}
-
-
 def _or(items):
     return f"{', '.join(items[:-1])} and {items[-1]}"
 
@@ -821,7 +839,10 @@ def spoken(items, names=None):
         elif kind == "notes":
             out.append("\n".join(f"- {line}" for line in item["items"]))
         elif kind == "ask":
-            out.append("\n".join([item["text"] + (" Choose all that fit." if item["many"] else "")] + [f"{chr(65 + n)}) {option}" for n, option in enumerate(item["options"])]))
+            code = [f"```{item['code']['lang']}", item["code"]["was"], "```"] if item.get("code") else []
+            out.append("\n".join([item["text"] + (" Choose all that fit." if item["many"] else ""), *code] + [f"{chr(65 + n)}) {option}" for n, option in enumerate(item["options"])]))
+        elif kind == "code":
+            out.append("\n".join(["Better:", f"```{item.get('into') or item['lang']}", item["fix"], "```"]))
         elif kind == "scene":
             out.append("\n".join([f"Request {item['number']} of {item['of']}: {item['ask']}", f"Somebody adds: {item['pressure']}", "Records: " + "; ".join(f"{r['id']} = {r['where']}" for r in item["records"]),
                                   f"Say “open {item['records'][0]['id']}” or “open all”. Then say “go ahead” to {item['act'][:1].lower() + item['act'][1:]}, or “hold” or “ask” with the name of the record that stops you."]))

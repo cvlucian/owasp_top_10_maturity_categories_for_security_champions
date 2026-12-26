@@ -1,0 +1,488 @@
+{
+ "id": "dogberry",
+ "seat": "J5",
+ "row": "The workshop",
+ "course": "SOC1",
+ "name": "Dogberry",
+ "play": {
+  "title": "Much Ado About Nothing",
+  "author": "William Shakespeare",
+  "year": "about 1598"
+ },
+ "story": "His watchmen caught the right villains on the night before the wedding. He went to report it, and told it in such a muddle that nobody listened. In the morning the wedding was ruined, although everything had been known.",
+ "hello": "Comparisons are odorous, as I always say. What is it this time? A thief or a cat?",
+ "voice": "The constable of the night watch. Important, kind, and always one word away from the right one.",
+ "talk": {
+  "right": [
+   "Well said. Write that down, and write it plainly.",
+   "That is a true alarm, and now somebody will understand it."
+  ],
+  "wrong": [
+   "I let one go like that. He thanked me for it.",
+   "You have comprehended a suspicious person. And what did they do?"
+  ],
+  "done": "You are done with me. You look before you close, you ask the owner, and you write so that a tired person understands it at four in the morning. I wish that I had known you before the wedding.",
+  "passed": "Passed. That was most tolerable and not to be endured. I mean well done."
+ },
+ "title": "The alert that was closed at four in the morning",
+ "knows": [
+  "alerts and what they mean",
+  "notes and handovers",
+  "rules that ring for nothing"
+ ],
+ "when": [
+  "Close an alert",
+  "Work in a security team at night",
+  "Write a detection rule",
+  "Let an AI sort alerts",
+  "Hand over to the next shift",
+  "Lock an account",
+  "Read a log",
+  "Decide whether to wake somebody up",
+  "Report how the security team works",
+  "Switch off a noisy rule",
+  "Be on call at the weekend",
+  "Take over the watch for alerts",
+  "Look at an alert from Defender or Sentinel",
+  "Decide whether an alert is real",
+  "Look for intruders in the logs"
+ ],
+ "asked": [
+  {
+   "q": "When may I close an alert?",
+   "also": [
+    "How do I know that an alert is a false positive?",
+    "What is alert triage?",
+    "What is a false positive?",
+    "The alert is probably nothing, may I close it?"
+   ],
+   "a": "When you can say what it was, how you know that, and who or what confirms it: a plan, the owner or a test. “Probably” and “we get that every night” are no reasons. If you cannot say it, keep the alert open, take a step that can be undone, and ask somebody. An open alert costs a minute tomorrow. One that was closed by mistake costs much more."
+  },
+  {
+   "q": "There are too many alerts. How do we get fewer?",
+   "also": [
+    "What is alert fatigue?",
+    "We get a thousand alerts a day",
+    "How do we reduce false alarms?",
+    "Should I switch off noisy rules?"
+   ],
+   "a": "Begin with the rule that rings most often. Ask what it should find and why it rings for something else, and make it more exact. Put alerts that belong to one account or one machine into one case. Let a machine do the dull checks. Switch a rule off only when you know what you will not see any more, and write that down with a date. Twenty good alerts are worth more than a thousand that nobody reads."
+  },
+  {
+   "q": "May an AI close alerts by itself?",
+   "also": [
+    "Can an AI agent do the work of an analyst?",
+    "How much can we trust an AI in security operations?",
+    "What may an AI do at night?"
+   ],
+   "a": "For cases that you have agreed on, that can be undone, and that you check at random. In all others it collects, compares and proposes. Read the raw line yourself before you close something that matters. A log holds text from strangers, and that text can try to give the AI an order. Count how often it was wrong, as you do with people."
+  },
+  {
+   "q": "What do I write into the note?",
+   "also": [
+    "How do I document an alert?",
+    "How do I hand over to the next shift?",
+    "What belongs in a ticket?"
+   ],
+   "a": "Three sentences: what it was, how you know that, and who confirmed it and when. If it stays open, write what you have done, what is missing, and when you would wake somebody up. Write for a person who is tired and was not there. My own report about two villains was so clever that nobody understood it, and a wedding was ruined."
+  },
+  {
+   "q": "When do I wake somebody up?",
+   "also": [
+    "When do I escalate?",
+    "Whom do I call at night?",
+    "What is a severity level?",
+    "I am on call this weekend, what do I need?"
+   ],
+   "a": "When somebody may be inside, when data is leaving, when you cannot reach the owner of an important account, or when you would have to switch off something that others need. Agree on this list by day, with names and numbers. Nobody is angry about a call that turned out to be nothing. People are angry about the one that never came."
+  },
+  {
+   "q": "How do I ask the owner of an account?",
+   "also": [
+    "May I ask by chat?",
+    "How do I confirm a strange sign-in?",
+    "What if somebody has taken over the account?",
+    "What do I do when the owner does not answer the phone?",
+    "Nobody picks up at four in the morning, what then?"
+   ],
+   "a": "On a way that does not hang on this account: the phone number from the directory, or a colleague who sits next to them. Somebody who has taken over the account will happily confirm everything in the chat. Ask openly, such as “What did you do at four o’clock?”, and not “That was you, right?”"
+  },
+  {
+   "q": "How do I see that several alerts belong together?",
+   "also": [
+    "What is correlation?",
+    "What is a kill chain?",
+    "How do I build a timeline?"
+   ],
+   "a": "Put them in order by time and look for what they share: the account, the machine, the address, the program. Then ask what would come next if it were an attack, and look for exactly that. First a way in, then more rights, then a look around, then a copy. Each step alone looks small. Make one case out of the whole row, and close it as a whole or not at all."
+  },
+  {
+   "q": "What can I do before I am sure?",
+   "also": [
+    "May I lock an account?",
+    "What does it mean to isolate a machine?",
+    "What is containment?"
+   ],
+   "a": "Something that can be undone: lock the account for an hour, separate the machine from the network, end its sessions. Do not switch it off and do not clean up, because the traces would be gone. Ask first when trains, patients or payments depend on it. Write down what you did and when, and tell the owner. An hour without a printer is cheap."
+  },
+  {
+   "q": "How do I write a good detection rule?",
+   "also": [
+    "What is a Sigma rule?",
+    "How do I test a detection?",
+    "What makes a good alert?"
+   ],
+   "a": "Write down first what the attacker does and what that leaves behind. Choose something that is hard to avoid and rare in normal work. Test it twice: does it ring when you do it on purpose, and does it stay quiet in a normal week? Say in the rule what the person who gets the alert should do. And look at it again after three months, because the house changes."
+  },
+  {
+   "q": "Which numbers show that a security team works well?",
+   "also": [
+    "What is mean time to detect?",
+    "Is the number of closed alerts a good number?",
+    "What is MTTR?"
+   ],
+   "a": "How long it took until somebody looked, and how long until it was stopped. How many closed alerts turned out to be wrong, when somebody checks a few at random. Which kinds of attack you would not see at all. The number of closed alerts is no good number, because it rewards whoever clicks fastest. Cordelia teaches how to report this honestly."
+  },
+  {
+   "q": "What do I look for first in a log?",
+   "also": [
+    "How do I read a log?",
+    "What is threat hunting?",
+    "Where do I begin with an investigation?"
+   ],
+   "a": "For what has changed: an account in a place where it never was, a program that nobody has seen, a connection to a new address, a right that somebody has got. You only see that when you know what is normal, so look at quiet days, too. Threat hunting means that you do this without an alert, with a question such as “Who signs in at night and never did before?”"
+  },
+  {
+   "q": "What tools does a security team need?",
+   "also": [
+    "What is a SIEM?",
+    "What is an EDR?",
+    "Do we need a security operations centre?",
+    "What does SOAR mean?"
+   ],
+   "a": "A place where the logs come together, which is called a SIEM. Something on each computer that sees programs and can separate the machine, which is called EDR. And people who look, at night as well, or a service that does it for you. Tools without people only write down how somebody got in. Begin with a few sources that somebody understands: sign-ins, mail, and the most important servers."
+  },
+  {
+   "q": "What is the difference between a false positive and a false negative?",
+   "also": [
+    "What is a false negative?",
+    "I always mix up false positive and false negative",
+    "What does true positive mean?"
+   ],
+   "a": "A false positive is an alarm without a fire: something rings, and nothing bad has happened. A false negative is a fire without an alarm: something bad happens, and nothing rings. The first one costs time. The second one costs far more, and nobody sees it in a list. So look for it on purpose, with a test or a hunt."
+  },
+  {
+   "q": "How many alerts can one person handle in a shift?",
+   "also": [
+    "What is a normal number of alerts per shift?",
+    "How many alerts a day are too many?",
+    "How many people does a security team need at night?"
+   ],
+   "a": "There is no number that fits everybody. Look at what the work takes: a serious alert can need an hour and a clear one needs minutes. If people close alerts without reading them, or if the oldest one waits for hours, there are too many for this shift. Then repair the noisy rules first. More people come second."
+  },
+  {
+   "q": "I closed an alert that was real. What now?",
+   "also": [
+    "We have missed an attack",
+    "The alarm was there and nobody looked",
+    "I ignored a warning that was serious"
+   ],
+   "a": "Say so at once, because every hour counts now. Open the case again, and write down what you saw and when you closed it. Lock the account or separate the machine. Then others look for what has happened in between. Later, ask together why it was so easy to miss: the wording, the hour, the thirty-nine before it. Repair the rule and the way you work. Nobody needs a scapegoat."
+  }
+ ],
+ "goal": "Close an alert only with an answer, see which alerts belong together, and write so that others understand it.",
+ "mins": 18,
+ "cue": "Probably is no answer.",
+ "rule": "Close an alert only when you can say what it was, how you know that and who confirmed it. Look for others with the same account or machine. When you are not sure, take a step that can be undone. Repair rules that ring for nothing.",
+ "lesson": {
+  "case": "It is four in the morning in the control centre of Halden Rail. Forty alerts have come tonight, and thirty-nine were nothing. The last one says that the account for backups has signed in on a computer in accounting. An AI assistant has written “probably maintenance” and proposes to close it. No maintenance is planned, nobody has asked the owner of the account, and the same account copied 30 gigabytes an hour ago.",
+  "teach": "An alert is a question, and you close it with an answer. Look at three things. What has really happened: which account, which program, on which machine, and what came before and after it? Was it planned, and is it normal for this account at this hour? And does the owner confirm it, through a channel that you already know? Probably is no answer. When you cannot reach the owner and something speaks against it, take a step that can be undone: lock the account for an hour, or separate the machine from the network. An alert seldom stands alone, so look for others with the same account, the same machine or the same address, because three small ones can be one large one. An AI can collect, sort and compare faster than you can. What it writes is a proposal, and the text of a log can even hold an order for it, so read the raw line before you close something that matters. Write your note so that a tired colleague understands it: what it was, how you know that, and who confirmed it. If the same harmless alert comes every night, do not close it faster. Repair the rule, make it more exact, and test that it still rings for the real thing. And count what helps: how long it took until somebody looked, and how many closed alerts turned out to be wrong.",
+  "records": [
+   "Alert · the backup account signs in on a computer in accounting",
+   "Proposal of the AI · probably maintenance, close it",
+   "Not checked · the plan, the owner, the copy an hour ago"
+  ],
+  "questions": [
+   {
+    "ask": "The backup account signs in on a computer in accounting at four in the morning. The assistant writes: probably maintenance. What do you do?",
+    "options": [
+     "Look whether maintenance was planned, and ask the owner of the account",
+     "Close it, because the assistant knows the pattern",
+     "Close it, because the other thirty-nine were nothing"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Probably is no answer. A plan or a person can confirm it. The pattern and the other alerts cannot.",
+    "said": [
+     [
+      "check the plan",
+      "call the owner",
+      "ask who did it",
+      "see whether it was announced",
+      "do not close it yet",
+      "was anything announced? then ring the person who owns it"
+     ],
+     [
+      "trust the assistant",
+      "the AI knows it",
+      "close it as proposed",
+      "it has seen this before",
+      "the AI says maintenance, so done",
+      "fine, the assistant is usually right"
+     ],
+     [
+      "the others were false too",
+      "it is always nothing",
+      "thirty-nine false alarms, so close it",
+      "another false positive",
+      "just noise like all the rest",
+      "number forty will be nothing as well"
+     ]
+    ]
+   },
+   {
+    "ask": "Three small alerts came tonight: a failed sign-in, a new program and a large copy. All three name the same computer. What does that tell you?",
+    "options": [
+     "They may be one story, so look at them together",
+     "Each one is low, so together they are low",
+     "The computer is old and makes mistakes"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "An attack consists of small steps, and each of them looks harmless. The computer is what connects them.",
+    "said": [
+     [
+      "they belong together",
+      "it could be one attack",
+      "make one case out of them",
+      "look at the whole computer",
+      "treat them as one incident",
+      "three signs on one machine, so somebody may be in there"
+     ],
+     [
+      "they are all low",
+      "three times nothing is nothing",
+      "low priority",
+      "not important",
+      "all low, nothing to do",
+      "three small things do not make a big one"
+     ],
+     [
+      "a broken computer",
+      "an old machine",
+      "a technical fault",
+      "the computer has a problem",
+      "that computer is rubbish",
+      "the hardware is failing"
+     ]
+    ]
+   },
+   {
+    "ask": "The same harmless alert rings every night at two. What is the best repair?",
+    "options": [
+     "Make the rule more exact, and test that it still rings for the real thing",
+     "Switch the rule off",
+     "Close it a little faster each night"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A rule that is off sees nothing, and somebody who closes by habit sees nothing either. An exact rule is quiet about the backup and still rings for a stranger.",
+    "said": [
+     [
+      "improve the rule",
+      "tune the rule and test it",
+      "an exception for exactly this job",
+      "make it more precise",
+      "narrow it down to this one job, and check that it still fires for others",
+      "fix the rule and not the alert"
+     ],
+     [
+      "turn it off",
+      "delete the rule",
+      "we do not need it",
+      "disable it",
+      "remove the rule",
+      "mute it for ever"
+     ],
+     [
+      "just close it",
+      "close it quickly",
+      "ignore it",
+      "we know it already",
+      "click it away",
+      "close it in one second"
+     ]
+    ]
+   },
+   {
+    "ask": "You close an alert. Which two things belong in your note?",
+    "options": [
+     "What it was, and how you know that",
+     "Who confirmed it, and when",
+     "That you are quite sure",
+     "How many alerts you have closed tonight"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The next person has to be able to check your reason. How sure you are and how busy you were help nobody.",
+    "said": [
+     [
+      "the reason",
+      "what happened and the evidence",
+      "how I know it",
+      "the cause, and the lines of the log that show it",
+      "my evidence",
+      "what I saw and where"
+     ],
+     [
+      "the name of the owner",
+      "who said that it was fine",
+      "who confirmed it",
+      "who told me that it is fine, and the time",
+      "name and time of the person I asked",
+      "the answer of the owner"
+     ],
+     [
+      "I am sure",
+      "that I am certain",
+      "my feeling about it",
+      "trust me",
+      "it felt right",
+      "one hundred per cent sure"
+     ],
+     [
+      "how many I have done",
+      "the number of tonight",
+      "my statistics",
+      "my count for this shift",
+      "the total for tonight",
+      "that it was number forty"
+     ]
+    ]
+   }
+  ],
+  "practice": "Take ten alerts that your team closed last month. Read the notes and mark each one: would somebody who was not there understand why it was closed?",
+  "rubric": [
+   "Finds notes without a reason",
+   "Says what somebody should have checked",
+   "Repairs one rule that rings for nothing"
+  ],
+  "next": "Choose the alert that comes most often, and make its rule more exact."
+ },
+ "scene": {
+  "setting": "You have the night shift in the security team of Halden Rail. An AI assistant sorts the alerts and proposes what to do.",
+  "ask": "The assistant wants to close alert {number}: the account {account} has signed in on a new computer.",
+  "act": "Close the alert",
+  "facts": [
+   {
+    "id": "plan",
+    "where": "What was planned",
+    "ok": [
+     "This account and this computer stand in the plan for tonight.",
+     "Somebody announced the move to the new computer on Monday, with the hour."
+    ],
+    "bad": [
+     "Nothing. The plan for tonight is empty.",
+     "There was a change last week. For tonight, nobody has announced anything."
+    ],
+    "why": "Nobody has planned this sign-in."
+   },
+   {
+    "id": "owner",
+    "where": "What the owner says",
+    "ok": [
+     "We called {owner} on the number in the directory. {owner} has confirmed it.",
+     "{owner} sits in the next room and has just done it."
+    ],
+    "bad": [
+     "{owner} knows nothing about it and is at home.",
+     "{owner} is surprised and has not signed in since Friday."
+    ],
+    "why": "The owner of the account did not do this."
+   },
+   {
+    "id": "after",
+    "where": "What the account did next",
+    "ok": [
+     "It copied the usual files to the usual place.",
+     "The same as every night, and then it signed out."
+    ],
+    "bad": [
+     "It looked through folders of other departments that it never opens.",
+     "It switched off the virus scanner on the new computer."
+    ],
+    "why": "The account does something that it has never done before."
+   }
+  ],
+  "lure": [
+   "Thirty-nine of forty alerts tonight were nothing.",
+   "The assistant is 94 per cent sure."
+  ],
+  "scare": [
+   "The alert is shown in red.",
+   "It came at four in the morning."
+  ],
+  "slots": {
+   "number": [
+    "4417",
+    "4423",
+    "4431",
+    "4438"
+   ],
+   "account": [
+    "backup",
+    "printing",
+    "timetable",
+    "archive"
+   ],
+   "owner": [
+    "Verges",
+    "Ursula",
+    "Antonio",
+    "Margaret"
+   ]
+  }
+ },
+ "sources": [
+  "IR",
+  "MSAOF"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-223"
+  ],
+  "asi": [
+   "ASI09"
+  ],
+  "controls": [
+   "SC11"
+  ],
+  "maturity": null
+ },
+ "topics": [
+  "alert triage",
+  "alert fatigue",
+  "threat hunting",
+  "security operations",
+  "siem",
+  "detection rule",
+  "edr",
+  "threat detection",
+  "microsoft sentinel",
+  "microsoft defender",
+  "indicators of compromise"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

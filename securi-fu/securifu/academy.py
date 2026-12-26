@@ -7,6 +7,7 @@ import json
 
 from . import audit, bell, skills, stage
 from . import author as writing
+from .billing import Billing
 from .company import Company
 from .ears import Ears
 from .growth import Growth
@@ -49,11 +50,19 @@ class Academy:
         return self._ears[1]
 
     def find(self, text, most=6):
-        """Teachers for a free text, best first. Known subjects count, and what people ask."""
+        """Teachers for a free text, best first. Known subjects count, and what people ask. Whoever names a whole training type gets its teachers."""
+        if group := self.company.group(text):
+            return [doc["id"] for doc in group["docs"]][:most]
+        return self.look(text, most)[0]
+
+    def look(self, text, most=6):
+        """The same for a text that names no whole type, and whether the first one has really this subject. Otherwise it only comes closest, and a page has to say so."""
         heard = self.ears.find(text, most)
         best = max((mark for _, mark in heard), default=0)
         known = self.company.search(text, most) if best < 0.3 or best < 0.6 and len(text.split()) < 3 else []  # A rare word that stands only in a lesson, such as the number of a weakness.
-        return known or [name for name, _ in heard if best >= 0.3]
+        if known:
+            return known, self.company.about(known[0], text)
+        return [name for name, _ in heard if best >= 0.3], best >= 0.6
 
     def ask(self, teacher, question):
         """A teacher answers: with an answer from its lesson when the question is clear, then with the author model, and otherwise with the questions that it knows."""
@@ -103,7 +112,7 @@ class Academy:
             people.setdefault(row["email"], []).append(f"the agent {row['agent']}" if row["agent"] else "you")
         doc = self.company.teachers[teacher]
         for address, who in people.items():
-            queue(self.store, address, "A lesson was withdrawn", f"We have withdrawn a lesson, and certificates from it do not count any more.\n\n{doc['name']}: {doc['title']}\n"
+            queue(self.store, address, "A lesson was withdrawn", f"We have withdrawn a lesson, and certificates from it do not count any more.\n\n{self.company.training(doc)['subject']}, with {doc['name']}\n"
                   f"The reason: {reason}\n\nThis concerns {', '.join(dict.fromkeys(who))}. Please take the exam again with the edition that counts today:\n{self.site}/faculty/{teacher}")
         return done
 
@@ -115,6 +124,7 @@ class Academy:
         report = {} if wrong else self.growth.tick(study)
         self.habits()  # Counted here, so that no visitor has to wait for it after a new edition.
         report["reminders"], report["announced"] = self.remind(), self.announce()
+        Billing(self).look()
         self.store.sweep()
         self.store.meta("wrong", " ".join(wrong[:3]))
         self.store.meta("last_tick", stamp())
@@ -160,7 +170,7 @@ class Academy:
                 teacher, left = self.company.known(row["teacher"]), days[row["due"]]
                 when = {7: "due in a week", 1: "due tomorrow", -1: "due since yesterday"}[left]
                 who = f"for {row['agent']}, the agent you keep, " if row["kind"] == "agent" else ""
-                lines.append(f"{teacher['name']}: {teacher['title']} ({who}{when})\n{self.site}/faculty/{teacher['id']}")
+                lines.append(f"{self.company.training(teacher)['subject']}, with {teacher['name']} ({who}{when})\n{self.site}/faculty/{teacher['id']}")
             queue(self.store, address, "A teacher is waiting for you", "\n\n".join(["You have open lessons."] + lines + ["Each one takes a few minutes."]))
             sent += 1
         return sent

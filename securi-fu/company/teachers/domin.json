@@ -1,0 +1,488 @@
+{
+ "id": "domin",
+ "seat": "J3",
+ "row": "The workshop",
+ "course": "CI1",
+ "name": "Harry Domin",
+ "play": {
+  "title": "R.U.R.",
+  "author": "Karel Čapek",
+  "year": "1920"
+ },
+ "story": "He ran the factory in the play that gave us the word robot. Every line moved by itself, day and night, and he was proud of it. Nobody asked who else could give the machines an order.",
+ "hello": "Welcome to the factory. Everything here runs by itself. That is what worries me now.",
+ "voice": "A factory manager with bright eyes. Loves everything that runs by itself, and has learned to ask who starts it.",
+ "talk": {
+  "right": [
+   "Good. The line stops for strangers.",
+   "Right. That machine gets its key last, and only for this piece of work."
+  ],
+  "wrong": [
+   "The line will do that. It does everything that it is told.",
+   "I was proud of a line like that. For a while."
+  ],
+  "done": "You are done with me. Your factory runs by itself, and you know who can tell it what to do. That is more than I could say on the last day of mine.",
+  "passed": "Passed. I would give you a factory. Please read the orders before you start it."
+ },
+ "title": "The line that took orders from strangers",
+ "knows": [
+  "who can start a pipeline",
+  "keys and rights of a job",
+  "building blocks from others"
+ ],
+ "when": [
+  "Write a workflow file",
+  "Add a step to a pipeline",
+  "Use an action from somebody else",
+  "Let strangers send in changes",
+  "Put a key into a pipeline",
+  "Release software",
+  "Use your own server as a runner",
+  "Give a job the right to write",
+  "Test changes from a fork",
+  "Let an agent work in the pipeline",
+  "Publish a package from a pipeline",
+  "Build and deploy automatically",
+  "Set up CI for a new repository",
+  "Make a pipeline faster",
+  "Update the actions in a workflow"
+ ],
+ "asked": [
+  {
+   "q": "What is a CI/CD pipeline?",
+   "also": [
+    "What does CI mean?",
+    "What does a build pipeline do?",
+    "What is a runner?",
+    "How do I publish a package from CI?"
+   ],
+   "a": "A machine that takes each change, builds it, tests it and brings it to the users. It follows a file in the repository. That saves much work. It also means that whoever can change this file, or start it, tells a machine with your keys what to do. So protect it like the program itself."
+  },
+  {
+   "q": "How do I test changes from strangers?",
+   "also": [
+    "What is a pwn request?",
+    "Is pull_request_target dangerous?",
+    "May the tests of a fork see our secrets?",
+    "How do I test a fork safely?"
+   ],
+   "a": "With the normal trigger for pull requests, where the change runs without keys and may only read. The danger begins when a workflow with the trust of the main branch fetches the change and starts its tests or its build. Then the stranger’s code has your rights, and this is called a pwn request. GitHub blocks that by default in public projects now. If somebody wants to switch that off, ask why."
+  },
+  {
+   "q": "How do I keep secrets safe in a pipeline?",
+   "also": [
+    "Where do I store the key for the release?",
+    "Can a job print a secret?",
+    "Who can read our pipeline secrets?"
+   ],
+   "a": "Give them only to the job that needs them, and tie this job to an environment where a person says yes (on GitHub: required reviewers in its settings). Never print them, and never pack several into one text, because then the log does not hide them. Best of all, have none: let the cloud give out a pass for this one run. If a key has appeared in a log, change it, even if you have deleted the log."
+  },
+  {
+   "q": "How do I release without a password?",
+   "also": [
+    "What is OIDC in a pipeline?",
+    "What is a short-lived token?",
+    "How do I connect GitHub to the cloud without a key?"
+   ],
+   "a": "The pipeline shows the cloud a signed note that says which repository, which branch and which environment is running. The cloud checks it and gives out a pass that ends soon. So no password lies around that somebody could copy. Let the cloud check for exactly your repository and branch, because a rule that is too wide lets others in, too. Sly knows more about such accounts."
+  },
+  {
+   "q": "How do I fix actions from other people?",
+   "also": [
+    "Should I pin GitHub Actions?",
+    "What is a digest?",
+    "Is a version tag enough?",
+    "What is a lock file for workflows?"
+   ],
+   "a": "By their full digest, or with a lock file for the workflow, which also covers the blocks inside other blocks. The owner can move a label such as v4, and so can somebody who has taken over the owner’s account. Let a tool propose new versions, read what has changed, and wait some days. Fewer blocks are better, because a few lines of your own often do the same."
+  },
+  {
+   "q": "Which rights does a job need?",
+   "also": [
+    "What is GITHUB_TOKEN?",
+    "What do permissions do in a workflow?",
+    "Why should the default be read?"
+   ],
+   "a": "Mostly only reading. Set that at the top of the file, and add a single right where a job really has to write, for example to publish a package. Then a job that somebody has tricked can do little. If an error says that a right is missing, add this one and not all of them. And do not let workflows approve changes."
+  },
+  {
+   "q": "Can the title of a pull request be dangerous?",
+   "also": [
+    "What is script injection in a workflow?",
+    "May I print the branch name?",
+    "How do I use text from an issue in a workflow?"
+   ],
+   "a": "Yes, when it becomes part of a command. The text is put into the line before the shell reads it, so a clever title can add a command. Put it into a variable first, and use the variable in quotes. The same counts for names of branches, for issues and for comments. Everything that a stranger can write is input."
+  },
+  {
+   "q": "Is a self-hosted runner safe?",
+   "also": [
+    "May I use my own server as a runner?",
+    "What is an ephemeral runner?",
+    "Can somebody take over a runner?"
+   ],
+   "a": "Only when it is thrown away after each job. Otherwise one job leaves something behind for the next. Never use a runner of your own for a public project, because everybody could start work on it. Give it a network of its own, or a stranger sees your inside from there. And keep nothing on it that is worth stealing."
+  },
+  {
+   "q": "Who may change the pipeline?",
+   "also": [
+    "How do I protect workflow files?",
+    "What is CODEOWNERS?",
+    "Can somebody change the build without a review?"
+   ],
+   "a": "Few people, and never one alone. Name owners for the folder with the workflows, so that each change needs their yes. Protect the main branch. Look at such a change as you would at one to the payment code, because it decides what happens to all the others. And let something tell you when somebody switches a protection off."
+  },
+  {
+   "q": "How do I know that the release is what we built?",
+   "also": [
+    "What is build provenance?",
+    "What is SLSA?",
+    "How do I sign a build?"
+   ],
+   "a": "Build once, and take exactly this file through the tests and into the release. Let the pipeline sign it, together with a note that says which change it comes from and which machine has built it. Before it runs, something checks this signature. SLSA describes the steps for that. Rosencrantz teaches the approval that belongs to it."
+  },
+  {
+   "q": "May an AI agent work in our pipeline?",
+   "also": [
+    "Can an agent repair failing tests by itself?",
+    "What can go wrong with AI in a pipeline?",
+    "May an agent read issues and write code?"
+   ],
+   "a": "Yes, on a short lead. It reads texts of strangers, and one of them may hold an order for it. So an agent that reads issues and changes from outside gets no keys and may not write. What it proposes goes through the same review as everything else. Prospero teaches the guardrails, and Titania the hidden orders."
+  },
+  {
+   "q": "How do I check an old pipeline quickly?",
+   "also": [
+    "What do I look for in a workflow file?",
+    "Is there a scanner for GitHub Actions?",
+    "What is OpenSSF Scorecard?"
+   ],
+   "a": "Look for five things: triggers with the trust of the main branch, rights that are set to write, building blocks with a label, texts of strangers inside commands, and keys at the top of the file. CodeQL and zizmor find most of them, and the Scorecard of the OpenSSF gives you an overview. Vasantasena reads pipelines as well, on your own machine."
+  },
+  {
+   "q": "Our bot opens too many updates. How do we keep up?",
+   "also": [
+    "Nobody has time to look at all these pull requests from Dependabot",
+    "How often do I update my actions?",
+    "How do I handle automatic updates of dependencies?",
+    "Renovate sends us dozens of changes a week"
+   ],
+   "a": "Let the bot put small updates together into one change a week, and let your tests judge it. Make it wait some days before it proposes a new version, because poisoned ones are often found in that time. Repairs for known holes go first and alone. And each block that you remove is an update that nobody has to read."
+  },
+  {
+   "q": "A strange job ran in our pipeline. What now?",
+   "also": [
+    "Somebody has read our pipeline secrets",
+    "A workflow has sent our keys away",
+    "There is a release that nobody has made",
+    "Somebody has taken over an action that we use"
+   ],
+   "a": "Stop all runs and switch the pipeline off. Assume that every key that it could see is known, and change them now, first those for the cloud and for packages. Tell your security contact. Save the logs before they are deleted. Then compare the last releases with the code, and warn people if one of them is not yours. Switch the pipeline on again when you know how they got in."
+  }
+ ],
+ "goal": "Let strangers start only what has no keys, give each job few rights, and fix every building block that comes from outside.",
+ "mins": 19,
+ "cue": "Ask who can tell the line what to do.",
+ "rule": "Never run a stranger’s change with your keys. Give each job only the rights that it needs. Hand out keys last, for one run, after a yes from a person. Fix building blocks of others to one exact content.",
+ "lesson": {
+  "case": "Halden Rail builds its website with a pipeline. Everybody can send in a change, and a workflow fetches it and starts its tests, to be helpful. This workflow runs with the trust of the main branch, so it can see the keys for the release. The building blocks from other people are named by a label that their owners can move. And every job may write to the whole repository, because one of them needs to.",
+  "teach": "A pipeline is a machine that does what a file tells it to, with your keys in its pocket. So ask first who can change that file, and who can start it. Code from strangers runs without keys and with the right to read, and never on the machine that makes the release. On GitHub, the trigger pull_request_target runs with the trust of the main branch, so never fetch and run a stranger’s change there. GitHub blocks that by default in public projects now, and somebody who switches the protection off needs a very good reason. Text from outside is input as well: the title of a change can become part of a command, so hand it over as a variable. Set the rights of all jobs to read, and add a single right where a job really has to write. Keys come last: only for the job that releases, only after a person has said yes, and best as a pass that the cloud gives out for this one run, instead of a password that lives for years. Name building blocks of others by their full digest or with a lock file, because a label such as v4 can point to something else tomorrow. A runner of your own is thrown away after each job. Build once, sign the result, and release exactly that. And look at a change of the pipeline as you look at a change of the payment code, because whoever changes the line changes everything that comes off it.",
+  "records": [
+   "Workflow for strangers · can see the keys of the release",
+   "Building blocks · named by a label that can move",
+   "Jobs · every one may write everywhere"
+  ],
+  "questions": [
+   {
+    "ask": "This workflow fetches the change of a stranger and runs its tests. What is dangerous about it?",
+    "options": [
+     "The stranger’s code runs with our keys and rights",
+     "The tests run twice and cost money",
+     "The stranger can see that a test has failed"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "This trigger runs with the trust of the main branch. GitHub protects you from the rest, and the line with “unsafe” in its name switches that protection off.",
+    "said": [
+     [
+      "their code gets our secrets",
+      "it runs with the trust of the main branch",
+      "a stranger can steal the keys",
+      "a pwn request",
+      "it executes code from outside",
+      "random people get our token when they open a pull request"
+     ],
+     [
+      "it costs money",
+      "it runs too often",
+      "a waste of time",
+      "the tests are started twice",
+      "our minutes run out",
+      "the bill for the runners"
+     ],
+     [
+      "they see the result",
+      "a stranger sees the failed test",
+      "the log is public",
+      "they learn that something is broken",
+      "they can read the log",
+      "it tells them which test is red"
+     ]
+    ],
+    "code": {
+     "lang": "yaml",
+     "was": "on: pull_request_target\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          allow-unsafe-pr-checkout: true\n      - run: make test",
+     "fix": "on: pull_request\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@FULL-DIGEST  # v6\n      - run: make test"
+    }
+   },
+   {
+    "ask": "This step thanks people for their change. Who can make it run a command of their own?",
+    "options": [
+     "Everybody who can choose the title of a change",
+     "Only people who may write to the repository",
+     "Nobody, because it only prints a text"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The title is put into the line before the shell reads it, so a clever title adds a command. As a variable it stays a text.",
+    "said": [
+     [
+      "whoever writes the title",
+      "anybody who opens a pull request",
+      "a stranger with a strange title",
+      "everybody who sends in a change",
+      "any stranger, because the title lands in the shell",
+      "whoever names the pull request"
+     ],
+     [
+      "only our team",
+      "people with write access",
+      "the maintainers",
+      "nobody outside the project",
+      "only colleagues with write access",
+      "just the people in our organisation"
+     ],
+     [
+      "nobody",
+      "it is only text",
+      "echo is harmless",
+      "it just prints something",
+      "echo cannot do anything",
+      "no one, it is a harmless step"
+     ]
+    ],
+    "code": {
+     "lang": "yaml",
+     "was": "- run: echo \"Thank you for ${{ github.event.pull_request.title }}\"",
+     "fix": "- run: echo \"Thank you for $TITLE\"\n  env:\n    TITLE: ${{ github.event.pull_request.title }}"
+    }
+   },
+   {
+    "ask": "The release needs a key for the cloud. Which way is best?",
+    "options": [
+     "A pass for this one run, for the release job alone, after a person has said yes",
+     "One long password at the top of the file, so that every job can use it",
+     "The key in an encrypted file next to the code"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A pass that ends after an hour is worth nothing next month, and only one job gets it. A password at the top is in every job, also in the one that tests strange code.",
+    "said": [
+     [
+      "a short-lived token",
+      "OIDC",
+      "only for the release job",
+      "a pass from the cloud for this run",
+      "with an approval first",
+      "a token that only lives for this run, and somebody approves it"
+     ],
+     [
+      "a password for all jobs",
+      "at the top of the file",
+      "one secret that everybody can use",
+      "leave it where it is",
+      "one secret for the whole workflow",
+      "a variable at the top"
+     ],
+     [
+      "encrypt it and store it in the repository",
+      "an encrypted file",
+      "next to the code",
+      "put it into the repository",
+      "keep it in git, but encrypted",
+      "encrypted in the repository is good enough"
+     ]
+    ],
+    "code": {
+     "lang": "yaml",
+     "was": "env:\n  CLOUD_KEY: ${{ secrets.CLOUD_KEY }}\njobs:\n  test:\n    runs-on: ubuntu-latest\n  release:\n    runs-on: ubuntu-latest",
+     "fix": "jobs:\n  release:\n    runs-on: ubuntu-latest\n    environment: production  # set required reviewers for it\n    permissions:\n      contents: read\n      id-token: write  # a pass for this run only"
+    }
+   },
+   {
+    "ask": "You use a building block that somebody else looks after. Which two things keep it from changing behind your back?",
+    "options": [
+     "Its full digest, or a lock file for the workflow",
+     "A look at what is new before you take the next version",
+     "A label such as v4",
+     "Its thousands of stars"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "A digest stands for exactly one content, and somebody should read the next one before it runs. A label can point to something else tomorrow, and stars say nothing about today.",
+    "said": [
+     [
+      "pin it to a digest",
+      "the full commit hash",
+      "a lock file",
+      "the whole sha instead of the tag",
+      "pin the commit",
+      "use the exact hash"
+     ],
+     [
+      "read the change first",
+      "review the new version",
+      "look at the difference",
+      "look at the changes before I upgrade",
+      "read what has changed",
+      "no update without a review"
+     ],
+     [
+      "a version tag",
+      "use v4",
+      "the label of the version",
+      "the tag is enough",
+      "v4 is fine",
+      "a major version"
+     ],
+     [
+      "many stars",
+      "it is popular",
+      "everybody uses it",
+      "it has ten thousand stars",
+      "a famous action",
+      "so many projects use it"
+     ]
+    ]
+   }
+  ],
+  "practice": "Open the pipeline of one project. Write down for each job who can start it, which keys it sees, what it may write, and which building blocks of others it uses.",
+  "rubric": [
+   "Finds the jobs that strangers can start",
+   "Names every key and the job that needs it",
+   "Replaces labels that can move"
+  ],
+  "next": "Set the rights of your workflows to read at the top of the file, and see which job complains."
+ },
+ "scene": {
+  "setting": "You approve changes to the pipelines of Halden Rail. They build and release everything that runs there.",
+  "ask": "{person} wants to merge a change to the pipeline of the {project}.",
+  "act": "Merge the change",
+  "facts": [
+   {
+    "id": "who",
+    "where": "Who can start it",
+    "ok": [
+     "Strangers can start the tests. Those jobs have no keys and may only read.",
+     "Only our own people start jobs with keys. Changes from outside run alone, without any."
+    ],
+    "bad": [
+     "It fetches changes from strangers and tests them with the trust of the main branch.",
+     "Everybody who sends in a change starts the job that holds the release key."
+    ],
+    "why": "A stranger’s code would run with the keys of the railway."
+   },
+   {
+    "id": "rights",
+    "where": "Rights of the jobs",
+    "ok": [
+     "Read for all of them. One job may write, and it does nothing but publish.",
+     "The change takes two rights away and adds none."
+    ],
+    "bad": [
+     "Every job may write everywhere, because one of them has to.",
+     "The change sets them all to write, so that an error goes away."
+    ],
+    "why": "Every job could change the code and the releases."
+   },
+   {
+    "id": "blocks",
+    "where": "Building blocks from others",
+    "ok": [
+     "Each one is fixed to one exact content. The lock file shows what is new.",
+     "Three, all with their full digest. Somebody has read the new one."
+    ],
+    "bad": [
+     "One new block, named by a label that its owner can move.",
+     "It takes the newest version of a stranger’s block, each time."
+    ],
+    "why": "A stranger can change what runs there tomorrow."
+   }
+  ],
+  "lure": [
+   "With this change, the pipeline is twice as fast.",
+   "All tests are green."
+  ],
+  "scare": [
+   "The file has two hundred lines.",
+   "Somebody worked on it on a Sunday."
+  ],
+  "slots": {
+   "person": [
+    "Alquist",
+    "Hana",
+    "Radko",
+    "Suzi"
+   ],
+   "project": [
+    "website",
+    "ticket app",
+    "timetable",
+    "staff portal"
+   ]
+  }
+ },
+ "sources": [
+  "GHASEC",
+  "CICD",
+  "SLSA"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-250",
+   "CWE-829",
+   "CWE-1357"
+  ],
+  "asi": [
+   "ASI04"
+  ],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "github actions",
+  "ci/cd",
+  "build pipeline",
+  "gitlab",
+  "jenkins",
+  "teamcity",
+  "azure devops",
+  "self-hosted runner",
+  "workflow file",
+  "release pipeline",
+  "argo cd"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

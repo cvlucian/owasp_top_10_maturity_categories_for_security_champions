@@ -5,15 +5,16 @@
 
 import datetime
 
+from .company import EMPTY, SEATS
 from .store import now
 
 
 def empty_chair(company, name):
-    """A file for seat F6, or for the first free seat if somebody already sits there."""
+    """A file for the empty chair, or for the first free seat if somebody already sits there."""
     taken = {doc["seat"] for doc in company.first.values()}
-    seat = next((s for s in ["F6"] + [f"{row}{number}" for row in "ABCDEF" for number in range(1, 7)] if s not in taken), None)
+    seat = next((s for s in (EMPTY, *SEATS) if s not in taken), None)
     if not seat:
-        raise SystemExit("All 36 seats are taken. Only a house that has not started yet can free one: take the file of another teacher out of the folder.")
+        raise SystemExit(f"All {len(SEATS)} seats are taken. Only a house that has not started yet can free one: take the file of another teacher out of the folder.")
     question = {"ask": "[A question about the case]", "options": ["[The right answer]", "[A wrong answer that sounds good]", "[Another wrong answer]"], "correct": [0], "why": "[Why the first answer is right]",
                 "said": [["[The same as people would type it]"], ["[The wrong answer as people would type it]"], ["[The other wrong answer as people would type it]"]]}
     asked = {"q": "[A question that colleagues ask about this]", "also": ["[The same question in other words]", "[And once more]"], "a": "[Your answer in two to four short sentences]"}

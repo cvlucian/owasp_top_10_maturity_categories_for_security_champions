@@ -60,9 +60,11 @@ Secrets can also come from files: every setting has a twin that ends in `_FILE` 
 Sign in with an address from `SECURIFU_OWNERS` and open `/backstage`. There you
 
 - read what a teacher wants to change, next to the old words, and say yes or no,
+- give new teachers a chair: they come with a new version, stand there with subject, reason and every word of the file, and one button seats all those that you have ticked,
 - set how much a teacher may do alone,
 - withdraw an edition or a single certificate,
 - set a plan by hand, for example for an Enterprise customer who pays by invoice,
+- make the code for members of OWASP,
 - see what `check` would say.
 
 Every decision needs a recent sign-in and goes into the ledger with the number of your account.
@@ -85,7 +87,7 @@ docker compose up -d
 
 Visitors wait for a second or two. People stay signed in, and an exam that has begun goes on.
 
-New words in the teachers’ files do not go live with an update. They wait backstage, like everything that comes from outside.
+New words in the teachers’ files do not go live with an update, and neither do new teachers. They wait backstage, like everything that comes from outside.
 
 An image that is never built again gets no security fixes. Once a month, take over the new base images and packages:
 
@@ -178,17 +180,33 @@ Ask your mail provider for SPF, DKIM and DMARC records for the sending domain. O
 
 ## Payments
 
+Stripe takes a company, and also [a person who has none](https://support.stripe.com/questions/selling-on-stripe-without-a-separate-business-entity). Whoever sells stands under `seller` in `company/plans.json`, with a name, an address and a contact address that customers may see. A person sells with all that they own, so ask an accountant first.
+
 1. Create four recurring prices in Stripe, in pounds: Individual £8.00 a month, Individual £72.00 a year, a full chair in Business by the year with graduated steps (£144.00 for each of the first 49, £96.00 from the 50th and £60.00 from the 200th), and a staff chair for £24.00 a year. The quantity is the number of chairs. Put the ids into `.env`.
 2. Add a webhook for `https://securi.foo/stripe` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret into `.env`.
 3. Switch on the customer portal in Stripe. There customers change cards, see invoices and cancel. The number of chairs changes in the house itself, under Manage, because the house knows how many are taken. Leave the change of quantities off in the portal.
-4. Decide with your accountant whether the prices include VAT. Write the sentence into `vat_note` in `company/plans.json`. With `SECURIFU_STRIPE_TAX=on`, Stripe Tax calculates it.
-5. Set `approved` to `true` in `company/plans.json`, build, and run `check`. It asks Stripe whether the four prices are the ones on the website.
+4. Switch on Google Pay in the dashboard of Stripe, under Settings, Payments, Payment methods, and Apple Pay if you like. Cards have to be on as well. The payment page then shows both by itself to everybody whose browser knows a card in them. You need no code, no account at Google and no registration of your domain, because the page belongs to Stripe. Once a day the house asks Stripe what is on, and the website promises nothing else.
+5. Decide with your accountant whether the prices include VAT. Write the sentence into `vat_note` in `company/plans.json`. With `SECURIFU_STRIPE_TAX=on`, Stripe Tax calculates it. But then Stripe offers Google Pay and Apple Pay only to customers whose shipping address it knows, and our payment page asks for none.
+6. Set `approved` to `true` in `company/plans.json`, build, and run `check`. It asks Stripe whether the four prices are the ones on the website, and whether Google Pay is on.
+
+The secret key in `SECURIFU_STRIPE_KEY` can be a restricted one. It needs the right to write checkout sessions, subscriptions and sessions of the customer portal, and to read prices and payment method configurations.
+
+To see the button of Google Pay, use a browser that is signed in to a Google account with a real card, and no private window. With a test key you see it as well, and no money moves.
 
 Enterprise is not sold online. It is Business plus £6,000 a year, and you set it by hand backstage, with the number of full and staff chairs and the last day.
 
-On the page with the prices, visitors can ask for a mail when the plans open. Whoever opens the link in the first mail is on that list. Backstage shows how many wait. The first daily round after step 5 sends one mail to each of them and forgets the wish.
+On the page with the prices, visitors can ask for a mail when the plans open. Whoever opens the link in the first mail is on that list. Backstage shows how many wait. The first daily round after step 6 sends one mail to each of them and forgets the wish.
 
 Card data never touch the house. What a customer has paid for is read from Stripe itself, not from the message. After a failed payment, a plan lives on for five days.
+
+## Members of OWASP
+
+Members of OWASP get the Individual licence for a year without paying. There are two ways, and both work without a payment service:
+
+1. **By address.** Whoever signs in with an address that ends in `owasp.org` gets it at once. OWASP offers such an address to its members. Whoever signs in with it again later gets a full year from that day. One mailbox gives one licence, however many accounts it opens.
+2. **By code.** Not every member has such an address. Backstage, under “Members of OWASP”, you make a code and give it to somebody at OWASP, who passes it on to members. The house keeps only a digest of the code, so copy it when you see it. It counts for a year, and a new code ends the old one. Backstage shows how many people have used it.
+
+A plan that somebody pays for stays as it is. The text and the address are in `company/plans.json` under `members`. Remove this part, and the whole offer disappears from the website.
 
 ## The author model
 

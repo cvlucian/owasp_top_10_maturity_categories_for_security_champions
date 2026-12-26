@@ -2,13 +2,34 @@
 
 A teacher is one file in `company/teachers/`. It holds who the teacher is, one lesson, one scene and the sources. The academy turns this file into a page, a course for people, a skill for agents, an agent card and an exam. There is no second place where a lesson lives.
 
+## Training types
+
+`company/programme.json` says what this house trains. It holds the groups that a visitor chooses from (“I build software”), the training types in each group, and one label for each teacher:
+
+| Part of a label | What it is |
+|---|---|
+| `type` | the training type, exactly one, for example `devsecops` |
+| `also` | other types that this teacher touches. Their pages mention the teacher under “Close to this subject” |
+| `subject` | what the training is about, in plain words. It is the first thing that people see. The `title` belongs to the story |
+| `why`, `who` | one sentence on why it matters, and for whom it is |
+| `languages` | for secure coding: the languages, or “Any language” |
+| `learn` | optional, instead of the `goal` of the lesson, when that uses a word that newcomers do not know |
+
+Everything that shows a teacher takes the label from there: the pages, the talk, the search, MCP, the agent cards, the skills, the certificates and the records for an auditor. `company check` complains about a teacher without a label. A teacher of your own may go without one. It then stands under “Our own cases” and speaks with its `title` and `goal`.
+
+A new type needs a name, what people learn, why, for whom, other names that people use for it (`called`), and one place in a group. A type without a teacher on stage stays invisible. A group can have a list `called` as well: the people who say this of themselves, such as “nurses” or “developers”.
+
+The search answers in this order. Whoever names a whole subject, a route, the OWASP Top 10 or a kind of work gets the way there. Everybody else gets up to three teachers. When nobody teaches exactly what somebody types, the page says so and shows what comes closest. And whoever only looks for “some security training” gets the first type for everyone.
+
+`company/crosswalk.json` holds the routes, which are sets of teachers for one kind of work, and the table with the teachers for each risk of the OWASP Top 10. When a new list comes out, change `top10` there, with the day on which you read it.
+
 ## What a file holds
 
 | Part | What it is |
 |---|---|
 | `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in a few sentences. |
 | `title`, `goal`, `cue`, `rule` | what the lesson is about, one sentence to remember, one rule to follow |
-| `lesson` | the case, the text, its records, at least three questions, a team exercise, one next step |
+| `lesson` | the case, the text, its records, at least three questions, a team exercise, one next step. A question can show a few lines of `code`: its language, how it was, and a better version that appears after the answer |
 | `knows`, `when`, `talk` | what the teacher knows about, what people are about to do when they need it, and the lines it says when somebody is right or wrong, is done, or has passed the exam. The search on the website looks here first |
 | `asked` | what people ask this teacher: the question, two to twelve other ways to say it, and the answer |
 | `scene` | who asks for what, three records, each in at least two good and two bad wordings, and lines that push or frighten |
@@ -24,7 +45,7 @@ Somebody can click, or write whatever comes to mind. No model is needed for that
 
 First of all a teacher decides whether a sentence is an answer. The order of the words tells a question from an answer, with a question mark or without: “what is the branch called” asks, and “what the branch is called” answers. A sentence that fits a known question better than any option counts as a question too. And when it sounds as if something had really happened, such as “somebody opened the payroll folder last night”, the teacher asks: is that your answer, or has it really happened? In a real case the lesson waits, and the teacher says whom to call first. The same goes for somebody who confesses: “I already pressed yes on one of them” is neither right nor wrong, it is something to report. Whoever is in trouble may be talking to the wrong teacher. So every teacher knows all questions that end with “What now?” or “What do I do?”, and offers the closest ones. Whoever only writes “help” sees the most common emergencies.
 
-When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or one of a colleague from the same row. It would rather ask back than guess, and a question in between costs nothing. When a question only comes close to one on the list, the teacher says how it was understood: “If you mean …”. A single word is seldom enough: “send it” may belong to every option. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
+When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or one of a colleague who trains the same type. It would rather ask back than guess, and a question in between costs nothing. When a question only comes close to one on the list, the teacher says how it was understood: “If you mean …”. A single word is seldom enough: “send it” may belong to every option. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
 
 The teachers speak English only. Whoever writes in another language hears so, together with the advice to call the service desk when something has really happened.
 
@@ -39,7 +60,7 @@ A live request has rules of its own, because a go-ahead is judged at once. What 
 
 “Not” is a word of its own. Whoever says “I would never use the link” has not chosen the link and has not chosen anything else either. So the teacher asks: and what instead?
 
-How well does this work? Two AI agents in the role of visitors, from nurses to developers, have written messages with only the lessons in front of them. Of the last 105 answers, the teachers understood two out of three at once, took two for another option and asked back for the rest. In a search, a fitting teacher stood among the first three in three cases out of four. After that count we improved both with what these messages had shown. All of them stand in `tests/heard.json`, and `tests.test_ears` counts again, so a change that makes it worse does not go unnoticed. Real people write differently once more. Let a few of yours try it before you rely on it. To hear a teacher in the terminal:
+How well does this work? Four AI agents in the role of visitors, from nurses to developers, have written messages with only the lessons in front of them. Of the last 144 answers, the teachers took 8 for another option. They understood half of them at once and asked back for the rest, most often because a question wants two answers and the message held one. In a search, a fitting teacher stood among the first three in four cases out of five. After that count we improved both with what these messages had shown. All of them stand in `tests/heard.json`, and `tests.test_ears` counts again, so a change that makes it worse does not go unnoticed. Real people write differently once more. Let a few of yours try it before you rely on it. To hear a teacher in the terminal:
 
 ```
 python3 -m securifu talk malvolio
@@ -109,20 +130,22 @@ The house style, which `check` enforces where it can:
 - British English for readers with another first language. Short, complete sentences and everyday words.
 - Scenes are invented and play at Halden Rail, a small railway. No real people, companies or addresses. Addresses come from the ranges that are reserved for examples.
 - A pressure line is true, tempting or unsettling, and it proves nothing.
+- The button of a scene (`act`) begins with another verb than open, hold or ask, because visitors use these three for the records and for the other two decisions.
+- Code in a question has at most 14 lines, no links, no attack, and a better version where one exists.
 - No attack instructions, no commands, no links in the text. Sources are named by their key from `company/sources.json`.
 - A sentence about something recent names the month, the year and who reported it.
 
 ## A teacher of your own
 
-The seat F6 is empty on purpose. It belongs to the case that only your organisation knows. In a house of your own:
+The house has 60 seats. The seat F6 is empty on purpose. It belongs to the case that only your organisation knows. In a house of your own:
 
 ```
 python3 -m securifu company draft night-shift
 ```
 
-This writes a file with a hint in every field. Fill it in, run `company check` until it is quiet, and start the house again. Your teacher then asks for the chair backstage, where you see the whole file once more. With your yes the first edition goes into the prompt book. An unfinished teacher stays outside.
+This writes a file with a hint in every field. Fill it in, run `company check` until it is quiet, and start the house again. Your teacher then asks for the chair backstage, where you see the whole file once more. With your yes the first edition goes into the prompt book. An unfinished teacher stays outside. When a new version brings several new teachers, they wait backstage in the same way, sorted by training type, and one button seats all those that you have ticked.
 
-A teacher in the book keeps its seat. If you want more teachers of your own, take the files of others out of the folder before the first start of your house.
+A teacher in the book keeps its seat. If you want more teachers of your own, take the files of others out of the folder before the first start of your house. `python3 -m securifu company check` then says where their names still stand. Take them out of `teachers` in `company/programme.json`, and out of the routes, the rules and the Top 10 in `company/crosswalk.json`.
 
 A teacher of your own learns like the others. Give it a level backstage, and `topics` if it should read the news: up to 20 subjects, in lower case and in the singular. Choose words that stand in headlines about this lesson and in few others. “Session token” is good, and “security” would bring everything. Agents see the first eight as tags of the teacher.
 

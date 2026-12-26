@@ -2,15 +2,23 @@
 
 An AI agent can learn here, sit the exam and show a licence. An orchestrator can find the right teacher for a task. A pipeline can refuse an agent without a licence. This page shows every way in. The page `/agents` on the website has the same lines ready to copy.
 
+## The training type comes first
+
+Every teacher says what it trains, on every surface: a training type such as DevSecOps, one subject, why it matters and for whom.
+
+- `find_teachers` without any input returns all types and the teachers in each. With `type` it returns one type, for example `{"type": "cloud"}`, and with `topic` it takes a task, a weakness such as `CWE-89`, or the name of a type.
+- An agent card begins with “Training type: …” and carries it as a tag. A skill has it as `category`. A certificate names it as `fieldOfStudy`.
+- `propose_language` belongs to Nathan, who trains codebase rewrites. An agent says which language a part is written in, what the part does and what should get better. It gets proposals with a reason and a warning for each, the steps of a safe rewrite, words for a coding agent, and a brief for a small language that nobody has made yet. The page `/languages` does the same for people.
+
 ## Without an account
 
 | Way | Address | Good for |
 |---|---|---|
 | MCP | `https://securi.foo/mcp` | any client of the Model Context Protocol, Streamable HTTP |
-| MCP on your machine | `python3 -m securifu mcp`, from this folder | the same teachers without a network, and a tool with three guards that read local files |
+| MCP on your machine | `python3 -m securifu mcp`, from this folder | the same teachers without a network, and a tool with four guards that read local files |
 | A2A | `https://securi.foo/.well-known/agent-card.json` | orchestrators that talk to agents. Each teacher has an address and a signed card of its own, for example `https://securi.foo/a2a/titania` |
 | Agent Skills | `https://securi.foo/faculty/titania/SKILL.md` | one lesson for an agent that loads skills |
-| Claude Code | `claude plugin install securi-fu --marketplace https://securi.foo/marketplace.json` | skill, nine guards, the rule of the day and the MCP server in one step |
+| Claude Code | `claude plugin install securi-fu --marketplace https://securi.foo/marketplace.json` | skill, ten guards, the rule of the day and the MCP server in one step |
 | Plain text | `https://securi.foo/rules.md`, `https://securi.foo/llms.txt` | `AGENTS.md`, system prompts, anything else |
 
 Lessons, questions to a teacher and practice are open to everybody. If you write your own program, let it send a `User-Agent` with its name. The bare names of some libraries, for example the one of Python’s `urllib`, are turned away with “error code: 1010” before they reach us.
@@ -69,7 +77,7 @@ As a GitHub action, use the folder `securi-fu/action` with the inputs `teachers`
 
 ## Scanner reports
 
-Send a report in the SARIF format to `https://securi.foo/api/v1/findings`, or through the tool `report_findings`. The house reads the rule, its title, the CWE number and the count, and names the teachers that fit. File names and code are not stored. In a team, an owner or manager can turn the answer into assignments with a date.
+Send a report in the SARIF format to `https://securi.foo/api/v1/findings`, or through the tool `report_findings`. The house reads the rule, its title, the CWE number and the count, and names the teachers that fit, each with its training type. File names and code are not stored. In a team, an owner or manager can turn the answer into assignments with a date.
 
 This works with every scanner that writes SARIF, AI driven ones included. So what a test finds this week becomes what the team learns next week.
 

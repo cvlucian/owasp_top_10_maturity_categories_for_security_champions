@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The 35 teachers, built from simple shapes like vinyl figures. Their eyes have no pupils and their faces no mouth:
+"""The teachers, built from simple shapes like vinyl figures. Their eyes have no pupils and their faces no mouth:
 the website draws both on top, so that they can look at a visitor and talk. `faces` says where."""
 
 import math
@@ -734,6 +734,588 @@ def alcestis():
         plate(LEAF, 0.02, leafy("#4f9a63"), h, at=(math.sin(a + 0.15) * 1.10, -math.cos(a + 0.15) * 0.86, 0.72 + 0.16 * math.cos(a)), turn=(-20, 70 if n % 2 else -70, math.degrees(a) * 0.8), size=0.24, edge=0.02)
 
 
+# ---- rows G, H and J: languages, machines and the workshop
+
+def steel(rough=0.26):
+    return paint("#b4bfc3", rough=rough, metal=1.0, key="steel")
+
+
+def key(parent, at, turn=(0, 0, 0), size=0.1, mat=None):
+    """An old key. Its ring is at the top."""
+    mat = mat or kit.brass()
+    k = empty(parent, at, turn, size)
+    ring((0, 0, 0.62), 0.27, 0.085, mat, k, turn=(90, 0, 0))
+    rod((0, 0, 0.32), (0, 0, -0.80), 0.075, mat, k)
+    for z, long in ((-0.52, 0.30), (-0.76, 0.40)):
+        cushion((long / 2, 0, z), (long, 0.12, 0.15), mat, k, round_=0.2, soft=1)
+    return k
+
+
+def lantern(parent, at, size=0.1, light="#ffc766"):
+    """A lantern with a light. Its handle is at the top."""
+    iron = paint("#3a3f42", rough=0.45, metal=0.7, key="iron")
+    lamp = empty(parent, at, (0, 0, 20), size)
+    lathe([(0.001, -0.95), (0.62, -0.95), (0.64, -0.86), (0.56, -0.80), (0.001, -0.80)], iron, lamp)
+    lathe([(0.001, -0.80), (0.42, -0.78), (0.44, 0.0), (0.42, 0.42), (0.001, 0.44)], paint(light, rough=0.3, glow=2.2, key="light"), lamp)
+    for n in range(4):
+        a = math.radians(45 + 90 * n)
+        rod((math.sin(a) * 0.52, math.cos(a) * 0.52, -0.82), (math.sin(a) * 0.52, math.cos(a) * 0.52, 0.45), 0.05, iron, lamp)
+    lathe([(0.62, 0.42), (0.66, 0.50), (0.30, 0.86), (0.12, 0.98), (0.001, 1.0)], iron, lamp)
+    ring((0, 0, 1.16), 0.20, 0.045, iron, lamp, turn=(90, 0, 0))
+    return lamp
+
+
+def book(parent, at, turn, size=1.0, cover="#7a3b2b", text=None):
+    page = empty(parent, at, turn, size)
+    cushion((0, 0, 0), (0.200, 0.052, 0.250), paint(CREAM, rough=0.85, key="paper"), page, round_=0.06, soft=1)
+    for y in (-0.030, 0.030):
+        cushion((0, y, 0), (0.216, 0.012, 0.268), paint(cover, rough=0.55, coat=0.2, bump=0.4, scale=120, key="cover"), page, round_=0.3, soft=1)
+    cushion((-0.106, 0, 0), (0.014, 0.070, 0.268), paint(cover, rough=0.55, coat=0.2, bump=0.4, scale=120, key="cover"), page, round_=0.4, soft=1)
+    if text:
+        kit.word(text, 0.092, kit.brass(), page, at=(0.004, -0.037, 0))
+    return page
+
+
+def lap(body, color):
+    """Close the skirt at the top."""
+    ball((0, -0.232, 0.668), (0.146, 0.212, 0.050), cloth(color), body, turn=(-4, 0, 0))
+
+
+def short(group, color):
+    """A short beard along the jaw."""
+    around = [(math.sin(a) * 0.80, -math.cos(a) * 0.74, -0.40 - 0.36 * math.cos(a), 0.185) for a in (math.radians(d) for d in range(-90, 91, 12))]
+    blob(around + [(x * 0.70, y * 0.93, z - 0.13, 0.17) for x, y, z, _ in around[3:-3]], lock(color), group, detail=0.06)
+
+
+def cleopatra():
+    black, linen = "#17110f", "#f4efe2"
+    b = figure(linen, sleeves=skin("tan"), trousers=linen, tone="tan", shoes="#c9a35a", skirt=linen, left=(0.115, -0.355, 0.705), right=(-0.115, -0.355, 0.705))
+    lap(b, linen)
+    h = head(b, tone="tan", nose=0.11, long=0.05, brow=black, mood=-0.25, lift=0.02)
+    hood(h, lock(black), front=0.46, back=-1.0)
+    for side in (-1, 1):
+        cushion((0.985 * side, 0.02, -0.40), (0.36, 1.20, 1.74), lock(black), h, round_=0.40)
+        rod((0.54 * side, -0.885, 0.12), (0.80 * side, -0.68, 0.17), 0.030, paint(black, key="line"), h, thin=0.012)
+        ball((0.99 * side, -0.62, -0.92), (0.10, 0.07, 0.10), kit.brass(), h)
+    cushion((0, -0.70, 0.66), (1.34, 0.42, 0.30), lock(black), h, turn=(-28, 0, 0), round_=0.45)
+    ring((0, -0.03, 0.60), 1.02, 0.060, kit.brass(), h, turn=(-14, 0, 0), size=(1.0, 0.98, 1.0))
+    tube([(0, -0.98, 0.84), (0, -1.12, 0.92), (0, -1.00, 1.08), (0, -1.10, 1.24)], 0.060, kit.brass(), h, thin=[0.9, 1.0, 1.1, 0.9])
+    ball((0, -1.06, 1.10), (0.13, 0.05, 0.17), kit.brass(), h)
+    ball((0, -1.16, 1.27), (0.065, 0.09, 0.055), kit.brass(), h)
+    for n, color in enumerate(("#2b8f86", BRASS, "#c4502f", BRASS, "#2b5f9a")):
+        r = 0.066 + 0.025 * n
+        lathe([(r, 0.030 - 0.0135 * n), (r + 0.026, 0.030 - 0.0135 * (n + 1)), (r + 0.026, 0.022 - 0.0135 * (n + 1)), (r, 0.022 - 0.0135 * n)], kit.brass() if color == BRASS else paint(color, rough=0.25, coat=0.6, key="enamel"), b, at=(0, -0.028, 0.862), turn=(6, 0, 0))
+    straw = paint("#b98a4e", rough=0.85, bump=1.0, scale=70, key="straw")
+    bowl = empty(b, (0, -0.400, 0.700), (0, 0, 0), 0.1)
+    lathe([(0.001, -0.62), (0.80, -0.62), (1.12, 0.0), (1.18, 0.10), (1.08, 0.12), (0.98, 0.02), (0.001, 0.0)], straw, bowl)
+    ring((0, 0, 0.09), 1.13, 0.075, straw, bowl)
+    for n, (x, y, z) in enumerate(((-0.55, -0.45, 0.20), (0.05, -0.62, 0.22), (0.60, -0.40, 0.20), (-0.30, 0.15, 0.30), (0.40, 0.25, 0.30), (0.02, -0.12, 0.44))):
+        ball((x, y, z), (0.32, 0.32, 0.34), paint(("#5b3560", "#6f8a3a")[n % 3 == 1], rough=0.45, coat=0.3, key="fig"), bowl)
+        rod((x, y, z + 0.30), (x + 0.03, y, z + 0.44), 0.045, paint("#6b7a3c", key="stalk"), bowl)
+    scale = paint("#3f8f4c", rough=0.3, coat=0.5, bump=0.7, scale=90, key="scale")
+    tube([(0.50, 0.10, 0.25), (0.98, -0.35, 0.42), (0.92, -0.62, 0.95), (0.62, -0.62, 1.12), (0.70, -0.92, 1.42)], 0.105, scale, bowl, thin=[0.9, 1.1, 1.0, 0.95, 0.9])
+    ball((0.70, -1.00, 1.45), (0.17, 0.22, 0.13), scale, bowl)
+    for side in (-1, 1):
+        ball((0.70 + 0.09 * side, -1.15, 1.51), 0.038, paint(INK, rough=0.1, coat=1.0, key="bead"), bowl)
+    rod((0.70, -1.20, 1.42), (0.70, -1.40, 1.36), 0.016, paint("#d3394a", key="tongue"), bowl)
+
+
+def viola():
+    teal, deep = "#2f8089", "#1f4f57"
+    b = figure(teal, trousers=deep, tone="fair", sleeves=teal, right=(-0.242, -0.340, 0.800))
+    h = head(b, hat=True, tone="fair", nose=0.10, brow="#8a4a24", mood=0.25, lift=0.04, cheeks="#ef9d8e")
+    hood(h, lock("#a85a2c"), front=0.52, back=-0.95, hat=True)
+    blob([(0.90 * s, -0.22 + 0.12 * m, 0.10 - 0.15 * n, 0.17) for s in (-1, 1) for n in range(3) for m in range(2)], lock("#a85a2c"), h)
+    tube([(0.88, -0.36, -0.10), (1.06, -0.46, -0.48), (0.90, -0.60, -0.92), (1.08, -0.62, -1.34)], 0.150, lock("#a85a2c"), h, thin=[1.0, 1.15, 0.95, 0.25])
+    hat = empty(h, (0, 0.05, 0.62), (5, -14, 0))
+    lathe([(0.99, 0), (1.10, 0.04), (1.40, 0.18), (1.32, 0.36), (0.90, 0.46), (0.001, 0.48)], felt(deep), hat, wave=(6, 0.03))
+    feather(hat, MUSTARD, (0.88, -0.15, 0.20), (-18, 44, 0), 1.30, 0.26)
+    ball((0.76, -0.80, 0.20), 0.10, kit.brass(), hat)
+    ruff(b, wide=0.142, waves=14)
+    for z in (0.79, 0.73, 0.67, 0.61):
+        ball((0, -0.168 - (0.79 - z) * 0.16, z), 0.0105, kit.brass(), b)
+    rod((-0.242, -0.370, 0.755), (-0.246, -0.390, 0.945), 0.0062, kit.brass(), b)
+    false = empty(b, (-0.246, -0.397, 0.957), (0, -6, 0), 0.088)
+    for side in (-1, 1):
+        tube([(0.02 * side, 0, 0), (0.36 * side, -0.03, -0.12), (0.74 * side, 0, -0.03), (1.0 * side, 0.03, 0.26)], 0.185, lock("#2a1b15"), false, thin=[0.9, 1.1, 0.72, 0.15])
+
+
+def figaro():
+    b = figure(pattern("#c23b3b", CREAM, 5.5, (0, 90, 0), "stripes"), sleeves=WHITE, trousers="#23484f", tone="tan", left=(0.205, -0.340, 0.800))
+    dark = "#1f1512"
+    h = head(b, tone="tan", nose=0.15, long=0.08, brow=dark, mood=0.15, lift=0.08, cheeks="#dd8a68", mouth=(-0.45, 0.38))
+    hood(h, lock(dark), front=0.50, back=-0.85)
+    blob([(-0.55 + 0.20 * n, -0.62 - 0.10 * math.sin(n * 0.7), 0.84 + 0.18 * math.sin(n * 0.6), 0.26) for n in range(6)] + [(0.30, -0.70, 1.12, 0.22), (0.05, -0.62, 1.18, 0.22)], lock(dark), h, detail=0.07)
+    for side in (-1, 1):
+        blob([(0.93 * side, -0.32, 0.10 - 0.14 * n, 0.16) for n in range(4)], lock(dark), h, detail=0.07)
+    moustache(h, dark, wide=0.44, curl=0.20, thick=0.055)
+    ring((0, 0.05, 0.62), 0.99, 0.085, cloth("#d9483b"), h, turn=(-16, 0, 0))
+    knot = empty(h, (0.98, -0.02, 0.42), (0, 0, 0))
+    ball((0.05, 0, 0), 0.15, cloth("#d9483b"), knot)
+    for n, (x, z) in enumerate(((0.42, -0.52), (0.18, -0.68))):
+        tube([(0.05, 0, 0), (x * 0.6, -0.04, z * 0.5), (x, 0.0, z)], 0.105, cloth("#d9483b"), knot, thin=[0.6, 1.1, 0.7])
+    comb = empty(b, (-0.318, -0.285, 0.800), (-8, -76, 0), 0.066)
+    ivory = paint("#2f8f86", rough=0.3, coat=0.5, key="comb")
+    cushion((0, 0, 0.24), (2.1, 0.20, 0.40), ivory, comb, round_=0.4, soft=1)
+    for n in range(11):
+        rod((-0.90 + 0.18 * n, 0, 0.12), (-0.90 + 0.18 * n, 0, -0.62), 0.055, ivory, comb, thin=0.035)
+    for side in (-1, 1):
+        ball((0.042 * side, -0.150, 0.845), (0.042, 0.016, 0.027), cloth("#23484f"), b, turn=(0, -16 * side, 0))
+    ball((0, -0.160, 0.845), 0.015, cloth("#23484f"), b)
+    cut = empty(b, (0.208, -0.392, 0.880), (0, 14, 0), 0.1)
+    for side in (-1, 1):
+        half = empty(cut, (0, 0.03 * side, 0), (0, 15 * side, 0))
+        plate([(-0.10, 0.0, 0), (0.10, 0.0, 0), (0.05, 0.85, 0), (0.0, 1.22, 0)], 0.03, steel(0.16), half, edge=0.02)
+        rod((0, 0, 0.02), (0.0, 0, -0.42), 0.055, steel(0.16), half)
+        ring((0.02 * side, 0, -0.66), 0.20, 0.060, paint("#d9483b", rough=0.3, coat=0.5, key="grip"), half, turn=(90, 0, 0))
+    ball((0, -0.06, 0), 0.075, kit.brass(), cut)
+
+
+def bracknell():
+    dress, deep, pale = "#6d4b87", "#3e2a52", "#cdb2df"
+    b = figure(dress, sleeves=dress, trousers=dress, tone="pale", skirt=dress, gloves="#efe7da", left=(0.074, -0.395, 0.826), right=(-0.074, -0.395, 0.826))
+    h = head(b, hat=True, tone="pale", nose=0.135, brow="#8a847c", mood=-0.45, lift=0.12, cheeks="#e5a090", mouth=(-0.47, 0.24))
+    lap(b, dress)
+    hood(h, lock("#b9b3aa"), front=0.50, back=-0.95, hat=True)
+    blob([(0.93 * s, -0.24 + 0.14 * m, 0.16 - 0.15 * n, 0.19) for s in (-1, 1) for n in range(3) for m in range(2)], lock("#b9b3aa"), h)
+    hat = brim(h, felt(deep), wide=2.05, z=0.55, turn=(3, -8, 0), wave=(3, 0.05), high=0.50, top=0.88, band=pale)
+    feather(hat, WHITE, (0.55, 0.05, 0.30), (-22, 66, 10), 1.40, 0.42)
+    feather(hat, pale, (0.35, 0.00, 0.36), (-18, 40, 0), 1.22, 0.40)
+    feather(hat, WHITE, (0.10, 0.05, 0.36), (-14, 12, 0), 1.02, 0.36)
+    for n, color in enumerate((ROSE, WHITE, PLUM, ROSE)):
+        a = math.radians(-64 + n * 26)
+        flower(hat, (math.sin(a) * 1.10, -math.cos(a) * 1.10, 0.24), color, 0.23, turn=(0, 0, math.degrees(a)))
+    lathe([(0.062, 0.0), (0.071, 0.01), (0.069, 0.070), (0.078, 0.082), (0.070, 0.086)], cloth(WHITE), b, at=(0, -0.034, 0.856), wave=(20, 0.02))
+    ball((0, -0.128, 0.856), (0.021, 0.010, 0.026), kit.brass(), b)
+    ball((0, -0.137, 0.856), (0.014, 0.006, 0.019), paint("#e9b7a6", rough=0.3, coat=0.4, key="cameo"), b)
+    hide = paint("#4a2c20", rough=0.38, coat=0.35, bump=0.5, scale=70, key="hide")
+    bag = empty(b, (0, -0.448, 0.744))
+    cushion((0, 0, -0.006), (0.235, 0.100, 0.118), hide, bag, round_=0.40, soft=1, puff=0.08)
+    cushion((0, 0, 0.056), (0.190, 0.044, 0.020), kit.brass(), bag, round_=0.4, soft=1)
+    for side in (-1, 1):
+        ball((0.012 * side, -0.004, 0.074), 0.0125, kit.brass(), bag)
+    tube([(-0.070, 0.004, 0.056), (-0.074, 0.012, 0.100), (-0.040, 0.016, 0.122), (0.040, 0.016, 0.122), (0.074, 0.012, 0.100), (0.070, 0.004, 0.056)], 0.0105, hide, bag)
+
+
+def hotspur():
+    iron, fire = steel(0.30), "#c8501d"
+    b = figure(iron, sleeves=paint("#6f7a80", rough=0.45, metal=0.8, bump=1.0, scale=200, key="mail"), trousers="#6b2a22", tone="fair", shoes="#4a4f52", left=(0.200, -0.345, 0.800))
+    lathe([(0.066, 0.055), (0.092, 0.040), (0.140, 0.0), (0.150, -0.020), (0.062, 0.010)], iron, b, at=(0, -0.026, 0.862), turn=(4, 0, 0))
+    for side in (-1, 1):
+        for n in range(3):
+            ball(((0.162 + 0.018 * n) * side, -0.035, 0.822 - 0.030 * n), (0.070 - 0.006 * n, 0.080 - 0.006 * n, 0.038), iron, b, turn=(0, 32 * side, 0))
+        ball((0.166 * side, -0.112, 0.828), 0.010, kit.brass(), b)
+    rod((0, -0.186, 0.800), (0, -0.222, 0.560), 0.0065, iron, b)
+    h = head(b, tone="fair", nose=0.13, brow="#a23f16", mood=-0.60, lift=0.02, cheeks="#ea8f72")
+    hood(h, lock(fire), front=0.52, back=-0.70)
+    for n in range(13):
+        a = math.radians(-96 + 16 * n)
+        lathe([(0.001, 0.0), (0.24, 0.02), (0.18, 0.24), (0.075, 0.46), (0.001, 0.56)], lock(fire), h, at=(math.sin(a) * 0.80, -0.20 + 0.22 * (n % 2), 0.26 + 0.66 * math.cos(a)), turn=(14, math.degrees(a) * 0.86 + 16, 0))
+    short(h, fire)
+    moustache(h, fire, wide=0.36, curl=0.06, thick=0.075)
+    tube([(0.150, -0.075, 0.830), (0.070, -0.185, 0.760), (-0.060, -0.222, 0.650), (-0.165, -0.150, 0.540)], 0.032, cloth("#2c5fa8"), b, thin=[0.9, 1.1, 1.1, 0.9])
+    page = empty(b, (0.202, -0.405, 0.865), (12, 10, -8), 0.056)
+    cushion((0, 0, 0), (2.5, 0.10, 2.9), paint(CREAM, rough=0.8, key="paper"), page, round_=0.4, soft=1)
+    for n in range(6):
+        rod((-0.90, -0.07, 1.05 - 0.36 * n), (0.90 - 0.30 * (n % 3), -0.07, 1.05 - 0.36 * n), 0.030, paint("#6f655a", key="ink"), page)
+    ball((0.75, -0.10, -1.12), (0.26, 0.10, 0.26), paint("#c9304a", rough=0.35, coat=0.4, key="seal"), page)
+
+
+def malaprop():
+    rose, wig = "#d8738c", lock("#f4efe8")
+    b = figure(rose, sleeves=rose, trousers=rose, tone="pale", skirt=pattern(rose, "#f3d3da", 7.0, (0, 90, 0), "stripes"), belly=1.10, left=(0.098, -0.400, 0.765), right=(-0.098, -0.400, 0.765))
+    lap(b, rose)
+    h = head(b, tone="pale", nose=0.14, brow="#9a9189", mood=0.40, lift=0.12, cheeks="#ec6d80", mouth=(-0.46, 0.24))
+    hood(h, wig, front=0.52, back=-0.90)
+    blob([(math.sin(n * 2.4) * (0.52 - 0.05 * lift), 0.05 + math.cos(n * 2.4) * 0.34, 0.90 + 0.22 * lift, 0.45 - 0.030 * lift) for lift in range(4) for n in range(5)], wig, h, detail=0.08)
+    for side in (-1, 1):
+        for n in range(3):
+            rod(((0.98 + 0.05 * n) * side, -0.52, 0.16 - 0.32 * n), ((0.98 + 0.05 * n) * side, 0.36, 0.16 - 0.32 * n), 0.17, wig, h)
+        ball((1.0 * side, -0.30, -0.86), (0.07, 0.07, 0.11), paint("#8fd0c6", rough=0.12, coat=0.8, key="gem"), h)
+    for n in range(5):
+        a = math.radians(-60 + 30 * n)
+        flower(h, (math.sin(a) * 0.86, -0.12 - 0.72 * math.cos(a), 0.98 + 0.06 * math.cos(a)), ("#e9657a", CORAL, "#f0b83f")[n % 3], 0.19, turn=(-14, 0, math.degrees(a) * 0.7))
+    tube([(-0.80, -0.20, 1.24), (-0.42, -0.74, 1.32), (0.10, -0.86, 1.42), (0.58, -0.56, 1.54), (0.72, -0.20, 1.60)], 0.080, cloth("#4fa3a0"), h)
+    for side in (-1, 1):
+        ball((0.58 + 0.19 * side, -0.62, 1.60), (0.20, 0.09, 0.15), cloth("#4fa3a0"), h, turn=(0, -24 * side, 0))
+    ball((0.50, -0.86, -0.36), 0.034, paint(INK, key="spot"), h)
+    lathe([(0.062, 0.035), (0.12, 0.015), (0.165, -0.035), (0.175, -0.060), (0.062, 0.01)], cloth(WHITE), b, at=(0, -0.024, 0.862), wave=(15, 0.05))
+    thing = book(b, (0, -0.462, 0.800), (-8, 180, 0), 0.86, cover="#2f5d8c", text="A–Z")
+    return thing
+
+
+def faustus():
+    robe, red = "#33283f", "#9a2f2c"
+    b = figure(robe, sleeves=robe, trousers=robe, tone="light", left=(0.165, -0.370, 0.845), right=(-0.180, -0.355, 0.760))
+    h = head(b, hat=True, tone="light", nose=0.13, long=0.12, brow="#4a3a30", mood=-0.35, cheeks=None)
+    hood(h, lock("#4a3a30"), front=0.55, back=-0.90, hat=True)
+    beard(h, "#4a3a30", "point", 0.30)
+    moustache(h, "#4a3a30", wide=0.40, curl=-0.06, thick=0.080)
+    cap = empty(h, (0, 0.05, 0.60), (4, 12, 0))
+    lathe([(0.99, -0.04), (1.06, 0.03), (1.36, 0.10), (1.48, 0.24), (1.30, 0.40), (0.80, 0.52), (0.001, 0.55)], felt("#5b2438"), cap, wave=(5, 0.045))
+    for side in (-1, 1):
+        tube([(0.052 * side, -0.115, 0.862), (0.074 * side, -0.170, 0.780), (0.066 * side, -0.212, 0.650), (0.072 * side, -0.232, 0.540)], 0.029, cloth(red), b, thin=[0.8, 1.05, 1.1, 1.0])
+    paper = paint("#efdfb8", rough=0.85, bump=0.4, scale=40, key="parchment")
+    deed = empty(b, (0.112, -0.432, 0.758), (-6, 0, 3))
+    cushion((0, 0, 0), (0.190, 0.007, 0.280), paper, deed, round_=0.3, soft=1)
+    for z in (-0.142, 0.142):
+        rod((-0.096, -0.004, z), (0.096, -0.004, z), 0.0125, paper, deed)
+    for n in range(8):
+        rod((-0.072, -0.006, 0.102 - 0.021 * n), (0.072 - 0.022 * (n % 3), -0.006, 0.102 - 0.021 * n), 0.0024, paint("#5a4633", key="ink"), deed)
+    lathe([(0.001, 0), (0.026, 0.0), (0.028, 0.006), (0.020, 0.011), (0.001, 0.010)], paint("#d3252f", rough=0.28, coat=0.6, glow=0.35, key="wax"), deed, at=(0.052, -0.006, -0.096), turn=(90, 0, 0))
+    tube([(-0.070, -0.007, -0.092), (-0.045, -0.007, -0.080), (-0.030, -0.007, -0.104), (0.0, -0.007, -0.088)], 0.0030, paint("#c22a30", key="signed"), deed)
+    quill = empty(b, (-0.186, -0.402, 0.775), (0, 0, 0), 0.115)
+    rod((0.10, -0.02, -0.55), (0, 0, 0.30), 0.030, paint(CREAM, key="shaft"), quill, thin=0.026)
+    feather(quill, "#d3403a", (0, 0, 0.10), (-6, -18, 0), 1.45, 0.34)
+
+
+def nora():
+    blue, hair = "#3f6ea3", "#c08a48"
+    b = figure(blue, sleeves=blue, trousers=blue, tone="fair", skirt=blue, left=(0.205, -0.345, 0.815))
+    lap(b, blue)
+    h = head(b, tone="fair", nose=0.095, brow="#8a5f33", mood=0.02, lift=0.05, cheeks="#ef9d8e")
+    hood(h, lock(hair), front=0.48, back=-0.92)
+    ball((0, 0.16, 1.10), (0.50, 0.48, 0.40), lock(hair), h)
+    ring((0, 0.14, 0.92), 0.40, 0.080, lock(hair), h)
+    blob([(0.92 * s, -0.36, 0.14 - 0.15 * n, 0.12) for s in (-1, 1) for n in range(4)], lock(hair), h)
+    red = "#b9384a"
+    lathe([(0.066, 0.040), (0.120, 0.022), (0.188, -0.030), (0.222, -0.120), (0.228, -0.170), (0.216, -0.172), (0.176, -0.040), (0.066, 0.012)], cloth(red), b, at=(0, -0.016, 0.858), wave=(9, 0.025), size=(1.0, 0.92, 1.0))
+    for n in range(17):
+        a = math.radians(-128 + 16 * n)
+        rod((math.sin(a) * 0.222, -0.016 - math.cos(a) * 0.204, 0.690), (math.sin(a) * 0.226, -0.018 - math.cos(a) * 0.208, 0.655), 0.0052, cloth(CREAM), b, thin=0.0036)
+    for n in range(9):
+        a = math.radians(-72 + 18 * n)
+        flower(b, (math.sin(a) * 0.192, -0.022 - math.cos(a) * 0.186, 0.800 - 0.012 * (n % 2)), CREAM, 0.0165, turn=(22, 0, math.degrees(a)))
+    lathe([(0.060, 0.030), (0.090, 0.020), (0.108, -0.004), (0.060, 0.004)], cloth(WHITE), b, at=(0, -0.026, 0.866), wave=(12, 0.05))
+    key(b, (0.205, -0.398, 0.905), (0, 10, 0), 0.098)
+    bag = empty(b, (0.330, -0.430, 0.090), (0, 0, -16))
+    cushion((0, 0, 0), (0.200, 0.095, 0.135), pattern("#7a4a35", "#b98a5a", 16.0), bag, round_=0.35, soft=1, puff=0.08)
+    cushion((0, 0, 0.066), (0.150, 0.030, 0.016), kit.brass(), bag, round_=0.4, soft=1)
+    tube([(-0.050, 0, 0.070), (-0.045, 0, 0.115), (0.045, 0, 0.115), (0.050, 0, 0.070)], 0.0085, paint("#4a2c20", rough=0.4, key="hide"), bag)
+
+
+def autolycus():
+    b = figure(pattern("#8c5a2b", "#c98b3c", 7.0), sleeves="#6f8a3a", trousers="#5a4a7a", tone="tan", left=(0.185, -0.360, 0.705), right=(-0.185, -0.360, 0.705))
+    dark = "#2b1d15"
+    h = head(b, hat=True, tone="tan", nose=0.14, long=0.16, brow=dark, mood=-0.40, lift=0.08, cheeks="#dd8a68", mouth=(-0.45, 0.42))
+    hood(h, lock(dark), front=0.55, back=-0.95, hat=True)
+    moustache(h, dark, wide=0.46, curl=0.22, thick=0.060)
+    beard(h, dark, "point", -0.10)
+    hat = brim(h, felt("#3f6a3f"), wide=1.72, z=0.52, turn=(7, -12, 0), wave=(2, 0.05), high=0.56, top=0.80, band=CORAL)
+    feather(hat, "#e5ae2b", (-0.80, -0.05, 0.20), (-16, -48, 0), 1.25, 0.24)
+    for n, (color, x) in enumerate((("#d9483b", 1.14), ("#f0c23f", 1.26), ("#3f8fc0", 1.36))):
+        tube([(x, -0.30 + 0.10 * n, 0.06), (x + 0.12, -0.36, -0.50), (x - 0.04, -0.40, -1.00), (x + 0.12, -0.44, -1.52 + 0.16 * n)], 0.066, cloth(color), hat, thin=[0.9, 1.0, 1.0, 0.7])
+    wood = paint("#8a5a35", rough=0.6, bump=0.4, scale=30, key="wood")
+    tray = empty(b, (0, -0.420, 0.690), (8, 0, 0))
+    cushion((0, 0, 0), (0.370, 0.190, 0.020), wood, tray, round_=0.2, soft=1)
+    for y in (-0.095, 0.095):
+        cushion((0, y, 0.018), (0.380, 0.012, 0.046), wood, tray, round_=0.3, soft=1)
+    for x in (-0.187, 0.187):
+        cushion((x, 0, 0.018), (0.012, 0.190, 0.046), wood, tray, round_=0.3, soft=1)
+    for side in (-1, 1):
+        tube([(0.070 * side, -0.020, 0.882), (0.130 * side, -0.150, 0.830), (0.165 * side, -0.250, 0.760), (0.180 * side, -0.330, 0.716)], 0.0105, paint("#5b3a26", rough=0.6, key="strap"), b)
+    phone = empty(tray, (0.020, 0.000, 0.080), (-16, 0, 8))
+    cushion((0, 0, 0), (0.078, 0.013, 0.150), paint("#15211c", rough=0.2, coat=0.6, key="phone"), phone, round_=0.42, soft=1)
+    cushion((0, -0.0066, 0), (0.066, 0.003, 0.134), paint("#19c37d", rough=0.25, coat=0.5, glow=0.55, key="glass"), phone, round_=0.2, soft=1)
+    for n in range(4):
+        cushion((-0.016 + 0.032 * (n % 2), -0.0090, 0.028 - 0.034 * (n // 2)), (0.020, 0.003, 0.020), paint((WHITE, "#f0c23f", CORAL, SKY)[n], rough=0.4, key="tile"), phone, round_=0.4, soft=1)
+    for x, color in ((-0.140, "#d9483b"), (-0.092, "#f0c23f"), (0.108, "#3f8fc0")):
+        spool = empty(tray, (x, -0.030, 0.034))
+        lathe([(0.001, -0.024), (0.022, -0.024), (0.022, -0.018), (0.001, -0.018)], paint(CREAM, key="reel"), spool)
+        lathe([(0.001, -0.018), (0.0185, -0.018), (0.0195, 0.0), (0.0185, 0.018), (0.001, 0.018)], cloth(color), spool)
+        lathe([(0.001, 0.018), (0.022, 0.018), (0.022, 0.024), (0.001, 0.024)], paint(CREAM, key="reel"), spool)
+    ring((0.148, -0.040, 0.026), 0.015, 0.0042, kit.brass(), tray, turn=(62, 0, 24))
+    ball((0.150, 0.030, 0.034), 0.019, kit.brass(), tray)
+
+
+def nathan():
+    blue, wool = "#2d5b78", "#cfc8bb"
+    b = figure(blue, shirt=CREAM, sleeves=blue, trousers="#24485c", tone="tan", left=(0.125, -0.370, 0.710), right=(-0.125, -0.370, 0.710))
+    h = head(b, hat=True, tone="tan", nose=0.125, brow=wool, mood=0.30, lift=0.03, cheeks="#dd8a68")
+    hood(h, lock(wool), front=0.55, back=-0.75, hat=True)
+    beard(h, wool, "full", 0.30)
+    moustache(h, wool, wide=0.42, curl=-0.06, thick=0.095)
+    cap = empty(h, (0, 0.05, 0.60), (6, 0, 0))
+    lathe([(0.98, -0.03), (1.05, 0.05), (1.04, 0.24), (0.90, 0.46), (0.55, 0.60), (0.001, 0.64)], felt("#8a3b34"), cap)
+    lathe([(1.055, 0.02), (1.075, 0.05), (1.070, 0.15), (1.045, 0.17)], cloth("#e0b04e"), cap)
+    for side in (-1, 1):
+        tube([(0.050 * side, -0.080, 0.868), (0.092 * side, -0.165, 0.780), (0.094 * side, -0.212, 0.650), (0.100 * side, -0.232, 0.530)], 0.027, cloth("#e0b04e"), b, thin=[0.8, 1.05, 1.1, 1.0])
+    pad = empty(b, (0, -0.425, 0.700))
+    cushion((0, 0, -0.010), (0.265, 0.155, 0.046), kit.velvet("#7a2436", "#ffb3c0"), pad, round_=0.42, soft=1, puff=0.12)
+    for side in (-1, 1):
+        for y in (-0.070, 0.070):
+            ball((0.132 * side, y, -0.012), 0.014, kit.brass(), pad)
+    for n, stone in enumerate(("#d9483b", "#8ff0d2", "#5aa0e6")):
+        x = -0.080 + 0.080 * n
+        ring((x, -0.010, 0.046), 0.0275, 0.0078, kit.brass(), pad, turn=(82, 0, 0))
+        ball((x, -0.012, 0.084), (0.0150, 0.0130, 0.0140), paint(stone, rough=0.08, coat=1.0, glow=0.25, key="opal"), pad)
+
+
+def turandot():
+    jade, ice, black = "#1f8a74", "#e9f3ef", "#1b1413"
+    b = figure(ice, sleeves=ice, trousers=jade, tone="light", skirt=jade, left=(0.110, -0.360, 0.745), right=(-0.110, -0.360, 0.745))
+    lap(b, jade)
+    h = head(b, tone="light", nose=0.09, brow=black, mood=-0.30, lift=0.05, cheeks="#ec9aa4", mouth=(-0.44, 0.24))
+    hood(h, lock(black), front=0.46, back=-1.0)
+    blob([(0.96 * s, 0.02 + 0.12 * m, 0.16 - 0.19 * n, 0.20) for s in (-1, 1) for n in range(7) for m in range(2)], lock(black), h)
+    ball((0, 0.10, 0.98), (0.62, 0.50, 0.36), lock(black), h)
+    top = empty(h, (0, -0.18, 0.72), (-4, 0, 0))
+    lathe([(0.80, 0.0), (0.84, 0.02), (0.84, 0.13), (0.80, 0.15)], kit.brass(), top, size=(1.02, 0.92, 1))
+    for n in range(9):
+        a = math.radians(-76 + 19 * n)
+        long = 0.62 + 0.36 * math.cos(a)
+        plate(LEAF, 0.035, kit.brass() if n % 2 == 0 else paint(jade, rough=0.2, coat=0.7, key="jade"), top, at=(math.sin(a) * 0.74, -0.42 * math.cos(a), 0.10), turn=(-6, math.degrees(a) * 0.80, 0), size=long, edge=0.025)
+        x, z = math.sin(math.radians(math.degrees(a) * 0.80)) * long * 1.04, math.cos(math.radians(math.degrees(a) * 0.80)) * long * 1.04
+        ball((math.sin(a) * 0.74 + x, -0.42 * math.cos(a) - 0.02, 0.10 + z), 0.062, paint("#fbf6ec", rough=0.12, coat=0.9, key="pearl"), top)
+    ball((0, -0.80, 0.08), (0.13, 0.07, 0.13), paint("#e0473f", rough=0.12, coat=0.9, key="ruby"), top)
+    for side in (-1, 1):
+        for n in range(6):
+            ball((1.10 * side, -0.42, 0.24 - 0.16 * n), 0.058, paint("#fbf6ec", rough=0.12, coat=0.9, key="pearl"), h)
+        ball((1.10 * side, -0.42, -0.76), (0.075, 0.075, 0.13), paint(jade, rough=0.2, coat=0.7, key="jade"), h)
+    lathe([(0.062, 0.050), (0.078, 0.046), (0.120, 0.010), (0.170, -0.030), (0.176, -0.044), (0.062, 0.010)], kit.brass(), b, at=(0, -0.024, 0.858), wave=(8, 0.045))
+    for side in (-1, 1):
+        tube([(0.040 * side, -0.130, 0.830), (0.020 * side, -0.188, 0.740), (0.022 * side, -0.215, 0.620)], 0.0150, cloth(jade), b)
+    for n, (x, lean, seal) in enumerate(((-0.092, -20, "#e0473f"), (0.092, 20, "#3f7fd0"), (0.0, 0, "#e5ae2b"))):
+        scroll(b, (x, -0.410 - 0.012 * (n == 2), 0.800 - 0.012 * (n != 2)), (6, lean, 0), 0.048, seal=seal)
+
+
+def prometheus():
+    wool, dark = "#efe5cf", "#4a2a1a"
+    b = figure(wool, sleeves=skin("tan"), trousers=skin("tan"), tone="tan", shoes="#8a5a35", skirt=wool, left=(0.245, -0.325, 0.840))
+    lap(b, wool)
+    lathe([(0.075, 0.030), (0.130, 0.018), (0.172, -0.026), (0.182, -0.060), (0.075, 0.0)], cloth(wool), b, at=(0, -0.020, 0.850), wave=(11, 0.03))
+    tube([(-0.150, -0.020, 0.840), (-0.070, -0.170, 0.780), (0.050, -0.215, 0.670), (0.165, -0.160, 0.550)], 0.044, cloth(TERRA), b, thin=[1.0, 1.1, 1.15, 1.0])
+    ball((-0.128, -0.098, 0.836), 0.021, kit.brass(), b)
+    h = head(b, tone="tan", nose=0.145, brow=dark, mood=-0.12, lift=0.03, cheeks="#dd8a68")
+    curls(h, dark, size=0.25)
+    short(h, dark)
+    moustache(h, dark, wide=0.38, curl=0.0, thick=0.080)
+    band = ring((0, 0.0, 0.60), 0.98, 0.050, kit.brass(), h, turn=(-14, 0, 0))
+    torch = empty(b, (0.252, -0.375, 0.840), (4, 6, 0))
+    rod((0, 0, -0.185), (0, 0, 0.115), 0.0145, paint("#7b5838", rough=0.6, bump=0.4, scale=30, key="staff"), torch, thin=0.021)
+    lathe([(0.018, 0.100), (0.044, 0.118), (0.056, 0.150), (0.050, 0.152), (0.036, 0.126), (0.001, 0.122)], kit.brass(), torch)
+    for x, y, size, lean, color, power in ((0, 0.010, 1.0, 0, "#f2541b", 0.75), (-0.017, -0.008, 0.70, -13, "#f57f1d", 0.85), (0.018, -0.010, 0.76, 14, "#f0681a", 0.80), (0, -0.030, 0.52, 2, "#ffc53d", 1.10)):
+        lathe([(0.001, 0.0), (0.030, 0.016), (0.041, 0.046), (0.030, 0.092), (0.012, 0.132), (0.001, 0.162)], paint(color, rough=0.5, glow=power, key="flame"), torch, at=(x, y, 0.136), turn=(0, lean, 0), size=size)
+    iron = paint("#7d868a", rough=0.35, metal=1.0, key="iron")
+    ring((-0.308, -0.190, 0.738), 0.050, 0.014, iron, b, turn=(58, 0, -20))
+    for n in range(5):
+        ring((-0.335 - 0.010 * n, -0.250 - 0.006 * n, 0.700 - 0.040 * n), 0.0245, 0.0070, iron, b, turn=(90 if n % 2 else 12, 0, 74 if n % 2 else 0), size=(1.0, 1.0, 1.0))
+
+
+def hecuba():
+    night, wool = "#3b3d72", "#dcd7cd"
+    b = figure(night, sleeves=night, trousers=night, tone="tan", skirt=night, left=(0.128, -0.385, 0.712), right=(-0.128, -0.385, 0.712))
+    lap(b, night)
+    h = head(b, tone="tan", nose=0.125, long=0.06, brow=wool, mood=0.42, lift=0.05, cheeks="#d58f74")
+    hood(h, lock(wool), front=0.50, back=-0.95)
+    blob([(0.93 * s, -0.24 + 0.12 * m, 0.10 - 0.19 * n, 0.18) for s in (-1, 1) for n in range(6) for m in range(2)], lock(wool), h)
+    red = cloth("#8c2f45")
+    hood(h, red, front=0.72, back=-1.0, size=(1.17, 1.14, 1.18), thick=0.05)
+    lathe([(0.150, 0.215), (0.190, 0.130), (0.232, 0.0), (0.262, -0.150), (0.272, -0.260), (0.258, -0.262), (0.140, 0.180)], red, b, at=(0, 0.060, 0.780), wave=(9, 0.045), size=(1.0, 0.48, 1.0))
+    crown(h, kit.brass(), points=7, wide=0.78, high=0.26, z=0.86, turn=(4, 0, 0))
+    lathe([(0.062, 0.030), (0.105, 0.020), (0.140, -0.010), (0.062, 0.002)], kit.brass(), b, at=(0, -0.024, 0.858), wave=(14, 0.03))
+    wood, dark = paint("#b07c46", rough=0.6, bump=0.6, scale=26, key="plank"), paint("#7a5030", rough=0.65, bump=0.5, scale=26, key="beam")
+    horse = empty(b, (0.016, -0.456, 0.796), (0, 0, 14), 0.117)
+    cushion((0, 0, 0), (1.55, 0.72, 0.78), wood, horse, round_=0.28, soft=1)
+    for x in (-0.38, 0.02, 0.42):
+        cushion((x, 0, 0), (0.07, 0.75, 0.81), dark, horse, round_=0.3, soft=1)
+    rod((-0.62, 0, 0.22), (-0.98, 0, 0.98), 0.27, wood, horse, thin=0.21)
+    cushion((-1.18, 0, 1.06), (0.70, 0.36, 0.36), wood, horse, turn=(0, -16, 0), round_=0.38, soft=1)
+    for side in (-1, 1):
+        lathe([(0.001, 0.22), (0.07, 0.0), (0.001, 0.0)], wood, horse, at=(-0.94, 0.11 * side, 1.22))
+        ball((-1.24, -0.185 * -side, 1.13), 0.045, paint(INK, rough=0.1, coat=1.0, key="bead"), horse)
+        for x in (-0.55, 0.55):
+            rod((x, 0.24 * side, -0.34), (x, 0.24 * side, -0.86), 0.095, wood, horse, thin=0.08)
+    blob([(-0.60 - 0.075 * n, 0, 0.44 + 0.155 * n, 0.13) for n in range(6)], dark, horse, detail=0.05)
+    tube([(0.76, 0, 0.22), (1.00, 0, 0.12), (1.04, 0, -0.30), (0.96, 0, -0.55)], 0.085, dark, horse, thin=[0.8, 1.1, 1.0, 0.4])
+    cushion((0, 0, -0.95), (1.62, 0.78, 0.10), dark, horse, round_=0.3, soft=1)
+    for x in (-0.60, 0.60):
+        for side in (-1, 1):
+            lathe([(0.001, -0.06), (0.19, -0.05), (0.19, 0.05), (0.001, 0.06)], dark, horse, at=(x, 0.44 * side, -1.05), turn=(90, 0, 0))
+    hatch = empty(horse, (0.22, -0.385, 0.02), (0, 0, 0))
+    cushion((0, 0, 0), (0.30, 0.03, 0.36), paint("#241a14", rough=0.9, key="dark"), hatch, round_=0.1, soft=1)
+    cushion((0.20, -0.10, 0), (0.30, 0.035, 0.36), wood, hatch, turn=(0, 0, -62), round_=0.2, soft=1)
+    for x in (-0.06, 0.05):
+        ball((x, -0.030, 0.03), (0.026, 0.012, 0.032), paint("#fff3c4", glow=2.0, key="peek"), hatch)
+
+
+def porter():
+    shirt, coat = "#efe9d8", "#7b5a3c"
+    b = figure(shirt, sleeves=coat, trousers=shirt, tone="fair", shoes="#a3503c", belly=1.18, left=(0.240, -0.325, 0.830), right=(-0.190, -0.350, 0.745))
+    for side in (-1, 1):
+        tube([(0.066 * side, -0.070, 0.860), (0.122 * side, -0.170, 0.770), (0.142 * side, -0.232, 0.640), (0.140 * side, -0.250, 0.520)], 0.043, cloth(coat), b, thin=[0.8, 1.1, 1.15, 1.0])
+    for z in (0.780, 0.710, 0.640):
+        ball((0, -0.186 - (0.780 - z) * 0.40, z), 0.0110, paint("#b9a98a", rough=0.4, key="button"), b)
+    h = head(b, hat=True, tone="fair", nose=0.19, brow="#8a6a4a", mood=0.62, lift=-0.01, cheeks="#e5795f", eye=0.90)
+    hood(h, lock("#8a6a4a"), front=0.56, back=-0.75, hat=True)
+    moustache(h, "#8a6a4a", wide=0.42, curl=-0.16, thick=0.100)
+    night = "#4a7fb0"
+    cap = empty(h, (0, 0.05, 0.58), (5, 0, 0))
+    lathe([(0.97, -0.02), (1.08, 0.02), (1.10, 0.16), (1.02, 0.22), (0.98, 0.16)], felt(CREAM), cap)
+    lathe([(1.0, 0.12), (0.98, 0.36), (0.82, 0.66), (0.62, 0.88), (0.001, 0.96)], cloth(night), cap)
+    tube([(0.05, 0.0, 0.66), (0.50, -0.02, 1.06), (1.05, -0.08, 0.96), (1.36, -0.14, 0.40), (1.40, -0.18, -0.10)], 0.46, cloth(night), cap, thin=[1.15, 1.05, 0.78, 0.50, 0.24])
+    ball((1.41, -0.20, -0.30), 0.21, felt(CREAM), cap)
+    lantern(b, (0.246, -0.375, 0.735), 0.082)
+    iron = kit.brass()
+    ring((-0.196, -0.395, 0.715), 0.050, 0.0065, iron, b, turn=(78, 0, 0))
+    for n, lean in enumerate((-34, -10, 14, 38)):
+        a = math.radians(lean)
+        key(b, (-0.196 + math.sin(a) * 0.118, -0.408 - 0.006 * (n % 2), 0.715 - math.cos(a) * 0.118), (0, -lean, 0), 0.062, (iron, steel(0.32))[n % 2])
+
+
+def domin():
+    b = figure("#3b4250", shirt=WHITE, trousers="#2c323d", tone="light", left=(0.205, -0.345, 0.755))
+    dark = "#9a6132"
+    h = head(b, tone="light", nose=0.12, brow=dark, mood=0.05, lift=0.08, cheeks="#e59a80")
+    hood(h, paint(dark, rough=0.22, coat=0.7, bump=0.2, scale=45, key="sleek"), front=0.55, back=-0.72, size=(1.03, 1.02, 1.07))
+    tube([(-0.36, -0.86, 0.46), (-0.34, -0.60, 0.80), (-0.30, -0.10, 1.05), (-0.28, 0.35, 1.0)], 0.022, skin("light"), h)
+    ring((0.37, -1.05, 0.11), 0.285, 0.036, kit.brass(), h, turn=(90, 0, 12))
+    tube([(0.64, -0.98, 0.06), (0.86, -0.92, -0.42), (0.62, -0.95, -0.95), (0.30, -1.02, -1.30)], 0.016, kit.brass(), h)
+    for side in (-1, 1):
+        cushion((0.036 * side, -0.132, 0.848), (0.052, 0.018, 0.040), cloth(WHITE), b, turn=(10, 22 * side, 0), round_=0.35, soft=1)
+        tube([(0.052 * side, -0.115, 0.850), (0.082 * side, -0.170, 0.760), (0.036 * side, -0.212, 0.640)], 0.0185, cloth("#2f3541"), b, thin=[0.8, 1.3, 0.7])
+    tube([(0, -0.150, 0.836), (0, -0.178, 0.770), (0, -0.198, 0.690)], 0.018, cloth("#b9384a"), b, thin=[0.8, 1.0, 1.35])
+    gear = empty(b, (-0.102, -0.184, 0.762), (-10, 0, -10), 0.021)
+    lathe([(0.40, -0.18), (1.0, -0.18), (1.0, 0.18), (0.40, 0.18)], kit.brass(), gear, turn=(90, 0, 0))
+    for n in range(8):
+        a = math.radians(45 * n)
+        cushion((math.sin(a) * 1.10, 0, math.cos(a) * 1.10), (0.34, 0.36, 0.42), kit.brass(), gear, turn=(0, 45 * n, 0), round_=0.2, soft=1)
+    shell, black, green = paint("#eef4f0", rough=0.28, coat=0.6, key="shell"), paint("#10241c", rough=0.15, coat=0.8, key="screen"), paint("#19c37d", rough=0.35, coat=0.4, glow=0.9, key="green")
+    limb = paint("#aebfb6", rough=0.35, coat=0.4, key="limb")
+    toy = empty(b, (0.208, -0.375, 0.900), (0, 0, -10), 0.1)
+    cushion((0, 0, 0), (0.68, 0.46, 0.64), shell, toy, round_=0.38, soft=1)
+    cushion((0, 0, 0.70), (0.86, 0.60, 0.62), shell, toy, round_=0.42, soft=1)
+    cushion((0, -0.285, 0.70), (0.66, 0.08, 0.40), black, toy, round_=0.36, soft=1)
+    for side in (-1, 1):
+        ball((0.155 * side, -0.335, 0.72), (0.072, 0.03, 0.092), green, toy)
+        rod((0.42 * side, 0, 0.16), (0.56 * side, -0.10, -0.24), 0.085, limb, toy)
+        rod((0.18 * side, 0, -0.34), (0.18 * side, -0.02, -0.74), 0.105, limb, toy)
+        ball((0.18 * side, -0.08, -0.82), (0.15, 0.21, 0.10), paint("#0b7a4b", rough=0.35, coat=0.4, key="shoe"), toy)
+    rod((0, 0, 1.0), (0, 0, 1.20), 0.035, limb, toy)
+    ball((0, 0, 1.26), 0.085, green, toy)
+    ball((0, -0.245, 0.02), (0.09, 0.03, 0.09), green, toy)
+
+
+def socrates():
+    wool, white = "#ebe4d4", "#e9e6de"
+    b = figure(wool, sleeves=skin("light"), trousers=wool, tone="light", shoes=SKINS["light"], skirt=wool, belly=1.10, right=(-0.225, -0.325, 0.870))
+    lap(b, wool)
+    rod((-0.225, -0.332, 0.895), (-0.232, -0.342, 0.952), 0.0155, skin("light"), b, thin=0.0135)
+    tube([(0.150, -0.010, 0.846), (0.080, -0.165, 0.775), (-0.050, -0.225, 0.660), (-0.170, -0.165, 0.545)], 0.052, cloth("#7fa7a0"), b, thin=[1.0, 1.1, 1.15, 0.95])
+    lathe([(0.070, 0.028), (0.125, 0.014), (0.168, -0.030), (0.070, -0.004)], cloth(wool), b, at=(0, -0.020, 0.850), wave=(9, 0.03))
+    h = head(b, tone="light", nose=0.195, brow=white, mood=0.30, lift=0.12, cheeks="#e59a80", mouth=(-0.45, 0.32))
+    blob([(math.sin(a) * 1.0, 0.12 + 0.55 * max(0, -math.cos(a)), 0.02 + 0.10 * math.sin(n * 1.9), 0.25) for n, a in enumerate(math.radians(d) for d in list(range(66, 116, 12)) + list(range(-114, -65, 12)))]
+         + [(0.98 * s, -0.05, -0.18 - 0.14 * n, 0.22) for s in (-1, 1) for n in range(3)], lock(white), h, detail=0.08)
+    beard(h, white, "full", 0.28)
+    moustache(h, white, wide=0.44, curl=-0.06, thick=0.105)
+    puff = paint("#d5e8f6", rough=1.0, sheen=0.5, key="puff")
+    for x, y, z, size in ((-0.300, -0.560, 0.062, 1.0), (0.300, -0.560, 0.060, 1.05), (0.0, -0.640, 0.045, 0.86), (0.318, -0.080, 1.215, 0.62), (-0.335, -0.020, 1.100, 0.50)):
+        blob([(0, 0, 0.02, 0.085), (0.075, 0.01, 0.0, 0.066), (-0.078, 0.0, -0.004, 0.068), (0.036, -0.02, 0.050, 0.058), (-0.036, -0.01, 0.046, 0.060), (0.128, 0.0, -0.020, 0.044), (-0.130, 0.0, -0.022, 0.044)], puff, empty(b, (x, y, z), (0, 0, 0), size), detail=0.012)
+
+
+def snout():
+    """The wall of the play within the play: bricks before the chest and on the head, plaster on the sleeves, and two fingers for the hole."""
+    clay, lime, dust = ("#b4583b", "#c16a48", "#a34c33"), "#e8e0cf", "#8f8678"
+    brick = lambda n: paint(clay[n % 3], rough=0.85, bump=0.9, scale=60, key=f"brick{n % 3}")
+    plaster = paint(lime, rough=0.95, bump=0.8, scale=45, key="plaster")
+    b = figure("#7f7a6c", sleeves="#8d8776", trousers="#43525b", tone="light", shoes="#4a3a2c", right=(-0.236, -0.335, 0.880), left=(0.236, -0.345, 0.790))
+    for side in (-1, 1):  # Two fingers, so that the lovers can whisper through.
+        rod((-0.236 + 0.012 * side, -0.350, 0.905), (-0.236 + 0.036 * side, -0.362, 0.975), 0.0150, skin("light"), b, thin=0.0130)
+    board = empty(b, (0, -0.222, 0.748), (-6, 0, 0))
+    cushion((0, 0.012, 0), (0.352, 0.034, 0.246), plaster, board, round_=0.12, soft=1)
+    for row in range(4):
+        z, shift = -0.090 + 0.060 * row, 0.058 * (row % 2)
+        for n in range(-1, 3):
+            left, right = max(-0.170, -0.174 + 0.116 * n + shift + 0.003), min(0.170, -0.174 + 0.116 * (n + 1) + shift - 0.003)
+            if right - left < 0.02 or row in (1, 2) and left < 0.02 and right > -0.02:
+                continue
+            cushion(((left + right) / 2, -0.008, z), (right - left, 0.030, 0.053), brick(row * 5 + n), board, round_=0.16, soft=1)
+    for x, z, wide, high in ((-0.012, 0.004, 0.044, 0.046), (0.020, -0.006, 0.040, 0.038), (0.012, 0.022, 0.032, 0.030)):
+        ball((x, -0.004, z), (wide, 0.012, high), paint("#17110d", rough=1.0, key="hole"), board)
+    for side in (-1, 1):
+        tube([(0.120 * side, -0.198, 0.862), (0.128 * side, -0.120, 0.888), (0.110 * side, 0.0, 0.880)], 0.013, cloth("#5f4a33"), b)
+    for x, y, z, r in ((-0.255, -0.180, 0.775, 0.022), (-0.262, -0.245, 0.800, 0.015), (0.262, -0.170, 0.765, 0.020), (0.245, -0.255, 0.768, 0.014)):
+        ball((x, y - 0.022, z + 0.018), (r, r * 0.6, r * 0.8), plaster, b)
+    copper = paint("#c77a43", rough=0.22, metal=1.0, key="copper")
+    pot = empty(b, (0.240, -0.372, 0.672), (0, 0, -14), 0.074)
+    lathe([(0.001, -0.62), (0.70, -0.62), (0.86, -0.30), (0.80, 0.18), (0.46, 0.44), (0.001, 0.46)], copper, pot)
+    lathe([(0.44, 0.44), (0.40, 0.54), (0.10, 0.62), (0.001, 0.62)], copper, pot)
+    ball((0, 0, 0.70), 0.10, paint(INK, rough=0.3, key="knob"), pot)
+    tube([(-0.72, -0.10, -0.12), (-1.12, -0.16, 0.10), (-1.30, -0.18, 0.46)], 0.15, copper, pot, thin=[1.2, 0.9, 0.62])
+    ring((0, 0, 0.62), 0.74, 0.065, copper, pot, turn=(90, 0, 0), size=(1.0, 1.0, 1.0))
+    h = head(b, hat=True, tone="light", nose=0.17, brow="#6f675b", mood=0.10, lift=0.06, cheeks="#e59a80", mouth=(-0.45, 0.32))
+    hood(h, lock(dust), front=0.52, back=-0.72, hat=True)
+    short(h, dust)
+    moustache(h, dust, wide=0.46, curl=-0.02, thick=0.100)
+    ball((-0.04, -1.13, 0.05), (0.055, 0.03, 0.045), plaster, h)
+    wall = empty(h, (0, 0.05, 0.60), (4, -7, 0))
+    lathe([(0.001, 0.0), (0.98, 0.0), (0.98, 0.62), (0.001, 0.62)], plaster, wall)
+    for row in range(3):
+        for n in range(10):
+            if row == 2 and n % 2:
+                continue
+            a = math.radians(36 * n + 18 * (row % 2))
+            cushion((math.sin(a) * 1.0, -math.cos(a) * 1.0, 0.16 + 0.30 * row), (0.585, 0.20, 0.265), brick(row + n), wall, turn=(0, 0, math.degrees(a)), round_=0.16, soft=1)
+
+
+def dogberry():
+    b = figure("#8a5a2e", trousers="#4c3a2c", tone="fair", belly=1.26, left=(0.265, -0.330, 0.820), right=(-0.318, -0.290, 0.770))
+    hair = "#6b4a30"
+    h = head(b, hat=True, tone="fair", nose=0.18, brow=hair, mood=0.12, lift=0.14, cheeks="#e5795f", shape=(1.06, 0.97, 1.0))
+    hood(h, lock(hair), front=0.55, back=-0.75, hat=True)
+    moustache(h, hair, wide=0.60, curl=0.02, thick=0.140)
+    beard(h, hair, "sides")
+    iron = steel(0.30)
+    hat = empty(h, (0, 0.02, 0.53), (6, 0, 0))
+    lathe([(1.0, 0.0), (1.36, -0.05), (1.56, 0.02), (1.52, 0.08), (1.04, 0.12)], iron, hat, size=(1.0, 1.12, 1.0))
+    lathe([(1.06, 0.06), (1.04, 0.28), (0.90, 0.58), (0.60, 0.82), (0.001, 0.92)], iron, hat)
+    ring((0, 0.02, 0.10), 0.86, 0.085, iron, hat, turn=(0, 90, 0), size=(1.0, 1.02, 1.0))
+    ring((0, 0, 0.11), 1.07, 0.045, kit.brass(), hat)
+    ruff(b, wide=0.175, waves=18)
+    for n in range(17):
+        a = math.radians(-76 + n * 9.5)
+        ball((math.sin(a) * 0.150, -0.176 - 0.052 * math.cos(a), 0.775 - 0.120 * math.cos(a)), 0.0135, kit.brass(), b)
+    lathe([(0.001, -0.009), (0.036, -0.007), (0.036, 0.007), (0.001, 0.009)], kit.brass(), b, at=(0, -0.246, 0.618), turn=(80, 0, 0))
+    lathe([(0.256, -0.022), (0.264, 0.0), (0.256, 0.024)], paint("#3c2a1e", rough=0.5, key="belt"), b, at=(0, -0.030, 0.585), turn=(-5, 0, 0))
+    lantern(b, (0.272, -0.385, 0.725), 0.082)
+    rod((-0.330, -0.325, 0.120), (-0.322, -0.322, 1.215), 0.0125, paint("#7b5838", rough=0.6, bump=0.4, scale=30, key="staff"), b)
+    blade = empty(b, (-0.322, -0.322, 1.215), (0, 0, 0), 0.1)
+    lathe([(0.001, 0.95), (0.05, 0.30), (0.10, 0.02), (0.001, -0.02)], iron, blade)
+    plate([(0.02, -0.10, 0), (0.62, 0.22, 0), (0.62, -0.62, 0), (0.02, -0.38, 0)], 0.05, iron, blade, edge=0.03)
+    plate([(-0.02, -0.12, 0), (-0.40, -0.22, 0), (-0.02, -0.34, 0)], 0.05, iron, blade, edge=0.03)
+
+
+def desdemona():
+    gown, green, hair = "#f0e2c2", "#3f8f6e", "#c98f3f"
+    b = figure(gown, sleeves=green, trousers=gown, tone="fair", skirt=gown, left=(0.195, -0.350, 0.860))
+    lap(b, gown)
+    h = head(b, tone="fair", nose=0.095, brow="#a8743a", mood=0.40, lift=0.04, cheeks="#ef9d8e")
+    hood(h, lock(hair), front=0.48, back=-1.0)
+    blob([((0.95 + 0.05 * math.sin(n * 1.4)) * s, -0.10 + 0.12 * m, 0.16 - 0.19 * n, 0.20) for s in (-1, 1) for n in range(8) for m in range(2)], lock(hair), h)
+    pearl = paint("#fbf6ec", rough=0.12, coat=0.9, key="pearl")
+    for row, (z, count) in enumerate(((0.74, 11), (0.93, 8), (1.07, 5))):
+        wide = math.sqrt(max(0.02, 1.22 - z * z)) if z < 1.1 else 0.2
+        for n in range(count):
+            a = math.radians(-84 + 168 * (n + 0.5 * (row % 2)) / (count - 1 + 0.999 * (row % 2)))
+            ball((math.sin(a) * wide * 1.02, 0.02 - math.cos(a) * wide, z), 0.052, pearl, h)
+    ball((0, -0.99, 0.62), (0.065, 0.05, 0.085), paint("#c9304a", rough=0.12, coat=0.8, key="ruby"), h)
+    for side in (-1, 1):
+        ball((1.02 * side, -0.32, -0.40), 0.070, pearl, h)
+    lathe([(0.066, 0.034), (0.108, 0.026), (0.150, -0.012), (0.160, -0.030), (0.066, 0.004)], cloth(WHITE), b, at=(0, -0.022, 0.856), wave=(16, 0.04))
+    for n in range(11):
+        a = math.radians(-60 + n * 12)
+        ball((math.sin(a) * 0.092, -0.092 - 0.050 * math.cos(a), 0.860 - 0.022 * math.cos(a)), 0.0115, pearl, b)
+    linen = paint("#ffffff", rough=0.9, sheen=0.3, bump=0.3, scale=220, key="linen")
+    square = empty(b, (0.200, -0.402, 0.862), (4, 0, -6))
+    plate([(0.0, 0.028), (0.050, -0.010), (0.098, -0.110), (0.062, -0.205), (0.012, -0.262), (-0.040, -0.200), (-0.088, -0.118), (-0.044, -0.008)], 0.004, linen, square, edge=0.004)
+    tube([(0.004, -0.007, 0.010), (0.010, -0.010, -0.080), (-0.002, -0.008, -0.170), (0.010, -0.007, -0.240)], 0.0062, linen, square, thin=[1.0, 1.2, 1.0, 0.5])
+    for x, z, lean in ((-0.034, -0.092, 12), (0.050, -0.090, -14), (0.004, -0.150, 0), (0.044, -0.176, 10), (-0.036, -0.172, -8), (0.012, -0.222, 4)):
+        berry = empty(square, (x, -0.009, z), (0, lean, 0), 0.0125)
+        lathe([(0.001, -1.25), (0.42, -0.80), (0.86, -0.05), (0.72, 0.42), (0.001, 0.55)], paint("#d3252f", rough=0.35, coat=0.4, key="berry"), berry, size=(1, 0.6, 1))
+        for side in (-1, 0, 1):
+            plate(LEAF, 0.10, leafy("#3f9a4d"), berry, at=(0, -0.25, 0.42), turn=(0, 62 * side, 0), size=0.72, edge=0.05)
+
+
 # ---- three who learn: a developer, a colleague from any other room, and an AI agent
 
 def developer():
@@ -889,7 +1471,8 @@ def nobody():
 
 
 ORDER = ("cyrano polonius malvolio stockmann eliza tartuffe dromio falstaff quince harpagon portia sganarelle firs sly birnam peer rosencrantz prospero "
-         "juliet bottom truffaldino segismundo miranda lear lady-macbeth puck hamlet laertes titania vasantasena cordelia cassandra bassanio touchstone alcestis").split()
+         "juliet bottom truffaldino segismundo miranda lear lady-macbeth puck hamlet laertes titania vasantasena cordelia cassandra bassanio touchstone alcestis "
+         "cleopatra viola figaro bracknell hotspur malaprop faustus nora autolycus nathan turandot prometheus hecuba porter domin socrates dogberry desdemona snout").split()
 LEARNERS = ("developer", "colleague", "agent", "nobody")
 PARTS = ("confidant", "host", "judge", "inventor", "captain")
 

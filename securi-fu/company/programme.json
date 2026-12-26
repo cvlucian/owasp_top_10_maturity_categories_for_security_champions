@@ -1,0 +1,576 @@
+{
+ "about": "What this house trains: groups, training types, and for each teacher the subject, why it matters and for whom. The lessons stand in teachers/ and are signed. These labels belong to the house, so a new order of the shelves changes no lesson.",
+ "groups": [
+  {
+   "id": "everyone",
+   "name": "I use a computer at work",
+   "short": "Everyone",
+   "types": ["awareness"],
+   "called": ["everyone", "everybody", "staff", "employees", "office workers", "nurse", "nurses", "teachers", "accountants", "finance", "human resources", "sales", "end users", "beginners"]
+  },
+  {
+   "id": "build",
+   "name": "I build software",
+   "short": "Build",
+   "types": ["appsec", "coding", "design", "supply", "data"],
+   "called": ["developers", "programmers", "software engineers", "software developers", "web developers", "testers", "architects", "product owners", "software teams"]
+  },
+  {
+   "id": "run",
+   "name": "I run systems",
+   "short": "Run",
+   "types": ["devsecops", "cloud", "network", "identity", "industrial"],
+   "called": ["administrators", "admins", "sysadmins", "system administrators", "operations", "sre", "platform engineers", "cloud engineers", "devops engineers", "it operations"]
+  },
+  {
+   "id": "defend",
+   "name": "I defend against attacks",
+   "short": "Defend",
+   "types": ["secops", "incident", "offensive"],
+   "called": ["analysts", "security analysts", "soc analysts", "defenders", "security engineers"]
+  },
+  {
+   "id": "agents",
+   "name": "I work with AI agents",
+   "short": "AI agents",
+   "types": ["ai"],
+   "called": ["ai engineers", "ai teams", "ai developers", "agent builders", "prompt engineers"]
+  },
+  {
+   "id": "decide",
+   "name": "I decide and report",
+   "short": "Decide",
+   "types": ["governance"],
+   "called": ["managers", "management", "board", "board members", "executives", "leadership", "ciso", "auditors", "directors", "team leads"]
+  }
+ ],
+ "types": [
+  {
+   "id": "awareness",
+   "name": "Security awareness",
+   "what": "Recognise fakes before you act, use AI tools with care, and report in time.",
+   "why": "Many attacks begin with a normal request on a busy day.",
+   "who": "Everyone. You need no technical knowledge.",
+   "called": ["awareness", "awareness training", "security awareness training", "cyber awareness", "phishing training", "security training", "cyber security training", "cybersecurity training", "it security training", "information security training", "security basics"]
+  },
+  {
+   "id": "data",
+   "name": "Data protection",
+   "what": "Test, report and build with personal data without losing control of it.",
+   "why": "Data that has left the house does not come back.",
+   "who": "Developers, analysts and everyone who works with exports",
+   "called": ["privacy", "gdpr", "data privacy", "data security", "personal data"]
+  },
+  {
+   "id": "appsec",
+   "name": "Application security",
+   "what": "Close the gaps that let people see, change or pay what they should not.",
+   "why": "An application answers everybody who asks, and some of them try everything.",
+   "who": "Developers, testers and product owners of web applications and APIs",
+   "called": ["appsec", "app security", "web security", "web application security", "api security"]
+  },
+  {
+   "id": "coding",
+   "name": "Secure coding",
+   "what": "Know the traps of your language, check code that AI wrote, and rewrite old code safely.",
+   "why": "Each language lets other mistakes through, and attackers know which ones.",
+   "who": "Developers, in the language that they use every day",
+   "called": ["secure code", "secure development", "secure programming", "coding", "programming languages", "secure software development"]
+  },
+  {
+   "id": "design",
+   "name": "Secure design",
+   "what": "Find the weak points of a plan, turn rules into tests, and choose cryptography that lasts.",
+   "why": "A gap in the plan is in every line of code that follows.",
+   "who": "Architects, lead developers and product owners",
+   "called": ["security architecture", "security by design", "secure architecture", "threat modeling", "architecture"]
+  },
+  {
+   "id": "supply",
+   "name": "Supply chain security",
+   "what": "Know what your software takes from outside, and act when a package turns bad.",
+   "why": "Many programs hold more code from strangers than from their own team.",
+   "who": "Developers, build engineers and release engineers",
+   "called": ["supply chain", "software supply chain", "software supply chain security", "dependencies", "sbom"]
+  },
+  {
+   "id": "devsecops",
+   "name": "DevSecOps",
+   "what": "Build security into pipelines, approvals, scanners and coding agents.",
+   "why": "The pipeline holds the keys to everything that you run.",
+   "who": "DevOps and platform engineers, and every team that releases software",
+   "called": ["devops", "devops security", "dev sec ops", "ci cd", "cicd", "ci cd security", "pipeline security"]
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud security",
+   "what": "Keep accounts, storage, settings and containers closed to strangers.",
+   "why": "One wrong setting can open a cloud to everybody, and no door creaks.",
+   "who": "Cloud, platform and Kubernetes engineers, on AWS, Azure, Google Cloud or another one",
+   "called": ["cloud", "cloudsecurity", "kubernetes", "kubernetes security", "container security"]
+  },
+  {
+   "id": "network",
+   "name": "Network security",
+   "what": "Decide what may pass, close old openings, and divide the inside into zones.",
+   "why": "One forgotten opening is enough, and behind it there is often no second wall.",
+   "who": "Network and system administrators, and everyone who asks for an opening",
+   "called": ["network", "networks", "networking", "network protection", "infrastructure security", "perimeter security", "firewall", "firewalls", "vpn", "wifi"]
+  },
+  {
+   "id": "identity",
+   "name": "Identity and access",
+   "what": "Give people, jobs and programs only the access that they need, and take it back.",
+   "why": "With a valid key, an intruder looks like a colleague.",
+   "who": "Administrators, platform engineers and service desks",
+   "called": ["iam", "identity", "identity and access management", "access management", "secrets management"]
+  },
+  {
+   "id": "industrial",
+   "name": "Industrial security (OT)",
+   "what": "Protect signals, pumps and machines that a computer controls.",
+   "why": "Here a wrong command moves something real, and people can get hurt.",
+   "who": "Operators and engineers of railways, plants, energy and buildings",
+   "called": ["ot", "ot security", "industrial security", "ics", "scada", "operational technology", "industrial control systems"]
+  },
+  {
+   "id": "secops",
+   "name": "SecOps",
+   "what": "Read alerts, recognise automated attacks and set traps for intruders.",
+   "why": "An alert that nobody understands protects nobody.",
+   "who": "Security analysts, people on call and operations teams",
+   "called": ["sec ops", "security operations", "soc", "blue team", "detection and response", "threat detection"]
+  },
+  {
+   "id": "incident",
+   "name": "Incident response",
+   "what": "Keep the traces, take back a bad release, and bring systems up in the right order.",
+   "why": "What you do in the first hour decides how much you can still save.",
+   "who": "Operations teams, service owners and people on call",
+   "called": ["incident management", "incident handling", "recovery", "disaster recovery", "crisis management"]
+  },
+  {
+   "id": "offensive",
+   "name": "Offensive security",
+   "what": "Order and run attack tests that stay inside their limits.",
+   "why": "A test without limits is an attack, however good the reason.",
+   "who": "Testers, red teams and people who order tests",
+   "called": ["penetration testing", "pentesting", "pentest", "red team", "red teaming", "ethical hacking", "security testing"]
+  },
+  {
+   "id": "ai",
+   "name": "AI security",
+   "what": "Protect AI agents from hidden orders, and limit what they may do and remember.",
+   "why": "An agent acts on what it reads, with the rights that you gave it.",
+   "who": "People who build, run or use AI agents, and the agents themselves",
+   "called": ["llm security", "genai security", "agent security", "agentic ai security", "ai agent security", "ai safety"]
+  },
+  {
+   "id": "governance",
+   "name": "Governance, risk and compliance",
+   "what": "Decide with numbers, findings and processes that hold in front of a board or an auditor.",
+   "why": "What a report leaves out is what hurts later.",
+   "who": "Managers, boards, auditors and risk owners",
+   "called": ["grc", "governance", "risk management", "compliance", "audit", "risk and compliance"]
+  }
+ ],
+ "own": {
+  "id": "own",
+  "name": "Our own cases",
+  "what": "Learn from what has really happened in this organisation.",
+  "why": "Nobody else can teach what only you have seen.",
+  "who": "Everyone in this organisation",
+  "called": []
+ },
+ "teachers": {
+  "malvolio": {
+   "type": "awareness",
+   "also": ["identity"],
+   "subject": "Phishing and false sign-ins",
+   "why": "One sign-in on the wrong page opens your account to somebody else.",
+   "who": "Everyone with a mailbox"
+  },
+  "cyrano": {
+   "type": "awareness",
+   "also": ["governance"],
+   "subject": "Payment fraud and copied voices",
+   "why": "A familiar voice can be copied, and a payment is hard to get back.",
+   "who": "Everyone who pays, approves or changes bank details"
+  },
+  "tartuffe": {
+   "type": "awareness",
+   "also": ["identity"],
+   "subject": "False colleagues and identity checks",
+   "why": "Attackers ask politely for access, and some of them apply for a job.",
+   "who": "Service desks, HR and everyone who gives access"
+  },
+  "eliza": {
+   "type": "awareness",
+   "also": ["ai"],
+   "subject": "When to trust an AI answer",
+   "why": "AI can be wrong and sound certain, and you answer for what you pass on.",
+   "who": "Everyone who uses AI answers at work"
+  },
+  "polonius": {
+   "type": "awareness",
+   "also": ["data", "ai"],
+   "subject": "What you may share with an AI tool",
+   "why": "What you paste into a tool has left your hands.",
+   "who": "Everyone who writes with an AI assistant"
+  },
+  "stockmann": {
+   "type": "awareness",
+   "also": ["incident", "data"],
+   "subject": "Reporting an incident early",
+   "why": "The sooner somebody knows, the smaller the damage stays.",
+   "who": "Everyone"
+  },
+  "desdemona": {
+   "type": "data",
+   "also": ["design", "governance"],
+   "subject": "Personal data in tests, reports and models",
+   "why": "A test copy is soon forgotten, and it holds the same people as the original.",
+   "who": "Developers, analysts and everyone who asks for an export"
+  },
+  "quince": {
+   "type": "appsec",
+   "also": ["coding"],
+   "subject": "SQL injection and safe input",
+   "why": "One search field can be enough to read a whole database.",
+   "who": "Developers and testers"
+  },
+  "dromio": {
+   "type": "appsec",
+   "also": ["data"],
+   "subject": "Access control between customers",
+   "why": "One missing check shows a customer the data of another one.",
+   "who": "Developers and testers of web applications and APIs"
+  },
+  "porter": {
+   "type": "appsec",
+   "also": ["identity"],
+   "subject": "Sign-in, password reset and sessions",
+   "why": "Nobody has to guess a password when the way around it is easier.",
+   "who": "Developers of everything that people sign in to"
+  },
+  "harpagon": {
+   "type": "appsec",
+   "also": [],
+   "subject": "Payments, retries and business logic",
+   "why": "A lost answer looks like a failure, and the second try takes the money again.",
+   "who": "Developers of shops, payments and bookings"
+  },
+  "cleopatra": {
+   "type": "coding",
+   "also": ["supply", "ai"],
+   "subject": "Secure coding in Python",
+   "why": "Python loads a file so easily that the file can run code.",
+   "who": "Python developers, data and AI engineers",
+   "languages": ["Python"]
+  },
+  "viola": {
+   "type": "coding",
+   "also": ["appsec"],
+   "subject": "Secure coding in JavaScript and TypeScript",
+   "why": "A type is only a promise, and nobody checks it when data arrives.",
+   "who": "Web and Node.js developers",
+   "languages": ["JavaScript", "TypeScript"]
+  },
+  "figaro": {
+   "type": "coding",
+   "also": ["appsec"],
+   "subject": "Secure coding in Java and Kotlin",
+   "why": "A Java library can do more with your text than you asked for.",
+   "who": "Developers of services in Java and Kotlin",
+   "languages": ["Java", "Kotlin"]
+  },
+  "bracknell": {
+   "type": "coding",
+   "also": ["appsec"],
+   "subject": "Secure coding in C# and .NET",
+   "why": "A form can fill in more fields than you have shown.",
+   "who": "Developers of .NET applications",
+   "languages": ["C#", ".NET"]
+  },
+  "hotspur": {
+   "type": "coding",
+   "also": [],
+   "subject": "Secure coding in Go",
+   "why": "Go hands you every error, and whoever drops one goes on with a wrong answer.",
+   "who": "Go developers and platform teams",
+   "languages": ["Go"]
+  },
+  "malaprop": {
+   "type": "coding",
+   "also": ["appsec"],
+   "subject": "Secure coding in PHP",
+   "why": "PHP can call two values equal that are not the same.",
+   "who": "Developers of PHP sites, shops and plugins",
+   "languages": ["PHP"]
+  },
+  "faustus": {
+   "type": "coding",
+   "also": ["industrial"],
+   "subject": "Secure coding in C and C++",
+   "why": "C checks no length for you, and one byte too many can hand over the machine.",
+   "who": "Developers of systems, devices and libraries",
+   "languages": ["C", "C++"]
+  },
+  "nora": {
+   "type": "coding",
+   "also": [],
+   "subject": "Secure coding in Rust",
+   "why": "Rust keeps its promise until somebody writes unsafe and is wrong.",
+   "who": "Rust developers, and teams that move to Rust",
+   "languages": ["Rust"]
+  },
+  "autolycus": {
+   "type": "coding",
+   "also": ["data"],
+   "subject": "Secure mobile apps in Swift and Kotlin",
+   "why": "Whoever has your app can take it apart and read every secret in it.",
+   "who": "Developers of apps for iPhone and Android",
+   "languages": ["iPhone and Android apps"]
+  },
+  "falstaff": {
+   "type": "coding",
+   "also": ["ai"],
+   "subject": "Reviewing code that AI wrote",
+   "why": "When the same AI writes code and tests, both can share one mistake.",
+   "who": "Developers and reviewers"
+  },
+  "sganarelle": {
+   "type": "coding",
+   "also": ["appsec"],
+   "subject": "Fixing a weakness for good",
+   "why": "A quick fix often closes one way in and leaves the next one open.",
+   "who": "Developers who fix bugs"
+  },
+  "nathan": {
+   "type": "coding",
+   "also": ["design"],
+   "subject": "Codebase rewrites and new languages",
+   "why": "A rewrite can lose the checks that nobody ever wrote down.",
+   "who": "Teams that want to leave an old language",
+   "languages": ["Any language"]
+  },
+  "hecuba": {
+   "type": "design",
+   "also": ["appsec", "offensive"],
+   "subject": "Threat modelling",
+   "why": "What nobody has drawn, nobody protects.",
+   "who": "Architects, developers and product owners"
+  },
+  "portia": {
+   "type": "design",
+   "also": ["appsec", "governance"],
+   "subject": "Security requirements that a test can check",
+   "why": "A rule that nobody can test is only a wish.",
+   "who": "Product owners, architects and lead developers"
+  },
+  "turandot": {
+   "type": "design",
+   "also": ["data"],
+   "subject": "Cryptography that lasts",
+   "why": "What is recorded today can be read when quantum computers are ready.",
+   "who": "Architects and developers who protect data for years"
+  },
+  "vasantasena": {
+   "type": "supply",
+   "also": ["devsecops", "coding"],
+   "subject": "Safe packages and updates",
+   "why": "A package that you trust can change hands overnight, and your build fetches it.",
+   "who": "Developers and build engineers"
+  },
+  "firs": {
+   "type": "supply",
+   "also": ["devsecops"],
+   "subject": "Withdrawn packages and build caches",
+   "why": "A build can keep a package that its supplier has taken back.",
+   "who": "Build and release engineers"
+  },
+  "domin": {
+   "type": "devsecops",
+   "also": ["supply", "identity"],
+   "subject": "Securing the build pipeline",
+   "why": "A pipeline runs what a change tells it to, with your keys in its pocket.",
+   "who": "DevOps engineers and maintainers"
+  },
+  "rosencrantz": {
+   "type": "devsecops",
+   "also": ["supply", "governance"],
+   "subject": "Approvals that count for one version",
+   "why": "Approved code can change before it goes live, and nobody looks again.",
+   "who": "Reviewers and release managers"
+  },
+  "prospero": {
+   "type": "devsecops",
+   "also": ["ai"],
+   "subject": "Guardrails for coding agents",
+   "why": "A prompt is a request, and only a tool can enforce a rule.",
+   "who": "Teams that work with coding agents"
+  },
+  "touchstone": {
+   "type": "devsecops",
+   "also": ["appsec", "ai"],
+   "subject": "Choosing a code scanner or AI reviewer",
+   "why": "A tool that finds a lot can still miss what matters to you.",
+   "who": "Security engineers and lead developers"
+  },
+  "socrates": {
+   "type": "cloud",
+   "also": ["identity", "governance", "network"],
+   "subject": "Cloud accounts and shared responsibility",
+   "why": "The provider guards the building, and what you leave open inside is yours.",
+   "who": "Engineers and owners of accounts at AWS, Azure, Google Cloud and others"
+  },
+  "birnam": {
+   "type": "cloud",
+   "also": ["devsecops"],
+   "subject": "Cloud settings that drift",
+   "why": "One quick change by hand can leave a cloud open while the template looks fine.",
+   "who": "Cloud and platform engineers"
+  },
+  "peer": {
+   "type": "cloud",
+   "also": ["identity", "network"],
+   "subject": "Kubernetes and container rights",
+   "why": "A container that does not need the cluster should not hold a key to it.",
+   "who": "Kubernetes and platform engineers"
+  },
+  "snout": {
+   "type": "network",
+   "also": ["identity", "cloud"],
+   "subject": "Firewalls, zones and remote access",
+   "why": "A forgotten opening is a door, and strangers try every wall day and night.",
+   "who": "Network and system administrators, and service desks"
+  },
+  "sly": {
+   "type": "identity",
+   "also": ["cloud", "devsecops"],
+   "subject": "Service accounts and their rights",
+   "why": "A job with the rights of a person can do all that this person can, day and night.",
+   "who": "Platform engineers and administrators"
+  },
+  "lady-macbeth": {
+   "type": "identity",
+   "also": ["devsecops", "secops"],
+   "subject": "Leaked keys and passwords",
+   "why": "A key in an old commit still opens the door.",
+   "who": "Developers and operations teams"
+  },
+  "prometheus": {
+   "type": "industrial",
+   "also": ["identity", "network"],
+   "subject": "Remote access to machines and signals",
+   "why": "A supplier’s laptop can be the shortest way to a signal, a pump or a door.",
+   "who": "Operators and engineers of industrial systems"
+  },
+  "dogberry": {
+   "type": "secops",
+   "also": ["incident"],
+   "subject": "Reading alerts without missing the real one",
+   "why": "The real alarm looks like the forty before it that were nothing.",
+   "who": "Security analysts and people on call"
+  },
+  "puck": {
+   "type": "secops",
+   "also": ["offensive"],
+   "subject": "Attacks at machine speed",
+   "why": "Attack tools run by AI try every door in minutes, around the clock.",
+   "who": "Security analysts and operations teams"
+  },
+  "hamlet": {
+   "type": "secops",
+   "also": [],
+   "subject": "Decoys that catch intruders",
+   "why": "Nobody has a reason to touch a decoy, so one alarm is worth a look.",
+   "who": "Security and operations teams"
+  },
+  "alcestis": {
+   "type": "incident",
+   "also": ["ai", "devsecops"],
+   "subject": "Rollback and recovery",
+   "why": "A service is only back when its data, its rights and its version fit together again.",
+   "who": "Operations teams and service owners"
+  },
+  "laertes": {
+   "type": "offensive",
+   "also": ["appsec"],
+   "subject": "Penetration tests with AI tools",
+   "why": "Without a signed scope, a test can hit the wrong company.",
+   "who": "Testers, and people who order tests"
+  },
+  "titania": {
+   "type": "ai",
+   "also": ["data"],
+   "subject": "Hidden orders in documents (prompt injection)",
+   "why": "An assistant cannot tell your words from the words in a document.",
+   "who": "Everyone who lets an assistant read mail, pages or files"
+  },
+  "juliet": {
+   "type": "ai",
+   "also": ["identity"],
+   "subject": "Permissions of AI agents",
+   "why": "An agent goes on with a permission until somebody takes it back everywhere.",
+   "who": "People who run AI agents"
+  },
+  "bottom": {
+   "type": "ai",
+   "also": ["supply"],
+   "subject": "Skills, plugins and MCP servers",
+   "why": "A tool that was harmless last month can ask for more today.",
+   "who": "People who add tools to agents"
+  },
+  "truffaldino": {
+   "type": "ai",
+   "also": ["data"],
+   "subject": "The memory of AI assistants",
+   "why": "What an assistant remembers can come up in front of the wrong person.",
+   "who": "Builders of assistants with memory or search"
+  },
+  "segismundo": {
+   "type": "ai",
+   "also": ["devsecops"],
+   "subject": "Testing an AI model before release",
+   "why": "A new model answers your old questions in new ways, the dangerous ones too.",
+   "who": "Teams that release AI features"
+  },
+  "miranda": {
+   "type": "ai",
+   "also": ["devsecops"],
+   "subject": "Coding agents in your workspace",
+   "why": "An agent sees all that lies in the folder, also what it does not need.",
+   "who": "Developers with coding agents"
+  },
+  "lear": {
+   "type": "ai",
+   "also": [],
+   "subject": "Teams of AI agents",
+   "why": "Authority that agents pass on has no end, unless you set one.",
+   "who": "Builders of systems with several agents"
+  },
+  "cordelia": {
+   "type": "governance",
+   "also": [],
+   "subject": "Security numbers that tell the truth",
+   "why": "A green dashboard can hide what nobody has counted.",
+   "who": "Managers, boards and people who report to them"
+  },
+  "cassandra": {
+   "type": "governance",
+   "also": ["incident"],
+   "subject": "Audit findings that really get fixed",
+   "why": "A finding that is closed on paper is still open for an attacker.",
+   "who": "Risk owners, auditors and operations teams"
+  },
+  "bassanio": {
+   "type": "governance",
+   "also": ["devsecops"],
+   "subject": "How much process a change needs",
+   "why": "Too little lets a risky change through, and too much makes people go around it.",
+   "who": "Team leads and engineering managers",
+   "learn": "Choose how much process a change with AI agents needs, and keep a person where it matters."
+  }
+ }
+}

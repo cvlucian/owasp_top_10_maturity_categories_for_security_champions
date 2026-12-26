@@ -4,7 +4,7 @@
   securifu tick                         the daily round: read the news, reflect, publish, remind, send mail
   securifu rounds                       stays awake: sends mail every minute and makes the daily round once a day
   securifu vault days | get FILE        the daily copies in the place of the running copy, and one of them as a file
-  securifu guard NAME …                 one of the nine guards. Works without any setup
+  securifu guard NAME …                 one of the guards. Works without any setup
   securifu gate --teachers A,B          exit code 0 when the agent behind SECURIFU_KEY holds valid licences
   securifu mcp                          the teachers as MCP tools for an agent on this machine
   securifu talk TEACHER                 a training with one teacher in this terminal

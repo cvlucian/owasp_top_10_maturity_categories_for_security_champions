@@ -26,7 +26,8 @@ def of_day(company, day=None):
 def card(company, site, day=None):
     day = day or now().date()
     teacher = of_day(company, day)
-    return {"date": day.isoformat(), "teacher": teacher["id"], "name": teacher["name"], "title": teacher["title"], "cue": teacher["cue"],
+    label = company.training(teacher)
+    return {"date": day.isoformat(), "teacher": teacher["id"], "name": teacher["name"], "type": label["kind"]["name"], "subject": label["subject"], "title": teacher["title"], "cue": teacher["cue"],
             "rule": teacher["rule"], "minutes": 1, "url": f"{site}/bell/{day.isoformat()}", "lesson": f"{site}/faculty/{teacher['id']}"}
 
 
@@ -74,7 +75,7 @@ def ics(company, site, days=30, start=None):
         item = card(company, site, day)
         lines += ["BEGIN:VEVENT", f"UID:bell-{day.isoformat()}@{host}", f"DTSTAMP:{made}", f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}",
                   f"DTEND;VALUE=DATE:{(day + datetime.timedelta(days=1)).strftime('%Y%m%d')}", "TRANSP:TRANSPARENT",
-                  "SUMMARY:" + _ics(f"{item['name']}: {item['cue']}"), "DESCRIPTION:" + _ics(f"One minute on stage with {item['name']}: {item['title']}\n{item['url']}"),
+                  "SUMMARY:" + _ics(f"{item['name']}: {item['cue']}"), "DESCRIPTION:" + _ics(f"{item['type']}: {item['subject']}. One minute on stage with {item['name']}.\n{item['url']}"),
                   f"URL:{item['url']}", "END:VEVENT"]
     return "\r\n".join(_fold(line) for line in lines + ["END:VCALENDAR"]) + "\r\n"
 
@@ -94,14 +95,14 @@ def slack(item, chair=None):
     who = f"*{chair['name']}* has the chair today. " if chair else ""
     text = f"{item['name']}: {item['cue']}"
     return {"text": text, "blocks": [
-        {"type": "section", "text": {"type": "mrkdwn", "text": f"*{item['name']}* · {item['title']}\n>{item['cue']}"}},
+        {"type": "section", "text": {"type": "mrkdwn", "text": f"*{item['name']}* · {item['type']}: {item['subject']}\n>{item['cue']}"}},
         {"type": "context", "elements": [{"type": "mrkdwn", "text": who + "One minute, two decisions."}]},
         {"type": "actions", "elements": [{"type": "button", "text": {"type": "plain_text", "text": "Take the chair"}, "url": item["url"]}]}]}
 
 
 def teams(item, chair=None):
     body = [{"type": "TextBlock", "text": item["cue"], "wrap": True, "size": "Large", "weight": "Bolder"},
-            {"type": "TextBlock", "text": f"{item['name']} · {item['title']}", "wrap": True, "isSubtle": True}]
+            {"type": "TextBlock", "text": f"{item['name']} · {item['type']}: {item['subject']}", "wrap": True, "isSubtle": True}]
     if chair:
         body.append({"type": "TextBlock", "text": f"{chair['name']} has the chair today.", "wrap": True})
     return {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {

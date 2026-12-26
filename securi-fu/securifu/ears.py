@@ -112,6 +112,7 @@ EMPTY = set("a an the this that these those it its i me my we us our you your he
 CONCEPT = {}
 MAP = 0.55  # How much the meaning counts, next to the words.
 VOTES = (1, 0.6, 0.5, 0.5, 0.4, 0.4, 0.3, 0.3)  # How much each of the best sentences of a teacher counts when somebody looks for one.
+NAMED = 0.2  # What the name of a subject adds in the middle of a longer sentence: "a Flask app for the planning team".
 
 
 def _stem(word):
@@ -138,7 +139,7 @@ CONCEPT.update({name: name for name in ("servicedesk", "secondfactor", "pullrequ
 @functools.lru_cache(20_000)
 def _plain(text):
     """The text in small letters, with everything that is one thing as one word."""
-    text = " ".join(text.lower().replace("’", "'").replace("‘", "'").split())[:1500]
+    text = " ".join(text.lower().replace("’", "'").replace("‘", "'").replace("c#", "csharp").split())[:1500]
     for pattern, new in PHRASES:
         text = " ".join(pattern.sub(new, text).split())  # One space between two words, or the next pattern misses "not approve" in "don't approve".
     return text
@@ -177,6 +178,12 @@ def _map():
 
 
 ENGLISH = set("the and to of with for you my we what how that this not have it is a i are can do if".split())
+# Names from the work with computers that our list of words does not hold. Whoever writes "bcrypt or scrypt?" speaks no foreign language.
+TERMS = set("aes ansible apis asan asvs aspnet bcrypt bitbucket blazor ciphertext cloudtrail cobol codeql cors cosign csharp csp csrf delphi dependabot deserialisation deserialization devops devsecops django dmz dotnet dpia drupal dsar ecc "
+            "ecdsa edr eslint express fastapi firmware flask fortran gcm gcp gemfile gitlab golang goroutine goroutines gradle grype hibernate hmi hsm hsts httponly ics infosec jenkins joomla jpa jupyter jwt jwts kem keychain keystore kms kotlin "
+            "kubectl laravel libfuzzer linq llm llms magento mainframe masvs maven mfa microservice microservices modbus monorepo mutex nextjs nodejs nonces nuget numpy obfuscation ot pandas pentest pentesting php plc plcs podman polyfill "
+            "pytorch rce redux regex regexes renovate repos rsa rtu rubygems rustc samesite saml scada scrypt sdk secops semgrep sentinel serialization siem sigstore soar splunk sso svelte swiftui symfony toml trivy typescript unwrap valgrind vite "
+            "vpn vue webauthn webpack webview wordpress xcode xdr xss xxe zizmor".split())
 
 
 def foreign(text):
@@ -185,7 +192,7 @@ def foreign(text):
     if 1 < sum(ord(sign) > 0x24F for sign in letters) >= 0.5 * len(letters):  # Beyond the Latin letters.
         return True
     found = [word for word in words("".join(sign for sign in unicodedata.normalize("NFKD", text) if not unicodedata.combining(sign))) if not word.isdigit()]
-    strange = sum(word not in _map()[0] for word in found if len(word) > 1)
+    strange = sum(word not in _map()[0] and word not in TERMS and word.isalpha() for word in found if len(word) > 1)  # "argon2" and "log4j" are names in every language.
     return len(found) > 2 and (strange >= 0.6 * len(found) or strange >= 0.5 * len(found) and not ENGLISH & set(found))
 
 
@@ -519,7 +526,7 @@ class Ears:
     """All sentences of a house, ready to listen. They are made once for each state of the lessons."""
 
     def __init__(self, company):
-        self.teachers = company.teachers
+        self.teachers, self.named = company.teachers, company.scores
         self.wishes, self.moves = (Bank((name, line) for name, lines in company.house[key].items() for line in lines) for key in ("wishes", "moves"))
         self.said = company.house["moves"]
         self.own = {name: Bank((n, line) for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"])) for name, doc in company.teachers.items()}
@@ -575,11 +582,12 @@ class Ears:
         return move, mark
 
     def find(self, text, most=6):
-        """Teachers for a free text, the best first, each with the mark of its best sentence. Several fitting sentences are a better sign than one."""
+        """Teachers for a free text, the best first, each with the mark of its best sentence. Several fitting sentences are a better sign than one, and the exact name of a subject is a better sign than all of them."""
         marks = {}
         for bank in (self.all, self.subjects):
             for (name, _), mark in bank.marks(text):
                 marks.setdefault(name, []).append(mark)
-        total = {name: self.voice[name] * sum(vote * mark for vote, mark in zip(VOTES, sorted(found, reverse=True))) for name, found in marks.items()}
+        named = self.named(text)
+        total = {name: self.voice[name] * sum(vote * mark for vote, mark in zip(VOTES, sorted(found, reverse=True))) + NAMED * min(named.get(name, 0), 6) for name, found in marks.items()}
         least = 0.72 * max(total.values(), default=0)
-        return [(name, max(marks[name])) for name in sorted(total, key=lambda name: (-total[name], self.teachers[name]["seat"])) if total[name] >= least][:most]
+        return [(name, max(*marks[name], 0.3 if name in named else 0)) for name in sorted(total, key=lambda name: (max(marks[name]) < 0.999, -total[name], self.teachers[name]["seat"])) if total[name] >= least or max(marks[name]) >= 0.999][:most]

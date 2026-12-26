@@ -29,6 +29,15 @@
     return svg;
   }
 
+  const PROGRAMS = { c: "C", cpp: "C++", csharp: "C#", go: "Go", java: "Java", javascript: "JavaScript", kotlin: "Kotlin", php: "PHP", python: "Python", rust: "Rust", sql: "SQL", swift: "Swift", typescript: "TypeScript", yaml: "YAML" };
+
+  /** A few lines of a program to look at. When `old` is there, the lines that have changed stand out. */
+  function program(text, lang, old = null) {
+    const before = old?.split("\n").map((line) => line.trim()), name = PROGRAMS[lang] || lang;
+    return h("figure", { class: `program${old ? " better" : ""}` }, h("figcaption", {}, old ? `Better, in ${name}` : name),
+      h("pre", { tabIndex: 0 }, h("code", {}, text.split("\n").map((line) => h("span", { class: before && line.trim() && !before.includes(line.trim()) ? "new" : null }, line || " ")))));
+  }
+
   class Problem extends Error {
     constructor(text, status) { super(text); this.status = status; }
   }
@@ -66,6 +75,11 @@
   function enliven(root = document) {
     for (const node of [...(root.matches?.("[data-alive]") ? [root] : []), ...$$("[data-alive]", root)]) {
       if (living.has(node)) continue;
+      const picture = $("img", node);
+      if (picture && !picture.complete) {  // No eyes without a head while the picture is on its way.
+        node.classList.add("unpainted");
+        picture.addEventListener("load", () => node.classList.remove("unpainted"), { once: true });
+      }
       living.set(node, { pupils: $$(".pupil", node).map((pupil) => [pupil, ...pupil.dataset.room.split(" ").map(Number)]), seen: false });
       watch.observe(node);
     }
@@ -146,7 +160,7 @@
   }
 
   /** The title of a lesson inside a sentence. "AI-DLC" keeps its capitals. */
-  const inside = (title) => (/^(?:[A-Z][a-z]|A )/.test(title) ? title[0].toLowerCase() + title.slice(1) : title);
+  const inside = (title) => (/^(?:[A-Z][a-z]|A )/.test(title) && !/^Kubernetes/.test(title) ? title[0].toLowerCase() + title.slice(1) : title);
 
   function remember(teacher, level) {
     const lights = memory.read("lights", {});
@@ -188,21 +202,24 @@
       draw();
     }
 
-    /** An exam needs a chair. Returns the organisation, or shows what is missing. */
+    /** An exam needs a chair. Returns the organisation, or shows what is missing. Whoever has more than one house is asked, because the people who manage it see the result. */
     async function whoSits() {
+      const needs = box.dataset.needs || "";
       let me;
       try { me = await api("/api/v1/me"); } catch (problem) {
         if (problem.status !== 401) throw problem;
         memory.write("next", `/faculty/${teacher}#exam`);
-        return show(h(head, {}, "An exam needs a name"), h("p", {}, "Your certificate has to belong to somebody. Sign in with a link by email. It takes a minute, and there is no password."), h("p", { class: "acts" }, h("a", { class: "btn", href: "/app" }, "Sign in"), again("Not now")));
+        return show(h(head, {}, "An exam needs a name"), h("p", {}, "Your certificate has to belong to somebody. Sign in with a link by email. There is no password."), h("p", {}, needs), h("p", { class: "acts" }, h("a", { class: "btn", href: "/app" }, "Sign in"), again("Not now")));
       }
-      const open = me.orgs.filter((item) => item.exams);
-      if (!open.length) return show(h(head, {}, "Exams are part of a paid plan"), h("p", {}, "Practice stays free, as often as you like. An exam adds a signed certificate that others can check."), h("p", { class: "acts" }, h("a", { class: "btn", href: "/plans" }, "See the plans"), again("Back")));
-      if (open.length === 1) return open[0].id;
-      return new Promise((choose) => show(h(head, {}, "Which chair do you take?"), h("p", {}, "The certificate belongs to this chair."), h("p", { class: "acts" }, open.map((item) => h("button", { type: "button", class: "btn quiet", onclick: () => choose(item.id) }, item.name)))));
+      const open = me.orgs.filter((item) => item.exams), shut = me.orgs.filter((item) => !item.exams);
+      if (!open.length) return show(h(head, {}, "Your chair has no exams yet"), h("p", {}, needs), h("p", {}, "Practice stays free, as often as you like. An exam adds a signed certificate that others can check."), h("p", { class: "acts" }, h("a", { class: "btn", href: "/plans" }, "See the plans"), again("Back")));
+      if (me.orgs.length === 1) return open[0].id;
+      return new Promise((choose) => show(h(head, {}, "Which chair do you take?"), h("p", {}, "The result and the certificate belong to this chair. The people who manage it can see them."),
+        h("p", { class: "acts" }, open.map((item) => h("button", { type: "button", class: "btn", onclick: () => choose(item.id) }, item.name)), again("Not now", () => choose(null))),
+        shut.length ? h("p", { class: "meta" }, `${list(shut.map((item) => item.name))} ${shut.length === 1 ? "has" : "have"} no exams in the plan of today. `, h("a", { href: "/plans" }, "See the plans")) : null));
     }
 
-    const again = (text) => h("button", { type: "button", class: "btn quiet", onclick: () => { box.replaceChildren(idle); $("[data-begin]", idle).focus(); } }, text);
+    const again = (text, before) => h("button", { type: "button", class: "btn quiet", onclick: () => { before?.(); box.replaceChildren(idle); $("[data-begin]", idle).focus(); } }, text);
 
     function show(...kids) {
       box.replaceChildren(...kids.filter(Boolean));
@@ -332,18 +349,25 @@
     }
   }
 
-  if (crowd) {
-    const floor = $(".floor"), chips = $$(".chip", floor);
-    floor.hidden = false;
+  const only = $("[data-filter]");
+  if (only) {
+    const chips = $$(".chip", only), lists = $$(".rowlist");
+    only.hidden = false;
     for (const chip of chips) {
       chip.addEventListener("click", () => {
-        const on = chip.getAttribute("aria-pressed") !== "true";
-        for (const other of chips) other.setAttribute("aria-pressed", String(on && other === chip));
-        for (const seat of $$("[data-found]", crowd)) seat.removeAttribute("data-found");
-        wake(on ? (seat) => seat.dataset.row === chip.dataset.row : null);
+        const wanted = chip.dataset.only;
+        for (const other of chips) other.setAttribute("aria-pressed", String(other === chip));
+        for (const one of lists) one.hidden = Boolean(wanted) && one.id !== wanted;
+        wake(wanted ? (seat) => seat.dataset.row === wanted : null);
       });
     }
   }
+
+  /** A link to a route opens it, and does not only jump to it. */
+  const unfold = () => { const target = document.getElementById(location.hash.slice(1)); if (target?.matches("details")) target.open = true; };
+  addEventListener("hashchange", unfold);
+  document.addEventListener("click", (event) => { if (event.target.closest?.("a")?.hash === location.hash) unfold(); });
+  unfold();
   if ($("[data-card]")) {
     shine(memory.read("lights", {}));
     if (memory.read("signed", false)) api("/api/v1/me/lights").then(shine).catch((problem) => problem.status === 401 && memory.write("signed", false));
@@ -386,21 +410,26 @@
   // ---- the search
 
   for (const form of $$(".find")) {
-    const input = $("input", form), status = $(".found", form), ideas = $(".ideas", form);
+    const input = $("input", form), status = $("[role=status]", form), ideas = $(".ideas", form);
     let round = 0, timer;
     ideas.hidden = false;
-    async function find() {
+    /** The answer stands right below the field. When it does not come, the page of all teachers answers without a script. */
+    async function find(asked) {
       const text = input.value.trim(), mine = ++round;
-      if (!crowd) return;
-      if (text.length < 3) { wake(); for (const seat of $$("[data-found]", crowd)) seat.removeAttribute("data-found"); status.textContent = ""; return; }
-      const found = await api(`/api/v1/find?q=${encodeURIComponent(text)}`).then((data) => data.teachers, () => []);
+      clearTimeout(timer);
+      if (text.length < 2) { $(".answers", form)?.remove(); status.textContent = ""; return; }
+      const found = await part(`/find?q=${encodeURIComponent(text)}`, ".answers").catch(() => null);
       if (mine !== round) return;
-      for (const seat of $$("a", crowd)) seat.toggleAttribute("data-found", found.includes(seat.dataset.card));
-      wake(found.length ? (seat) => found.includes(seat.dataset.card) : null);
-      const people = found.map((name) => $(`[data-card="${name}"] .name`, crowd).textContent);
-      status.textContent = found.length ? `${list(people)} ${found.length === 1 ? "knows" : "know"} about this. Everybody else takes a nap.` : "Nobody teaches that yet. Try other words.";
+      if (!found) { form.submit(); return; }
+      $(".answers", form)?.remove();
+      form.append(found);
+      enliven(found);
+      status.textContent = $("p", found).textContent;
+      if (asked && found.getBoundingClientRect().top > innerHeight * 0.7) form.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });  // On a phone the answer would stand below the screen.
+      form.dispatchEvent(new CustomEvent("found"));
     }
-    if ("alone" in form.dataset) { input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(find, 280); }); form.addEventListener("submit", (event) => { if (crowd) { event.preventDefault(); find(); } }); }
+    form.addEventListener("submit", (event) => { event.preventDefault(); find(true); });
+    if ("live" in form.dataset) input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => find(false), 320); });
     for (const idea of $$("[data-idea]", form)) idea.addEventListener("click", () => { input.value = idea.textContent; form.requestSubmit(); });
   }
 
@@ -441,7 +470,7 @@
       tab.addEventListener("click", () => open(tab));
       tab.addEventListener("keydown", (event) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (step) { event.preventDefault(); open(tabs.at((n + step) % tabs.length), true); } });
     });
-    const texts = $$("code", box).map((node) => [node, node.textContent]), deep = $("[data-deep]", box), names = Object.fromEntries([...along.options].map((option) => [option.value, option.textContent.split(":")[0]]));
+    const texts = $$("code", box).map((node) => [node, node.textContent]), deep = $("[data-deep]", box), names = Object.fromEntries([...along.options].map((option) => [option.value, option.dataset.who]));
     const choose = () => {
       const who = along.value, address = `${site}/mcp${who && `/${who}`}`, name = who ? names[who] : "Malvolio";
       for (const [node, text] of texts) node.textContent = who && text.includes(`${site}/mcp`) ? text.replaceAll(`${site}/mcp`, address).replace(/securi-fu(?=["\s])/g, `securi-fu-${who}`) : text;
@@ -510,5 +539,5 @@
     setInterval(() => { if (!held && !document.hidden && !wire.matches(":hover,:focus-within")) { at = (at + 1) % lines.length; say(); } }, 5200);
   }
 
-  window.House = { $, $$, h, icon, api, memory, list, day, inside, play, SAID, enliven, speak, feel, blink, calm, card, show, wake, remember, part, Problem };
+  window.House = { $, $$, h, icon, program, api, memory, list, day, inside, play, SAID, enliven, speak, feel, blink, calm, card, show, wake, remember, part, Problem };
 }

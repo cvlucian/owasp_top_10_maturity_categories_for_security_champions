@@ -6,7 +6,7 @@ This page says what Securi Fu stores, why, and for how long. We ask for as littl
 
 ## Who is responsible
 
-{seller} runs Securi Fu at {host}. When an employer or another organisation gives you a chair, that organisation decides why its people are trained, and we work on its behalf. Ask it first when you have a question about its records.
+{Seller} runs Securi Fu at {host}. When an employer or another organisation gives you a chair, that organisation decides why its people are trained, and we work on its behalf. Ask it first when you have a question about its records.
 
 ## Without an account
 
@@ -23,6 +23,7 @@ You can read every lesson and practise without an account.
 - **Your sign-ins.** One cookie keeps you signed in for up to 30 days. We store a digest of it, the time and the way you signed in. For a passkey we store the public key.
 - **One mail about the opening.** If you ask for it, we remember that you want to hear when our plans open. We forget it when the mail is sent, or when you change your mind in the settings.
 - **Google and LinkedIn.** If you sign in with one of them, it tells us your number there, your name and your address. We keep the number, so that we know you again. We see no contacts, messages or posts, and we send nothing back about what you do here. Google or LinkedIn learns that you sign in at Securi Fu.
+- **Members of OWASP.** If you sign in with an address of OWASP or enter the code for members, we note that your plan is free, since when, and which of the two it was. If it was an address, we also keep a keyed digest of it with your organisation, so that one mailbox gets one licence. We do not ask OWASP about you, and we tell OWASP nothing about you.
 - **Your trainings.** We store which goals you have reached with a teacher and when you were done. What you write in a talk is read and forgotten.
 - **Your practice.** After two days, only the teacher, the day and the result stay. After 90 days, only the last ones with each teacher.
 - **Your exams.** We store the scene, your decisions, the time and the result. A certificate is a public page that anyone with its address can open. It holds a salted digest of your email address, and it shows your name only when you put it there. You can take it off at any time. The page leads to the exam itself: the scene and your decisions, without a name. When the certificate is removed, the exam is not public any more.
@@ -45,7 +46,7 @@ Do not put passwords, customer data or other secrets into a question.
 
 - **Email.** Cloudflare, Inc. in the United States delivers our sign-in links and reminders.
 - **Hosting.** Our servers run at Cloudflare, Inc. as well. The house with its database and all copies of it stay in data centres inside the European Union. On its way there, each request passes through the data centre of Cloudflare that is closest to you.
-- **Payment.** Stripe handles payments. We never see your card number. We receive your billing name, address and tax number from Stripe.
+- **Payment.** Stripe handles payments. We never see your card number. We receive your billing name, address and tax number from Stripe. If you pay with Google Pay or Apple Pay, that service passes your card on to Stripe, and its own privacy text counts for this.
 - **Your own sign-in service.** If your organisation uses single sign-on, it tells us your address and name.
 
 ## How long

@@ -41,7 +41,7 @@
 
   /** Let somebody else sit down: the chair turns away, and when it comes back the next one is there. */
   async function seat(teacher) {
-    const mine = ++visit, next = teacher ? await card(teacher).then((node) => ({ teacher, name: node.dataset.name, title: $(".teaches", node).textContent, cue: $(".cue", node).textContent, figure: $(".figure", node) })) : null;
+    const mine = ++visit, next = teacher ? await card(teacher).then((node) => ({ teacher, name: node.dataset.name, title: $("h2", node).textContent, type: $(".badge", node)?.textContent || "", cue: $(".cue", node).textContent, figure: $(".figure", node) })) : null;
     if (next) await $("img", next.figure).decode().catch(() => {});
     const moves = !calm.matches && await load();
     if (mine !== visit) return null;
@@ -63,7 +63,7 @@
 
   function bubble(who) {
     const talk = h("button", { type: "button", class: "btn", onclick: () => meet(who.teacher) }, icon("talk"), `Talk to ${who.name}`);
-    stage.append(h("div", { class: "bubble" }, h("p", {}, who.cue), h("small", {}, h("b", {}, who.name), `: ${inside(who.title)}`)), h("p", { class: "plate" }, talk, h("button", { type: "button", class: "btn quiet", "aria-label": `Profile of ${who.name}`, onclick: () => window.House.show(who.teacher) }, "Profile")));
+    stage.append(h("div", { class: "bubble" }, who.type ? h("span", { class: "kind" }, who.type) : null, h("p", {}, who.cue), h("small", {}, h("b", {}, who.name), `: ${inside(who.title)}`)), h("p", { class: "plate" }, talk, h("button", { type: "button", class: "btn quiet", "aria-label": `Profile of ${who.name}`, onclick: () => window.House.show(who.teacher) }, "Profile")));
     const hush = speak(who.figure);
     setTimeout(hush, Math.min(2600, who.cue.length * 45));
   }
@@ -121,23 +121,17 @@
   }
   window.House.meet = (teacher) => meet(teacher).catch(() => location.assign(`/faculty/${teacher}#talk`));
 
-  const form = $(".find", hero), status = $(".found", form);
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const text = $("input", form).value.trim();
-    if (!text) { $("input", form).focus(); return; }
+  /** The search shows its answers below the field. Whoever fits best also comes and sits down. */
+  const form = $(".find", hero);
+  form.addEventListener("found", async () => {
+    const best = $(".answers [data-card]", form);
+    if (!best) return;
     parade = false;
     label();
-    status.textContent = "Somebody is coming.";
-    try {
-      const { teachers } = await api(`/api/v1/find?q=${encodeURIComponent(text)}`);
-      if (!teachers.length) { status.textContent = "Nobody teaches that yet. Try other words."; return; }
-      const who = await seat(teachers[0]);
-      if (!who) return;
-      feel(who.figure, "glad");
-      status.replaceChildren(...[h("b", {}, who.name), ` knows about this: ${inside(who.title)}${/[?.]$/.test(who.title) ? "" : "."}`, teachers.length > 1 ? ` ${teachers.length - 1} more ${teachers.length === 2 ? "teacher fits" : "teachers fit"}. ` : " ", teachers.length > 1 ? h("a", { href: `/faculty?q=${encodeURIComponent(text)}` }, "See all") : null].filter(Boolean));
-      bubble(who);
-    } catch (problem) { status.textContent = problem.message; }
+    const who = await seat(best.dataset.card).catch(() => null);
+    if (!who) return;
+    feel(who.figure, "glad");
+    bubble(who);
   });
 
   begin();

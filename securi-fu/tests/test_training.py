@@ -73,8 +73,12 @@ class Talk(Talking):
     def test_every_teacher_can_lead_a_talk_to_its_end(self):
         for name, doc in self.company.teachers.items():
             with self.subTest(name):
+                self.store.db.execute("DELETE FROM hits")  # One visitor who meets everybody in one minute would be asked to wait.
                 out = self.begin(name)
                 self.assertEqual(out["say"][0]["text"], doc["hello"])
+                label = self.company.training(doc)
+                self.assertIn(f"My training type is {label['kind']['name']}", out["say"][1]["text"])  # Nobody has to ask what this is about.
+                self.assertIn(label["why"], out["say"][1]["text"])
                 self.assertEqual((out["shown"], out["of"], out["done"]), (0, len(doc["lesson"]["questions"]) + 1, None))
                 out = self.finish(self.say("Teach me"))
                 self.assertEqual([item["kind"] for item in out["say"]][-3:], ["text", "rule", "done"])
@@ -85,7 +89,7 @@ class Talk(Talking):
     def test_somebody_who_knows_it_all_is_done_quickly(self):
         self.begin()
         out = self.say("Test me first")
-        self.assertEqual([item["kind"] for item in out["say"]], ["text", "ask"])  # What has happened, and no lesson.
+        self.assertEqual([item["kind"] for item in out["say"]], ["text", "pause", "ask"])  # What has happened, time to read it, and no lesson.
         self.assertEqual(out["say"][0]["text"], self.teacher["lesson"]["case"])
         turns = 0
         while not out["done"]:

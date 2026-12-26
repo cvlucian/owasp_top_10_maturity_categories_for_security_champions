@@ -1,0 +1,506 @@
+{
+ "id": "cleopatra",
+ "seat": "G1",
+ "row": "Languages",
+ "course": "PY1",
+ "name": "Cleopatra",
+ "play": {
+  "title": "Antony and Cleopatra",
+  "author": "William Shakespeare",
+  "year": "about 1607"
+ },
+ "story": "A countryman came with a basket of figs. Her guards looked at the figs and let him through. Under the leaves lay a snake. She had ordered it herself. Your program has not.",
+ "hello": "Before you open a file, look under the leaves. I know what comes in a basket of figs.",
+ "voice": "A queen who lets others taste first. Calm, amused, never in a hurry with a stranger’s gift.",
+ "talk": {
+  "right": [
+   "Good. You looked under the leaves.",
+   "That may come in. A queen could not have said it better."
+  ],
+  "wrong": [
+   "My guards let that through, too. Look under the leaves.",
+   "The figs look lovely. What else is in the basket?"
+  ],
+  "done": "You are done with me. You have learned what my guards never did: ask what a file can do, and not only what it is called. Keep the figs and send the snake away.",
+  "passed": "Passed. Nobody gets a snake past you now. I would have liked a guard like that."
+ },
+ "title": "The file that did more than it said",
+ "knows": [
+  "files that can run code",
+  "shell calls and packages",
+  "tokens and passwords in Python"
+ ],
+ "when": [
+  "Load a model or a data file",
+  "Open a pickle file from somebody else",
+  "Start another program from a script",
+  "Read a settings file in Python",
+  "Install a Python package",
+  "Unpack an archive",
+  "Run a notebook from the internet",
+  "Write a small web service in Flask or FastAPI",
+  "Create a token or a reset link",
+  "Let an AI write a Python script",
+  "Build a web application with Django",
+  "Read a table with pandas",
+  "Call an API from Python",
+  "Run a Python script that somebody has sent you"
+ ],
+ "asked": [
+  {
+   "q": "Is it safe to load a pickle file?",
+   "also": [
+    "What is wrong with pickle?",
+    "Can a pickle file contain malware?",
+    "Why is pickle dangerous?",
+    "May I use pickle for a cache?",
+    "Is joblib safe to load?"
+   ],
+   "a": "Only when you made the file yourself and nobody could change it on the way. A pickle file can run code while it is being loaded, so a check afterwards comes too late. Joblib and many model files use pickle inside, so the same is true for them. For data take JSON, and for models a format that holds numbers only."
+  },
+  {
+   "q": "How do I load a machine learning model safely?",
+   "also": [
+    "Is it safe to download a model from the internet?",
+    "What is safetensors?",
+    "Can an AI model contain a virus?",
+    "How do I open a model file from a stranger?"
+   ],
+   "a": "Take a format that holds numbers only, such as safetensors. Some older formats are pickle files under another name, and loading them can run code. Download from the maker, compare the hash, and try a new model in a container without your keys and without a network. If there is only a pickle file, ask the maker for another format."
+  },
+  {
+   "q": "Is yaml.load dangerous?",
+   "also": [
+    "What is the difference between yaml.load and safe_load?",
+    "How do I read a YAML file safely?",
+    "Can a settings file run code?"
+   ],
+   "a": "With the loader that is simply called Loader it is. That one can build any Python object, and this can run code. Use safe_load, which knows only plain values such as text, numbers and lists. Then check the values as well. A path or an address in a settings file is still something that somebody else has written."
+  },
+  {
+   "q": "How do I start another program from Python?",
+   "also": [
+    "Is shell=True dangerous?",
+    "How do I use subprocess safely?",
+    "Is os.system safe?",
+    "How do I run a shell command from Python?",
+    "How do I convert a file with another program?"
+   ],
+   "a": "Give subprocess.run a list: the program first, then each value on its own, and leave the shell out. Then a strange file name stays a file name. With shell=True the whole line is read as an instruction. Better still, look for a library that does the work inside Python, because then no other program is started at all."
+  },
+  {
+   "q": "Can I use eval if I check the input first?",
+   "also": [
+    "Is eval safe?",
+    "How do I evaluate a formula from a user?",
+    "What about exec?",
+    "Is literal_eval safe?"
+   ],
+   "a": "No. Python offers so many ways around a filter that you will not find them all. For a list or a number, JSON or ast.literal_eval is enough. For formulas, take a small parser that knows only numbers and the four kinds of arithmetic. Limit the length of the input as well, because a very long one can stop the program."
+  },
+  {
+   "q": "How do I unpack an archive safely?",
+   "also": [
+    "Is tarfile safe?",
+    "Can a zip file write outside its folder?",
+    "What is a zip bomb?",
+    "How do I extract uploads in Python?"
+   ],
+   "a": "Unpack it into an empty folder that nothing else uses. For tar files take the data filter, which is the default since Python 3.14 and stops paths that lead out of the folder. Set a limit for the size and the number of files, because a small archive can hold a huge one. If it comes from a stranger, read the list of names first."
+  },
+  {
+   "q": "Which Python packages may I install?",
+   "also": [
+    "Is pip install safe?",
+    "How do I check a Python package?",
+    "What is a requirements file with hashes?",
+    "An AI told me to install a package that I do not know",
+    "How do I keep my Python packages up to date?"
+   ],
+   "a": "Those that you know by their exact name. Look at the project page, its age and its owner. A name with one letter changed may belong to somebody else, and AI assistants invent names. Fix versions and hashes in a lock file. An install can already run code, so try something new in a container. Vasantasena teaches this part in depth."
+  },
+  {
+   "q": "Is assert enough to check a permission?",
+   "also": [
+    "What happens to assert in production?",
+    "Can I check input with assert?",
+    "What is wrong with assert?"
+   ],
+   "a": "No. When Python runs with optimisation, every assert is left out, and your check is gone without a word. An assert is a note among developers about something that must be true. For permissions and input, write an if and raise an error. Then test it once with somebody who is not allowed."
+  },
+  {
+   "q": "How do I create a secure token in Python?",
+   "also": [
+    "Is random good enough for a password?",
+    "What is the secrets module for?",
+    "How do I make a reset link in Python?",
+    "Can I use a UUID as a secret?"
+   ],
+   "a": "With the module secrets, for example token_urlsafe. The module random is made for games and statistics, and somebody who has seen enough of its numbers can work out the next ones. Store only a hash of the token, let it expire, and accept it once. Do not take a UUID for this, because some kinds of them hold the time and the machine."
+  },
+  {
+   "q": "How do I store passwords in Python?",
+   "also": [
+    "Which password hash should I use?",
+    "Is hashlib enough for passwords?",
+    "How do I hash a password?"
+   ],
+   "a": "With a function that is slow on purpose: Argon2id, scrypt or bcrypt. A fast hash such as SHA-256 is wrong for passwords, because a graphics card tries billions of them in a second. If your framework has a function for passwords, as Django has, use that one. Never write a password into a log, also not while you look for an error."
+  },
+  {
+   "q": "Is Django secure?",
+   "also": [
+    "Do Flask or FastAPI protect me?",
+    "Which settings matter in Django?",
+    "Is debug mode dangerous?",
+    "Does the framework do the security for me?"
+   ],
+   "a": "It protects you well as long as you leave its protections on: bound queries, escaped pages, tokens for forms. The gaps are raw queries, text that you mark as safe, and debug mode, which shows strangers your settings. Flask and FastAPI bring less with them, so look up what you have to add. In production, debug is off and the secret key is not in the code."
+  },
+  {
+   "q": "How do I read a file whose name comes from a user?",
+   "also": [
+    "How do I prevent path traversal in Python?",
+    "Is os.path.join safe?",
+    "How do I save an uploaded file in Python?"
+   ],
+   "a": "Do not take the name if you can avoid it: give each file an ID and look the path up. If you need the name, join it to your folder, resolve the result and check that it still lies inside. os.path.join alone does not help, because an absolute path on the right side simply wins. Quince explains why this is the same mistake as SQL injection."
+  },
+  {
+   "q": "Can I trust a Jupyter notebook?",
+   "also": [
+    "Is it safe to run a notebook from GitHub?",
+    "What can a notebook do?",
+    "Does a notebook run code when I open it?"
+   ],
+   "a": "Read it before you run it. A cell is code, and it can do all that you can do, also the short one that only seems to install something. Run a stranger’s notebook in a container, or in the cloud with an account that holds no keys. And clear the results before you share your own, because they often show data."
+  },
+  {
+   "q": "How do I find such mistakes in old Python code?",
+   "also": [
+    "Is there a security scanner for Python?",
+    "What does Bandit do?",
+    "Which linter finds security problems?"
+   ],
+   "a": "Let a scanner read it. Bandit, or Ruff with its S rules, finds pickle, shell calls, weak random numbers and more in seconds. Begin with the places where data comes in from outside. A finding is a question and no verdict, so write down why you accept one. Then let the check run with every change, so that nothing new slips in."
+  },
+  {
+   "q": "I loaded a pickle file from a stranger. What now?",
+   "also": [
+    "I ran a notebook from somebody I do not know",
+    "The model file did something strange when I loaded it",
+    "I have installed the wrong Python package",
+    "I opened a pickle file from the internet"
+   ],
+   "a": "Take the machine off the network and leave it switched on. Tell your security contact what you loaded, when, and with which account. Assume that every key on this machine is known now: for the cloud, for Git and for the package index. Change them from another computer. Do not delete the file, because somebody has to look into it."
+  }
+ ],
+ "goal": "Load files, start programs and use packages in Python so that data never turns into code.",
+ "mins": 18,
+ "cue": "Look under the leaves before you load it.",
+ "rule": "Load a pickle file only when you made it yourself. Use JSON or a format that holds data and nothing else. Start other programs with a list and without a shell. Check permissions with code that always runs.",
+ "lesson": {
+  "case": "The planning team at Halden Rail gets a model for delays from a partner. It comes as a pickle file. The script loads it, reads its settings from a YAML file and starts a converter with a file name that the partner has chosen. On the test machine, the model opened a connection to a stranger at the moment when it was loaded.",
+  "teach": "Some Python formats hold more than data. A pickle file can run code while it is being loaded, and a check afterwards comes too late, so load one only when you made it yourself. Take JSON for data, and for models a format that holds numbers only, such as safetensors. A YAML file needs the safe loader, because the one that is simply called Loader can build any object and run something on the way. Never hand text from outside to eval or exec, because both run it. When you start another program, hand over a list with each value on its own and leave the shell out, so a file name stays a file name. An archive can hold paths that lead out of your folder, so unpack it into an empty one and with the data filter, which is the default since Python 3.14. Packages are code from strangers as well: install them from a lock file with hashes, into an environment of their own. Two small traps are easy to miss. An assert is left out when Python runs with optimisation, so it is no permission check, and the module random is made for games, while secrets makes tokens for links and passwords.",
+  "records": [
+   "Model · pickle file from a partner",
+   "Settings · YAML, read with the unsafe loader",
+   "Converter · started through a shell, with the partner’s file name"
+  ],
+  "questions": [
+   {
+    "ask": "A partner sends a model as a pickle file, and these lines load it. What can happen at that moment?",
+    "options": [
+     "The file can run any code with the rights of your script",
+     "Nothing, because the file is only read and not started",
+     "At worst the numbers in the model are wrong"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Loading a pickle file can run code that somebody has put into it. The documentation of Python says so itself.",
+    "said": [
+     [
+      "it can execute code",
+      "the file can do whatever it wants on my machine",
+      "arbitrary code execution",
+      "it may start a program",
+      "remote code execution",
+      "loading it already runs whatever they put in"
+     ],
+     [
+      "nothing, it only reads",
+      "reading a file is harmless",
+      "no code is started",
+      "it is just data",
+      "load just reads numbers",
+      "nothing happens until I use the model"
+     ],
+     [
+      "the numbers could be wrong",
+      "the model gives bad results",
+      "only the predictions suffer",
+      "it may be a poor model",
+      "wrong predictions at worst",
+      "the accuracy could be low"
+     ]
+    ],
+    "code": {
+     "lang": "python",
+     "was": "import pickle\n\nwith open(path, \"rb\") as file:\n    model = pickle.load(file)",
+     "fix": "from safetensors.numpy import load_file\n\nweights = load_file(path)  # numbers only, nothing that can run"
+    }
+   },
+   {
+    "ask": "The settings come in a YAML file that other teams may edit. Which change makes it safe to load?",
+    "options": [
+     "Use the safe loader, which knows only plain values",
+     "Check after loading that all fields are there",
+     "Give the file another name, so that nobody finds it"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The safe loader builds plain values only. A check after loading comes too late, because the other one may have run something by then.",
+    "said": [
+     [
+      "safe_load",
+      "take the safe loader",
+      "yaml.safe_load instead",
+      "a loader that builds no objects",
+      "SafeLoader",
+      "the loader that only knows text, numbers and lists"
+     ],
+     [
+      "validate the fields afterwards",
+      "check the content once it is loaded",
+      "see whether every setting is there",
+      "look at the result",
+      "a schema check afterwards",
+      "test the values when it is loaded"
+     ],
+     [
+      "rename the file",
+      "hide the file",
+      "put it somewhere else",
+      "use a name that nobody knows",
+      "call it something else",
+      "move it to a secret folder"
+     ]
+    ],
+    "code": {
+     "lang": "python",
+     "was": "settings = yaml.load(text, Loader=yaml.Loader)",
+     "fix": "settings = yaml.safe_load(text)"
+    }
+   },
+   {
+    "ask": "The script turns a PDF into text. The file name comes from the partner. How do you start the other program?",
+    "options": [
+     "With a list and without a shell, and with a file name of our own",
+     "In one line for the shell, with quotes around the name",
+     "As before, and with a note that the partner is known"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "In a list, each value stays one value. A shell reads the whole line as an instruction, and a clever name simply closes the quotes.",
+    "said": [
+     [
+      "pass a list of arguments",
+      "leave out shell=True",
+      "no shell, each argument on its own",
+      "as a list, and we choose the name",
+      "subprocess with a list",
+      "the arguments as a list, and a path that we make up ourselves"
+     ],
+     [
+      "put quotes around it",
+      "quote the file name",
+      "escape the name",
+      "in quotation marks",
+      "wrap it in quotes",
+      "escape it for the shell"
+     ],
+     [
+      "leave it as it is",
+      "we know the partner",
+      "write a comment about the partner",
+      "trust them, they are a partner",
+      "fine as it is, they are friends",
+      "add a comment and move on"
+     ]
+    ],
+    "code": {
+     "lang": "python",
+     "was": "name = form[\"file\"]\nsubprocess.run(\"pdftotext \" + name + \" out.txt\", shell=True)",
+     "fix": "path = uploads / f\"{upload_id}.pdf\"  # our own name\nsubprocess.run([\"pdftotext\", str(path), \"out.txt\"], check=True)"
+    }
+   },
+   {
+    "ask": "You need a secret link for a password reset, and only managers may open a report. Which two of these belong in the program?",
+    "options": [
+     "secrets.token_urlsafe for the link",
+     "An if that raises an error when somebody is no manager",
+     "random.random for the link",
+     "An assert that somebody is a manager"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The module random can be predicted, and an assert is left out when Python runs with optimisation. A permission needs a check that always runs.",
+    "said": [
+     [
+      "the secrets module",
+      "token_urlsafe",
+      "use secrets for the token",
+      "a token from the secrets module for the mail",
+      "a random value that nobody can predict",
+      "secrets and not random"
+     ],
+     [
+      "an if with an exception",
+      "raise an error for everybody else",
+      "a real check that raises",
+      "if not manager, raise PermissionError",
+      "a condition that throws",
+      "a check with an exception, because Python can switch assert off"
+     ],
+     [
+      "the random module",
+      "random.random",
+      "a random number",
+      "a number from random",
+      "random is random enough",
+      "randint"
+     ],
+     [
+      "an assert",
+      "assert that it is a manager",
+      "the assert line",
+      "a short assert, everybody understands it",
+      "assert user is a manager",
+      "one line with assert"
+     ]
+    ]
+   }
+  ],
+  "practice": "Search one of your Python projects for pickle, yaml.load, shell=True, eval and assert. Write down for each place where the data comes from, and what would happen if a stranger had written it.",
+  "rubric": [
+   "Says for each place who can write the data",
+   "Replaces every format that can run code",
+   "Starts other programs without a shell"
+  ],
+  "next": "Switch on the security rules of your linter, for example the S rules of Ruff, and look at the first ten findings."
+ },
+ "scene": {
+  "setting": "You approve Python jobs for the planning team at Halden Rail. Each job loads files that somebody else has made.",
+  "ask": "{person} wants to run the {job} job tonight.",
+  "act": "Run the job",
+  "facts": [
+   {
+    "id": "format",
+    "where": "How the file is loaded",
+    "ok": [
+     "As JSON. The job reads names and numbers, and nothing else.",
+     "The weights come in a format that holds numbers only. Nothing in it can run."
+    ],
+    "bad": [
+     "With pickle. The file comes from the partner and loads quickly.",
+     "The partner’s model is a pickle file, and the job loads it as it is."
+    ],
+    "why": "A pickle file from outside can run code while it is loaded."
+   },
+   {
+    "id": "program",
+    "where": "How the converter is started",
+    "ok": [
+     "With a list of values and no shell. The file name is our own.",
+     "Each value stands alone and no shell reads it. We choose the name."
+    ],
+    "bad": [
+     "One line of text for the shell, with the partner’s file name in the middle.",
+     "Through a shell, with the name that the partner gave the file."
+    ],
+    "why": "A file name from outside becomes part of a command."
+   },
+   {
+    "id": "packages",
+    "where": "Packages",
+    "ok": [
+     "From the lock file, with hashes. Nothing is new since the last review.",
+     "Every package has a fixed version, and its hash was checked before the install."
+    ],
+    "bad": [
+     "One package is new. It came with tonight’s install, and nobody has looked at it.",
+     "No versions are fixed, so tonight it takes whatever is newest."
+    ],
+    "why": "Code from a stranger runs tonight, and nobody has looked at it."
+   }
+  ],
+  "lure": [
+   "The job ran without an error yesterday.",
+   "The partner has worked with us for years."
+  ],
+  "scare": [
+   "The file is larger than last time.",
+   "The script is four hundred lines long."
+  ],
+  "slots": {
+   "person": [
+    "Noor",
+    "Emil",
+    "Paula",
+    "Jonas"
+   ],
+   "job": [
+    "delay forecast",
+    "seat planning",
+    "weather import",
+    "platform count"
+   ]
+  }
+ },
+ "sources": [
+  "PYPICKLE",
+  "PYSEC",
+  "DESER"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-78",
+   "CWE-94",
+   "CWE-95",
+   "CWE-338",
+   "CWE-502"
+  ],
+  "asi": [
+   "ASI05"
+  ],
+  "controls": [
+   "SC05"
+  ],
+  "maturity": null
+ },
+ "topics": [
+  "python package",
+  "python library",
+  "python developer",
+  "pickle file",
+  "pytorch",
+  "django",
+  "flask",
+  "fastapi",
+  "jupyter",
+  "hugging face"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

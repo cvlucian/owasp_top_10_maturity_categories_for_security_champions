@@ -9,7 +9,7 @@ An academy for security has to live by its own lessons. This page is for people 
 | The signing keys | `keys.json` on the server, readable only by the house | They are never in the database, in a copy or in a log. They can be changed, and a stolen key can be taken off the list. |
 | What the teachers say | database and files | Checks before each edition, a person for everything that matters, a signed book that cannot be edited |
 | Names and addresses of learners | database | One organisation cannot see another. Everybody can download their data and close their account. An organisation keeps its own records until its owner deletes them. |
-| Keys of agents and directories | database | Only as digests. They end by themselves and belong to one agent or one organisation. |
+| Keys of agents and directories, and the code for members of OWASP | database | Only as digests. Keys end by themselves and belong to one agent or one organisation. A new code ends the old one. |
 | Secrets of customers’ sign-in services | database | Encrypted with a key that is not in the database |
 
 ## Who is trusted with what
@@ -21,6 +21,7 @@ An academy for security has to live by its own lessons. This page is for people 
 - **A directory** (SCIM) can add and remove members of its organisation. It cannot make owners and cannot change anybody’s address.
 - **The people backstage** decide what teachers may say. They are named in the settings of the server, not in the database, and each decision goes into the ledger.
 - **A teacher** can add headlines from fixed hosts. Everything else needs a person, or level 2 for the names and lines in a scene.
+- **A member of OWASP** proves it with an address at `owasp.org` or with a code. Either gives a licence for one person and no other right. One mailbox gives one licence, however many accounts it opens. Whoever has the code can use it, so it is worth as much as the care of the people who pass it on.
 - **A file in the folder of the teachers** opens a new house. Later it only asks: a person backstage says yes to new words and to a new teacher.
 - **The other files of a release**, such as the sources, the set phrases of the stage, the laws and the prices, count from the next start. `securifu check` names what does not fit in them. Whoever can write there can also change the program.
 - **A feed, a scanner report, a question, an upstream house** are content. They are never followed as an order.

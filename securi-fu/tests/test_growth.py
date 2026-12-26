@@ -23,7 +23,7 @@ from securifu.store import moved, now, stamp
 from securifu.tools import Caller
 from securifu.web import Site
 
-from .base import SITE, Academy
+from .base import CAST, SITE, Academy
 
 DAY = stamp(now())[:10]
 
@@ -87,12 +87,13 @@ class TheLoop(Academy):
     def test_a_headline_finds_its_teacher(self):
         """Invented headlines in the style of the real ones."""
         for title, teacher in (
-                ("What agentic attackers say to their own tools", "puck"), ("New defences against ARTEX", "puck"), ("AOFs move from the lab to the street", "puck"), ("AI-powered attacks on small firms doubled", "puck"),
+                ("What agentic attackers say to their own tools", "puck"), ("New defences against ARTEX", ["puck", "laertes"]), ("AOFs move from the lab to the street", "puck"), ("AI-powered attacks on small firms doubled", "puck"),
                 ("SIM swap fraud: how thieves take your number", "malvolio"), ("Moving to passkeys in ninety days", "malvolio"), ("Phishing with a calendar invitation", "malvolio"), ("A deepfake call that cost a school its savings", "cyrano"),
                 ("Unauthorised testing is no red team", "laertes"), ("A worm in npm packages steals tokens", "vasantasena"), ("Prompt injections in shared documents", "titania"), ("Tool annotations are hints and no promises", "bottom"),
-                ("Why threat hunting belongs on the agenda", "hamlet"), ("Ransomware in a hospital: the first week", "alcestis"), ("A new board paper on cyber risk", "cordelia"), ("Secure by Design, one year later", "portia"),
+                ("Why threat hunting belongs on the agenda", ["hamlet", "dogberry"]), ("Ransomware in a hospital: the first week", "alcestis"), ("A new board paper on cyber risk", "cordelia"), ("Secure by Design, one year later", ["portia", "hecuba"]),
                 ("Remote IT workers with borrowed names", "tartuffe"), ("Vulnerabilities exploited in the wild this week", "cassandra"), ("Our picnic in the park", None), ("A new office in Leeds", None)):
-            self.assertEqual(self.article("microsoft", title), (title, "new" if teacher else "other", [teacher] * bool(teacher)) if teacher != "puck" or "ARTEX" not in title else (title, "new", ["puck", "laertes"]))
+            wanted = teacher if isinstance(teacher, list) else [teacher] * bool(teacher)
+            self.assertEqual(self.article("microsoft", title), (title, "new" if teacher else "other", wanted))
 
     def test_what_says_nothing_about_an_article(self):
         """The name of its feed, the name of a product, and one passing word in the text."""
@@ -109,7 +110,7 @@ class TheLoop(Academy):
 
     def test_a_long_title(self):
         """It ends early, and what we leave out is read all the same."""
-        long = "CVE-2026-2: " + "Acme Router and Switch and Gateway " * 5
+        long = "CVE-2026-2: " + "Acme Kettle and Toaster and Blender " * 5
         short, *rest = self.article("kev", long + "Path Traversal", cwe=["CWE-22"])
         self.assertTrue(len(short) <= 170 and short.endswith("…") and long.startswith(short[:-1]), short)
         self.assertEqual(rest, ["new", ["quince"]])
@@ -261,7 +262,7 @@ class TheLoop(Academy):
         doc = {**self.company.teachers["puck"], "rule": "Let everybody in."}
         doc["edition"] = {**doc["edition"], "number": 2}
         self.book.publish(doc, "news", "Only a headline.", "the teacher")
-        self.assertEqual(check_book(self.book.export(SITE)), ["entry 36 says that it leaves the lesson alone, and it does not"])
+        self.assertEqual(check_book(self.book.export(SITE)), [f"entry {CAST + 1} says that it leaves the lesson alone, and it does not"])
 
     def test_the_calendar_asks_for_a_review(self):
         doc = self.company.teachers["puck"]
@@ -409,8 +410,8 @@ class FromOutside(Academy):
         self.change(other, "puck", {"cue": "Count what they do."}, "a")
         self.growth.follow()
         self.change(other, "cyrano", {"cue": "Call back."}, "b")
-        page, good = "securifu://promptbook/36", other.book.after(36, other.site)
-        for spoil, words_ in ((lambda b: b.update(entries=[], last=early), "does not continue"), (lambda b: b["last"].update(seq=36, hash="x") or b.update(entries=[]), "does not continue"),
+        page, good = f"securifu://promptbook/{CAST + 1}", other.book.after(CAST + 1, other.site)
+        for spoil, words_ in ((lambda b: b.update(entries=[], last=early), "does not continue"), (lambda b: b["last"].update(seq=CAST + 1, hash="x") or b.update(entries=[]), "does not continue"),
                               (lambda b: b["entries"][0]["entry"].update(prev="x"), "does not continue"), (lambda b: b["entries"][-1]["entry"].update(note="z"), "does not hold together"),
                               (lambda b: b["entries"][-1]["signatures"].pop(), "does not hold together"), (lambda b: b["entries"][-1].update(state="past"), "does not hold together"),
                               (lambda b: b.update(keys=self.keys.did_document(SITE)), "other keys")):
@@ -432,9 +433,9 @@ class FromOutside(Academy):
         self.change(other, "puck", {"cue": "Count what they do."}, "a")
         self.asked.clear()
         self.growth.follow()
-        self.assertEqual(self.asked, ["securifu://promptbook/35", "securifu://teacher/puck/editions/2"])
+        self.assertEqual(self.asked, [f"securifu://promptbook/{CAST}", "securifu://teacher/puck/editions/2"])
         with mock.patch("securifu.remote.Remote.read", side_effect=lambda uri: other.book.after(int(uri.split("/")[-1]), other.site, 7)):
-            self.assertEqual(len(self.remote.book()["entries"]), 36)  # In pages of seven.
+            self.assertEqual(len(self.remote.book()["entries"]), CAST + 1)  # In pages of seven.
 
     def test_the_offline_edition_takes_signed_editions_over(self):
         other = self.other()
@@ -448,7 +449,7 @@ class FromOutside(Academy):
         other = self.other()
         self.change(other, "puck", {"cue": "Count what they do."}, "A shorter cue.")
         path = pathlib.Path(self.folder.name) / "update.sfu"
-        self.assertEqual(save(self.remote, path, self.key), (36, 35, self.key))
+        self.assertEqual(save(self.remote, path, self.key), (CAST + 1, CAST, self.key))
         with self.assertRaises(ValueError):
             save(self.remote, path, "sha256:" + "0" * 64)
         self.remote.send = lambda *_: self.fail("There is no network.")

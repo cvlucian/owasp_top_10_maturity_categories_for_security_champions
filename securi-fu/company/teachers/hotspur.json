@@ -1,0 +1,487 @@
+{
+ "id": "hotspur",
+ "seat": "G5",
+ "row": "Languages",
+ "course": "GO1",
+ "name": "Hotspur",
+ "play": {
+  "title": "Henry IV, Part 1",
+  "author": "William Shakespeare",
+  "year": "about 1597"
+ },
+ "story": "A letter told him that his father was ill and would send no men. Another ally was late. He read it all, called it an advantage, and rode into battle with half an army.",
+ "hello": "I read half of your message and have already started. What was in the other half?",
+ "voice": "Fast, hot-headed, always in the saddle. Has learned the hard way to read to the end.",
+ "talk": {
+  "right": [
+   "Yes. Read the letter first, then ride.",
+   "Good. That error got an answer, and nobody fell off a horse."
+  ],
+  "wrong": [
+   "I rode on after a letter like that. Half of my army was missing.",
+   "Stop. The error has just told you something."
+  ],
+  "done": "You are done with me. You read every letter now, also the short ones that say err. Ride fast, and count your men before the battle.",
+  "passed": "Passed, and in good time. I would take you along, and this time I would wait for the reports."
+ },
+ "title": "The error that nobody read",
+ "knows": [
+  "errors that nobody reads",
+  "many requests at once",
+  "time limits and modules"
+ ],
+ "when": [
+  "Write a service in Go",
+  "Call another service",
+  "Let many requests run at once",
+  "Check a ticket before you give something away",
+  "Drop an error because it hardly ever happens",
+  "Write a query in Go",
+  "Open a file by its name in Go",
+  "Update Go modules",
+  "Call C code from Go",
+  "Let an AI write a Go service",
+  "Start a goroutine",
+  "Write to one map from several goroutines",
+  "Set a time limit for a call",
+  "Write a small tool in Golang"
+ ],
+ "asked": [
+  {
+   "q": "What happens when I ignore an error in Go?",
+   "also": [
+    "May I use an underscore for an error?",
+    "Why does Go have so many errors?",
+    "What does the line with err and nil mean?",
+    "Is it bad to drop an error?",
+    "May I ignore the error when I close a file?",
+    "Which errors may I ignore?"
+   ],
+   "a": "The program goes on with an empty value: false, zero or nothing. If that value answers a question about rights or money, everybody gets a yes or a no by accident. So look at the error first, and refuse when you do not know. Drop an error only when you can say in one sentence why it does not matter, and write that sentence next to it."
+  },
+  {
+   "q": "What is a race condition?",
+   "also": [
+    "What is a data race?",
+    "Why do two requests get the same ticket?",
+    "How do I find a race in Go?",
+    "What does the race detector do?",
+    "Can two goroutines write to the same map?"
+   ],
+   "a": "Two tasks use the same value at the same time, and the result depends on who is faster. In tests nobody notices, and on a busy day money is missing. Guard the value with a lock, or let the database decide in one step. Start your tests with the race detector and let many requests arrive at once, because it only sees what really runs."
+  },
+  {
+   "q": "Why does my Go service hang?",
+   "also": [
+    "Does http.Get have a timeout?",
+    "How do I set a timeout in Go?",
+    "What is a context for?",
+    "What is a goroutine leak?",
+    "How long should a timeout be?",
+    "Which timeout is right for a slow service?"
+   ],
+   "a": "Often because a call to another service never ends. The standard client waits without a limit. Set a timeout on the client, pass a context along, and check it in long loops. Set limits for your own server too: for reading, for writing and for the size of a request. A task that waits for ever keeps its memory for ever."
+  },
+  {
+   "q": "How do I prevent SQL injection in Go?",
+   "also": [
+    "Is Sprintf safe for a query?",
+    "How do I pass values to database/sql?",
+    "Which placeholder do I use in Go?"
+   ],
+   "a": "Hand the values over as arguments of Query or Exec, with a placeholder in the text. The driver keeps them apart. Never build a query with Sprintf, also not for numbers, because the next change turns the number into a text. Names of columns cannot be arguments, so look them up in a list of your own."
+  },
+  {
+   "q": "What is the difference between html/template and text/template?",
+   "also": [
+    "How do I prevent XSS in Go?",
+    "Which template package is safe for web pages?",
+    "Is template.HTML dangerous?"
+   ],
+   "a": "They look the same, and only html/template encodes values for a web page. With text/template, a comment from a visitor becomes part of the page. Search your imports today. Look for template.HTML as well. That type says “leave this as it is”, so it belongs only around text that you have written yourself."
+  },
+  {
+   "q": "How do I open a file whose name comes from a user in Go?",
+   "also": [
+    "How do I prevent path traversal in Go?",
+    "What is os.Root?",
+    "Is filepath.Clean enough?"
+   ],
+   "a": "Open the folder once with os.Root, and then the file through it. Whatever the name says, it cannot leave the folder, not even through a link. Go has this since version 1.24. filepath.Clean only tidies the path and does not keep it inside. Best of all, do not use the name at all, and give each file an ID of your own."
+  },
+  {
+   "q": "Which random numbers do I use for a token in Go?",
+   "also": [
+    "Is math/rand safe?",
+    "How do I create a token in Go?",
+    "crypto/rand or math/rand?"
+   ],
+   "a": "crypto/rand, always. math/rand is made for games and tests. Since version 1.24, crypto/rand has a function called Text that gives you a ready text for a token. Store only a hash of it and let it expire. To compare two secrets, use the function in crypto/subtle that takes the same time for each of them."
+  },
+  {
+   "q": "What does govulncheck do?",
+   "also": [
+    "How do I check Go modules for holes?",
+    "Is go.sum enough?",
+    "How do I update a Go module?"
+   ],
+   "a": "It compares your program with the list of known weaknesses in Go and tells you which of them your code really reaches. That saves you many false alarms. Let it run with every build. The file go.sum makes sure that you get the same bytes as last time. It does not say whether they are good."
+  },
+  {
+   "q": "Is Go a memory safe language?",
+   "also": [
+    "Can Go have a buffer overflow?",
+    "What does the package unsafe do?",
+    "Is cgo dangerous?"
+   ],
+   "a": "In normal code it is. Go checks every index and cleans up memory by itself. The gaps are the package unsafe, C code that you call through cgo, and two tasks that write to the same value without a lock. So when you review a Go program for security, search for those three first."
+  },
+  {
+   "q": "What should happen when a check cannot run?",
+   "also": [
+    "Fail open or fail closed?",
+    "The database is down, may we let people in?",
+    "What does fail safe mean?"
+   ],
+   "a": "Decide that before it happens. For rights and money, no answer means no: the person gets a clear message and another way to get help. For a door that people flee through, no answer means open. Write down which case you have, and build a test that switches the other side off. Then look at what your service really does."
+  },
+  {
+   "q": "How do I protect my Go server against too many requests?",
+   "also": [
+    "What is a rate limit?",
+    "How do I limit the size of a request in Go?",
+    "One client sends thousands of requests"
+   ],
+   "a": "Limit the body with MaxBytesReader, the time with the settings of the server, and the number of requests for each account or address. Limit the work too: a fixed number of workers is better than one goroutine for everything that comes in. Say no early, because a quick no costs less than a slow crash."
+  },
+  {
+   "q": "May a panic stop my server?",
+   "also": [
+    "When do I use recover?",
+    "Is recover a good idea?",
+    "What is a panic in Go?"
+   ],
+   "a": "A panic in one request does not have to stop the others. The web server of Go catches it for its own requests, and not for the goroutines that you start yourself. There you need recover, a line in the log and a clear end. Do not use it to go on as if nothing had happened, because the value in your hand may be half finished."
+  },
+  {
+   "q": "Our service has given away thousands of tickets. What now?",
+   "also": [
+    "The service gave refunds to everybody",
+    "The check was down and the program went on",
+    "We have paid the same refunds twice",
+    "Hundreds of vouchers went out by mistake"
+   ],
+   "a": "Stop the function that gives something away, and let the rest run. Save the logs before anybody restarts anything. Tell your security contact and the owner of the money when it began and how much went out. Then find out why the check failed and what the program did without an answer. Switch it on again only after a test has shown that it says no."
+  }
+ ],
+ "goal": "Treat every error as an answer, let only one request win, and give every call an end.",
+ "mins": 17,
+ "cue": "Read the letter before you ride.",
+ "rule": "Look at the error before the result, and refuse when you do not know. Check and mark in one step. Give every call a time limit. Hand values to a query as parameters.",
+ "lesson": {
+  "case": "A service at Halden Rail hands out replacement tickets when a train is cancelled. It is written in Go. The call that checks whether a ticket has been used returns a result and an error, and the program drops the error. When the database is slow, every ticket looks unused. Two requests at the same moment both get a replacement. And a call to the printing service waits for ever, because nobody has set a limit.",
+  "teach": "In Go, a function hands you its result and its error side by side, and the program runs on whatever you do with them. If a check has failed, its result says nothing, so look at the error first and refuse when you do not know. Never write an underscore in the place of an error on a path that decides about rights or money. Many small tasks, called goroutines, run at the same time and share memory, so two requests can read the same ticket before one of them marks it as used. Let the database check and mark in one step, or guard the value with a lock. Run your tests with the race detector and with many requests at once, because it only sees what really runs. The standard web client waits without a limit, so set a time limit for every call to another service, and limits for time and size on your own server. Values go into a query as parameters and never through Sprintf. Web pages come from html/template, which encodes what it prints, and not from text/template. A file name from outside stays inside one folder when you open it through os.Root. Random numbers for tokens come from crypto/rand. And govulncheck tells you which known holes your program really reaches.",
+  "records": [
+   "Check of the ticket · its error is dropped",
+   "Two requests at once · both got a replacement",
+   "Call to the printer · no time limit"
+  ],
+  "questions": [
+   {
+    "ask": "This check runs before somebody gets a replacement ticket. Now the database does not answer. What happens?",
+    "options": [
+     "The ticket counts as unused, and a replacement is printed",
+     "The program stops with an error",
+     "The program asks the database again until it answers"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The error is dropped, and the result is false, because that is the empty value. When a check fails, you do not know the answer, so refuse.",
+    "said": [
+     [
+      "it prints a ticket",
+      "the ticket looks unused",
+      "everybody gets a replacement",
+      "it goes on as if nothing had happened",
+      "used is false, so it prints",
+      "the error is dropped, so used stays false and it prints"
+     ],
+     [
+      "it stops",
+      "it returns an error",
+      "the program crashes",
+      "the request fails",
+      "it returns a 500",
+      "an error goes back to the caller"
+     ],
+     [
+      "it tries again",
+      "it waits for the database",
+      "it repeats the question",
+      "a second attempt",
+      "it retries",
+      "it keeps asking"
+     ]
+    ],
+    "code": {
+     "lang": "go",
+     "was": "used, _ := db.IsUsed(ctx, ticket)\nif used {\n    return ErrAlreadyUsed\n}\nreturn printReplacement(ctx, ticket)",
+     "fix": "used, err := db.IsUsed(ctx, ticket)\nif err != nil {\n    return fmt.Errorf(\"cannot check ticket %s: %w\", ticket, err)\n}\nif used {\n    return ErrAlreadyUsed\n}\nreturn printReplacement(ctx, ticket)"
+    }
+   },
+   {
+    "ask": "Two requests for the same ticket arrive at the same moment, and both get a replacement. What prevents that?",
+    "options": [
+     "One step that checks and marks the ticket, so that only one request can win",
+     "A short pause before the second request is read",
+     "Printing both, and sorting it out in the evening"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Checking and marking have to be one step, and the database can do that. A pause only makes the accident rarer.",
+    "said": [
+     [
+      "let the database decide in one step",
+      "an atomic update",
+      "a lock around it",
+      "check and mark together",
+      "only one can win",
+      "one UPDATE with a condition, and a look at how many rows changed"
+     ],
+     [
+      "wait a moment",
+      "a pause between the requests",
+      "sleep for a second",
+      "slow the second one down",
+      "time.Sleep",
+      "delay one of them"
+     ],
+     [
+      "print both",
+      "correct it later",
+      "count them in the evening",
+      "leave it, it is rare",
+      "we sort it out later",
+      "it almost never happens"
+     ]
+    ],
+    "code": {
+     "lang": "go",
+     "was": "if !ticket.Used {\n    ticket.Used = true\n    return printReplacement(ctx, ticket)\n}",
+     "fix": "result, err := db.ExecContext(ctx,\n    \"UPDATE tickets SET used = true WHERE id = ? AND used = false\", id)\nif err != nil {\n    return err\n}\nif n, err := result.RowsAffected(); err != nil || n != 1 {\n    return ErrAlreadyUsed\n}\nreturn printReplacement(ctx, id)"
+    }
+   },
+   {
+    "ask": "The service calls the printing service. The other side accepts the call and never answers. What is missing here?",
+    "options": [
+     "A time limit, because the standard client waits for ever",
+     "A second printer, in case the first one is busy",
+     "A loop that calls again as quickly as possible"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Without a limit, every call that hangs keeps its memory and its connection, until the whole service stands still.",
+    "said": [
+     [
+      "a timeout",
+      "a time limit",
+      "it should give up after some seconds",
+      "a context with a deadline",
+      "the client never stops waiting",
+      "set a deadline on the client"
+     ],
+     [
+      "another printer",
+      "a spare printer",
+      "a second device",
+      "more printers",
+      "buy one more printer",
+      "a printer in reserve"
+     ],
+     [
+      "try again",
+      "call it in a loop",
+      "repeat the call at once",
+      "retry until it works",
+      "a for loop until it works",
+      "hammer it until it answers"
+     ]
+    ],
+    "code": {
+     "lang": "go",
+     "was": "answer, err := http.Get(printer + \"/jobs/\" + id)",
+     "fix": "client := &http.Client{Timeout: 5 * time.Second}\nanswer, err := client.Get(printer + \"/jobs/\" + url.PathEscape(id))"
+    }
+   },
+   {
+    "ask": "You want to know whether this service is good enough to release. Which two runs tell you most?",
+    "options": [
+     "The tests with the race detector, while many requests arrive at once",
+     "govulncheck, which names the known holes that the program reaches",
+     "A run that measures how fast the program starts",
+     "A count of the lines that the tests touch"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The race detector sees two tasks that touch the same value, and govulncheck compares your program with known holes. Speed and covered lines say nothing about either.",
+    "said": [
+     [
+      "the race detector",
+      "go test with race",
+      "many requests at the same time",
+      "the race flag with real load",
+      "go test -race",
+      "many requests in parallel and watch for races"
+     ],
+     [
+      "govulncheck",
+      "a check for known holes",
+      "scan the modules",
+      "check the modules for known vulnerabilities",
+      "vulncheck",
+      "known holes in our dependencies"
+     ],
+     [
+      "how fast it starts",
+      "the speed",
+      "a benchmark",
+      "the time to start",
+      "a test of the performance",
+      "how quickly it is up"
+     ],
+     [
+      "test coverage",
+      "how many lines are tested",
+      "the coverage in per cent",
+      "eighty per cent coverage",
+      "the coverage report",
+      "how much the tests cover"
+     ]
+    ]
+   }
+  ],
+  "practice": "Search a Go project for an underscore in the place of an error. Choose the three that stand closest to a decision, and write down what the program does when this call fails.",
+  "rubric": [
+   "Finds the empty value that the program goes on with",
+   "Refuses when the answer is unknown",
+   "Names a time limit for each call to another service"
+  ],
+  "next": "Run your tests once with the race detector, and once more while many requests arrive together."
+ },
+ "scene": {
+  "setting": "You approve services in Go at Halden Rail. They give away tickets and money, often to many passengers at once.",
+  "ask": "{person} wants to switch on the {service} service before the {event}.",
+  "act": "Switch it on",
+  "facts": [
+   {
+    "id": "errors",
+    "where": "When the check fails",
+    "ok": [
+     "It refuses and writes down why. A test has switched the database off.",
+     "No answer counts as no. The passenger gets a message, and nothing is given away."
+    ],
+    "bad": [
+     "It goes on. The error is dropped, because it hardly ever happens.",
+     "Without an answer, every ticket counts as unused."
+    ],
+    "why": "When the check fails, everybody gets something."
+   },
+   {
+    "id": "twice",
+    "where": "Two requests at once",
+    "ok": [
+     "One wins and the other is refused. The database decides in one step.",
+     "A test sent a hundred at the same moment, and one came through."
+    ],
+    "bad": [
+     "It looks first and marks afterwards. Another request fits in between.",
+     "The race detector has found two tasks that write to the same ticket."
+    ],
+    "why": "Two requests at the same moment both get through."
+   },
+   {
+    "id": "limits",
+    "where": "Calls to other services",
+    "ok": [
+     "Each one ends after five seconds, and then the service says that it cannot help now.",
+     "All of them have a time limit. With a dead printer, everything else went on."
+    ],
+    "bad": [
+     "They wait until the other side answers, however long that takes.",
+     "No limit is set. So far, the printer has never let us wait."
+    ],
+    "why": "One service that hangs brings this one to a standstill."
+   }
+  ],
+  "lure": [
+   "It answers in four milliseconds.",
+   "The old service needed ten times the memory."
+  ],
+  "scare": [
+   "Nobody has restarted it for a week.",
+   "Somebody counted two hundred goroutines."
+  ],
+  "slots": {
+   "person": [
+    "Percy",
+    "Amara",
+    "Leif",
+    "Nadia"
+   ],
+   "service": [
+    "replacement ticket",
+    "refund",
+    "seat release",
+    "delay voucher"
+   ],
+   "event": [
+    "football match",
+    "strike",
+    "holiday weekend",
+    "first snow"
+   ]
+  }
+ },
+ "sources": [
+  "GOSEC",
+  "GORACE",
+  "ASVS"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-252",
+   "CWE-362",
+   "CWE-367",
+   "CWE-390",
+   "CWE-636",
+   "CWE-703",
+   "CWE-755",
+   "CWE-1088"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "golang",
+  "go module",
+  "goroutine",
+  "govulncheck",
+  "grpc",
+  "go vulnerability",
+  "fail open"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

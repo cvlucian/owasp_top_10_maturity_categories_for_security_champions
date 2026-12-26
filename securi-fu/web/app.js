@@ -69,10 +69,11 @@
     const vacant = !data.teachers.some((item) => item.seat === "F6");
     function mini(lights) {
       const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), count = Object.values(lights).filter((level) => level > 1).length;
-      svg.setAttribute("viewBox", "0 0 56 52"); svg.setAttribute("class", "mini"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${count} of ${data.teachers.length} seats are lit`);
-      for (const { id, seat } of vacant ? [...data.teachers, { id: "", seat: "F6" }] : data.teachers) {
-        const rect = document.createElementNS(ns, "rect"), column = Number(seat[1]) - 1;
-        rect.setAttribute("x", column * 9 + (column > 2 ? 4 : 0)); rect.setAttribute("y", "ABCDEF".indexOf(seat[0]) * 9);
+      const order = [...data.teachers.map((item) => item.id), ...(vacant ? [""] : [])], wide = Math.ceil(order.length / 6);
+      svg.setAttribute("viewBox", `0 0 ${wide * 9 - 2} 52`); svg.setAttribute("class", "mini"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${count} of ${data.teachers.length} seats are lit`);
+      for (const [n, id] of order.entries()) {
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", n % wide * 9); rect.setAttribute("y", Math.floor(n / wide) * 9);
         rect.setAttribute("width", 7); rect.setAttribute("height", 7); rect.setAttribute("rx", 1.6);
         if (lights[id]) rect.setAttribute("class", `l${lights[id]}`);
         svg.append(rect);
@@ -86,7 +87,7 @@
       return h("select", { name: "what", required: true }, h("option", { value: "" }, "Choose"),
         h("optgroup", { label: "Routes" }, data.routes.map((item) => option(`route:${item.id}`, `${item.name}, ${item.teachers.length} lessons`))),
         house.map ? h("optgroup", { label: "Rules" }, house.map.flatMap((item) => [option(`rule:${item.rule}`, `${item.name}, ${item.clause}: ${plural(item.lessons.length, "lesson", "lessons")}`), ...(item.more ? [option(`more:${item.rule}`, `${item.name}, ${item.clause}: ${plural(item.more.teachers.length, "lesson", "lessons")} for ${item.more.who[0].toLowerCase()}${item.more.who.slice(1)}`)] : [])])) : null,
-        h("optgroup", { label: "Single teachers" }, data.teachers.map((item) => option(`teacher:${item.id}`, `${item.name}: ${item.title}`))));
+        data.types.map((type) => h("optgroup", { label: type.name }, data.teachers.filter((item) => item.type === type.id).map((item) => option(`teacher:${item.id}`, `${item.title}, with ${item.name}`)))));
     }
 
     function chosen(value) {
@@ -100,11 +101,12 @@
       const mine = house.me;
       if (!mine) return section("No chair yet", h("p", {}, "You belong to this organisation, but all its chairs are taken. Ask an owner for one."));
       const chair = chairOf(mine.chair), place = memory.read("place", null), exams = house.limits.exams, lit = Object.values(mine.lights).filter((level) => level > 1).length;
-      const row = ([letter, name]) => h("li", { class: "row" }, h("p", {}, h("b", {}, name)), h("ul", {},
-        data.teachers.filter((item) => item.seat[0] === letter).map((item) => h("li", {}, h("a", { class: "seat", href: `/faculty/${item.id}`, "data-light": mine.lights[item.id] ? String(mine.lights[item.id]) : null }, prop(item.id, 72), h("span", {}, item.name, h("i", { class: "hide" }, `, ${LIGHTS[mine.lights[item.id] || 0]}`))))),
-        letter === "F" && vacant ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "face", src: data.seat, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null));
-      const all = Object.entries(data.rows), light = Boolean(chair?.staff && exams), rows = (light ? all.slice(0, 1) : all).map(row);  // A staff chair shows first what it covers.
-      const rest = light ? h("details", { class: "manage" }, h("summary", {}, `Talk to ${data.teachers.filter((item) => item.seat[0] !== all[0][0]).length} more teachers. Their training is free, without an exam`), h("ol", {}, all.slice(1).map(row))) : null;
+      const sits = (item) => h("li", {}, h("a", { class: "seat", href: `/faculty/${item.id}`, "data-light": mine.lights[item.id] ? String(mine.lights[item.id]) : null }, prop(item.id, 72), h("span", {}, item.title, h("i", {}, `with ${item.name}`), h("i", { class: "hide" }, `, ${LIGHTS[mine.lights[item.id] || 0]}`))));
+      const row = (name, items, more = null) => items.length || more ? h("li", { class: "row" }, h("p", {}, h("b", {}, name)), h("ul", {}, items.map(sits), more)) : null;
+      const yours = vacant ? row("Your own", [], h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "face", src: data.seat, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat", h("i", {}, "a teacher from your last incident"))))) : null;
+      const kinds = (items) => data.types.map((type) => row(type.name, items.filter((item) => item.type === type.id))), light = Boolean(chair?.staff && exams), covered = data.teachers.filter((item) => item.seat[0] === "A"), others = data.teachers.filter((item) => item.seat[0] !== "A");
+      const rows = light ? [row("With your staff chair", covered)] : [...kinds(data.teachers), yours];  // A staff chair shows first what it covers.
+      const rest = light ? h("details", { class: "manage" }, h("summary", {}, `Talk to ${others.length} more teachers. Their training is free, without an exam`), h("ol", {}, kinds(others))) : null;
       const route = data.routes[0].teachers.concat(data.teachers.map((item) => item.id)), next = route.find((id) => (mine.lights[id] || 0) < 2);
       const month = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
       const ready = (task) => task.needs !== "training" && Boolean(task.trained) && (task.trained.slice(0, 10) >= task.opens || task.trained.slice(0, 10) >= month);  // First the talk, then the exam. A talk from last year does not count for this one.
@@ -127,7 +129,7 @@
     /** The teacher who comes next, in person. */
     function greeting(teacher, exam, due, lit) {
       const words = h("div", {}, h("h2", {}, exam ? `One thing is left with ${teacher.name}: the exam` : due ? `${teacher.name} is waiting for you` : lit ? `${teacher.name} could be next` : `Begin with ${teacher.name}`),
-        h("p", {}, exam ? "Six requests without hints. Then your certificate is ready." : `${teacher.title}. About ${teacher.mins} minutes.`, due ? h("small", {}, due) : null),
+        h("p", {}, exam ? "Six requests without hints. Then your certificate is ready." : `${teacher.title}, about ${teacher.mins} minutes.`, due ? h("small", {}, due) : null),
         h("p", { class: "acts" }, h("a", { class: "btn big", href: `/faculty/${teacher.id}#${exam ? "exam" : "talk"}` }, exam ? "Go to the exam" : `Talk to ${teacher.name}`)));
       const spot = h("div", { class: "spot" }), box = h("section", { class: "waiting" }, words, spot);
       card(teacher.id).then((node) => { const figure = $(".figure", node), cue = $(".cue", node); if (figure) spot.replaceChildren(figure); if (cue) words.prepend(h("p", { class: "word" }, cue.textContent)); enliven(box); }).catch(() => null);
@@ -310,7 +312,7 @@
           if (!answer.ok) throw new Error(found.error);
           await reload(found.teachers.length ? `${list(found.teachers.slice(0, 4).map((item) => who(item.teacher).name))} can help.` : "No teacher fits these findings yet.");
         })),
-        teachers.length ? section("Who can help", h("ul", { class: "help" }, teachers.map((group) => h("li", {}, prop(group.teacher, 64), h("div", {}, h("h3", {}, who(group.teacher).name), h("p", {}, who(group.teacher).title), h("p", { class: "meta" }, `${plural(group.hits, "finding", "findings")}: ${list(group.rules.slice(0, 4).map((rule) => rule.title || rule.rule))}`)),
+        teachers.length ? section("Who can help", h("ul", { class: "help" }, teachers.map((group) => h("li", {}, prop(group.teacher, 64), h("div", {}, h("h3", {}, who(group.teacher).title), h("p", {}, `with ${who(group.teacher).name}`), h("p", { class: "meta" }, `${plural(group.hits, "finding", "findings")}: ${list(group.rules.slice(0, 4).map((rule) => rule.title || rule.rule))}`)),
           h("button", { type: "button", class: "btn quiet", onclick: () => { preset = { what: `teacher:${group.teacher}`, reason: `Findings: ${group.rules.slice(0, 2).map((rule) => rule.cwe[0] || rule.rule).join(", ")}` }; go("team", "assign"); } }, "Assign"))))) : null,
         without.length ? section("Without a teacher", h("p", {}, "Nobody teaches these yet. They are signs for a new teacher."), h("ul", { class: "keys" }, without.slice(0, 20).map((item) => h("li", {}, h("span", {}, item.title || item.rule), h("small", {}, plural(item.hits, "finding", "findings")))))) : null];
     }
@@ -340,6 +342,16 @@
       return svg;
     }
 
+    // ---- members of a club, such as OWASP
+
+    function member(org) {
+      if (org.plan !== "community" && !org.member && org.live) return null;
+      const { club, domain } = data.club, mine = me.email.endsWith(`@${domain}`);
+      return h("details", { class: "manage", open: !org.member && org.plan === "community" }, h("summary", {}, `Are you a member of ${club}?`), h("p", {}, `Members of ${club} get the Individual licence for free, for a year at a time.`),
+        mine ? h("p", {}, "You use your address there already. Sign out, sign in once with a link, and the licence is yours.") : h("p", {}, `Sign in with your ${domain} address, and it comes by itself. You have no such address? Then enter the code for members. We give it out ourselves, and `, h("a", { href: "/plans#members" }, "this page says how"), "."),
+        form([field("Code for members", h("input", { name: "code", required: true, maxlength: "60", autocomplete: "off", spellcheck: "false", placeholder: `${club}-` }))], "Use the code", async (doc) => { const { until } = await api("/api/v1/me/member", doc); await refresh(`The Individual licence is yours until ${day(until)}.`); }, "quiet"));
+    }
+
     // ---- settings
 
     function settings() {
@@ -352,7 +364,8 @@
         window.PublicKeyCredential ? form([field("Name for this device", h("input", { name: "name", maxlength: "40", placeholder: "Work laptop", autocomplete: "off" }))], "Add a passkey", async (doc) => { await passkeyNew(doc.name || "Passkey"); await refresh("Your passkey is ready."); }, "quiet") : h("p", {}, "This browser does not support passkeys.")));
       if (me.doors.length) out.push(section("Google and LinkedIn", h("p", {}, "Connect an account that you already have, and sign in with one click. We keep its number and nothing else from it."), h("ul", { class: "keys" }, me.doors.map((item) => h("li", {}, h("span", {}, h("b", {}, item.name), h("small", {}, item.on ? "connected" : "not connected")),
         item.on ? sure("Disconnect", `You can still sign in with a link by email.`, "Yes, disconnect", async () => { await api("/api/v1/me/doors/drop", { service: item.id }); await refresh(`${item.name} is disconnected.`); }) : h("a", { class: "btn quiet", href: `/with/${item.id}?for=me` }, "Connect"))))));
-      out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? house.room === 1 ? "One chair, and it is yours." : `${house.used} of ${house.room} full chairs${house.staff.room ? ` and ${house.staff.used} of ${house.staff.room} staff chairs` : ""} are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${house.agents.room && house.room < 100000 ? ` ${house.agents.used} of ${house.agents.room} places for agents are in use.` : ""}${org.until ? ` ${org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`), owner ? buy(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
+      out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? house.room === 1 ? "One chair, and it is yours." : `${house.used} of ${house.room} full chairs${house.staff.room ? ` and ${house.staff.used} of ${house.staff.room} staff chairs` : ""} are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${house.agents.room && house.room < 100000 ? ` ${house.agents.used} of ${house.agents.room} places for agents are in use.` : ""}${org.until ? ` ${org.member ? (org.live ? `Free for you as a member of ${org.member.club}, until` : `Your free year as a member of ${org.member.club} ended on`) : org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`),
+        org.member ? h("p", { class: "meta" }, org.member.by === "address" ? `Sign in once more with a link to your ${data.club.domain} address before that day, and it goes on for another year.` : "Enter the new code for members before that day, and it goes on for another year.") : null, owner && !(org.member && org.live) ? buy(org) : null, owner && data.club && !me.sso ? member(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
       if (owner) out.push(section("This house", form([field("Name of the house", h("input", { name: "name", value: org.name, required: true, maxlength: "80", autocomplete: "organization" }))], "Rename", async (doc) => { await step("rename", doc); await refresh("Renamed."); }, "quiet")));
       if (owner && house.limits.team) out.push(section("Keys for pipelines", h("p", {}, "For the gate and for reports from scanners. An agent has its own key."), keys("org"), form([field("Name of the key", h("input", { name: "name", maxlength: "60", placeholder: "Release pipeline", autocomplete: "off" }))], "Make a key", async (doc) => { shownKey = null; const made = await step("keys", { scope: "org", name: doc.name }); await reload("You see this key only now.", made.key); }, "quiet")));
       if (owner && house.sso) out.push(sign(house.sso));
@@ -390,7 +403,7 @@
       if (org.plan !== "community") return h("p", { class: "meta" }, "This plan is paid by invoice. ", data.contact.includes("@") ? ["Write to ", h("a", { href: `mailto:${data.contact}` }, data.contact), " to change it."] : null);
       if (!me.sale) return h("div", {}, h("p", { class: "note" }, data.note), h("p", {}, me.tell ? "You get one mail when the plans open. " : "Do you want to hear when the plans open? One mail, and nothing else. ", press(me.tell ? "No, thank you" : "Tell me", async () => { await api("/api/v1/me/tell", { on: !me.tell }); await refresh(me.tell ? "You are off the list." : "You are on the list."); })));
       return form([field("Plan", h("select", { name: "plan" }, h("option", { value: "individual" }, `Individual, £${plans.individual.price} a month`), h("option", { value: "individual-year" }, `Individual, £${plans.individual.year} a year`), h("option", { value: "business" }, `Business, ${plans.business.chairs.map((chair) => `£${chair.steps[0].price}`).reverse().join(" or ")} a person and month, billed yearly`))),
-        h("p", { class: "meta" }, `For Business, choose at least ${plans.business.limits.min_people} chairs, and one of them full.`), kinds(plans.business.limits.min_people, 0)], "Go to the payment page", async (doc) => {
+        h("p", { class: "meta" }, `For Business, choose at least ${plans.business.limits.min_people} chairs, and one of them full.`), kinds(plans.business.limits.min_people, 0), data.ways ? h("p", { class: "meta" }, `${data.ways} A plan renews until you cancel it.`) : null], "Go to the payment page", async (doc) => {
         const yearly = doc.plan === "individual-year", chosenPlan = yearly ? "individual" : doc.plan;
         location.assign((await step("checkout", { plan: chosenPlan, yearly, people: chosenPlan === "individual" ? 1 : Number(doc.people), staff: chosenPlan === "individual" ? 0 : Number(doc.staff) })).url);
       });
@@ -450,18 +463,21 @@
     function signIn(again) {
       memory.write("signed", false);
       const status = h("p", { class: "status", role: "status" });
+      const club = !again && location.search === "?member" && data.club;
       const sent = (answer) => {
         status.closest("section").querySelector("form").replaceWith(h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, answer.link ? "Your link is ready" : "Look at your inbox"), h("p", {}, answer.link ? "This is a local installation, so no mail is sent." : "If the address is right, a link is on its way. It works once, for 20 minutes. Nothing there? Look into the folder for spam."), answer.link ? h("p", {}, h("a", { class: "btn big", href: answer.link }, "Open the link")) : null));
         $(".sent h2", root).focus();
       };
       const mailed = location.search === "?mail" && h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, "Look at your inbox"), h("p", {}, "This is your first visit with this account, so we have sent one link to its address. Open it in this browser. From then on you come in without a mail."));
       const quick = data.doors.length && !(again && me?.sso) ? [h("div", { class: "doors" }, data.doors.map((item) => h("a", { class: "btn quiet", href: `/with/${item.id}` }, h("img", { src: item.mark, alt: "", width: "20", height: "20" }), `Continue with ${item.name}`))), h("p", { class: "between" }, "or")] : null;
-      root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, again ? "Sign in again" : "Take your seat"), h("p", { class: "lead" }, again ? "This step needs a fresh sign-in." : "Your teachers, your certificates and your agents wait behind this door. There is no password that you could lose."), mailed, quick,
-        form([field("Email address", h("input", { type: "email", name: "email", required: true, autocomplete: "username webauthn", value: again && me ? me.email : "", maxlength: "200" }))], "Send me a link", async (doc) => sent(await api("/api/v1/login", doc)), "big"),
+      root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, again ? "Sign in again" : club ? `Sign in as a member of ${club.club}` : "Take your seat"), h("p", { class: "lead" }, again ? "This step needs a fresh sign-in." : club ? `Use your address that ends in @${club.domain}. The Individual licence is then yours for a year.` : "Your teachers, your certificates and your agents wait behind this door. There is no password that you could lose."), mailed, quick,
+        form([field(club ? `Your ${club.club} address` : "Email address", h("input", { type: "email", name: "email", required: true, autocomplete: "username webauthn", value: again && me ? me.email : "", maxlength: "200", placeholder: club ? `you@${club.domain}` : null }))], "Send me a link", async (doc) => sent(await api("/api/v1/login", doc)), "big"),
         window.PublicKeyCredential ? h("p", { class: "or" }, "Or ", press("use a passkey", async () => { await passkeyEnter(); onward(); }, "quiet")) : null,
         again && me?.sso ? h("p", { class: "or" }, "Or ", h("a", { class: "btn quiet", href: `/sso/${me.orgs[0].id}` }, "use the sign-in service of your organisation")) : null, status,
-        again ? null : h("p", { class: "meta" }, "Does your organisation have its own sign-in? Send the link to your work address. The mail also shows the way there."),
-        h("p", { class: "meta" }, "By signing in you accept the ", h("a", { href: "/terms" }, "terms"), ". The ", h("a", { href: "/privacy" }, "privacy page"), " says what we keep.")), h("img", { src: data.chair, alt: "", width: "760", height: "800" })));
+        club ? h("p", { class: "meta" }, `You have no address at ${club.domain}? Sign in with your own one. Then open Settings, Plan, and enter the code for members. `, h("a", { href: "/plans#members" }, "Where the code comes from")) : null,
+        again || club ? null : h("p", { class: "meta" }, "Does your organisation have its own sign-in? Send the link to your work address. The mail also shows the way there."),
+        data.draft ? h("p", { class: "meta" }, "Our ", h("a", { href: "/terms" }, "terms"), " are still a draft, because nothing is on sale yet. The ", h("a", { href: "/privacy" }, "privacy page"), " says what we keep.")
+          : h("p", { class: "meta" }, "By signing in you accept the ", h("a", { href: "/terms" }, "terms"), ". The ", h("a", { href: "/privacy" }, "privacy page"), " says what we keep.")), h("img", { src: data.chair, alt: "", width: "760", height: "800" })));
       if (again) $("input", root).focus();
     }
 

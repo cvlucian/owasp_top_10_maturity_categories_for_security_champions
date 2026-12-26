@@ -1,0 +1,493 @@
+{
+ "id": "faustus",
+ "seat": "H1",
+ "row": "Machines",
+ "course": "CPP1",
+ "name": "Doctor Faustus",
+ "play": {
+  "title": "Doctor Faustus",
+  "author": "Christopher Marlowe",
+  "year": "about 1592"
+ },
+ "story": "He signed a contract in blood and got every power in the world for twenty-four years. He was warned, and he signed all the same. When the clock struck, somebody came to collect.",
+ "hello": "Here you may do anything. That is the offer, and it is also the danger.",
+ "voice": "Learned, brilliant and a little scorched. Speaks about power like somebody who has paid for it.",
+ "talk": {
+  "right": [
+   "Right. You have read the last line of the contract.",
+   "That holds. Nobody comes to collect here."
+  ],
+  "wrong": [
+   "I signed that line, too. It smelled of sulphur.",
+   "You have the power to do that. Somebody will collect it."
+  ],
+  "done": "You are done with me. You know what this power costs, and you count before you write. I counted too late, at one minute to twelve.",
+  "passed": "Passed, and you still have your soul. That puts you ahead of me."
+ },
+ "title": "One byte too many",
+ "knows": [
+  "lengths and memory",
+  "sanitizers and fuzzers",
+  "the way out of C"
+ ],
+ "when": [
+  "Write a function in C that copies data",
+  "Read a message from the network",
+  "Update the firmware of a device",
+  "Take over an old C or C++ program",
+  "Use a library that is written in C",
+  "Turn off a warning of the compiler",
+  "Write a driver",
+  "Choose a language for a new device",
+  "Find out why a program crashes",
+  "Let an AI write C code",
+  "Read a file format in C or C++",
+  "Write a program for a microcontroller",
+  "Find the reason for a segmentation fault",
+  "Change the options of the compiler"
+ ],
+ "asked": [
+  {
+   "q": "What is a buffer overflow?",
+   "also": [
+    "What happens when a program writes past the end?",
+    "How does a buffer overflow work?",
+    "Can you explain a buffer overflow to a beginner?",
+    "What is an out-of-bounds write?"
+   ],
+   "a": "A program has room for 32 characters and writes 50. The other 18 land on whatever lies behind, for example on the note that says where the program goes on. Whoever chooses these characters can lead the program somewhere else. C does not stop it, so compare the length with the room before every copy."
+  },
+  {
+   "q": "What is use after free?",
+   "also": [
+    "What is a dangling pointer?",
+    "What happens when I free memory twice?",
+    "What is a double free?"
+   ],
+   "a": "The program gives a piece of memory back and uses it again later. By then it may hold something else, also something that an attacker has sent. Give every piece of memory one owner who gives it back once, at the end. In C++, smart pointers and containers do that for you. AddressSanitizer finds the places where it went wrong."
+  },
+  {
+   "q": "Which functions in C are dangerous?",
+   "also": [
+    "Is strcpy unsafe?",
+    "What do I use instead of sprintf?",
+    "Is strncpy safe?",
+    "Why is gets forbidden?"
+   ],
+   "a": "All that copy without asking for the room: strcpy, strcat, sprintf, and gets, which the language has removed. snprintf knows the size of the field and ends the text properly. strncpy is a trap of its own, because it may leave the end out. Better than a list of names is one function of your own that every copy goes through."
+  },
+  {
+   "q": "What is memory safety?",
+   "also": [
+    "What is a memory safe language?",
+    "Why does everybody talk about memory safety?",
+    "Which languages are memory safe?"
+   ],
+   "a": "A program is memory safe when it cannot read or write outside the memory that belongs to it. Languages such as Rust, Go, Java, C#, Swift and Python take care of that. C and C++ leave it to you. Authorities in several countries ask makers for a plan that says how their products get there, because these mistakes come back year after year."
+  },
+  {
+   "q": "How do I make old C code safer without a rewrite?",
+   "also": [
+    "Which compiler flags help?",
+    "What does FORTIFY_SOURCE do?",
+    "How do I harden a C program?"
+   ],
+   "a": "Begin with what costs little: all warnings on, the protections of the compiler on, the tests with sanitizers. The guide of the OpenSSF lists the options for GCC and Clang. Then fuzz the parts that read from outside. After that, put the most dangerous part into a process with few rights, or write only this part anew in a language that checks lengths."
+  },
+  {
+   "q": "What does AddressSanitizer do?",
+   "also": [
+    "What is a sanitizer?",
+    "May I ship a program with AddressSanitizer?",
+    "What is Valgrind?"
+   ],
+   "a": "It watches every access while the program runs and stops at the exact line where one goes wrong. That makes the program slower and larger, so it is made for tests and not for customers. It only sees what the tests really run. So feed it with many inputs, best with a fuzzer."
+  },
+  {
+   "q": "What is fuzzing?",
+   "also": [
+    "How do I fuzz a C function?",
+    "What is libFuzzer?",
+    "How long should a fuzzer run?"
+   ],
+   "a": "A program throws endless variations of input at your code and watches when it breaks. It finds what nobody would think of. Begin with the function that reads from the network or from a file. Add a few real examples, and let it run overnight together with AddressSanitizer. Keep every input that broke something as a test."
+  },
+  {
+   "q": "Is modern C++ safe?",
+   "also": [
+    "Do smart pointers solve the problem?",
+    "Is std::vector safe?",
+    "What is std::span?",
+    "Is C++ memory safe?"
+   ],
+   "a": "It is safer, and it is not safe. Containers, smart pointers and views that know their length take many mistakes away. But square brackets on a vector do not check the index by default, and a view can outlive what it looks at. Use at() or a hardened standard library, follow the C++ Core Guidelines, and let tools check it."
+  },
+  {
+   "q": "What is an integer overflow?",
+   "also": [
+    "Why is my size negative?",
+    "How do I multiply sizes safely?",
+    "What happens when a number is too large in C?"
+   ],
+   "a": "A number has a fixed size. If a result does not fit, it starts again at a small one, or the compiler may do whatever it likes. Then the program asks for too little memory and writes too much. Check before you multiply, or use functions that report an overflow. Compilers have them, and since C23 the language has them too."
+  },
+  {
+   "q": "What is a format string?",
+   "also": [
+    "Is printf with user input dangerous?",
+    "What is wrong with printing a name directly with printf?"
+   ],
+   "a": "The first text of printf gives instructions: show a number here and a name there. If a stranger may write that text, they can read memory and even write to it. So the first text always comes from you, and the name goes in as a value. Every compiler can warn you about that, so let it."
+  },
+  {
+   "q": "Should we rewrite our C program in Rust?",
+   "also": [
+    "Is Rust better than C?",
+    "Where do I begin when I leave C?",
+    "Do I have to rewrite everything?"
+   ],
+   "a": "Not all of it, and not at once. Code that has been in use for years often has fewer holes left than new code. Begin with new parts and with the part that reads data from strangers. Both languages can live in one program. Nora teaches Rust, and Nathan teaches how to rewrite without losing what works."
+  },
+  {
+   "q": "Do these rules count for small devices?",
+   "also": [
+    "Is there a sanitizer for microcontrollers?",
+    "Our firmware has no operating system",
+    "How do I test firmware?"
+   ],
+   "a": "Even more, because small devices often have no second line of defence. Test the logic on your own computer, with sanitizers and a fuzzer, and keep the part that touches the hardware small. Sign the updates, and let the device refuse an older version. A device that gets no updates stays open for ever, so plan them from the start."
+  },
+  {
+   "q": "Our device crashes when it gets a long message. What now?",
+   "also": [
+    "Somebody sends strange packets to our device",
+    "A researcher reports a buffer overflow in our product",
+    "Our display shows random characters after a message",
+    "The program crashes with a segmentation fault when somebody writes to it",
+    "Why do I get a segmentation fault?"
+   ],
+   "a": "Treat it as a hole and not as a crash. Take the device out of networks that strangers can reach, and keep the message that caused it. Tell your security contact and the maker, and do not publish the message. Compare the length with the room, add the message as a test, and look for the same copy in other places. If customers have this product, plan the warning and the update."
+  }
+ ],
+ "goal": "Keep every copy inside its bounds, know who owns each piece of memory, and let machines look for the rest.",
+ "mins": 19,
+ "cue": "Count before you copy.",
+ "rule": "Compare every length with the room and with what has arrived before you copy. Never use memory that you have given back. Test with sanitizers and a fuzzer. Write new parts that read data from strangers in a language that checks these things itself.",
+ "lesson": {
+  "case": "At every platform of Halden Rail hangs a display. Its program is written in C and is fifteen years old. It takes a message from the network and copies the name of the station into a field for 32 characters. The length comes from the message itself, and nobody compares it with the field. A message that is no longer needed is freed in one place and read once more in another.",
+  "teach": "C and C++ give you the whole memory and check nothing for you. When a program writes past the end of a field, it changes what lies behind it, and an attacker can choose what stands there. So before you copy, compare every length with the room that you have and with the bytes that have really arrived, and trust no length that comes from outside. A size can overflow as well: a number that no longer fits starts again at a small one, and then the field is too small. Memory that has been freed may belong to somebody else a moment later, and a program that still uses it reads and writes in the dark. In C++ let objects own their memory: a vector or a string knows its length and gives its memory back by itself. Let machines search for you: turn on all warnings, run the tests with AddressSanitizer, and let a fuzzer throw nonsense at every part that reads messages from outside. Switch on the protections of the compiler for what you ship. They do not repair a mistake, but they make it much harder to use. And do not begin new parts that read data from strangers in C, because other languages check these things by themselves. Authorities in several countries ask makers for a plan that says how they will get there.",
+  "records": [
+   "Field · room for 32 characters",
+   "Length · taken from the message and never compared",
+   "Message · freed first and read again afterwards"
+  ],
+  "questions": [
+   {
+    "ask": "The length comes from the message, and the field has room for 32 characters. What is missing?",
+    "options": [
+     "A comparison of the length with the room in the field",
+     "A larger field, for example for 64 characters",
+     "A check that this station really exists"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The sender chooses the length. Without a comparison, the copy runs past the end of any field. And if it is longer than the message, it takes along what lies behind the message.",
+    "said": [
+     [
+      "check the length first",
+      "compare it with the size of the field",
+      "an if before the copy",
+      "the bounds check",
+      "refuse messages that are too long",
+      "if the length is greater than 32, drop it"
+     ],
+     [
+      "a bigger buffer",
+      "more room",
+      "64 instead of 32",
+      "make the field larger",
+      "make it 128 to be safe",
+      "allocate more"
+     ],
+     [
+      "check the station",
+      "look the name up",
+      "see whether the station is known",
+      "a list of stations",
+      "is this a real station",
+      "compare it with the timetable"
+     ]
+    ],
+    "code": {
+     "lang": "c",
+     "was": "char station[32];\nmemcpy(station, message->name, message->length);\nstation[message->length] = '\\0';",
+     "fix": "char station[32];\n// received: how many bytes have really arrived\nif (received < sizeof *message\n    || message->length > received - sizeof *message\n    || message->length >= sizeof station)\n    return ERROR_LENGTH;\nmemcpy(station, message->name, message->length);\nstation[message->length] = '\\0';"
+    }
+   },
+   {
+    "ask": "The message is freed, and then it is written into the log. What can happen?",
+    "options": [
+     "Anything, because this memory may already hold something else",
+     "Nothing, because the text is still there",
+     "The program asks the system for the memory again"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Freed memory can be handed out again at once. The program may show other data, crash, or run what an attacker has put there.",
+    "said": [
+     [
+      "anything can happen",
+      "it reads somebody else’s data",
+      "use after free",
+      "it may crash or do worse",
+      "the memory belongs to somebody else now",
+      "undefined behaviour, it may print garbage or a secret"
+     ],
+     [
+      "nothing",
+      "the text has not gone away",
+      "it still works",
+      "free does not delete it",
+      "it is still in memory, so it prints fine",
+      "free only marks it"
+     ],
+     [
+      "it gets the memory back",
+      "the system gives it again",
+      "it is allocated again",
+      "the memory is fetched back",
+      "malloc runs again",
+      "it gets new memory by itself"
+     ]
+    ],
+    "code": {
+     "lang": "c",
+     "was": "free(message);\nwrite_log(\"shown: %.*s\", (int)message->length, message->name);",
+     "fix": "write_log(\"shown: %.*s\", (int)message->length, message->name);\nfree(message);\nmessage = NULL;"
+    }
+   },
+   {
+    "ask": "The same list of names in C++. Which change keeps the program inside its bounds?",
+    "options": [
+     "A vector of strings, and at() for the access",
+     "A comment that names the largest index",
+     "A larger number than 32 for each name"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A vector knows its length and gives its memory back by itself, and at() refuses an index that does not exist. A comment checks nothing.",
+    "said": [
+     [
+      "use a vector",
+      "std::vector with at",
+      "let the container check it",
+      "strings instead of pointers",
+      "at() checks the index",
+      "std::string in a std::vector"
+     ],
+     [
+      "write a comment",
+      "document the limit",
+      "a note for the next developer",
+      "explain it in the code",
+      "a comment is enough, developers can read",
+      "put the largest number into a comment"
+     ],
+     [
+      "use 64 instead of 32",
+      "more room for each name",
+      "a bigger number",
+      "make the fields longer",
+      "increase the size",
+      "128 should be enough"
+     ]
+    ],
+    "code": {
+     "lang": "cpp",
+     "was": "char* names = new char[count * 32];\nread_names(names, count);\nshow(names + index * 32);\ndelete[] names;",
+     "fix": "std::vector<std::string> names = read_names(count);\nshow(names.at(index));"
+    }
+   },
+   {
+    "ask": "You have the old program, its tests and one week. Which two things find the most mistakes in the part that reads messages?",
+    "options": [
+     "Run the tests with AddressSanitizer",
+     "Let a fuzzer throw nonsense at it",
+     "Give the variables better names",
+     "Raise the optimisation, so that it runs faster"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "The sanitizer shows the exact line where a program leaves its memory, and a fuzzer finds inputs that nobody would think of. Good names and speed find nothing.",
+    "said": [
+     [
+      "AddressSanitizer",
+      "tests with a sanitizer",
+      "a tool that watches the memory",
+      "asan",
+      "compile with the address sanitizer and run the tests again",
+      "a build that stops at the first bad access"
+     ],
+     [
+      "fuzzing",
+      "random input all night",
+      "throw garbage at it",
+      "libFuzzer on the part that reads",
+      "let AFL run over the weekend",
+      "millions of broken messages"
+     ],
+     [
+      "better names",
+      "clean up the code",
+      "rename the variables",
+      "tidy up first",
+      "nicer code",
+      "clean variable names"
+     ],
+     [
+      "more optimisation",
+      "make it faster",
+      "a higher compiler level",
+      "O3",
+      "more speed",
+      "turn the optimiser up"
+     ]
+    ]
+   }
+  ],
+  "practice": "Take one function in C or C++ that reads something from outside. Write down for each copy: who chooses the length, how much room there is, and where the two are compared.",
+  "rubric": [
+   "Names the source of each length",
+   "Shows the comparison before the copy",
+   "Says who gives the memory back, and when"
+  ],
+  "next": "Build one of your programs with AddressSanitizer and run its tests."
+ },
+ "scene": {
+  "setting": "You approve programs for the displays and machines of Halden Rail. They are written in C and C++ and listen on the network.",
+  "ask": "{person} wants to load version {version} onto the {device}.",
+  "act": "Load the new version",
+  "facts": [
+   {
+    "id": "lengths",
+    "where": "How messages are copied",
+    "ok": [
+     "Each length is compared with the room first. Messages that are too long are refused.",
+     "The copy stops at the end of the field. A test with 5,000 characters did no harm."
+    ],
+    "bad": [
+     "With the length that stands in the message. Nobody compares it.",
+     "The sender’s length is used as it is. So far, all names were short."
+    ],
+    "why": "The sender chooses how far the program writes."
+   },
+   {
+    "id": "tests",
+    "where": "What the sanitizer says",
+    "ok": [
+     "It ran with all tests and has nothing to report.",
+     "Clean. A fuzzer ran against it all night as well."
+    ],
+    "bad": [
+     "It reports that the program reads memory after giving it back. The program still works.",
+     "One report: a write past the end of a field. It happens only with long names."
+    ],
+    "why": "The program uses memory that does not belong to it."
+   },
+   {
+    "id": "build",
+    "where": "Protections of the compiler",
+    "ok": [
+     "All of them are on, as in the last version.",
+     "Switched on, and the build stops if somebody takes one out."
+    ],
+    "bad": [
+     "They are off in this version, because one of them gave a warning.",
+     "Somebody has taken them out to save space."
+    ],
+    "why": "Without them, a mistake in memory is much easier to use."
+   }
+  ],
+  "lure": [
+   "It runs on the test device without a flicker.",
+   "The maker of the device has approved the layout."
+  ],
+  "scare": [
+   "The new version is smaller than the old one.",
+   "Part of the code is from 2011."
+  ],
+  "slots": {
+   "person": [
+    "Greta",
+    "Milos",
+    "Amina",
+    "Rolf"
+   ],
+   "version": [
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.3"
+   ],
+   "device": [
+    "platform displays",
+    "ticket machines",
+    "door sensors",
+    "parking gates"
+   ]
+  }
+ },
+ "sources": [
+  "CHARDEN",
+  "MEMSAFE",
+  "BADPRAC"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-119",
+   "CWE-120",
+   "CWE-121",
+   "CWE-122",
+   "CWE-125",
+   "CWE-131",
+   "CWE-134",
+   "CWE-190",
+   "CWE-191",
+   "CWE-401",
+   "CWE-415",
+   "CWE-416",
+   "CWE-476",
+   "CWE-787",
+   "CWE-908"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "buffer overflow",
+  "use after free",
+  "memory corruption",
+  "out-of-bounds write",
+  "out-of-bounds read",
+  "heap overflow",
+  "memory safety",
+  "integer overflow",
+  "type confusion",
+  "firmware",
+  "c++"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

@@ -1,0 +1,491 @@
+{
+ "id": "viola",
+ "seat": "G2",
+ "row": "Languages",
+ "course": "JS1",
+ "name": "Viola",
+ "play": {
+  "title": "Twelfth Night",
+  "author": "William Shakespeare",
+  "year": "about 1601"
+ },
+ "story": "After a shipwreck she put on a man’s clothes and called herself Cesario. Everybody believed the costume, even the duke. “I am not what I am,” she said, and still nobody checked.",
+ "hello": "My costume says Cesario. Did you check who is inside?",
+ "voice": "Quick, polite and in disguise. Says what a thing is called, and then asks what it is.",
+ "talk": {
+  "right": [
+   "True. You looked under the costume.",
+   "That holds, also when the costume lies."
+  ],
+  "wrong": [
+   "That is what the costume says. Did anybody check?",
+   "I fooled a duke with less than that."
+  ],
+  "done": "You are done with me. A type tells you what a thing should be. Now you also look at what it is. I can go home in my own clothes.",
+  "passed": "Passed. You would have known me at the door. The duke needed five acts."
+ },
+ "title": "The type that nobody checked",
+ "knows": [
+  "data that only looks right",
+  "scripts in web pages",
+  "sessions in the browser"
+ ],
+ "when": [
+  "Build a web page with a form",
+  "Write a server in Node.js",
+  "Take data from a browser",
+  "Show a comment from a customer on a page",
+  "Use React, Vue or Angular",
+  "Store a session token in the browser",
+  "Merge settings from two objects",
+  "Turn a JavaScript project into TypeScript",
+  "Put a key into a web page",
+  "Let an AI write a web page",
+  "Build a site with Next.js",
+  "Write an API with Express",
+  "Put a script from another company on a page",
+  "Show a price or a discount in the browser"
+ ],
+ "asked": [
+  {
+   "q": "Does TypeScript make my program safe?",
+   "also": [
+    "Is TypeScript more secure than JavaScript?",
+    "Does TypeScript check data at run time?",
+    "What happens to types when the program runs?",
+    "What does “as” do in TypeScript?"
+   ],
+   "a": "It finds many mistakes while you build, and that is worth a lot. But when the program runs, the types are gone. What comes from a browser, a file or another service can be anything. So check it against a schema at the point where it comes in, for example with Zod, and use only the result of that check."
+  },
+  {
+   "q": "How do I check data from the browser?",
+   "also": [
+    "How do I validate a request in Node.js?",
+    "What is Zod?",
+    "What is a schema?",
+    "Is a check in the form enough?"
+   ],
+   "a": "On the server, each time, against a schema: which fields, which type, how long, which values. Refuse what does not fit, and do not repair it silently. A check in the form is a kindness for people who mistype, because anybody can send a request without your form. Do the same with the answers of other services."
+  },
+  {
+   "q": "Does React protect me from cross-site scripting?",
+   "also": [
+    "Is React safe against XSS?",
+    "What is dangerouslySetInnerHTML?",
+    "How do I show HTML from a user?",
+    "Does Angular or Vue encode my text?"
+   ],
+   "a": "Mostly. React, Vue and Angular encode text before it goes into the page. The gaps are the places where you switch that off, such as dangerouslySetInnerHTML, links that somebody else has written, and pages that your server puts together by hand. If you have to show HTML from people, clean it with DOMPurify right before you show it."
+  },
+  {
+   "q": "What is prototype pollution?",
+   "also": [
+    "What does __proto__ do?",
+    "How do I prevent prototype pollution?",
+    "Is it safe to merge two objects?",
+    "My scanner says prototype pollution"
+   ],
+   "a": "In JavaScript most objects lean on one common object. If a program merges an object from outside with everything that is in it, a field called __proto__ leads to that common object, and the values arrive in all the others. Suddenly everybody may be an administrator. Copy only fields that you know, take a Map for free keys, and keep libraries that merge objects up to date."
+  },
+  {
+   "q": "Where do I store the session token in a browser?",
+   "also": [
+    "Is local storage safe for a token?",
+    "Cookie or local storage?",
+    "What does HttpOnly mean?",
+    "Where do I keep a JWT?"
+   ],
+   "a": "In a cookie with HttpOnly, Secure and SameSite. Scripts cannot read it, so a gap in the page does not hand it over. Local storage is open to every script on your page, also to the one that came with an advertisement. A cookie travels along by itself, so protect requests that change something against calls from other sites."
+  },
+  {
+   "q": "Can I put an API key into the front end?",
+   "also": [
+    "Is it safe to have a key in JavaScript?",
+    "Nobody will find my key in the bundle, right?",
+    "What are public environment variables in Next.js?"
+   ],
+   "a": "No. Everybody can read what the browser gets, compressed or not. That is also true for environment variables that your build copies into the pages. Keep the key on your server and let the server make the call. If a key has been in the front end, it is known, so revoke it. Lady Macbeth shows you how."
+  },
+  {
+   "q": "How safe are npm packages?",
+   "also": [
+    "How do I check an npm package?",
+    "What is npm audit?",
+    "Should I commit the lock file?",
+    "May a package run a script when I install it?"
+   ],
+   "a": "Each one is code from strangers with your rights, and it brings others along. Keep the lock file in your repository, install exactly what stands in it, and switch install scripts off where you can. Let a new version rest for some days, because many bad ones are found quickly. Vasantasena teaches this part."
+  },
+  {
+   "q": "What is a content security policy?",
+   "also": [
+    "What does CSP do?",
+    "How do I stop strange scripts on my page?",
+    "Do I need CSP when I encode everything?"
+   ],
+   "a": "A header that tells the browser which scripts may run. Allow only your own, and none that stand inside the page, and most injected code stays dead. It is a second net and does not replace clean output. Start in report mode, look at what would be stopped, and then switch it on."
+  },
+  {
+   "q": "Why does one request stop my whole Node.js server?",
+   "also": [
+    "What is the event loop?",
+    "What is a ReDoS?",
+    "My regular expression is very slow",
+    "How do I protect Node.js against long requests?"
+   ],
+   "a": "Because one thread serves everybody. Long work lets all others wait, for example a search pattern that tries endless combinations on a long text. Limit the size of a request, set a time limit, and test your patterns with long nonsense. Move heavy work into a worker or into another service."
+  },
+  {
+   "q": "Is it safe to use eval in JavaScript?",
+   "also": [
+    "What is wrong with new Function?",
+    "How do I run code from a user?",
+    "May I pass a text to setTimeout?"
+   ],
+   "a": "No. eval and new Function run whatever text they get, and setTimeout with a text does the same. Take JSON.parse for data. If people really have to run scripts of their own, do it in a separate process without your keys. The vm module of Node.js is not made for strangers, and its documentation says so."
+  },
+  {
+   "q": "What is CSRF?",
+   "also": [
+    "How do I prevent CSRF?",
+    "What does SameSite do?",
+    "Another site sends requests to mine"
+   ],
+   "a": "Another website makes the browser of a visitor send a request to yours, and the cookie comes along by itself. Without protection, that order counts. Set SameSite on the cookie, ask for a token that only your own pages know, and never change anything with a GET request."
+  },
+  {
+   "q": "Who decides the price, the browser or the server?",
+   "also": [
+    "Can a customer change the price?",
+    "Is a hidden field safe?",
+    "I hide the button for people without rights, is that enough?",
+    "Can somebody buy for one cent?"
+   ],
+   "a": "The server, always. What the browser sends is a wish. With the tools of every browser, somebody can change a hidden field, a price or a button in seconds. So the page names the article, and the server looks up the price, checks the rights and counts again."
+  },
+  {
+   "q": "How do I start a program from Node.js?",
+   "also": [
+    "Is exec safe in Node.js?",
+    "How do I avoid command injection in Node.js?",
+    "What is the difference between exec and execFile?"
+   ],
+   "a": "With execFile or spawn: the program first, and then the values as a list. Then no shell reads them. The function exec hands the whole line to a shell, and a file name from outside can become a command. Keep the list of programs fixed in your code, and choose the file names yourself."
+  },
+  {
+   "q": "A strange script runs on our page. What now?",
+   "also": [
+    "Somebody has put code into a comment",
+    "Our shop page shows strange pop-ups",
+    "Our website sends customers to another page",
+    "There is an unknown script on our website"
+   ],
+   "a": "Take the page or the function off line first, because every visitor may lose a session. Save a copy of the page and the logs, and tell your security contact. End all sessions, so that stolen ones stop working. Then look for the way in: a comment, a package or an account for the content. If customers entered passwords or card numbers, your data protection contact has to know today."
+  }
+ ],
+ "goal": "Check data from outside while the program runs, show text as text, and decide on the server what counts.",
+ "mins": 18,
+ "cue": "A type is a costume. Check who is inside.",
+ "rule": "Check everything from outside against a schema while the program runs. Show text from people as text. Copy only the fields that you know by name. Decide prices and rights on the server.",
+ "lesson": {
+  "case": "Passengers of Halden Rail change their seat on a web page written in TypeScript. What the browser sends is simply called a SeatChange, and nobody looks inside. A comment goes into the page as HTML, because bold text looks nicer. And a loop copies all settings from the browser into the profile of the passenger, whatever their names are.",
+  "teach": "TypeScript checks your program while you build it, and afterwards the types are gone. So data from a request, a file or another service needs a check while the program runs: compare it with a schema, and go on with nothing but the result. Writing “as SeatChange” behind a value checks nothing, it only tells the compiler to believe you. Text from other people goes into the page as text. React, Vue and Angular encode it for you, and the gap opens where you switch that off, for example with innerHTML. If people may send formatted text, clean it with a known library such as DOMPurify. When you copy fields from outside into an object, take the ones that you know by name. A function that merges whole objects also goes into a field called __proto__, and through it somebody can change every object of the program, which is called prototype pollution. Keep the session in a cookie that scripts cannot read, and add a content security policy that lets only your own scripts run. In Node.js one thread serves everybody, so set limits for size and time, or one long request lets all others wait. And whatever the browser decides is only a wish: prices, rights and limits belong on the server.",
+  "records": [
+   "Type · SeatChange, checked while building and never while running",
+   "Comment · written into the page as HTML",
+   "Settings · every field from the browser is copied"
+  ],
+  "questions": [
+   {
+    "ask": "The server takes a change of seat from the browser. What do these lines do when somebody asks for 5,000 seats?",
+    "options": [
+     "Nothing. They go on with whatever the browser has sent",
+     "They stop with an error, because the type does not fit",
+     "They turn the number into one that is allowed"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The types are gone when the program runs. The word “as” only tells the compiler to believe you, so the check has to happen while the program runs.",
+    "said": [
+     [
+      "nothing at all",
+      "it lets everything through",
+      "it does not check anything",
+      "the type is not checked at run time",
+      "it accepts any number",
+      "the word as is only for the compiler, so it books all of them"
+     ],
+     [
+      "it throws an error",
+      "the program stops",
+      "TypeScript refuses it",
+      "the compiler catches it",
+      "a type error",
+      "TypeScript would complain"
+     ],
+     [
+      "it corrects the number",
+      "it takes the maximum instead",
+      "the value is adjusted",
+      "it converts it",
+      "it is reduced",
+      "it cuts it down to the limit"
+     ]
+    ],
+    "code": {
+     "lang": "typescript",
+     "was": "const change = (await request.json()) as SeatChange;\nawait book(change.trip, change.seats);",
+     "fix": "const SeatChange = z.object({\n  trip: z.string().max(12),\n  seats: z.number().int().min(1).max(6),\n});\nconst change = SeatChange.parse(await request.json());\nawait book(change.trip, change.seats);"
+    }
+   },
+   {
+    "ask": "Passengers write comments, and others read them. How does a comment get into the page?",
+    "options": [
+     "As text, so that signs stay signs",
+     "As HTML, after the word “script” has been removed",
+     "As HTML, because passengers have to sign in first"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "As text, nothing in it can become part of the page. Code also hides in places without the word “script”, and somebody with an account can be the attacker.",
+    "said": [
+     [
+      "as plain text",
+      "use textContent",
+      "encode it",
+      "let the framework escape it",
+      "never as HTML",
+      "escaped, so a tag is just shown as text"
+     ],
+     [
+      "remove the script tags",
+      "filter the word script",
+      "strip dangerous tags",
+      "delete script from the comment",
+      "clean it with a pattern first",
+      "block the script tag"
+     ],
+     [
+      "they have an account anyway",
+      "only passengers can write",
+      "they are signed in, so HTML is fine",
+      "we know who wrote it",
+      "no problem, they have signed in",
+      "we can throw them out if they do it"
+     ]
+    ],
+    "code": {
+     "lang": "javascript",
+     "was": "box.innerHTML = booking.comment;",
+     "fix": "box.textContent = booking.comment;"
+    }
+   },
+   {
+    "ask": "The browser sends settings, and this function copies them into the profile. What is the danger?",
+    "options": [
+     "A field with a special name can change every object of the program",
+     "The loop is slower than a finished function",
+     "The settings end up in a different order"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A field called __proto__ leads to the object that all others are built on. This is prototype pollution. Take the fields that you know by name and leave the rest.",
+    "said": [
+     [
+      "prototype pollution",
+      "somebody can send __proto__",
+      "it changes all objects",
+      "a field with a special name",
+      "it can make everybody an admin",
+      "one key can poison every object"
+     ],
+     [
+      "it is slow",
+      "the performance is bad",
+      "a library would be faster",
+      "the loop takes too long",
+      "the loop is bad for speed",
+      "use spread, it is faster"
+     ],
+     [
+      "the order changes",
+      "the settings are sorted in another way",
+      "the fields get mixed up",
+      "a wrong order",
+      "the keys come in another order",
+      "the order of the fields"
+     ]
+    ],
+    "code": {
+     "lang": "javascript",
+     "was": "function merge(to, from) {\n  for (const key in from) {\n    if (typeof from[key] !== \"object\") to[key] = from[key];\n    else merge((to[key] ??= {}), from[key]);\n  }\n}\nmerge(user.settings, await request.json());",
+     "fix": "const { language, theme } = await request.json();\nuser.settings = {\n  language: LANGUAGES.includes(language) ? language : \"en\",\n  theme: theme === \"dark\" ? \"dark\" : \"light\",\n};"
+    }
+   },
+   {
+    "ask": "A page has a gap, and a strange script runs in the browser of a passenger. Which two things limit the damage?",
+    "options": [
+     "The session lies in a cookie that scripts cannot read",
+     "A content security policy lets only our own scripts run",
+     "The session lies in local storage, because that is more modern",
+     "Our program is compressed, so the script finds nothing in it"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "Any script can read local storage and a compressed program. It cannot read a cookie with HttpOnly, and a content security policy stops most strange scripts before they run.",
+    "said": [
+     [
+      "an HttpOnly cookie",
+      "scripts cannot read the cookie",
+      "the session cookie is protected",
+      "HttpOnly, so that JavaScript cannot read the session",
+      "the token is not reachable for scripts",
+      "a cookie that only the server sees"
+     ],
+     [
+      "a content security policy",
+      "CSP",
+      "only our own scripts may run",
+      "the browser refuses scripts that do not come from us",
+      "a header that says which scripts may run",
+      "a policy that blocks strange scripts"
+     ],
+     [
+      "local storage",
+      "keep the token in local storage",
+      "store the session in the browser storage",
+      "localStorage is easier",
+      "put the token into the browser storage",
+      "in the storage of the browser"
+     ],
+     [
+      "the code is minified",
+      "nobody can read the compressed program",
+      "it is obfuscated",
+      "everything is minified anyway",
+      "our bundle is unreadable",
+      "they find nothing in the packed code"
+     ]
+    ]
+   }
+  ],
+  "practice": "Choose one address of your server that takes data from the browser. Write down what may come in, and then send three wrong things on a test system: a missing field, a number that is too large, and a field that nobody knows.",
+  "rubric": [
+   "Checks the data while the program runs",
+   "Refuses fields that nobody knows",
+   "Leaves no decision about money or rights to the browser"
+  ],
+  "next": "Search your project for “as any”, innerHTML and dangerouslySetInnerHTML, and look at the five that lie closest to the outside."
+ },
+ "scene": {
+  "setting": "You approve changes to the web pages of Halden Rail. Passengers and strangers send data to them.",
+  "ask": "{person} wants to put the new {page} page live.",
+  "act": "Put it live",
+  "facts": [
+   {
+    "id": "input",
+    "where": "How data from the browser is checked",
+    "ok": [
+     "Against a schema, while the program runs. Unknown fields are refused.",
+     "A check at the door lets in known fields of the right size and nothing else."
+    ],
+    "bad": [
+     "It has a type in TypeScript, and that is all.",
+     "The compiler has no complaint. While the program runs, nobody checks anything."
+    ],
+    "why": "The types are gone when the program runs, so nobody checks what comes in."
+   },
+   {
+    "id": "comments",
+    "where": "How comments are shown",
+    "ok": [
+     "As text. A sign such as < simply appears as a sign.",
+     "The framework encodes them, and nobody has switched that off."
+    ],
+    "bad": [
+     "As HTML, so that bold text works.",
+     "They go into the page through innerHTML, because that looks nicer."
+    ],
+    "why": "A comment can bring a script along, and it runs for everybody who reads it."
+   },
+   {
+    "id": "price",
+    "where": "Who works out the price",
+    "ok": [
+     "The server, from its own list. The browser only names the trip.",
+     "Our server counts again and ignores what the page says about money."
+    ],
+    "bad": [
+     "The page. It sends the sum along with the order.",
+     "The browser adds it up, and the server stores that sum."
+    ],
+    "why": "Anybody can change what their browser sends."
+   }
+  ],
+  "lure": [
+   "All tests are green, and the compiler shows no error.",
+   "The page looks good on every phone that we have."
+  ],
+  "scare": [
+   "The page loads forty packages.",
+   "Somebody asked last week how the page was made."
+  ],
+  "slots": {
+   "person": [
+    "Ebba",
+    "Tomas",
+    "Lin",
+    "Hugo"
+   ],
+   "page": [
+    "seat map",
+    "lost property",
+    "group ticket",
+    "bicycle"
+   ]
+  }
+ },
+ "sources": [
+  "NODEJS",
+  "PROTO",
+  "XSS"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-79",
+   "CWE-400",
+   "CWE-602",
+   "CWE-922",
+   "CWE-1004",
+   "CWE-1321",
+   "CWE-1333"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "typescript",
+  "node.js",
+  "react",
+  "next.js",
+  "angular",
+  "vue.js",
+  "prototype pollution",
+  "web framework",
+  "browser script"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

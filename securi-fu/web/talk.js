@@ -1,7 +1,7 @@
 "use strict";
 /* Securi Fu · training with one teacher: a talk, or the path on the page. Both fill the same list of goals. */
 {
-  const { $, $$, h, icon, api, memory, list, day, SAID, enliven, speak, feel, calm, remember } = window.House;
+  const { $, $$, h, icon, api, memory, list, day, SAID, enliven, speak, feel, calm, remember, program } = window.House;
   const NUMBERS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
   const mouse = matchMedia("(hover:hover) and (pointer:fine)");  // On a phone the keyboard would cover the first words, so nothing gets the focus by itself.
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -154,6 +154,7 @@
           if (!calm.matches && !hurry) await wait(160);
         } else if (item.kind === "notes") put(h("div", { class: "word" }, h("ul", {}, item.items.map((text) => h("li", {}, text)))));
         else if (item.kind === "choices") put(h("div", { class: "picks row" }, item.items.map((one) => h("button", { type: "button", class: "btn quiet", onclick: (event) => { if (busy) return; event.currentTarget.parentElement.remove(); mine(one.text); if (/question/i.test(one.text)) input.focus(); turn({ say: one.say }); } }, one.text))));
+        else if (item.kind === "code") put(program(item.fix, item.into || item.lang, item.was));
         else if (item.kind === "ask") question(item);
         else if (item.kind === "scene") scene(item);
         else if (item.kind === "rule") put(h("p", { class: "rule-said" }, h("small", {}, "The rule"), item.text));
@@ -179,6 +180,7 @@
       if (item.many) picks.append(h("p", {}, ready));
       const asked = h("p", { class: "asked", tabIndex: -1 }, item.text, item.many ? h("small", {}, "More than one answer is right.") : null);
       put(asked, false);
+      if (item.code) put(program(item.code.was, item.code.lang), false);
       put(picks, false);
       both(heard && room(heard, picks) ? heard : asked, picks);
       if (document.activeElement === document.body || document.activeElement === log) asked.focus({ preventScroll: true });
@@ -339,6 +341,8 @@
       form.classList.add("shown");
       $("button[type=submit]", form).hidden = true;
       $("details", form).hidden = true;
+      const fix = $(".fix", form);
+      if (fix) fix.open = true;
       for (const input of $$("input", form)) input.checked = form.dataset.correct.split(" ").includes(input.value);
       $(".verdict", form).replaceChildren(h("b", { class: "good" }, "Right. "), why || "You have shown this.");
     }

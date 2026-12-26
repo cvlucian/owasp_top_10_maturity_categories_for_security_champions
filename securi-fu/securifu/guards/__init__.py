@@ -1,4 +1,4 @@
-"""Nine teachers who also stand guard.
+"""Ten teachers who also stand guard.
 
 Every guard runs on its own, needs no account and sends nothing anywhere unless you name a webhook. All of
 them read by default; the few that change something say so. They share one report format and exit codes:
@@ -13,7 +13,7 @@ import importlib
 import sys
 import traceback
 
-NAMES = ("lady-macbeth", "vasantasena", "bottom", "titania", "puck", "hamlet", "laertes", "rosencrantz", "juliet")
+NAMES = ("lady-macbeth", "vasantasena", "bottom", "titania", "puck", "hamlet", "laertes", "rosencrantz", "juliet", "nathan")
 
 
 def main(argv):

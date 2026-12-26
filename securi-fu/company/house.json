@@ -35,6 +35,26 @@
       "id": "F",
       "name": "Decide",
       "text": "Risk, reports, recovery. And one empty chair."
+    },
+    {
+      "id": "G",
+      "name": "Languages",
+      "text": "The languages of your software, one teacher each."
+    },
+    {
+      "id": "H",
+      "name": "Machines",
+      "text": "Memory, phones, keys and signals. And code that has to start again."
+    },
+    {
+      "id": "J",
+      "name": "The workshop",
+      "text": "Plans, sign-ins, pipelines, clouds, alarms and data."
+    },
+    {
+      "id": "K",
+      "name": "The walls",
+      "text": "Networks, and what may pass between them."
     }
   ],
   "missing": [
@@ -379,10 +399,37 @@
       "What do I get at the end?",
       "Do I get a certificate?",
       "Is there a diploma at the end?",
-      "What is this good for?",
       "Do I get a badge?",
       "Can I prove that I did this?",
-      "Do I get anything for this?"
+      "Do I get anything for this?",
+      "Do I get anything at the end?"
+    ],
+    "aim": [
+      "What will I learn?",
+      "What do you teach?",
+      "What is your subject?",
+      "What do I learn here?",
+      "What is this training about?",
+      "What kind of training is this?",
+      "What type of training is this?",
+      "Why should I learn this?",
+      "Why is this important?",
+      "What is the goal of this lesson?",
+      "Who is this training for?",
+      "Is this training for me?",
+      "What can I do afterwards?",
+      "What are you good for?",
+      "What is your training type?",
+      "What is this good for?",
+      "What do I get out of this?",
+      "Is this for me?",
+      "I am a nurse, is this training for me?",
+      "I work in an office, do I need this?",
+      "I am no developer, is this for me?",
+      "Who should take this training?",
+      "Do I need to know anything before I start?",
+      "Is this training right for my job?",
+      "What is the point of this?"
     ]
   },
   "moves": {

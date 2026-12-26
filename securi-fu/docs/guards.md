@@ -1,6 +1,6 @@
-# The nine guards
+# The ten guards
 
-Nine teachers also work. Each guard is a small program for your own machines. It needs no account, sends nothing to us and only reads, unless the table says something else.
+Ten teachers also work. Each guard is a small program for your own machines. It needs no account, sends nothing to us and only reads, unless the table says something else.
 
 ```
 curl -fsSO https://securi.foo/securifu.pyz
@@ -9,7 +9,7 @@ python3 securifu.pyz guard titania inbox/
 
 You need Python 3.11 or newer. Rosencrantz and Laertes also need the package `cryptography`, because they sign.
 
-All guards print text, JSON or SARIF (`--format`), so their results fit into code scanning and into the academy. Exit code 0 means that the guard read everything and found nothing at the chosen level (`--fail-on`, medium by default). 1 means that it found something. 2 means that it could not do its work, or could not read a part of it, and the report names this part. In a pipeline, stop at 1 and at 2.
+All guards print text, JSON or SARIF (`--format`), so their results fit into code scanning and into the academy. Exit code 0 means that the guard read everything and found nothing at the chosen level (`--fail-on`, medium by default, and never for Nathan, because what he says is advice). 1 means that it found something. 2 means that it could not do its work, or could not read a part of it, and the report names this part. In a pipeline, stop at 1 and at 2.
 
 | Guard | What it does | It writes |
 |---|---|---|
@@ -22,12 +22,13 @@ All guards print text, JSON or SARIF (`--format`), so their results fit into cod
 | Bottom | remembers what your agent’s tools may do and speaks up when that changes | a lock file for you to review |
 | Juliet | asks at every tool call of an agent whether it is still allowed | a permission file and a record |
 | Rosencrantz | seals an approval to one exact version of your files | a seal and a pair of keys |
+| Nathan | reads a code base, shows where a rewrite would begin, and proposes a language or tells you to stay | nothing |
 
 `python3 securifu.pyz guard NAME --help` shows every option.
 
 ## When a finding is fine
 
-Sooner or later a guard reports something that you know and want to keep, for example a made-up password in a test. Lady Macbeth, Titania and Vasantasena take a list of such findings, each with a reason. One list can serve all three:
+Sooner or later a guard reports something that you know and want to keep, for example a made-up password in a test. Lady Macbeth, Titania, Vasantasena and Nathan take a list of such findings, each with a reason. One list can serve all of them:
 
 ```
 {
@@ -181,6 +182,26 @@ python3 securifu.pyz guard rosencrantz check --trust ana.key.pub --trust bo.key.
 
 The seal covers every file, folder and link: the content, the type, and whether it can be started. He leaves out a `.git` folder directly in what you seal, and the seal itself when it lies there. The signed text names both, and every check says so.
 
+## Before a rewrite
+
+**Nathan** reads the code base and answers three questions: is there a reason to leave the language, where would a rewrite begin, and in what.
+
+```
+python3 securifu.pyz guard nathan .
+```
+
+He counts the languages. He looks for places where a language lets mistakes through, such as copies without a limit, objects that a stranger can build and text that becomes code. He looks for parts that read data from outside, and for rules that only the code knows, such as “do not remove, only for customer 17”. Then he names the parts where a rewrite pays first: dangerous, read from outside, small, and with few others that depend on them. When he finds no danger, he says so and proposes to stay.
+
+He guesses what a part is for and what should get better. You know it, so tell him:
+
+```
+python3 securifu.pyz guard nathan . --part device --gain memory --no-pause --new ready
+```
+
+`--new` says how new the language may be. `ready` means that others have run it for years. `young` also allows languages such as Gleam or Mojo. `research` also allows experiments such as Rattle, Zig or Carbon, always with a warning next to them. Two switches print a text and nothing else: `--agent` prints what to tell a coding agent about the first part, and `--own` prints a brief for a small language that does not exist yet.
+
+The register of languages is in `securifu/guards/tongues.py`, with the state of each language, its source and the day when we last looked. New languages change quickly, so look at the source as well.
+
 ## What they cannot do
 
 Read this part before you rely on a guard.
@@ -196,5 +217,6 @@ Read this part before you rely on a guard.
 - **Lady Macbeth**: she knows many forms of keys and not all. A password that looks like a normal word stays hidden from her, and so does a key inside an archive or a picture. Folders such as `node_modules` are left out and named in a note, until you name them yourself. `--history` reads every commit that a branch, a tag or the stash still leads to. Submodules, and commits that nothing leads to any more, are not among them.
 - **Bottom**: he compares what a server says about its tools, and every file of a skill. He does not prove that a tool does what it says, and he does not ask for prompts and resources. A server can answer him in another way than your agent. `--server` starts the server with your rights, so do that where there is little to lose, or give him a saved list with `--tools`.
 - **Vasantasena**: she reads files and starts nothing. What a script puts together while it runs, what it calls in another program and what a program fetches by itself stays unseen. Two things are never on her list, because nearly every build has them: the machine that a pipeline service provides, and the packages of the operating system. A bare `npx tool` counts as a tool from your lock file. When a script compares a digest anywhere, she takes all its downloads for checked. For yarn, pnpm, uv and Poetry she sees that a lock file is there and does not read it. With `--age` she asks npm and PyPI for dates, so the names of your direct dependencies leave your machine, 200 at most. Without it she stays offline.
+- **Nathan**: he counts words and does not understand the program. A dangerous place that looks harmless stays unseen, and a harmless one can stand on his list. He guesses what a part is for from names and calls. The number of other files that use a part comes from their import lines, so what is loaded by its name while the program runs is missing. He leaves out folders with code from others and files that a machine has written. His proposal follows from your answers and from our register, and he has not tried the language on your code. Let somebody who knows the program read his list before you decide anything.
 
 No guard replaces your firewall, your endpoint protection or the people who look at the alarms.

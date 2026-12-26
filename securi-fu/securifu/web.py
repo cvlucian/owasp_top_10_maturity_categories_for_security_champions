@@ -24,6 +24,7 @@ from .auth import Auth
 from .billing import Billing, compare
 from .canon import loads
 from .files import SECURITY, SHARED, everything
+from .guards import tongues
 from .house import Refused, clean
 from .mcp import Server
 from .scim import Scim, dump
@@ -315,7 +316,7 @@ def page(name, keep=300):
 
 
 for _path, _name in {"/": "home", "/compare": "compare", "/your-place": "place", "/exam": "exam", "/guards": "guards", "/agents": "agents", "/offline": "offline", "/compliance": "compliance", "/plans": "plans", "/about": "about", "/promptbook": "promptbook",
-                     "/trust": "trust", "/privacy": "privacy", "/terms": "terms", "/empty-chair": "empty_chair", "/bell": "bell"}.items():
+                     "/trust": "trust", "/privacy": "privacy", "/terms": "terms", "/empty-chair": "empty_chair", "/bell": "bell", "/training": "training"}.items():
     route("GET", re.escape(_path))(page(_name))
 for _path, _name in {"/enter": "enter", "/verify": "verify"}.items():
     route("GET", _path)(page(_name, 0))
@@ -324,6 +325,30 @@ for _path, _name in {"/enter": "enter", "/verify": "verify"}.items():
 @route("GET", "/app")
 def app_page(site, ask):
     return Reply(site.pages.app(bool(ask.session)), "text/html; charset=utf-8")
+
+
+@route("GET", "/training/<id>")
+def kind_page(site, ask, name):
+    kind = site.company.kinds.get(name)
+    if not kind or not site.company.trains(name)[0]:
+        raise Refused("There is no such type of training here. Choose one of the others.", 404)
+    return text(site.pages.kind(kind), "text/html")
+
+
+@route("GET", "/languages")
+def languages_page(site, ask):
+    if "nathan" not in site.company.teachers:
+        raise Refused("Nathan has no seat here yet, and only he proposes languages.", 404)
+    asked = {key: ask.query[key][:20] for key in ("now", "part", "gain", "pause", "new", "by") if key in ask.query}
+    if wrong := tongues.known(**asked):
+        raise Refused(f"Nathan does not know this answer to the question “{wrong}”. Choose one from his list.", 400)
+    return text(site.pages.languages(asked), "text/html")
+
+
+@route("GET", "/find")
+def found_part(site, ask):
+    """What the search finds, as a small part that the script puts below the field."""
+    return text(site.pages.found(ask.query.get("q", "")[:300]), "text/html")
 
 
 @route("GET", "/faculty")
@@ -495,7 +520,9 @@ def api_teacher(site, ask, name):
 
 @route("GET", "/api/v1/find")
 def api_find(site, ask):
-    return Reply({"teachers": site.academy.find(ask.query.get("q", "")[:300])}, keep=60)
+    text = ask.query.get("q", "")[:300]
+    group = site.company.group(text)
+    return Reply({"teachers": site.academy.find(text), "group": {**{key: group[key] for key in ("name", "path", "says")}, "count": len(group["docs"])} if group else None}, keep=60)
 
 
 @route("GET", "/api/v1/credentials/<id>")
@@ -775,6 +802,15 @@ def me_change(site, ask):
     return {"ok": True}
 
 
+@route("POST", "/api/v1/me/member", browser=True)
+def me_member(site, ask):
+    """The code for members of a club, such as OWASP."""
+    person = ask.person()
+    if ask.session.org or site.config.private or not site.company.plans.get("members"):
+        raise Refused("There is nothing here.", 404)
+    return {"until": site.house.use_code(person, clean(ask.json().get("code"), 60, "The code"))}
+
+
 @route("POST", "/api/v1/me/tell", browser=True)
 def me_tell(site, ask):
     site.auth.wish(ask.person(), ask.json().get("on") is True)
@@ -806,7 +842,8 @@ def me_file(site, ask):
            "credentials": [json.loads(row["doc"]) for row in site.store.all(f"SELECT doc FROM credentials WHERE chair IN ({marks}) ORDER BY issued", *names)],
            "calls": [dict(row) for row in site.store.all("SELECT play, trusted, doubted, matched, created FROM calls WHERE person=?", person)],
            "passkeys": [dict(row) for row in site.store.all("SELECT name, created, used FROM passkeys WHERE person=?", person)],
-           "accounts": [dict(row) for row in site.store.all("SELECT service, number, created, used FROM identities WHERE person=?", person)]}
+           "accounts": [dict(row) for row in site.store.all("SELECT service, number, created, used FROM identities WHERE person=?", person)],
+           "licences": [{"org": row["id"], **found} for row in site.house.orgs_of(person) if row["role"] == "owner" and (found := json.loads(row["settings"]).get("member"))]}
     return Reply(json.dumps(doc, ensure_ascii=False, indent=1), headers={"Content-Disposition": 'attachment; filename="securi-fu-my-records.json"'})
 
 
@@ -858,7 +895,7 @@ def org_show(site, ask, org):
         item["lights"] = {name: level for name, level in site.house.lights(item["id"]).items() if level}  # Half of this page would be zeros in a house with a thousand people.
         if item["kind"] == "agent":
             item["keys"] = [dict(key) for key in site.store.all("SELECT id, name, created, expires, used FROM apikeys WHERE chair=? AND revoked IS NULL AND expires>? ORDER BY created", item["id"], stamp())]
-    out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"])}, "role": role, "alone": alone, "limits": limits,
+    out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"]), "member": site.house.member(row)}, "role": role, "alone": alone, "limits": limits,
            "used": seen["used"], "room": seen["room"], "staff": seen["staff"], "agents": seen["agents"], "chairs": chairs,
            "me": {"chair": mine["id"], "lights": site.house.lights(mine["id"]), "tasks": site.house.assignments(org, mine["id"], True), "changed": changed_lessons(site, mine["id"])} if mine else None,
            "calls": [item for item in site.house.to_call(person, org) if any(chair["id"] == item["chair"] for chair in chairs)]}
@@ -1087,20 +1124,28 @@ def stripe(site, ask):
 def stage_door(site, ask):
     site.backstage(ask)
     growth = site.academy.growth
-    rows, titles = [dict(row) for row in site.store.all("SELECT * FROM proposals ORDER BY state<>'waiting', created DESC LIMIT 60")], {row["url"]: row["title"] for row in site.store.all("SELECT url, title FROM news")}
+    rows, titles = [dict(row) for row in site.store.all("SELECT * FROM proposals ORDER BY state<>'waiting', created DESC LIMIT 90")], {row["url"]: row["title"] for row in site.store.all("SELECT url, title FROM news")}
     for row in rows:
         doc, live = json.loads(row.pop("doc")), site.company.teachers.get(row["teacher"])
         row.update({key: json.loads(row[key]) if row[key] else None for key in ("changed", "checks", "examiner")})
-        row.update(name=doc["name"], sources=[{"url": url, "title": titles.get(url) or urlsplit(url).hostname} for url in json.loads(row["sources"])])
+        label = site.company.training(doc)
+        row.update(name=doc["name"], mins=doc["mins"], subject=label["subject"], type=label["kind"]["name"], says=label["why"], whom=label["who"], goal=doc["goal"], picture=site.pages.drawing(doc["id"]), place=list(site.company.programme["teachers"]).index(doc["id"]) if doc["id"] in site.company.programme["teachers"] else 999, sources=[{"url": url, "title": titles.get(url) or urlsplit(url).hostname} for url in json.loads(row["sources"])])
         row["parts"] = [{"path": path, "old": _part(live, path), "new": _part(doc, path)} for path in row["changed"]] if row["state"] == "waiting" else []
     return {"proposals": rows, "levels": {name: growth.level(name) for name in site.company.teachers}, "wanted": growth.wanted(), "author": bool(site.academy.author), "tick": site.store.meta("last_tick"),
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],
             "news": [{**dict(row), "teachers": json.loads(row["teachers"])} for row in site.store.all("SELECT source, url, title, published, teachers, state, note FROM news ORDER BY published DESC LIMIT 40")],
-            "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.growth, site.prices)],
             "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.staff, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.kind='person' AND c.left IS NULL) AS used
                 FROM orgs o WHERE o.plan<>'community' AND o.state='open' ORDER BY o.created DESC LIMIT 200""")],
+            "club": {**{key: value for key, value in json.loads(site.store.meta("club") or "{}").items() if key != "code"}, "name": site.company.plans["members"]["club"], "members": site.store.one("SELECT COUNT(*) AS n FROM orgs WHERE state='open' AND settings LIKE '%\"member\"%'")["n"]} if site.company.plans.get("members") else None,
             "waiting": site.store.one("SELECT COUNT(*) AS n FROM people WHERE tell IS NOT NULL AND closed IS NULL")["n"], "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
                       "plays": site.store.one("SELECT COUNT(*) AS n FROM plays WHERE finished IS NOT NULL")["n"], "credentials": site.store.one("SELECT COUNT(*) AS n FROM credentials WHERE revoked IS NULL")["n"]}}
+
+
+@route("GET", "/api/v1/backstage/check")
+def stage_check(site, ask):
+    """What is still missing before the house may open. It plays every scene and knocks at other doors, so it comes after the page and not with it."""
+    site.backstage(ask)
+    return {"launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.growth, site.prices, pays=site.billing.look)]}
 
 
 def _part(doc, path):
@@ -1119,6 +1164,30 @@ def behind(name):
             return {"ok": True, **(work(site, ask, person, ask.json()) or {})}
         return work
     return keep
+
+
+@behind("seat")
+def stage_seat(site, ask, person, doc):
+    """One yes for several new teachers. Each of them is checked and signed on its own, and what does not fit is named."""
+    out, trouble = [], []
+    for key in words(doc.get("proposals"), 60):
+        row = site.store.one("SELECT teacher, kind FROM proposals WHERE id=? AND state='waiting'", key)
+        if not row or row["kind"] != "new":
+            trouble.append("One of them is not waiting any more.")
+            continue
+        try:
+            site.academy.growth.decide(key, person, True)
+            out.append(row["teacher"])
+        except Refused as problem:
+            trouble.append(f"{row['teacher']}: {problem}")
+    return {"seated": out, "trouble": trouble}
+
+
+@behind("code")
+def stage_code(site, ask, person, doc):
+    if not site.company.plans.get("members"):
+        raise Refused("There is no club here.", 404)
+    return {"code": site.house.club_code(person)}
 
 
 @behind("decide")

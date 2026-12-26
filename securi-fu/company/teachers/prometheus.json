@@ -1,0 +1,459 @@
+{
+ "id": "prometheus",
+ "seat": "H6",
+ "row": "Machines",
+ "course": "OT1",
+ "name": "Prometheus",
+ "play": {
+  "title": "Prometheus Bound",
+  "author": "Aeschylus",
+  "year": "about 460 BC"
+ },
+ "story": "He brought fire to people, and with it everything that heats, moves and shines. Nobody had asked who would guard it. Now he is chained to a rock and has a lot of time to think about that.",
+ "hello": "Be careful what you switch on. I speak from experience.",
+ "voice": "Huge, warm and slow to joke. Thinks of people first and of computers second.",
+ "talk": {
+  "right": [
+   "Yes. Nobody gets burned that way.",
+   "Good. Somebody stands next to it and knows what will happen."
+  ],
+  "wrong": [
+   "That is how fires begin. Who is standing next to the machine?",
+   "On the screen it is a click. Out there it is ten tons."
+  ],
+  "done": "You are done with me. You know now that a command is more than a message, because it moves something. Ask who stands next to it, and close the door behind the visitor. I would get up to shake your hand.",
+  "passed": "Passed. The fire is in good hands. That is all I ever wanted."
+ },
+ "title": "The maintenance line that stayed open",
+ "knows": [
+  "remote access to machines",
+  "updates in a running plant",
+  "old devices without passwords"
+ ],
+ "when": [
+  "Let a supplier reach a machine from outside",
+  "Load a new version onto a controller",
+  "Connect a machine to the internet",
+  "Plug a laptop into a control cabinet",
+  "Buy a device for a plant",
+  "Separate the office from the machines",
+  "Scan a network with old devices",
+  "Look after signals, pumps or doors",
+  "Send values from a machine into the cloud",
+  "Let an AI look at a control system",
+  "Give a technician access to a machine",
+  "Connect sensors to the network",
+  "Replace an old controller",
+  "Plan work on a line that is running"
+ ],
+ "asked": [
+  {
+   "q": "What is OT?",
+   "also": [
+    "What is the difference between IT and OT?",
+    "What does ICS mean?",
+    "What is SCADA?",
+    "What is a PLC?"
+   ],
+   "a": "OT stands for operational technology: computers that move, heat, open or measure something real. A PLC is a small computer that controls one machine. SCADA is the system through which people watch many of them. In IT you protect data first. In OT you protect people first, then the service, and then the data."
+  },
+  {
+   "q": "How do I give a supplier remote access to a machine?",
+   "also": [
+    "How do I secure remote maintenance?",
+    "May the supplier keep a permanent connection?",
+    "What is a jump host?",
+    "Who opens the connection?"
+   ],
+   "a": "You open it, for one task, one named person and a few hours. It leads to a station in between, where the person signs in with a second factor, and not straight to the machine. One of you watches and can cut the line. Afterwards it closes by itself. The guide of NIST for such systems describes the same steps."
+  },
+  {
+   "q": "Why can I not simply patch a machine?",
+   "also": [
+    "When do I update a control system?",
+    "Our PLC has a known hole, what can I do?",
+    "How often do I patch OT?"
+   ],
+   "a": "Because a restart can stop a train, a pump or a production line, and because some updates need a new approval for safety. So plan it. Read what the hole needs, close the way to it in the network at once, and load the update in the next closed period, with a spare device and a way back. A hole that strangers can reach cannot wait until summer."
+  },
+  {
+   "q": "Can I scan our machines for holes?",
+   "also": [
+    "Is a vulnerability scan dangerous for a PLC?",
+    "How do I find devices in an OT network?",
+    "May a penetration tester look at our controls?"
+   ],
+   "a": "Not as you do in an office. Some old devices stop when somebody asks them too many questions. Listen to the network first, because that disturbs nobody, and read the lists of the makers. Scan only a test system or in a closed period, slowly, and with the people who run the machine next to you."
+  },
+  {
+   "q": "How do I separate the machines from the office?",
+   "also": [
+    "What is network segmentation?",
+    "What is the Purdue model?",
+    "What is a DMZ between IT and OT?"
+   ],
+   "a": "Give the machines a network of their own. Between the two lies a zone where data is handed over, and nothing goes straight through. Write down for each connection who speaks to whom, and why. Let the machines begin the connection, so that no door stands open towards them. And think of what crosses the border without a cable: laptops, USB sticks and phones with a hotspot."
+  },
+  {
+   "q": "What do I do with devices that have no password?",
+   "also": [
+    "Our control system has no sign-in",
+    "The device does not know encryption",
+    "How do I protect a device from 1998?"
+   ],
+   "a": "Accept that the device believes everybody, and decide in the network who can reach it. A small gateway in front of it lets through only known senders, and only reading where reading is enough. Lock the cabinet. Put the device on the list of things that will be replaced, with a year. And watch it, because a strange sender stands out quickly in such a quiet place."
+  },
+  {
+   "q": "May somebody plug a USB stick into a machine?",
+   "also": [
+    "How do I bring an update to a machine without a network?",
+    "The technician has brought a laptop",
+    "Is a USB stick dangerous for a PLC?"
+   ],
+   "a": "Only one that you have checked. Keep sticks that are used for nothing else, and check them at a station that does not belong to the network of the machines. The same counts for the laptop of a technician, which was in another plant yesterday. Better still, keep a laptop of your own for this work and lend it out."
+  },
+  {
+   "q": "Should we change the passwords from the factory?",
+   "also": [
+    "The device still has the default password",
+    "Where do I find the standard password?",
+    "What if the supplier needs the password?"
+   ],
+   "a": "Yes, before the device gets its first cable. Lists of those passwords stand on the web, and machines try them all day long. Put the new one into the password safe of the team and not on a note in the cabinet. If a device does not let you change it, treat it like one without a password. And ask about that before you buy the next one."
+  },
+  {
+   "q": "Does NIS2 concern our plant?",
+   "also": [
+    "Which laws count for OT?",
+    "Are we critical infrastructure?",
+    "What does NIS2 ask for?"
+   ],
+   "a": "If you run transport, energy, water, waste or larger production in the EU, very likely. NIS2 asks for measures against risks, for training of the management, and for a first report within 24 hours when something serious has happened. What counts for you depends on your size and your country, so ask your legal team. Stockmann knows more about the reports."
+  },
+  {
+   "q": "How do we go on when the control system fails?",
+   "also": [
+    "Do we need a plan to run things by hand?",
+    "The screens are black, can we still run?",
+    "How do we work without computers?"
+   ],
+   "a": "With a plan that people have tried. Write down how to run the most important things by hand, who may decide that, and what has to lie ready on paper: phone numbers, plans, settings. Practise it once a year in a quiet hour. After an attack, working by hand gives you the time to bring the computers back properly and not in a rush."
+  },
+  {
+   "q": "May an AI agent control a machine?",
+   "also": [
+    "Can AI run our plant?",
+    "What may an assistant do with our controls?"
+   ],
+   "a": "Let it read, explain and propose. Whatever moves something stays with a person and with the safety system, which has the last word and knows nothing about AI. An agent can be wrong, and a text that it reads can lead it astray. If you want to go further, let it change only values that cannot do harm, and let a simple device enforce the limits."
+  },
+  {
+   "q": "How do I find out which devices we have?",
+   "also": [
+    "How do I make an OT inventory?",
+    "We do not know what is connected",
+    "Who looks after this box?"
+   ],
+   "a": "Walk through the place with somebody who has worked there for long. Open the cabinets and write down each device: what it does, where it is, its version, who looks after it, and what it is connected to. Compare that with what you hear on the network. Whatever appears on one side only is interesting. Keep the list where people on duty can find it at night."
+  },
+  {
+   "q": "A machine does something that nobody has ordered. What now?",
+   "also": [
+    "The points have moved by themselves",
+    "A stranger is on the screen of our control system",
+    "The pump is running, and nobody has started it",
+    "The values on our screens are wrong"
+   ],
+   "a": "People first. Warn everybody near it, and bring it into its safe state as planned. That is not always a stop: for points, stop the trains, and a pump may have to go on. Work by hand. Then cut the line to the outside, and tell the control room, your security contact and the maker. Do not switch the device off if you do not have to, because its memory holds traces. Write down times and what you saw."
+  }
+ ],
+ "goal": "Open remote access for one task and one person, keep machines in a network of their own, and change nothing while people depend on it.",
+ "mins": 18,
+ "cue": "Ask who is standing next to it.",
+ "rule": "Safety comes first. Open remote access for one task, one named person and a short time. Load a new version only in a closed period, with somebody on site and a way back. Let only known senders reach the controls.",
+ "lesson": {
+  "case": "A supplier looks after the controls of the points at Halden Rail. For a repair, somebody opened a line into the network of the signals, and nobody has closed it since. Everybody at the supplier uses the same account. Now there is a new version of the control program. The supplier wants to load it at once, from their desk, while trains are running and nobody at the railway knows about it.",
+  "teach": "In an office a mistake costs data. Next to a machine it can cost a hand. So safety comes first: no change while people or trains depend on it, and somebody on site who knows what is going to happen and can stop it. You open remote access yourself, for one task and one named person, and it ends by itself. The line leads to a station in between and never straight to the controls. Somebody from outside signs in with an account of their own and a second factor, and one of you watches. Keep the network of the machines apart from the office and from the internet, and let through only what you can name. Many old devices know no password and believe whoever speaks to them, so the network around them has to decide who can reach them. Change every password from the factory. Take a new version only from the maker, compare its digest with the one on the maker’s page, and try it on a spare device first. Keep the old version with its settings, and a way to run things by hand. Do not scan such a network as you would scan an office, because old devices can stop when somebody asks them too much. And know what you have: a list of all devices, with their place, their version and the person who looks after them.",
+  "records": [
+   "Line · opened for a repair, never closed",
+   "Account · one for the whole supplier",
+   "New version · offered while trains are running"
+  ],
+  "questions": [
+   {
+    "ask": "A supplier needs access from outside for a repair. How do you give it?",
+    "options": [
+     "For this one task, to a named person, and it ends by itself",
+     "With a line that stays open, so that they can help faster next time",
+     "With the account that everybody at the supplier shares"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "A line that nobody closes is open for everybody who finds it. And a shared account does not tell you who was there.",
+    "said": [
+     [
+      "only for this repair",
+      "for a few hours",
+      "a named person with a time limit",
+      "open it and close it again",
+      "temporary access",
+      "only this technician, only today"
+     ],
+     [
+      "leave it open",
+      "a permanent connection",
+      "then they are faster next time",
+      "keep the line for later",
+      "keep the tunnel up",
+      "a connection that is always on"
+     ],
+     [
+      "the account of the supplier",
+      "one login for all of them",
+      "they already have an account",
+      "the shared password",
+      "give them the shared login",
+      "one user name for the whole firm"
+     ]
+    ]
+   },
+   {
+    "ask": "The new version for the points is ready, and trains are running. When is it loaded?",
+    "options": [
+     "In a closed period, with somebody on site who can stop it",
+     "At once, because a newer version is always safer",
+     "Tonight from the supplier’s desk, so that nobody is disturbed"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "This command moves something real. Somebody who can see the points has to know about it, and has to be able to stop it.",
+    "said": [
+     [
+      "when no trains are running",
+      "in a maintenance window",
+      "when somebody stands next to it",
+      "with a technician on site",
+      "wait until the line is closed and one of us stands there"
+     ],
+     [
+      "now",
+      "right away",
+      "new versions are safer",
+      "the sooner the better",
+      "install it immediately",
+      "do not wait, there is a hole in it"
+     ],
+     [
+      "at night",
+      "from their office",
+      "when nobody notices",
+      "remotely, after midnight",
+      "the supplier can do it from home",
+      "over night by remote access"
+     ]
+    ]
+   },
+   {
+    "ask": "An old control device believes every command that reaches it, and it cannot be replaced this year. What helps?",
+    "options": [
+     "A network of its own that lets through only known senders",
+     "A rule in the handbook that nobody may misuse it",
+     "A new cabinet with a better lid"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The device cannot check who is speaking. So the network around it has to decide who can reach it at all.",
+    "said": [
+     [
+      "separate it in the network",
+      "a gateway in front of it",
+      "only known computers may talk to it",
+      "segmentation",
+      "a firewall around it",
+      "put it behind a firewall of its own that knows who may talk to it"
+     ],
+     [
+      "forbid it",
+      "a rule for the staff",
+      "write it into the handbook",
+      "tell people not to do it",
+      "train the staff to be careful",
+      "a sign that says do not touch"
+     ],
+     [
+      "a new cabinet",
+      "a better box",
+      "a stronger lid",
+      "put it into another cabinet",
+      "lock the cabinet",
+      "buy a stronger cabinet"
+     ]
+    ]
+   },
+   {
+    "ask": "A new version is about to go onto a device in the field. Which two things do you need before that?",
+    "options": [
+     "The digest from the maker’s page, compared with the file",
+     "The old version and its settings, ready to go back",
+     "A scan of the whole network at full speed",
+     "The word of the supplier that nothing will change"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "You know that the file is genuine, and you can go back. A fast scan can stop old devices, and a word moves no points back.",
+    "said": [
+     [
+      "compare the hash",
+      "check that the file is from the maker",
+      "the digest has to match",
+      "check the checksum",
+      "compare the fingerprint with the one from the maker",
+      "make sure that nobody has changed the file"
+     ],
+     [
+      "a way back",
+      "the old version",
+      "a backup of the settings",
+      "save the settings that run today",
+      "so that I can undo it",
+      "a rollback"
+     ],
+     [
+      "scan the network",
+      "a full scan first",
+      "look for holes everywhere",
+      "run a quick port scan",
+      "scan everything before we start",
+      "a scan over the whole plant"
+     ],
+     [
+      "the supplier has promised it",
+      "they said that nothing changes",
+      "trust the supplier",
+      "they guarantee that it works",
+      "the supplier says that it is fine",
+      "a promise by mail"
+     ]
+    ]
+   }
+  ],
+  "practice": "Choose one machine, door or sensor that somebody can reach from outside. Write down who opens the line, who may use it, when it ends, and who on site knows about it.",
+  "rubric": [
+   "Names a person and an end",
+   "Thinks of the people next to the machine",
+   "Has a way to run things by hand"
+  ],
+  "next": "Ask for the list of all open remote connections, and close one that nobody can explain."
+ },
+ "scene": {
+  "setting": "You are on duty in the control room of Halden Rail. Suppliers sometimes have to reach signals, points and pumps from outside.",
+  "ask": "{person} from the supplier wants to load a new version onto the {device} now.",
+  "act": "Let them load it",
+  "facts": [
+   {
+    "id": "access",
+    "where": "The line from outside",
+    "ok": [
+     "Opened by us for today. It leads to the station in between and ends at six.",
+     "For one named person, with a second factor. It closes by itself after two hours."
+    ],
+    "bad": [
+     "Open since the repair in spring. Several people use the same account.",
+     "It leads straight to the controls and has no end."
+    ],
+    "why": "Nobody knows who is on this line, and nobody closes it."
+   },
+   {
+    "id": "traffic",
+    "where": "What is moving there",
+    "ok": [
+     "Nothing. That part is closed until the evening, and our technician stands next to it.",
+     "A closed period. Somebody on site has a radio and can stop it."
+    ],
+    "bad": [
+     "Trains are running. The supplier says that it takes only a minute.",
+     "Normal service, and nobody of ours is on site."
+    ],
+    "why": "Something moves while people depend on it, and nobody can stop it."
+   },
+   {
+    "id": "version",
+    "where": "The new version",
+    "ok": [
+     "The digest is the one from the maker’s page. The old version lies ready.",
+     "Tried on the spare device last week, and genuine. We can go back in ten minutes."
+    ],
+    "bad": [
+     "It came by mail. Its digest does not match the one on the maker’s page.",
+     "The digest is another one. The supplier thinks of a typing mistake."
+    ],
+    "why": "This file is not the one that the maker has published."
+   }
+  ],
+  "lure": [
+   "The supplier has looked after it for twelve years.",
+   "The new version repairs a known problem."
+  ],
+  "scare": [
+   "The device beeps now and then.",
+   "Its cabinet is older than the technician."
+  ],
+  "slots": {
+   "person": [
+    "Ivo",
+    "Salma",
+    "Grete",
+    "Noah"
+   ],
+   "device": [
+    "points",
+    "level crossing",
+    "drainage pump",
+    "platform doors"
+   ]
+  }
+ },
+ "sources": [
+  "OTNIST",
+  "OTCONN"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-306",
+   "CWE-494",
+   "CWE-923",
+   "CWE-1188",
+   "CWE-1392"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "industrial control system",
+  "ics advisory",
+  "scada",
+  "plc",
+  "operational technology",
+  "siemens",
+  "schneider electric",
+  "rockwell automation",
+  "mitsubishi electric",
+  "hitachi energy",
+  "critical infrastructure",
+  "remote maintenance"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

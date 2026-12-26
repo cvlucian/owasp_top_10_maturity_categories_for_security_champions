@@ -1,0 +1,468 @@
+{
+ "id": "hecuba",
+ "seat": "J1",
+ "row": "The workshop",
+ "course": "TM1",
+ "name": "Hecuba",
+ "play": {
+  "title": "The Trojan Women",
+  "author": "Euripides",
+  "year": "415 BC"
+ },
+ "story": "For ten years her city watched the walls. The danger came through the gate, as a gift, and they pulled it in themselves. Nobody had asked what might be inside.",
+ "hello": "A fine wall. Now show me the gate, and tell me who opens it.",
+ "voice": "A queen who has lost a city and has learned to ask early. Direct, unsentimental, kind.",
+ "talk": {
+  "right": [
+   "Yes. You have looked at the gate and not only at the wall.",
+   "Good. Nobody in my city asked that question."
+  ],
+  "wrong": [
+   "We thought so, too. It had wheels.",
+   "The wall is high. And how does the gift get in?"
+  ],
+  "done": "You are done with me. You draw first, you mark every gate, and you ask what might be inside the gift. With questions like yours, my city would still stand.",
+  "passed": "Passed. I would give you the keys of the city, if there were still a city."
+ },
+ "title": "The gate that was missing in the plan",
+ "knows": [
+  "drawings and borders",
+  "what can go wrong",
+  "risks with a name and a date"
+ ],
+ "when": [
+  "Plan a new service",
+  "Draw an architecture",
+  "Connect a partner",
+  "Give an AI agent new tools",
+  "Begin a new project",
+  "Decide what to test first",
+  "Open a system to the internet",
+  "Buy a product that becomes a part of your service",
+  "Explain a risk to your manager",
+  "Change how people get into a system",
+  "Hold a design review",
+  "Look for weak points in a plan",
+  "Add an interface for a partner",
+  "Prepare a workshop about risks"
+ ],
+ "asked": [
+  {
+   "q": "What is threat modelling?",
+   "also": [
+    "What does threat modelling mean?",
+    "What is a threat model?",
+    "Can you explain threat modelling to a beginner?",
+    "Is threat modelling only for experts?"
+   ],
+   "a": "A talk about a drawing, before somebody builds it. You ask four things: what are we building, what can go wrong, what do we do about it, and did we do a good enough job. An hour with a pen and five people is enough for a start. You do not have to be an expert. You have to know your service and be ready to ask simple questions."
+  },
+  {
+   "q": "How do I start with a threat model?",
+   "also": [
+    "What do I need for a threat modelling session?",
+    "Who should take part in a threat model?",
+    "How long does a threat model take?",
+    "How much time do I need for it?",
+    "Is one hour enough for a threat model?"
+   ],
+   "a": "With a sheet of paper. Draw the parts, the data that moves, and everybody outside. Invite somebody who builds it, somebody who runs it, somebody who knows the customers, and one person from another team. Mark the borders and go from gate to gate. Stop after an hour. A small model that becomes tasks is worth more than a thick one that nobody reads."
+  },
+  {
+   "q": "What is STRIDE?",
+   "also": [
+    "What do the letters of STRIDE mean?",
+    "Do I have to use STRIDE?",
+    "What is spoofing?",
+    "What is repudiation?"
+   ],
+   "a": "Six ideas for the question what can go wrong. Somebody pretends to be somebody else, changes something, denies it afterwards, reads what they should not, stops the service, or gets more rights. Go through them at each gate, and you forget less. There are other methods, such as attack trees, or LINDDUN for privacy. Begin with STRIDE, and add another one when you miss something."
+  },
+  {
+   "q": "What is a trust boundary?",
+   "also": [
+    "Where do I draw the border?",
+    "What is a data flow diagram?",
+    "What is an attack surface?",
+    "What do you mean by a gate?",
+    "Is a gate the same as a firewall?"
+   ],
+   "a": "The line between what you control and what you do not. On the other side is a browser, a partner, a sensor or another team. Whatever crosses it needs a check on your side: who is it, what may they do, does it have the right form? All crossings together are your attack surface. If you can take one away, nobody has to guard it any more."
+  },
+  {
+   "q": "Which dangers do I work on first?",
+   "also": [
+    "How do I rank threats?",
+    "What is likelihood times impact?",
+    "Do I need numbers for each risk?"
+   ],
+   "a": "Those that hurt much and are easy to do. Three steps are enough: now, this quarter, later. Long sums with points look exact and seldom are. Ask what a repair costs as well, because a cheap one can go first. And take everything out of the sum that can hurt people or end the company. That always comes first."
+  },
+  {
+   "q": "How do I make a threat model for an AI system?",
+   "also": [
+    "What can go wrong with an AI agent?",
+    "Is prompt injection part of a threat model?",
+    "What are the gates of an AI agent?"
+   ],
+   "a": "As for any other, with three more questions. What does it read, and who can write there? What may it do, and in whose name? What does it remember, and for whom? Everything that it reads is a gate, because a text can hold an order. Draw its tools as doors to the outside. Titania, Juliet and Truffaldino teach these three in detail."
+  },
+  {
+   "q": "We work in short sprints. When do we do this?",
+   "also": [
+    "Does threat modelling fit agile teams?",
+    "How often do I update a threat model?",
+    "Do we need a threat model for every story?"
+   ],
+   "a": "A larger one at the start, and small ones on the way. For each story ask: is there a new gate, a new kind of data or a new right? If not, go on. If there is, take ten minutes at the drawing before you build. Look at the whole again when something has happened that nobody had thought of."
+  },
+  {
+   "q": "Is there a tool for threat modelling?",
+   "also": [
+    "What is OWASP Threat Dragon?",
+    "Can an AI make a threat model?",
+    "Do I need software for this?"
+   ],
+   "a": "A pen is enough. If you want the drawing next to the code, OWASP Threat Dragon is free, and some teams write the model as text. An AI can suggest dangers and finds some that you forget. It does not know your partner, your building or your angry customer. So let it propose something after you have thought for yourselves, and not before."
+  },
+  {
+   "q": "What do I do with the result?",
+   "also": [
+    "How do I document a threat model?",
+    "What happens after the workshop?",
+    "How do dangers become tasks?"
+   ],
+   "a": "Turn each answer into a task with an owner, and into a test that shows that it works. Write accepted dangers down with a name and an end date. Keep the drawing where the team works, and not in a folder for auditors. Portia teaches how a rule becomes a test. In the end ask the fourth question: did we do a good enough job?"
+  },
+  {
+   "q": "May we accept a risk?",
+   "also": [
+    "Who can accept a risk?",
+    "What if we cannot fix it now?",
+    "What does risk acceptance need?"
+   ],
+   "a": "Yes, if somebody does it who would have to answer for the damage. Write down what can happen, why you live with it, until when, and what would change your mind. A developer cannot accept a danger for the whole company. And “we know about it” is no acceptance. Cassandra has heard that many times."
+  },
+  {
+   "q": "Do we need this for a small internal tool?",
+   "also": [
+    "It is only an internal tool",
+    "Only colleagues use it",
+    "Is a prototype worth a threat model?"
+   ],
+   "a": "Take five minutes instead of an hour. Ask what it can reach, whose rights it has, and what happens if somebody takes over the account of a colleague. Small tools often hold a key to something large. And some of them live for ten years, although everybody said that it was only for now."
+  },
+  {
+   "q": "What does secure by design mean?",
+   "also": [
+    "What is security by design?",
+    "How do we build security in from the start?"
+   ],
+   "a": "The safe way is the normal way, and nobody has to remember anything. Closed until somebody opens it, few rights, no passwords from the factory, updates that come by themselves. You decide such things at the drawing, because later they are expensive. A threat model shows you where they matter most."
+  },
+  {
+   "q": "Is it too late for a threat model?",
+   "also": [
+    "We are already building and have no threat model",
+    "How do I model an old system?",
+    "Our service has been live for years"
+   ],
+   "a": "It is never too late, only more work. Draw what is really there and not what was planned. The logs and the network show connections that nobody remembers. Begin with the gates that strangers can reach. You will find things that you cannot change now, so put them on the list with a name. The next version starts from a better drawing."
+  },
+  {
+   "q": "Somebody got in where nobody had thought of it. What now?",
+   "also": [
+    "There is an open way into our service",
+    "A tester has found a way around our checks",
+    "Somebody came in through a partner"
+   ],
+   "a": "Close it first, or switch that part off, if strangers can use it. Tell your security contact, and let somebody look in the logs whether it has been used. Then go back to the drawing. Where would this way in have to be, and which question would have found it? Look for others of the same kind. One surprise is a reason to ask all four questions again."
+  }
+ ],
+ "goal": "Draw a system with its gates, ask what can go wrong at each of them, and turn the answers into tasks.",
+ "mins": 18,
+ "cue": "Show me the gate, not the wall.",
+ "rule": "Draw before you build. Mark every line that crosses a border. Ask at each one what can go wrong, and give each danger an answer, a name and a date. Look again when a new gate appears.",
+ "lesson": {
+  "case": "Halden Rail plans a new service. Passengers photograph a broken seat, an AI reads the picture and the text, and a repair company gets the order. The plan shows three boxes with a wall around them. It does not show that the repair company signs in from outside, that anybody can send a picture, and that the AI may order spare parts. The team wants to begin to build tomorrow.",
+  "teach": "A threat model is a talk about a drawing, and it follows four questions. What are we building? What can go wrong? What do we do about it? Did we do a good enough job? Draw the parts, the data that moves between them, and the people and systems outside. Then mark every line that crosses from a place that you do not control into one that you do. Those are the gates, and most of the work is there. At each gate go through six ideas, which have the short name STRIDE: somebody pretends to be somebody else, changes something, denies it afterwards, reads what they should not, stops the service, or gets more rights than they have. Think of misuse as well, such as the right button pressed a thousand times. When a part is an AI, everything that it reads is a gate, because a picture or a text can hold an order. Give each danger one answer: make it less likely, take the part out, hand it to somebody who can carry it, or accept it with a name and a date. An answer becomes a task and a test, and then nobody forgets it. Do all this before the code, with the people who build it, the people who run it, and one person who asks simple questions. Look at the drawing again when a new gate appears, or when something has happened that nobody had thought of.",
+  "records": [
+   "Drawing · three boxes and a wall",
+   "Not in it · the repair company signs in from outside",
+   "Not in it · the AI may order parts"
+  ],
+  "questions": [
+   {
+    "ask": "The team shows you a drawing with three boxes and a wall around them. What do you ask for first?",
+    "options": [
+     "The lines that cross the wall, and who is at the other end",
+     "A second wall around the first one",
+     "A list of all attacks that are known"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Danger comes in where something crosses the border. A drawing without gates hides exactly the places that matter.",
+    "said": [
+     [
+      "where are the gates",
+      "who comes in from outside",
+      "the connections to the outside",
+      "what crosses the border",
+      "the trust boundaries",
+      "what comes in from outside, and who sends it"
+     ],
+     [
+      "a thicker wall",
+      "another firewall",
+      "more protection around it",
+      "two walls",
+      "one more firewall around everything",
+      "make the wall higher"
+     ],
+     [
+      "a list of attacks",
+      "all known threats",
+      "the top ten attacks",
+      "a catalogue of attacks",
+      "every attack that exists",
+      "the list from the internet"
+     ]
+    ]
+   },
+   {
+    "ask": "At one gate, passengers send pictures, and an AI reads them. Which danger belongs there?",
+    "options": [
+     "A text in the picture gives the AI an order",
+     "The picture is not sharp enough for the newsletter",
+     "The passenger has an old phone"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "What an AI reads can steer it. A picture from a stranger is input, just like a form.",
+    "said": [
+     [
+      "prompt injection",
+      "an instruction hidden in the picture",
+      "somebody writes an order into the picture",
+      "the AI obeys the text",
+      "words in the photo tell the model what to do",
+      "the photo carries a command"
+     ],
+     [
+      "the picture is blurred",
+      "bad quality",
+      "it does not look nice",
+      "too dark for the newsletter",
+      "the resolution is too low",
+      "the photo is ugly"
+     ],
+     [
+      "the phone is old",
+      "an old camera",
+      "the passenger needs a new phone",
+      "a weak phone",
+      "their phone is too old",
+      "an outdated camera"
+     ]
+    ]
+   },
+   {
+    "ask": "The repair company could order parts for itself, and the first version cannot prevent that. What is a good answer?",
+    "options": [
+     "Accept it for three months, with a name, an end date and a limit in euros",
+     "Leave it out of the list, so that nobody worries",
+     "Write “low” next to it and go on"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "To accept a danger is a decision. It needs somebody who answers for it and a day on which it ends. Nobody looks again at what is not on the list.",
+    "said": [
+     [
+      "accept it with a date",
+      "somebody signs for it, for a limited time",
+      "a limit and an owner",
+      "write down who answers for it and until when",
+      "the product owner signs, until the end of a month, with a maximum amount",
+      "live with it for a limited time, and cap the sum"
+     ],
+     [
+      "do not mention it",
+      "leave it out",
+      "keep it quiet",
+      "nobody needs to know",
+      "better not to write it down",
+      "it only makes the managers nervous"
+     ],
+     [
+      "mark it as low",
+      "it is a low risk",
+      "write low and continue",
+      "not important",
+      "just put low, it will be fine",
+      "rate it low and move on"
+     ]
+    ]
+   },
+   {
+    "ask": "When do you look at a threat model again? Choose the two best moments.",
+    "options": [
+     "When the service gets a new way in",
+     "When something has happened that nobody had thought of",
+     "On the same day every year, and never in between",
+     "When the programmers have nothing else to do"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "A new gate and a surprise both show that the drawing is not complete any more. A date alone may come too late, and spare time never comes.",
+    "said": [
+     [
+      "a new way in",
+      "when a new connection is added",
+      "a new partner or a new tool",
+      "when somebody adds another interface",
+      "one more door into the system",
+      "a new app talks to it"
+     ],
+     [
+      "after an incident",
+      "after a surprise",
+      "when something went wrong",
+      "after an attack that surprised us",
+      "when something bad has happened",
+      "after a near miss"
+     ],
+     [
+      "once a year",
+      "every January",
+      "on a fixed day",
+      "a fixed date in the calendar, and the rest of the year never",
+      "an annual review and nothing else",
+      "the same day each year"
+     ],
+     [
+      "when there is time",
+      "when nothing else is to do",
+      "in a quiet week",
+      "when we are bored",
+      "in the summer break",
+      "if nobody has another task"
+     ]
+    ]
+   }
+  ],
+  "practice": "Draw one of your services on a sheet of paper in ten minutes: parts, data, and people outside. Mark every line that crosses a border, and write next to it one thing that could go wrong.",
+  "rubric": [
+   "Shows who is outside",
+   "Marks the borders",
+   "Names one danger for each gate"
+  ],
+  "next": "In your next planning meeting, ask one question: what can go wrong here?"
+ },
+ "scene": {
+  "setting": "You decide whether teams at Halden Rail may begin to build. Each team brings a drawing and a list of dangers.",
+  "ask": "{person} and the team want to begin building the {service}.",
+  "act": "Let them begin",
+  "facts": [
+   {
+    "id": "drawing",
+    "where": "The drawing",
+    "ok": [
+     "It shows everybody outside and each line that crosses the border.",
+     "Parts, data and people. Five gates are marked."
+    ],
+    "bad": [
+     "It shows the parts of the service. How the partner gets in is missing.",
+     "Three boxes. Where the data comes from stands nowhere."
+    ],
+    "why": "A way in is missing from the drawing, so nobody has thought about it."
+   },
+   {
+    "id": "dangers",
+    "where": "What can go wrong",
+    "ok": [
+     "Each gate has two or three dangers, and each danger has an answer.",
+     "Twelve dangers. The team found them with the people who will run the service."
+    ],
+    "bad": [
+     "It says that the service is secure, because it uses encryption.",
+     "One danger, for one gate. For the others there was no time."
+    ],
+    "why": "For most gates, nobody has asked what can go wrong."
+   },
+   {
+    "id": "open",
+    "where": "What stays open",
+    "ok": [
+     "One danger is accepted until June, and a manager has signed for it.",
+     "Nothing without a name. What is left has an owner and a date."
+    ],
+    "bad": [
+     "Three dangers have the note “low”. Nobody has signed for them.",
+     "The partner could change orders. Somebody should look at that some day."
+    ],
+    "why": "A danger stays open, and nobody answers for it."
+   }
+  ],
+  "lure": [
+   "The team has built ten services without any trouble.",
+   "Everybody likes the idea."
+  ],
+  "scare": [
+   "The drawing was made by hand.",
+   "The meeting took two hours longer than planned."
+  ],
+  "slots": {
+   "person": [
+    "Andra",
+    "Milo",
+    "Helene",
+    "Oren"
+   ],
+   "service": [
+    "broken seat report",
+    "lost property search",
+    "group booking",
+    "platform guide"
+   ]
+  }
+ },
+ "sources": [
+  "THREAT",
+  "SSDF"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-501",
+   "CWE-653",
+   "CWE-657",
+   "CWE-1053"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "threat modeling",
+  "threat modelling",
+  "security architecture",
+  "trust boundary",
+  "attack surface",
+  "design flaw",
+  "zero trust",
+  "secure by design",
+  "threat model"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

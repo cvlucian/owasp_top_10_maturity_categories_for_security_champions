@@ -23,13 +23,16 @@ CARD = {"model": "m-1", "instructions": "Read before you act.", "tools": ["mail.
 
 @functools.cache
 def fresh():
-    """An academy that has just opened. Every test gets a copy, because signing 35 first editions takes a moment."""
+    """An academy that has just opened. Every test gets a copy, because signing all first editions takes a moment."""
     folder = tempfile.mkdtemp()
     atexit.register(shutil.rmtree, folder, True)
     building = Building(Config(site=SITE, data=pathlib.Path(folder)))
     building.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     building.store.close()
     return folder
+
+
+CAST = len(list((pathlib.Path(__file__).resolve().parent.parent / "company" / "teachers").glob("*.json")))  # How many teachers this version brings
 
 
 def own(key="our-friday", **change):

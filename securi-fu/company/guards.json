@@ -72,6 +72,15 @@
         "guard rosencrantz check --trust ana.key.pub dist"
       ],
       "mind": "Take the trusted keys from outside the branch you release. The names in a seal are what the signer wrote."
+    },
+    "nathan": {
+      "short": "Shows where a rewrite could begin in your code, and proposes a language, also a new one.",
+      "lines": [
+        "guard nathan .",
+        "guard nathan . --new research --by agents",
+        "guard nathan . --own"
+      ],
+      "mind": "He looks at words and does not understand your program. Take his list as a beginning, and ask the people who know the code."
     }
   }
 }

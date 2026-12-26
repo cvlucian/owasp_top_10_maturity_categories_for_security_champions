@@ -1,0 +1,487 @@
+{
+ "id": "porter",
+ "seat": "J2",
+ "row": "The workshop",
+ "course": "SES1",
+ "name": "The Porter",
+ "play": {
+  "title": "Macbeth",
+  "author": "William Shakespeare",
+  "year": "about 1606"
+ },
+ "story": "Somebody knocks at the gate of the castle, and he takes his time. “Who’s there?” he asks, again and again, and thinks of all the people whom he would never let in.",
+ "hello": "Knock, knock. Who is there? No, that is a serious question.",
+ "voice": "Sleepy, funny, and impossible to fool at the gate. Asks the same question every time.",
+ "talk": {
+  "right": [
+   "That opens the gate, and only this once.",
+   "Good. I know the face, the hour and the way in."
+  ],
+  "wrong": [
+   "And who is there? You have not told me.",
+   "I opened the gate for less than that once. It was a long night."
+  ],
+  "done": "You are done with me. You ask who is there, you change the key when they come in, and you lock up behind them. I am going back to bed.",
+  "passed": "Passed. You may stand at my gate any night. I will sleep better for it."
+ },
+ "title": "The side door next to the gate",
+ "knows": [
+  "ways back into an account",
+  "sessions and cookies",
+  "sign-in with other services"
+ ],
+ "when": [
+  "Build a page where people sign in",
+  "Build a reset for forgotten passwords",
+  "Choose how long a session lives",
+  "Connect a sign-in from another service",
+  "Add passkeys to an application",
+  "Set a cookie for a session",
+  "Decide who may change an address",
+  "Let people stay signed in",
+  "Check a token from another system",
+  "Let an AI write a login page",
+  "Add a second factor to your application",
+  "Add 2FA to a portal for customers",
+  "Find out why people are signed out",
+  "Change how long people stay signed in",
+  "Let customers sign in with Google",
+  "Build a page to register"
+ ],
+ "asked": [
+  {
+   "q": "How do I build a safe password reset?",
+   "also": [
+    "How long should a reset link work?",
+    "What belongs in a reset link?",
+    "May a new password go out by mail?",
+    "How do I let people reset their password?"
+   ],
+   "a": "Send a link with a long random code to the address on file. Store only a hash of the code, let it work once, and let it end after about twenty minutes. Say the same sentence whether the address is known or not. After the change, end all other sessions and send a message. Never send a password by mail, neither the old one nor a new one."
+  },
+  {
+   "q": "What is session fixation?",
+   "also": [
+    "Why does a session need a new number after the sign-in?",
+    "When do I renew a session ID?",
+    "Can somebody give me their session?"
+   ],
+   "a": "Somebody starts a session, hands its number to a victim, for example in a link, and waits. When the victim signs in and the number stays the same, both of them are in. So give the session a new number at the sign-in, and each time when somebody gets more rights. Your framework has a function for that, but often you have to call it yourself."
+  },
+  {
+   "q": "How long should a session live?",
+   "also": [
+    "When do I sign people out?",
+    "What is an idle timeout?",
+    "Is “stay signed in” a good idea?",
+    "Why are our customers signed out all the time?"
+   ],
+   "a": "As short as people can live with. For a bank, some minutes without use. For a timetable, weeks are fine. Set two limits: one for the time without use, and one for the whole session. And ask again before something that hurts, such as a new address or a payment. Then a long session does less harm."
+  },
+  {
+   "q": "Should I build the sign-in myself?",
+   "also": [
+    "Should I use an identity provider?",
+    "What is OpenID Connect?",
+    "What is the difference between OAuth and OpenID Connect?"
+   ],
+   "a": "Better not. Take what your framework brings, or a service that does nothing else. OpenID Connect tells your application who somebody is. OAuth lets an application do something in somebody’s name, and it is no proof of who is sitting there. Use a library that checks the signature, the sender, the receiver and the end date of every token."
+  },
+  {
+   "q": "Should my application offer passkeys?",
+   "also": [
+    "How do I add passkeys to my application?",
+    "Are passkeys better than passwords?",
+    "What happens when somebody loses a passkey?",
+    "How do I add a second factor to a portal?"
+   ],
+   "a": "Yes. A passkey only works for the real address, so a false page gets nothing out of it. Let people add a second one from the start. Then think hard about the way back: if a phone call or a simple mail is enough to get in, the strong door is useless. Malvolio explains passkeys to users."
+  },
+  {
+   "q": "How do I stop people from guessing passwords?",
+   "also": [
+    "What is credential stuffing?",
+    "How many attempts do I allow?",
+    "Should I lock the account after five attempts?",
+    "Do I need a captcha?"
+   ],
+   "a": "Slow down after some wrong attempts, for the account and for the place that they come from. Compare new passwords with lists of stolen ones, and refuse those. Do not lock an account for good, or anybody can lock out anybody. And watch the whole picture, because one attempt each on ten thousand accounts is an attack as well. Puck shows you what that looks like."
+  },
+  {
+   "q": "May the page say that an address is unknown?",
+   "also": [
+    "What is user enumeration?",
+    "Why should the answer always be the same?",
+    "What about the page where people register?"
+   ],
+   "a": "No. A stranger could find out who has an account here, and for a clinic or an advice service that alone is a secret. Say for both: if there is an account, a mail is on its way. Take care that both answers need the same time. When somebody registers with a known address, say the same sentence on the page and send the hint by mail."
+  },
+  {
+   "q": "Which settings does a session cookie need?",
+   "also": [
+    "What does the Secure flag do?",
+    "What is SameSite?",
+    "What is the __Host- prefix?"
+   ],
+   "a": "HttpOnly, so that scripts cannot read it. Secure, so that it only travels encrypted. SameSite, so that other sites cannot use it. If its name begins with __Host-, the browser makes sure that it belongs to this one address. And put nothing into it but a random number. Everything else stays on the server."
+  },
+  {
+   "q": "Is a JWT a good session?",
+   "also": [
+    "How do I end a JWT?",
+    "JWT or session cookie?",
+    "What is a refresh token?"
+   ],
+   "a": "It can be, with one trouble: it counts until its end date, also after somebody has signed out. So let it live for minutes, and renew it with a second token that you can take back on the server. Check the signature with a method that you have fixed, and never with the one that the token names. For a normal website, a cookie with a random number is simpler and easier to end."
+  },
+  {
+   "q": "How do I ask again before something important?",
+   "also": [
+    "What is step-up authentication?",
+    "When do I ask for the password again?",
+    "How do I protect a change of address?"
+   ],
+   "a": "Ask for a fresh sign-in, with the passkey or the second factor, right before the change: a new address, a new bank account, another second factor, a large payment. Show what is about to happen. Then send a message about it on the old way. This costs honest people ten seconds, and it stops somebody who only has an open browser."
+  },
+  {
+   "q": "Are security questions a good idea?",
+   "also": [
+    "May I ask for the name of a pet?",
+    "What do I do instead of security questions?"
+   ],
+   "a": "No. The names of the school and of the dog stand on some social network, and people forget what they have typed. Give out recovery codes on paper, let people add a second passkey, or let a trained person check somebody who has lost everything. Tartuffe teaches how such a check on the phone works."
+  },
+  {
+   "q": "What do I write into the log about sign-ins?",
+   "also": [
+    "What should I log about accounts?",
+    "May a session number stand in the log?"
+   ],
+   "a": "Every sign-in, every failed one, and every change of password, address and second factor: who, when, from where. No password and no session number, or the log becomes a collection of keys. If you have to connect lines, write a hash of the number. And let something ring when many accounts fail at once."
+  },
+  {
+   "q": "Do people have to change their password every few months?",
+   "also": [
+    "Should passwords expire after 90 days?",
+    "Our auditor wants a new password every quarter",
+    "How often should people change their password?",
+    "Is a regular password change still a good idea?"
+   ],
+   "a": "No. NIST and the NCSC advise against it, because people then take the old password and add a number. Ask for a new one when something shows that the old one is known. Allow long passwords, refuse those that stand on lists of stolen ones, and offer a second factor or a passkey. If your auditor insists, show them the page of NIST."
+  },
+  {
+   "q": "Somebody else is in a customer’s account. What now?",
+   "also": [
+    "A customer says that they did not order anything",
+    "Many accounts were taken over",
+    "Our reset links were misused",
+    "Somebody signs in to the accounts of others"
+   ],
+   "a": "End all sessions of the account, block changes, and talk to the customer through a channel that was known before. Undo changes of address and bank account. Tell your security contact, because one case is seldom alone, and look for the same pattern in the log. If the reset was the way in, switch it off until it is repaired. Your data protection contact has to know as well."
+  }
+ ],
+ "goal": "Make the way back into an account as strong as the front door, and give every session a clean beginning and an end.",
+ "mins": 18,
+ "cue": "Ask who is there, at the side door as well.",
+ "rule": "Make reset codes long, random and short-lived, and good for one use. Say the same for known and unknown addresses. Give a session a new number after the sign-in. End all other sessions when the password changes.",
+ "lesson": {
+  "case": "Passengers sign in to the website of Halden Rail. The front door is good: there are passkeys, and wrong passwords soon get slower answers. But the link for a forgotten password carries a number that goes up by one each time, and it works for a week. The page says whether an address is known. The session keeps its number after the sign-in. And when somebody changes the password, all other devices stay signed in.",
+  "teach": "People look at the front door, and attackers look for the way around it. A reset link is such a way, because it opens an account without the password. So let a secure generator make a long random code, store only its hash, let it work once and for a short time, and send it only to the address on file. Answer every request with the same sentence and after the same time, or strangers find out who has an account. After the sign-in, give the session a new number, because somebody may have planted the old one before. Do the same whenever somebody gets more rights. The session lives in a cookie with HttpOnly, Secure and SameSite, it ends after some time without use, and signing out ends it on the server. When the password or the second factor changes, end all other sessions, and tell the person through a channel that you knew before the change. Ask for a fresh sign-in before somebody changes an address, a bank account or the second factor. Passkeys are the best front door, because a false page cannot use them. But then the way back into a lost account has to be just as strong, and the name of a pet is no proof. And do not build all this yourself when your framework or an identity service already does it well.",
+  "records": [
+   "Reset link · a number that goes up by one, valid for a week",
+   "Answer of the page · says whether an address is known",
+   "Session · keeps its number after the sign-in"
+  ],
+  "questions": [
+   {
+    "ask": "Somebody has forgotten the password, and these lines make the link. What is wrong with the code in it?",
+    "options": [
+     "Anybody can work out the next one",
+     "It does not look serious enough for customers",
+     "It should contain the name of the user"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The numbers go up one by one, so whoever asks for a link for themselves knows the ones that follow. Take a long random code that works once and for a short time.",
+    "said": [
+     [
+      "it can be guessed",
+      "the codes are in a row",
+      "somebody can count up",
+      "it is not random",
+      "I know the next code",
+      "it only counts up by one, so I can guess yours"
+     ],
+     [
+      "it looks unprofessional",
+      "it is not nice",
+      "customers will not trust it",
+      "it looks too simple",
+      "it looks cheap",
+      "the design is bad"
+     ],
+     [
+      "the name is missing",
+      "put the user into the code",
+      "it should say who it is for",
+      "add the user name",
+      "the number of the user should be in the link",
+      "we do not see whose link it is"
+     ]
+    ],
+    "code": {
+     "lang": "python",
+     "was": "code = str(last_code + 1)\nstore(user, code)\nmail(user, f\"halden.example/reset?code={code}\")",
+     "fix": "code = secrets.token_urlsafe(32)\nstore(user, sha256(code), minutes=20, once=True)\nmail(user, f\"halden.example/reset?code={code}\")"
+    }
+   },
+   {
+    "ask": "Somebody asks for a reset link for an address that you do not know. What does the page answer?",
+    "options": [
+     "The same sentence as for a known address, after the same time",
+     "That there is no account with this address",
+     "Nothing, the page stays empty"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Any difference tells a stranger who has an account here. One sentence fits both: if there is an account, a mail is on its way.",
+    "said": [
+     [
+      "the same answer for both",
+      "if there is an account, we have sent a mail",
+      "it must not show a difference",
+      "always the same sentence",
+      "never tell them whether the address exists",
+      "say check your mail, whatever they have typed"
+     ],
+     [
+      "there is no such account",
+      "the address is unknown",
+      "please register first",
+      "an error that the user does not exist",
+      "tell them that we cannot find the mail address",
+      "say that they have mistyped it"
+     ],
+     [
+      "nothing",
+      "an empty page",
+      "no answer at all",
+      "stay silent",
+      "just do nothing",
+      "leave them without an answer"
+     ]
+    ]
+   },
+   {
+    "ask": "The password is right, and these lines sign the passenger in. What is missing?",
+    "options": [
+     "The session needs a new number after the sign-in",
+     "The password has to be sent a second time",
+     "The page with the tickets has to load faster"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "Somebody may have given the visitor a session whose number they know. If it stays the same, both of them are signed in now.",
+    "said": [
+     [
+      "a new session ID",
+      "regenerate the session",
+      "session fixation",
+      "the old number must not count any more",
+      "throw the old session away and start a fresh one",
+      "the session number stays the same, that is the hole"
+     ],
+     [
+      "ask for the password again",
+      "send it twice",
+      "check the password once more",
+      "a second password",
+      "enter the password twice",
+      "confirm the password"
+     ],
+     [
+      "it is slow",
+      "make the page faster",
+      "load the tickets first",
+      "the redirect takes too long",
+      "load faster",
+      "a better performance after the login"
+     ]
+    ],
+    "code": {
+     "lang": "javascript",
+     "was": "if (await passwordFits(user, sent.password)) {\n  request.session.user = user.id;\n  response.redirect(\"/my-tickets\");\n}",
+     "fix": "if (await passwordFits(user, sent.password)) {\n  await regenerate(request.session);  // a new number\n  request.session.user = user.id;\n  response.redirect(\"/my-tickets\");\n}"
+    }
+   },
+   {
+    "ask": "A passenger has changed the password, because a stranger was in the account. Which two things happen next?",
+    "options": [
+     "All other sessions end",
+     "The passenger gets a message on a way that was known before",
+     "The account is deleted",
+     "The new password is sent by mail, as a reminder"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "A new password does not throw anybody out who is already inside. And a message on the old way still arrives when the stranger has changed something.",
+    "said": [
+     [
+      "sign out all devices",
+      "end the other sessions",
+      "everybody else is thrown out",
+      "log everybody out everywhere",
+      "end all the old sessions",
+      "throw the stranger out on every device"
+     ],
+     [
+      "a notice to the old address",
+      "tell the passenger",
+      "a message about the change",
+      "write to the address that we had before",
+      "call the number that was in the account before",
+      "let them know, but not on a way that the stranger has changed"
+     ],
+     [
+      "delete the account",
+      "close the account",
+      "remove the user",
+      "wipe the account",
+      "they have to register again",
+      "block it for ever"
+     ],
+     [
+      "mail the new password",
+      "a reminder by mail with the new password",
+      "write the password into a mail",
+      "the password goes out by email",
+      "the new password in a mail, so that they do not forget it",
+      "the password in the confirmation"
+     ]
+    ]
+   }
+  ],
+  "practice": "Sign in to your own application on two devices. Ask for a reset link, use it twice, change the password, and see which device stays signed in. Write down everything that surprises you.",
+  "rubric": [
+   "Tries the link a second time",
+   "Looks at the other device after the change",
+   "Compares the answers for known and unknown addresses"
+  ],
+  "next": "Look up how long a session lives in your application, and who has decided that."
+ },
+ "scene": {
+  "setting": "You approve changes to everything that people at Halden Rail sign in to.",
+  "ask": "{person} wants to switch on the new sign-in for {group}.",
+  "act": "Switch it on",
+  "facts": [
+   {
+    "id": "reset",
+    "where": "The way back for forgotten passwords",
+    "ok": [
+     "A random code that works once and for twenty minutes.",
+     "The link is dead after the first use. In the test, nobody could guess the next one."
+    ],
+    "bad": [
+     "A link with a number that goes up by one. It works for a week.",
+     "The code has four digits, and nobody counts the attempts."
+    ],
+    "why": "Somebody can guess the code and take over an account."
+   },
+   {
+    "id": "session",
+    "where": "The session after the sign-in",
+    "ok": [
+     "It gets a new number, and signing out ends it on the server.",
+     "Old numbers are worth nothing after the sign-in. A test has tried one."
+    ],
+    "bad": [
+     "It keeps the number from before. That makes the program simpler.",
+     "The number stays the same, and signing out only deletes the cookie."
+    ],
+    "why": "Whoever knew the number before is signed in now, too."
+   },
+   {
+    "id": "change",
+    "where": "When the password changes",
+    "ok": [
+     "All other devices are signed out, and a message goes to the old address.",
+     "Everybody else is out at once, and the person is told about it."
+    ],
+    "bad": [
+     "Other devices stay signed in, and nobody is told.",
+     "The new password counts from the next sign-in. Open sessions go on."
+    ],
+    "why": "A stranger who is already inside stays inside."
+   }
+  ],
+  "lure": [
+   "It is much faster than the old page.",
+   "Nine of ten people in the test liked it."
+  ],
+  "scare": [
+   "The page has another colour.",
+   "It asks for the fingerprint, and some have never seen that before."
+  ],
+  "slots": {
+   "person": [
+    "Rowan",
+    "Tamsin",
+    "Elif",
+    "Viktor"
+   ],
+   "group": [
+    "passengers",
+    "station staff",
+    "travel agencies",
+    "drivers"
+   ]
+  }
+ },
+ "sources": [
+  "SESSION",
+  "FORGOT",
+  "ID"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-204",
+   "CWE-384",
+   "CWE-613",
+   "CWE-614",
+   "CWE-620",
+   "CWE-640",
+   "CWE-1275"
+  ],
+  "asi": [],
+  "controls": [],
+  "maturity": null
+ },
+ "topics": [
+  "password reset",
+  "session fixation",
+  "session token",
+  "session cookie",
+  "authentication bypass",
+  "single sign-on",
+  "oauth",
+  "openid connect",
+  "saml",
+  "login page",
+  "json web token",
+  "sso",
+  "jwt"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}

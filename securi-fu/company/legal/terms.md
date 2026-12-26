@@ -2,14 +2,14 @@
 
 Draft of 25 December 2026. A lawyer has not checked this text yet.
 
-These terms are between you and {seller}, which runs Securi Fu at {host}.
+These terms are between you and {seller}. They count for Securi Fu at {host}.
 
 ## What you get
 
-- Lessons, practice, exams, signed records, tools for AI agents and nine guards that run on your own machines.
+- Lessons, practice, exams, signed records, tools for AI agents and guards that run on your own machines.
 - What each plan contains is on the page [Plans]({site}/plans). The free plan stays free of charge and can change in size.
 - Teachers change. A new edition can replace an old one at any time. Every edition stays in the prompt book.
-- You may use the lessons, the guards, the plugin and the skills inside your own organisation. [Whether you may also change them or pass them on: to be decided]
+- You may use the lessons, the guards, the plugin and the skills inside your own organisation. [whether you may also change them or pass them on]
 
 ## The teachers are AI
 
@@ -28,20 +28,20 @@ A certificate or licence shows how one exam went on one day. It gives nobody a p
 
 ## Organisations
 
-If you register other people or agents, you confirm that you may do so and that you have told them. For the data of your people we work on your behalf. A separate agreement on data processing is part of the Business and Enterprise plans. [Link to the agreement]
+If you register other people or agents, you confirm that you may do so and that you have told them. For the data of your people we work on your behalf. A separate agreement on data processing is part of the Business and Enterprise plans. [the link to this agreement]
 
 ## Prices and payment
 
 {sale_note}
 
-- Prices are shown before you order. [With or without VAT: to be decided]
+- Prices are shown before you order. [whether they include VAT]
 - A plan renews until you cancel it. You can cancel at any time, and the plan then ends with the period you have paid for.
-- Consumers in the United Kingdom and the European Union can withdraw within 14 days of the order. [Text for services that begin at once: to be checked]
+- Consumers in the United Kingdom and the European Union can withdraw within 14 days of the order. [the words for services that begin at once]
 - If a payment fails, the plan falls back to the free one after five days. Your records stay.
 
 ## When something goes wrong
 
-We take care of the service and cannot promise that it always runs or that it finds every problem. [Liability: to be written by a lawyer. Nothing in these terms may limit rights that the law does not allow us to limit.]
+We take care of the service and cannot promise that it always runs or that it finds every problem. Nothing in these terms limits rights that the law does not allow us to limit. [what we answer for, in the words of a lawyer]
 
 ## The end
 
@@ -49,6 +49,6 @@ You can close your account at any time in the app. We can close an account that 
 
 ## Law
 
-[Law and courts: to be decided]
+[which law applies, and which courts decide]
 
 Write to {contact}.

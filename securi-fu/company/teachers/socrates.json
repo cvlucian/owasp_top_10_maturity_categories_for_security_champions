@@ -1,0 +1,471 @@
+{
+ "id": "socrates",
+ "seat": "J4",
+ "row": "The workshop",
+ "course": "CLD1",
+ "name": "Socrates",
+ "play": {
+  "title": "The Clouds",
+  "author": "Aristophanes",
+  "year": "423 BC"
+ },
+ "story": "In this play he hangs in a basket above the stage and looks at the clouds from close up. He answers every question with another one, and people go home with fewer certainties than they brought.",
+ "hello": "You have moved into the clouds? So have I. Tell me: what is yours up here, and what is theirs?",
+ "voice": "Barefoot, curious, and never content with a slogan. Teaches by asking.",
+ "talk": {
+  "right": [
+   "So it seems. And you can even say why.",
+   "Then we agree. That does not happen often."
+  ],
+  "wrong": [
+   "Does the provider know that, too? Let us ask.",
+   "Is that so? Who told you that it is their work?"
+  ],
+  "done": "You are done with me. You ask first whose work it is, then who can get in, and then who would notice. I have nothing left to ask. That worries me.",
+  "passed": "Passed. I know that I know nothing. You at least know where the log is."
+ },
+ "title": "The room that the provider does not lock",
+ "knows": [
+  "whose work is what in the cloud",
+  "accounts with all rights",
+  "storage, logs and bills"
+ ],
+ "when": [
+  "Open an account in the cloud",
+  "Put a service into the cloud",
+  "Share a file from cloud storage",
+  "Give somebody rights in the cloud",
+  "Switch off logs to save money",
+  "Separate tests from production",
+  "Look at the cloud bill",
+  "Decide between two cloud services",
+  "Take over the cloud account of another team",
+  "Prepare for the day when you are locked out",
+  "Sign in to AWS, Azure or Google Cloud",
+  "Use the root account",
+  "Put pictures for a website into a bucket",
+  "Create a bucket",
+  "Start a machine in the cloud",
+  "Change a setting in the console of the cloud"
+ ],
+ "asked": [
+  {
+   "q": "Who is responsible for security in the cloud?",
+   "also": [
+    "What is shared responsibility?",
+    "Is the provider responsible for security?",
+    "Is the cloud secure?",
+    "What does the provider do for us?"
+   ],
+   "a": "Both of you. The provider looks after the building, the machines and the service itself. You look after accounts, rights, settings and data. How much else is yours depends on the service: on rented machines you also update the system, and with a finished application you do not. The NCSC advises to leave as much as you can to a provider that you trust. But ask each time: whose work is this?"
+  },
+  {
+   "q": "What do I do with the root account?",
+   "also": [
+    "What is the root user in AWS?",
+    "Who should be global administrator?",
+    "What is a break-glass account?",
+    "May I sign in as root for one small change?"
+   ],
+   "a": "Give it a mail address that belongs to a role and not to one person, a second factor of its own, and no keys for programs. Then put it into the safe. Use it only for the few things that nothing else can do, and let something ring when somebody signs in with it. Keep a second way for emergencies and try it twice a year, or you will learn on a bad day that it does not work."
+  },
+  {
+   "q": "How do I know whether our storage is open to everybody?",
+   "also": [
+    "Is our S3 bucket public?",
+    "How do I close a public bucket?",
+    "Can somebody find an unknown bucket name?",
+    "How do I share one file from the cloud?"
+   ],
+   "a": "Look from outside, without a sign-in, and ask the tool of your provider for a list of everything that is public. Then close public access for the whole account, so that a single mistake does no harm. Somebody who needs one file gets a link that soon ends. A name that nobody knows is no protection, because machines try millions of names."
+  },
+  {
+   "q": "How many cloud accounts do we need?",
+   "also": [
+    "Should test and production be in one account?",
+    "What is a landing zone?",
+    "What is an organisation in the cloud?"
+   ],
+   "a": "At least one for production, one for tests, one for the logs, and a room with a small budget for trying things out. The wall between accounts is the strongest one that the cloud has. Put them under one organisation and set the limits there that count for all: which regions, no public storage, logs always on. Such a start is called a landing zone, and providers have templates for it."
+  },
+  {
+   "q": "Which logs do I need in the cloud?",
+   "also": [
+    "What is CloudTrail?",
+    "How long do I keep cloud logs?",
+    "Are cloud logs expensive?",
+    "Can an intruder delete the logs?"
+   ],
+   "a": "The one that says who has changed what, in all regions. Then sign-ins, and the access to storage with sensitive data. Send them to an account of their own, where nobody from the others can delete them, and keep them for a year. That costs something, and not knowing who has read the passports costs more. And let somebody look, because logs that nobody reads help only afterwards."
+  },
+  {
+   "q": "How do I give people rights in the cloud?",
+   "also": [
+    "What is a role in the cloud?",
+    "How do I avoid too many admins?",
+    "What is least privilege?",
+    "How do I give rights for a short time?"
+   ],
+   "a": "Through your own sign-in with a second factor, and with roles that fit the work. Nobody gets a password that lives only in the cloud. Rights that people seldom need are given out for an hour, with a reason. Look every quarter at what nobody has used for ninety days, and take it away. Programs get roles of their own. Christopher Sly teaches that part."
+  },
+  {
+   "q": "The cloud bill has suddenly jumped. What now?",
+   "also": [
+    "Somebody mines coins in our cloud account",
+    "There are machines in a region that we never use",
+    "Our cloud costs exploded overnight",
+    "Strange servers are running in our account"
+   ],
+   "a": "Take it as a break-in until you know better. Look for machines, keys and users that nobody knows, also in regions that you never use. Lock the key or the sign-in that has started them. Tell your security contact and the provider. Do not delete everything at once: save the log and a copy of one machine first. Then ask how the key got out. Lady Macbeth helps with that."
+  },
+  {
+   "q": "What is an alarm for the budget good for?",
+   "also": [
+    "How do I set a budget alarm?",
+    "Can I stop cloud costs automatically?"
+   ],
+   "a": "It tells you early when something runs that you did not order, and that is often the first sign of a stranger. Set one at half of the usual amount, one at the whole and one at double. Send it to people who also look on weekends. In accounts for trying things out, let the alarm switch things off."
+  },
+  {
+   "q": "Is it safer to use several clouds?",
+   "also": [
+    "Do we need a multi-cloud strategy?",
+    "What if our provider fails?",
+    "How do we leave a cloud?"
+   ],
+   "a": "Seldom. Each cloud has its own rights, logs and traps, and few teams know two of them well. One that you master is safer than three that you half know. Against an outage, keep a copy of your data somewhere else and a plan for the most important service. And ask before you move in how you get your data out again."
+  },
+  {
+   "q": "Who can reach our servers from the internet?",
+   "also": [
+    "Which ports are open in our cloud?",
+    "How do I reach a machine in a private network?",
+    "Do I need a firewall in the cloud?"
+   ],
+   "a": "Let a tool draw it for you, and look from outside as well. Only the front door of the service should be open. Databases and administration live in a private part, and people reach them through the sign-in of the cloud and not through an open port. Forbid traffic to the outside too, and open only what a machine needs. Then somebody who gets in finds it hard to fetch tools."
+  },
+  {
+   "q": "What do I check before something goes live in the cloud?",
+   "also": [
+    "Is there a checklist for a new cloud service?",
+    "What should be ready before we go live?"
+   ],
+   "a": "Five questions. Who has all rights, and with which second factor? What is open to everybody? Where do the logs go, and who can delete them? What happens when a key gets out? How do we get back in when the normal way fails? If one of them has no answer, wait a day. That is cheaper than a week of searching later."
+  },
+  {
+   "q": "We are new in the cloud. What comes first?",
+   "also": [
+    "How do I begin in the cloud without mistakes?",
+    "What is the most common mistake in the cloud?",
+    "How do I learn cloud security?"
+   ],
+   "a": "Build the house before the furniture: the organisation, the accounts, sign-in with a second factor, logs, no public storage. All of this comes before the first service, because it is hard to add later. Take finished services where you can. Write your settings as files, so that you can read them and repeat them. Birnam Wood teaches what happens when somebody changes them by hand."
+  },
+  {
+   "q": "A folder with customer data was open to everybody. What now?",
+   "also": [
+    "Our bucket was public",
+    "Strangers could read our files in the cloud",
+    "A researcher has found our open storage",
+    "Passports of our customers were online"
+   ],
+   "a": "Close it now, and write down since when it was open. Do not delete anything. Look in the log for who has read the files, and if there is no log, assume that somebody has. Tell your security contact and your data protection contact at once, because a deadline for the report may already be running. Then look for others of the same kind, and close public access for the whole account."
+  }
+ ],
+ "goal": "Know which work is yours in the cloud, close what is open, and keep logs that nobody can delete.",
+ "mins": 19,
+ "cue": "Whose work is this?",
+ "rule": "Ask whose work it is. Use the sign-in with all rights only in an emergency. Close storage to the public for the whole account. Keep production apart. Send the logs to a place where nobody from the account can delete them.",
+ "lesson": {
+  "case": "Halden Rail has moved its lost property office into the cloud. For speed, the team used the sign-in that can do everything. It has no second factor, and it belongs to a colleague who has left. A folder with pictures of lost passports is open to everybody, because a web page should show one of them. The log was switched off to save money. And the team believes that the provider takes care of security.",
+  "teach": "The provider guards the building, the cables and the machines. What you put in, who may come in and how everything is set is your work, and the border between the two moves with the kind of service. The more a service does for you, the less is left that you can get wrong. So begin with a question: whose work is this? The sign-in that can do everything is not for daily use. It belongs to a role and not to one person, it has a second factor of its own, and something rings when somebody uses it. People and programs get small roles for their daily work. Keep production, tests and trying things out in separate accounts, so that a fire in one room does not burn down the house. Close storage to the public for the whole account, and share a single file with a link that soon ends. Set such limits once, for the whole organisation, so that nobody has to remember them. Switch the logs on in every account and every region, and send them to a place where nobody from this account can delete them. Set an alarm for the bill, because a stranger in your account often shows up there first. And practise how you get back in when the normal way fails.",
+  "records": [
+   "Sign-in with all rights · no second factor, its owner has left",
+   "Folder with passports · open to everybody",
+   "Log · switched off to save money"
+  ],
+  "questions": [
+   {
+    "ask": "The team says that the provider takes care of security. Which part is always yours?",
+    "options": [
+     "Who may come in, and what you have set and stored there",
+     "The locks of the data centre",
+     "The disks that wear out"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "The provider protects the building and the machines. Accounts, rights, settings and data stay with you in every kind of service.",
+    "said": [
+     [
+      "accounts and settings",
+      "our data and who may see it",
+      "the access rights",
+      "what we configure",
+      "our own users and files",
+      "our configuration and our data"
+     ],
+     [
+      "the building",
+      "the data centre",
+      "the doors and the guards",
+      "physical security",
+      "the fence and the cameras",
+      "who walks into the building"
+     ],
+     [
+      "the hardware",
+      "broken disks",
+      "the machines",
+      "replacing the servers",
+      "replacing hard drives",
+      "the servers themselves"
+     ]
+    ]
+   },
+   {
+    "ask": "A web page has to show one picture from a folder with a thousand. How do you share it?",
+    "options": [
+     "With a link for this one picture that ends after some minutes",
+     "By opening the folder to everybody",
+     "By giving the folder a name that nobody can guess"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "An open folder shows all thousand pictures, and machines try names all day long. A link for one file and a short time opens only this one.",
+    "said": [
+     [
+      "a signed link",
+      "a link that expires",
+      "share only this file",
+      "a temporary link for one picture",
+      "a presigned URL",
+      "a link only for this file that runs out"
+     ],
+     [
+      "make the folder public",
+      "open it",
+      "public access",
+      "everybody may read it",
+      "set the bucket to public",
+      "these are only pictures, so let everybody read"
+     ],
+     [
+      "a secret name",
+      "a name with random letters",
+      "hide the folder",
+      "nobody will find it",
+      "a long random name for the folder",
+      "a secret path is enough"
+     ]
+    ]
+   },
+   {
+    "ask": "Which sign-in do you use for your daily work in the cloud?",
+    "options": [
+     "One of your own, with a small role and a second factor",
+     "The one that can do everything, because it never says no",
+     "One that the whole team shares"
+    ],
+    "correct": [
+     0
+    ],
+    "why": "What you cannot do, nobody can do with your sign-in either. The one with all rights stays in the safe and rings when somebody uses it.",
+    "said": [
+     [
+      "my own account with few rights",
+      "a personal sign-in",
+      "a small role",
+      "one with a second factor",
+      "a personal user with only the rights that I need",
+      "my own login and MFA"
+     ],
+     [
+      "the root account",
+      "the admin",
+      "the one with all rights",
+      "the global administrator",
+      "root, then everything works",
+      "owner rights, it is easier"
+     ],
+     [
+      "a shared account",
+      "the login of the team",
+      "one password for all of us",
+      "the team account",
+      "we have one login for the team",
+      "the shared one from our password safe"
+     ]
+    ]
+   },
+   {
+    "ask": "A stranger gets into one of your accounts. Which two things help you most at that moment?",
+    "options": [
+     "Logs in a place where nobody from this account can delete them",
+     "Separate accounts for production and for trying things out",
+     "A low bill last month",
+     "A long contract with the provider"
+    ],
+    "correct": [
+     0,
+     1
+    ],
+    "why": "You can see what has happened, and the damage stays in one room. The bill of last month and the contract show you nothing.",
+    "said": [
+     [
+      "the logs",
+      "logs that cannot be deleted",
+      "a record somewhere else",
+      "an audit trail in another account",
+      "copies of the logs that the intruder cannot touch",
+      "logs stored somewhere else"
+     ],
+     [
+      "separate accounts",
+      "production is somewhere else",
+      "walls between the accounts",
+      "production and tests do not live together",
+      "they only get into the playground",
+      "each environment has its own account"
+     ],
+     [
+      "a low bill",
+      "little cost",
+      "we do not spend much",
+      "a cheap month",
+      "we paid almost nothing",
+      "low costs"
+     ],
+     [
+      "the contract",
+      "the provider has to pay",
+      "a long agreement",
+      "the terms of the provider",
+      "we signed for three years",
+      "support from the provider"
+     ]
+    ]
+   }
+  ],
+  "practice": "Take one account in your cloud and answer five questions: who has all rights, what is open to the public, where do the logs go, who gets the alarm for the bill, and how do you get back in?",
+  "rubric": [
+   "Names people and not only roles",
+   "Checks from outside what is public",
+   "Knows who can delete the logs"
+  ],
+  "next": "Look up when somebody last used the sign-in that can do everything."
+ },
+ "scene": {
+  "setting": "You look after the cloud accounts of Halden Rail. Teams ask you before something goes live there.",
+  "ask": "{person} wants to open the {service} to passengers on {day}.",
+  "act": "Let it go live",
+  "facts": [
+   {
+    "id": "admin",
+    "where": "Who has all rights",
+    "ok": [
+     "Nobody in daily work. The sign-in for emergencies lies in the safe and rings when somebody uses it.",
+     "Two people can get them for an hour, with a second factor and a reason."
+    ],
+    "bad": [
+     "The sign-in with all rights belongs to somebody who has left. It has no second factor.",
+     "The whole team shares it, because that is quicker."
+    ],
+    "why": "One password is enough to take over the whole account."
+   },
+   {
+    "id": "public",
+    "where": "What is open to everybody",
+    "ok": [
+     "Only the web page. Storage is closed to the public for the whole account.",
+     "We looked from outside. Files open only with a link that ends after ten minutes."
+    ],
+    "bad": [
+     "One folder, because the page has to show pictures. Copies of passports lie in it, too.",
+     "The folder with the backups. The team says that nobody knows its name."
+    ],
+    "why": "Everybody on the internet can read files that belong to passengers."
+   },
+   {
+    "id": "logs",
+    "where": "The logs",
+    "ok": [
+     "On, and sent to an account that this team cannot change.",
+     "They go to a place of their own and stay there for a year."
+    ],
+    "bad": [
+     "Switched off last month to save money.",
+     "On, but everybody with rights in this account can delete them."
+    ],
+    "why": "If something happens, nobody can say what."
+   }
+  ],
+  "lure": [
+   "The provider has every certificate that exists.",
+   "Other railways have been in the cloud for years."
+  ],
+  "scare": [
+   "One line of the bill is hard to understand.",
+   "The service runs in two regions."
+  ],
+  "slots": {
+   "person": [
+    "Xanthia",
+    "Philon",
+    "Dora",
+    "Amir"
+   ],
+   "service": [
+    "lost property office",
+    "season ticket shop",
+    "delay calculator",
+    "bicycle booking"
+   ],
+   "day": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday"
+   ]
+  }
+ },
+ "sources": [
+  "SHARED",
+  "CCM"
+ ],
+ "covers": {
+  "cwe": [
+   "CWE-308",
+   "CWE-732",
+   "CWE-778"
+  ],
+  "asi": [],
+  "controls": [
+   "SC01"
+  ],
+  "maturity": null
+ },
+ "topics": [
+  "cloud account",
+  "aws account",
+  "azure subscription",
+  "google cloud",
+  "shared responsibility",
+  "cloud storage",
+  "cloud breach",
+  "entra id",
+  "landing zone",
+  "cloud identity",
+  "s3 bucket",
+  "gcp"
+ ],
+ "guard": null,
+ "edition": {
+  "number": 1,
+  "released": "2026-12-26",
+  "reviewed": "2026-12-26",
+  "review_by": "2027-03-26",
+  "note": "First edition with a rehearsal scene for people and agents."
+ }
+}
