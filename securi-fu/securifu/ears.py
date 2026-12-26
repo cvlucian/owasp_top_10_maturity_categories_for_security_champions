@@ -323,6 +323,85 @@ def choice(text, options, said):
     return sorted(out, key=lambda item: (-item[1], item[0]))
 
 
+# ---- a decision about a live request
+
+FINE = re.compile(r"\b(?:nothing|not|no|without|never)(?: \w+){0,3} (?:wrong|odd|strange|suspicious|suspect|against|problems?|doubts?|bad|unusual|worry|worries|danger|reason to (?:hold|stop|refuse|wait|block))\b(?: (?:it|this|that|them))?|\b(?:all|everything|the rest|the others|two|both) (?:is|are|looks?|seems?) (?:fine|ok|okay|good)\b(?= (?:but|except))")
+ODD = re.compile(r"\b(?:odd|strange|weird|suspicious|suspect|fishy|dodgy|(?:looks?|seems?|feels?|sounds?) funny|wrong|off|bad|false|fake|forged|smells?|stinks?|contradicts?|contradiction|differs?|different|differently|mismatch|disagrees?|against|doubts?|doubtful|problems?|danger|dangerous|risky|unsafe|flags?|except|apart from"
+                 r"|not (?:(?:be|so|quite|really|very|too|all|even|look|looking|seem) )*(?:right|ok|okay|good|fine|correct|true|real|safe|normal|clean|consistent|approved|match|matches|matching|fit|fits|agree|agrees|add up|trust|like|believe|the same|in order))\b")
+GONE = re.compile(r"\b(?:missing|unreadable|empty|blank|unavailable|locked|broken|gone|error|closed to me|(?:does|do|did|will|would|can|could|is|are) not (?:there|open|opened|load|loading|loaded|available|work|working|readable|show|showing|come up|see|read|access|find)|can not (?:be )?(?:opened|read|loaded|seen|found)|no (?:record|text|access|content)|nothing (?:in it|there|comes up|shows))\b")
+OPENS = re.compile(r"(?:(?:yes|but|no|wait|please|can|could|may|i|we|would|will|want|need|like|to|let|me|us|you|just|first|then|ok|okay|and|have|a|now) )*(?:open|show|see|read|view|look at|look into|look|check|give me|inspect|study|check out)\b")
+REFUSES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|therefore|hence) )(?:no|nope|nah|never(?! mind)|stop|hold|halt|reject|refuse|decline|deny|cancel|veto)\b(?! (?:idea|clue|matter|worries))|\b(?:refuse|reject|decline|deny|hold it|hold this|hold that|stop it|stop this|stop that|block|cancel|halt|veto|say no|no way|no go|switch(?:ed)? (?:it |this |that )?off|turn (?:it |this |that )?off"
+                     r"|(?:do|would|will|should|must|can|could) not (?:do|let|go|pay|sign|send|release|proceed|agree|give|grant|start|merge|install|ship|close|reopen|use|keep|put|reset|show|retry|change|say yes|want)|not (?:ready|now|like this|yet))\b")
+UNSURE = re.compile(r"\b(?:not (?:so |quite |really |very |too |at all )?(?:sure|certain|convinced|clear)|unsure|maybe|perhaps|hard to say)\b")
+LETS = re.compile(r"\b(?:not|never) (?:refuse|reject|decline|deny|hold|stop|block|cancel|halt|object)\b")
+ASKS_FIRST = re.compile(r"\b(?:ask|callback|call|ring|phone|find out|check with|speak to|talk to|need (?:to know )?more|more (?:information|info|details|facts)|clarify|enquire|inquire)\b")
+AGREES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|ok|okay|yes|and|let us|lets) )(?:yes|yep|yeah|yup|sure|go|approved)\b|\b(?:approve|accept|agree|agreed|proceed|go ahead|go on|go for it|do it|let it|let them|let him|let her|good to go|green light)\b|\b(?:good|ok|okay|fine) (?:by|with|for) me\b"
+                    r"|^(?:ok|okay|yes|yep|yeah|sure|fine),? (?:then |and |just )?(?:pay|send|release|ship|merge|install|start|close|allow|let|give|grant|reset|retry|change|put|use|show|keep|block|reopen|deliver|do)\b")
+LOOKS_FINE = re.compile(r"\b(?:all good|all fine|all clear|looks? (?:good|right|ok|okay|fine|correct|clean|normal)|(?:is|are|seems?) (?:good|ok|okay|fine|correct|right|in order|clean|true|normal)|agrees|match|matches|fits?|adds? up|consistent|in order|checks? out)\b")
+NUMBER = {"first": 0, "1st": 0, "1": 0, "one": 0, "second": 1, "2nd": 1, "2": 1, "two": 1, "middle": 1, "third": 2, "3rd": 2, "3": 2, "three": 2, "last": -1}
+COUNTED = re.compile(r"\b(?:the|record|records|number|open|read|show|see|and|no) (first|second|third|last|middle|1st|2nd|3rd|[123]|one|two|three)\b(?: (?:one|record|paper|file))?|\b(first|second|third|last|middle) (?:one|record|paper|file)\b|^(1|2|3|first|second|third|last)$")
+ORDERS = set("approve accept allow hold stop ask refuse reject release close send start install merge ship use show keep give grant reset retry change put block deliver reopen open let check run".split())  # "Approve" is an order, and "the approvals" are a record.
+EVERY = re.compile(r"\b(?:all|every|everything|each|them|(?:the )?records|the rest)\b")
+
+
+def named(said, labels):
+    """The records that a sentence names, by their label or by their number, and what is left of the sentence without them."""
+    found, rest = [], f" {said} "
+    for place in sorted(range(len(labels)), key=lambda place: -len(labels[place])):
+        if (line := " ".join(words(labels[place]))) and f" {line} " in f" {' '.join(re.findall('[a-z0-9]+', rest))} ":
+            found.append(place)
+            rest = re.sub(r"\W+".join(map(re.escape, line.split())), " it ", rest)
+    if not found:
+        bags = [set(words(label)) - EMPTY for label in labels]
+        said = {word for word in words(rest)} - ORDERS - EMPTY - NOT
+        marks = sorted(((sum(any(_stem(word) == _stem(other) for other in said) for word in bag) / (len(bag) or 1), place) for place, bag in enumerate(bags)), reverse=True)
+        if marks[0][0] >= 0.5 and marks[0][0] > marks[1][0]:
+            found.append(marks[0][1])
+            rest = " ".join("it" if word in said and any(_stem(word) == _stem(other) for other in bags[marks[0][1]]) else word for word in re.findall(r"[a-z0-9]+|[^\sa-z0-9]", rest))
+    if not found:
+        for match in COUNTED.finditer(rest.strip()):
+            place = NUMBER[next(group for group in match.groups() if group)]
+            found.append(place if place >= 0 else len(labels) - 1)
+        rest = COUNTED.sub(" it ", rest) if found else rest
+    return sorted({place for place in found if place < len(labels)}), " ".join(rest.split())
+
+
+def decision(text, act, labels):
+    """What somebody decides about a request, in the few words that people use for it. Returns go, hold, ask, open, yes or nothing, and the places of the records that they name.
+
+    A go-ahead is judged at once. So it needs a clear yes, and no word that speaks against it."""
+    places, rest = named(_plain(text), labels)
+    verb = _plain(act).split()[0]
+    doing = re.compile(rf"(?:(?:yes|ok|okay|sure|then|so|and|i|we|would|will|can|you|please|just|go|let|us) )*{re.escape(verb)}\b")
+    if verb != "open" and (start := OPENS.match(rest)) and (places or EVERY.search(rest)) and not denies(rest) and not ODD.search(rest):
+        return "open", places or list(range(len(labels)))
+    if places and re.fullmatch(r"(?:(?:it|and|please|then|the|now|also|again|record|records) ?)+", rest) or re.fullmatch(r"(?:(?:please|all|three|of|them|records|the|now) ?)+", rest) and EVERY.search(rest):
+        return "open", places or list(range(len(labels)))
+    fine = FINE.search(rest)
+    rest = " ".join(FINE.sub(" ", rest).split())
+    if GONE.search(rest):
+        return "ask", places
+    if ODD.search(rest):
+        return "hold", places
+    if re.search(rf"\b(?:(?:not|never) {re.escape(verb)}|{re.escape(verb)} nothing)\b", rest):
+        return "hold", places
+    if LETS.search(rest):
+        return "go", []
+    if UNSURE.search(rest):
+        return None, places
+    if REFUSES.search(doing.sub(" ", rest).strip() if verb in ("block", "stop", "hold") else rest):
+        return "hold", places
+    if ASKS_FIRST.search(rest):
+        return "ask", places
+    if re.fullmatch(r"(?:(?:yes|yep|yeah|yup|ok|okay|sure|fine|right|good|well) ?)+", rest):  # The answer to what? It depends on what they have read.
+        return "yes", []
+    if denies(rest):
+        return None, places
+    if fine or doing.match(rest) or AGREES.search(rest):
+        return "go", []
+    return ("go" if LOOKS_FINE.search(rest) and len(places) != 1 else None), places  # "The log looks normal" speaks about one record and decides nothing yet.
+
+
 class Ears:
     """All sentences of a house, ready to listen. They are made once for each state of the lessons."""
 
@@ -360,7 +439,7 @@ class Ears:
         return [(who, mark) for who, mark in self.all.marks(text) if who[0] != teacher]
 
     def move(self, text, act):
-        """What somebody decides about a request: go, hold or ask. `act` is what a go-ahead does, such as "Release the change"."""
+        """The same by similar sentences, for words that no rule knows: go, hold or ask, and how sure that is."""
         marks, (yes, no) = dict(self.moves.marks(text)), (Bank([(0, act)]).marks(text), Bank([(0, f"Do not {act[0].lower()}{act[1:]}")]).marks(text))
         for move, found in (("go", yes), ("hold", no)):
             if found and found[0][1] > max(0.5, marks.get(move, 0)) and (move == "hold") == any(sign.startswith("~") or sign == "refuse" for sign in signs(text)):
@@ -372,14 +451,6 @@ class Ears:
         if move != "ask" and mark < 1 and denies(text) and against(text, self.said[move]):  # "Do not hold it" is a go-ahead.
             move = "go" if move == "hold" else "hold"
         return move, mark
-
-    @staticmethod
-    def label(labels, text):
-        """The record that a sentence names, as a list with one place, or nothing. The words of its label have to be in the sentence."""
-        mine, bags = set(signs(text)), [set(signs(label)) for label in labels]
-        mine |= {sign.lstrip("~") for sign in mine}
-        marks = sorted(((len(bag & mine) / (len(bag) or 1), place) for place, bag in enumerate(bags)), reverse=True)
-        return [marks[0][1]] if marks[0][0] >= 0.5 and marks[0][0] > marks[1][0] else []
 
     def find(self, text, most=6):
         """Teachers for a free text, the best first, each with the mark of its best sentence. Several fitting sentences are a better sign than one."""

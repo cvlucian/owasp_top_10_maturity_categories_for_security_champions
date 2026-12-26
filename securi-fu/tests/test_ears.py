@@ -95,6 +95,30 @@ class House(Academy):
         self.assertGreater(count, 200)
         self.assertLess(len(passed) / count, 0.05, passed)
 
+    def test_a_decision_in_few_words(self):
+        """A go-ahead is judged at once. So no word of doubt may ever count as one, with none of the teachers and none of their records."""
+        say = {
+            "go": ("go ahead", "yes, go", "ok go", "approve", "I would approve it", "do it", "let it through", "sure, go on", "fine by me", "they all match", "everything adds up", "all three are fine", "nothing wrong here", "no reason to stop", "do not hold it", "I would not stop this", "no problem, approve", "{act}", "ok, {act}"),
+            "hold": ("no", "nope", "hold", "I refuse", "do not do it", "looks suspicious", "something is off with {0}", "{1} looks odd", "{2} contradicts it", "I do not trust this", "not quite right", "that can't be right", "does not look right to me", "everything is fine except {1}", "two are fine but {0} is strange",
+                     "{0} and {1} say different things", "I would say no because of {0}", "because of {2} I would not do that", "do not {act}", "I would never {act}"),
+            "ask": ("ask", "{0} is missing", "I can't open {1}", "{2} does not load", "{0} is empty", "I would call them first", "I need more information", "ask because {1} is not there"),
+            "open": ("show me everything", "all three please", "let me see {0}", "{1} please", "can I see {2} again", "yes but first show me {0}", "the second one please", "I want to read the records"),
+            "yes": ("yes", "ok", "sure", "okay sure"),
+            None: ("not sure", "maybe", "I am not convinced", "that is a good question", "{0} looks normal", "make sure {1} is right", "never mind", "no idea what to do", "tell me a joke"),
+        }
+        wrong, count = [], 0
+        for name, doc in self.company.teachers.items():
+            act, labels = doc["scene"]["act"], [fact["where"] for fact in doc["scene"]["facts"]]
+            for what, lines in say.items():
+                for line in lines:
+                    text, count = line.format(*(f"“{label}”" for label in labels), act=act[0].lower() + act[1:]), count + 1
+                    found, places = ears.decision(text, act, labels)
+                    self.assertFalse(found == "go" and what != "go", (name, text))
+                    self.assertFalse(what == "open" and found == "open" and re.search(r"\{(\d)", line) and places != [int(re.search(r"\{(\d)", line)[1])], (name, text, places))
+                    wrong += [(name, text, what, found)] if found != what else []
+        self.assertGreater(count, 2000)
+        self.assertLess(len(wrong) / count, 0.02, wrong[:20])
+
     def meant(self, name, place, text):
         """What a teacher makes of a message while this question is waiting, and the options that it stands for."""
         teacher, talk = self.company.teachers[name], Talk.__new__(Talk)

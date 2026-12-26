@@ -26,6 +26,8 @@ First of all a teacher decides whether a sentence is an answer. The order of the
 
 When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or a colleague who knows more. It would rather ask back than guess, and a question in between costs nothing. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
 
+A live request has rules of its own, because a go-ahead is judged at once. It needs a clear yes and no word of doubt: “looks suspicious”, “not sure” and “everything is fine except the call log” never count as one. A record that is named, by its title or as “the second one”, is opened. A plain “yes” counts only when all records are open. `decision` in `securifu/ears.py` holds these rules, and a test tries them with every teacher.
+
 “Not” is a word of its own. Whoever says “I would never use the link” has not chosen the link and has not chosen anything else either. So the teacher asks: and what instead?
 
 How well does this work? Two AI agents in the role of visitors, from nurses to developers, have written messages with only the lessons in front of them. Of the last 105 answers, the teachers understood two out of three at once, took two for another option and asked back for the rest. In a search, a fitting teacher stood among the first three in three cases out of four. After that count we improved both with what these messages had shown. All of them stand in `tests/heard.json`, and `tests.test_ears` counts again, so a change that makes it worse does not go unnoticed. Real people write differently once more. Let a few of yours try it before you rely on it. To hear a teacher in the terminal:

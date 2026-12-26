@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import against, agreed, choice, denied, denies, foreign, signs, words
+from .ears import against, agreed, choice, decision, denied, foreign, named, signs, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -438,30 +438,28 @@ class Talk:
             return "move", (str(message["move"]), message.get("record"))
         if not text:
             return "unclear", text
-        lower, names = text.lower(), [record["id"] for record in records]
-        start = re.match(r"(?:please )?(?:open|read|show(?: me)?|look at|look into|see)\b", lower)
-        rest = lower[start.end():] if start else lower  # The word "open" is an order here, and no part of the record "Open sessions".
-        written = [name for name in names if re.search(rf"\b{re.escape(name)}\b", rest)]
-        named = written or [records[n]["id"] for n in self.ears.label([record["where"] for record in records], rest)]
-        if start:
-            places = picked(rest, len(records)) or ()
-            return "open", names if re.search(r"\b(?:all|every|everything|them|records)\b", rest) and not written else [names[n] for n in places] or named
-        if re.search(r"\b(?:see|look at|look into|open|read|check|show)\b.*\b(?:all|every|everything|them|records)\b", lower) and not denies(text):  # "Let me see all three."
-            return "open", names
-        if start := re.fullmatch(r"(go(?: ahead)?|approve|accept|proceed|hold|stop|block|reject|refuse|deny|ask)\b\W*(.*)", lower):  # Short and in the words of the page.
-            move, rest = {"hold": "hold", "ask": "ask"}.get(start[1], "go" if start[1].startswith("go") or start[1] in ("approve", "accept", "proceed") else "hold"), start[2]
-            places = picked(rest, len(records)) or ()
-            if move != "go" or not rest:
-                return "move", (move, None if move == "go" else ([names[n] for n in places] or named or [None])[0])
+        names, labels, act = [record["id"] for record in records], [record["where"] for record in records], self._play()["act"]
+        if command := re.fullmatch(r"(?:please )?(open|hold|ask)\b\W*(.*)", text.lower()):  # In the words of the page, with the names that programs use: "open sessions", "hold route".
+            places = [n for n, name in enumerate(names) if re.search(rf"\b{re.escape(name)}\b", command[2])] or picked(command[2], len(names)) or named(command[2], labels)[0]
+            if places and command[1] == "open":
+                return "open", [names[n] for n in places]
+            if places and len(places) == 1 or not command[2]:
+                return ("move", (command[1], names[places[0]] if places else None)) if command[1] != "open" else ("unclear", text)
+        what, places = decision(text, act, labels)
         known, asking = self.ears.asked(self.teacher["id"], text), asks(text)
-        about, (move, mark) = known[0][1] if known else 0, self.ears.move(text, self._play()["act"])
-        if wish := self._wish(text, max(about, mark)):
+        about, only = known[0][1] if known else 0, names[places[0]] if len(places) == 1 else None
+        if what == "open" or asking and places:  # "What does the call log say?"
+            return "open", [names[n] for n in places]
+        if (wish := self._wish(text, about)) and (what is None or self.ears.wish(text)[1] == 1 and wish[0] not in ("teach", "again", "stop", "upset")):
             return wish
-        if asking and named:  # "What does the call log say?"
-            return "open", named
-        if move and (mark >= about and not asking or mark >= SURE and mark > about or mark >= 0.5 and not asking):
-            return "move", (move, named[0] if named and move != "go" else None)
-        return ("question", text) if asking or about >= NEAR else ("open", named) if named else ("unclear", text)
+        if what == "yes":  # Somebody who has read everything means the request. Before that it may mean anything.
+            return ("move", ("go", None)) if all(record["text"] is not None for record in records) else ("unclear", text)
+        if what and not asking:
+            return "move", (what, None if what == "go" else only)
+        what, mark = self.ears.move(text, act)
+        if what and mark >= (0.85 if what == "go" else 0.7) and not asking:
+            return "move", (what, None if what == "go" else only)
+        return ("question", text) if asking or about >= KNOWN else ("open", [names[n] for n in places]) if places else ("unclear", text)
 
     # ---- the answer
 
