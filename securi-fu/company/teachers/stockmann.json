@@ -128,7 +128,10 @@
         "I am not sure whether it is serious",
         "Should I report it even if I am not sure?",
         "The Wi-Fi is slow, is that an attack?",
-        "My computer is slow, is that an attack?"
+        "My computer is slow, is that an attack?",
+        "My screen is upside down",
+        "Our printer prints strange pages",
+        "Is it an incident if nothing happened?"
       ],
       "a": "Then it has cost somebody five minutes, and that is a good price. Say it just as it is: “I am not sure, but this looks strange.” Nobody expects proof from you. The expensive reports are the ones that come on Friday about something that somebody saw on Monday."
     },
@@ -298,6 +301,15 @@
         "Is it really over?"
       ],
       "a": "When you know how it began, when that way is closed, and when somebody else has checked that no stranger has access any more. A quiet day is no proof. Keep looking for some weeks, because many come back through the same door. Then sit down for an hour and write down what you would do better."
+    },
+    {
+      "q": "How do I keep evidence?",
+      "also": [
+        "How do I take a photo as evidence?",
+        "Should I take a screenshot?",
+        "What do I write down?"
+      ],
+      "a": "Take a photo of the screen with your phone, with the time in the picture if you can. Write down what you did, what you saw and when, in the order in which it happened. Leave the mail and the file where they are, and forward nothing. Do not switch the computer off. Then give all that to one person, the one who leads the incident. Facts first, and no guesses."
     }
   ],
   "goal": "Report something odd early and in private, with what is known and what is not.",

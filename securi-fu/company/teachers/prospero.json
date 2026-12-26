@@ -203,6 +203,23 @@
         "The agent does not stop"
       ],
       "a": "Stop the program first and read later. End the session, cut it off from the network and withdraw the keys that it had. Then look at what it ran, what it changed and what went out. A script may have run during the installation already, so do not repair this workspace. Throw it away, and start a new one from the last good state."
+    },
+    {
+      "q": "May a key or a password stand in the prompt?",
+      "also": [
+        "Can I put secrets into the prompt?",
+        "Can I put an API key into AGENTS.md?",
+        "Can I give the agent my password?"
+      ],
+      "a": "No. What stands in the prompt can come out again: in an answer, in a log, in a file that the agent writes, or because a strange text asks for it. Give the key to the tool and not to the agent, so that the tool uses it and the agent never sees it. Take a key with few rights and a last day. And if one has been in a prompt already, revoke it."
+    },
+    {
+      "q": "Should an agent have access to the internet?",
+      "also": [
+        "Should agents have internet access?",
+        "Can the agent browse the web while it works?"
+      ],
+      "a": "Only as much as its task needs. Name the addresses that it may reach, such as your package registry, and forbid the rest in the network and not in the prompt. An open line works in both directions: a strange page can give orders, and your code can go out. If it has to read the web, let one agent read, without keys and without your files."
     }
   ],
   "goal": "Put the rules for coding agents into tools that hold, and do not hope that a prompt is enough.",

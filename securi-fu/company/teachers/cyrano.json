@@ -157,7 +157,8 @@
         "Can I trust a video call?",
         "Can faces be faked in a video meeting?",
         "I saw my boss on video, so it must be real",
-        "Is a video call safer than a phone call?"
+        "Is a video call safer than a phone call?",
+        "Is a video message proof?"
       ],
       "a": "A video call can be fake as well. In February 2024 the police in Hong Kong reported a video meeting in which everybody was false except one employee, who then paid. A face on a screen is no better proof than a voice. If a meeting ends in a payment or a changed account, call one of the people back on a number that you already had."
     },
@@ -302,6 +303,56 @@
         "A customer wants the refund on another account"
       ],
       "a": "Treat it like the change of a supplier: call the customer on the number from your own records, and let them read out the new details. Tell your customers, too, that your own account never changes by mail. The trick works in both directions, and sometimes it is your name that stands on the false invoice."
+    },
+    {
+      "q": "“Microsoft” calls because of my computer. Is that real?",
+      "also": [
+        "My mum got a call from Microsoft",
+        "Somebody from Microsoft called me",
+        "A window says that I have to call support"
+      ],
+      "a": "No. Microsoft does not call you because of a virus. The caller wants to steer your computer or have your money. Hang up. If a window with a number covers your screen, it is only a page: close the browser, and do not call. If somebody was on your computer already, take it off the network and get help from someone you know."
+    },
+    {
+      "q": "How do I say no to my boss?",
+      "also": [
+        "How do I refuse politely?",
+        "How do I tell my boss that I have to check first?"
+      ],
+      "a": "Say yes to the person and no to the way: “I will do it right away, as soon as I have called you back.” Then do it. You are not doubting them, you are doubting the line. Talk about it on a quiet day, so that everybody knows the rule before it is needed. A good boss is proud of you. A false one loses patience, and there you have your answer."
+    },
+    {
+      "q": "The supplier only answers by mail. What do I do?",
+      "also": [
+        "Nobody at the supplier answers the phone",
+        "They want to do everything by email"
+      ],
+      "a": "Then the old account stays until somebody speaks. Take the number from the contract and not from the mail, and try the switchboard or another person there. A real supplier wants its money and will find a minute. If it goes on, tell the person who decides about payments. A mailbox that somebody else reads answers every mail beautifully."
+    },
+    {
+      "q": "What if it was really my boss?",
+      "also": [
+        "What if it was really him?",
+        "What if the call was real?",
+        "What if I hung up on a real customer?"
+      ],
+      "a": "Then you call back, say that you wanted to be sure, and it goes on two minutes later. Nobody loses a customer because of that. A payment to a stranger you lose for good. Say it with a smile: “We do this with everybody.” I would have been a little hurt, and I would have waited."
+    },
+    {
+      "q": "May I ask a question that only they can answer?",
+      "also": [
+        "Can I ask a secret question to check them?",
+        "Can I test the caller with a question?"
+      ],
+      "a": "It is better than nothing, and worse than a call back. What you know about each other is often in old mails, on photos or on the internet, and a good liar asks you a question in return. If you do it, take something from yesterday that was never written down. And then call back all the same."
+    },
+    {
+      "q": "Who pays when somebody has tricked me?",
+      "also": [
+        "Who pays if I got it wrong?",
+        "Do I have to pay the damage myself?"
+      ],
+      "a": "That depends on the law, the contract and the bank, and I cannot promise you anything. What helps in every case: tell the bank and your manager in the first minutes, because a transfer can sometimes be stopped. Write down what was said and when. If you followed the rule of your company, say so. And if there was no rule, this is the day to make one."
     }
   ],
   "goal": "Check a sensitive request through a known number, even when the voice, the face and the story fit.",

@@ -63,7 +63,8 @@
         "Which KPIs do we need for security?",
         "How do I choose useful numbers?",
         "What should we measure?",
-        "Which security metrics matter?"
+        "Which security metrics matter?",
+        "How do I measure security?"
       ],
       "a": "A good one can change a decision. Ask before you start: what will we do when it rises, and what when it falls? If the answer is nothing, it is a vanity metric, and you can leave it out. A KPI is one of the few that you steer by. Three that I trust: the share of systems that was really tested, the days that a serious finding stays open, and how quickly people report."
     },

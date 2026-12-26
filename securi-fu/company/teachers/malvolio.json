@@ -217,7 +217,8 @@
       "also": [
         "The mail is from somebody I know",
         "Can the sender of a mail be faked?",
-        "The email came from a colleague’s real address"
+        "The email came from a colleague’s real address",
+        "Can I trust a mail from a colleague?"
       ],
       "a": "A name above a mail proves little. It can be made up, and a real account can be in the wrong hands. If the wish is unusual or in a hurry, ask the person on another way. Call, or walk over."
     },
@@ -256,7 +257,8 @@
         "Can they hack me if I only opened the mail?",
         "I only looked at the mail",
         "I replied to a phishing mail, is that bad?",
-        "Should I click unsubscribe in spam?"
+        "Should I click unsubscribe in spam?",
+        "Is it bad to open spam?"
       ],
       "a": "Looking is almost never the problem. The click, the file, the password and the code are. Report the mail, and delete it. A reply or a click on “unsubscribe” only tells a stranger that somebody reads this address, so leave both alone. If you have replied already, expect more of them, and tell them nothing else."
     },
@@ -377,6 +379,68 @@
         "My authenticator is gone"
       ],
       "a": "At work, call the service desk now. They lock the phone, end its sessions and give you a new way in, after they have made sure that it is you. At home, sign in with one of the recovery codes that you printed, remove the old phone from the account and add the new one. Do the same for your mail first, because it opens all the others."
+    },
+    {
+      "q": "What is malware?",
+      "also": [
+        "What is a computer virus?",
+        "What is a trojan?",
+        "What is spyware?",
+        "How do I get a virus?"
+      ],
+      "a": "Any program that works against you: a virus that spreads, a trojan that pretends to be useful, spyware that watches, ransomware that locks your files. It mostly comes in by an attachment, a download or a false update. Keep your programs up to date, install only what you were looking for, and report it when something starts that you did not start."
+    },
+    {
+      "q": "Is public Wi-Fi dangerous?",
+      "also": [
+        "Is hotel Wi-Fi safe?",
+        "Can I work in a café?",
+        "Can I use the free Wi-Fi at the airport?"
+      ],
+      "a": "Less than it once was, because nearly every page is encrypted today. The false page that asks for your password is still the greater danger. Do not install anything that the Wi-Fi offers you, and do not click a warning about a certificate away. Use the connection of your phone or your company’s VPN for work. And look who sits behind you."
+    },
+    {
+      "q": "What is a VPN?",
+      "also": [
+        "Do I need a VPN?",
+        "Should I use a VPN at home?",
+        "Does a VPN make me safe?"
+      ],
+      "a": "A tunnel through the internet: whoever sits in between cannot read along. Your company uses one so that you reach its systems from anywhere. Switch it on when they ask for it. It does not check whether a mail is honest, and it does not stop you from typing a password into a false page. I would not take a free one, because somebody pays for it."
+    },
+    {
+      "q": "What is a firewall?",
+      "also": [
+        "Do I need a firewall?",
+        "Does a firewall protect me from phishing?"
+      ],
+      "a": "A doorkeeper for a computer or a network. It lets in what belongs there and refuses the rest. Your system has one, so leave it switched on. If a program wants an exception and you do not know why, say no and ask the service desk. It stops people who knock. It does not stop a letter that you open yourself."
+    },
+    {
+      "q": "A message says that my payment failed. Is it real?",
+      "also": [
+        "The Netflix mail says that my payment has failed",
+        "I got a text from the tax office",
+        "A message says that my account will be closed",
+        "My bank writes that I have to confirm my data"
+      ],
+      "a": "It wants you to be afraid for a moment, and that is its trade. Do not use its link or its number. Open the app or the site as you always do, and look there. If something is wrong with your payment, you will find it there too. A tax office does not send a refund by text message. Then delete the message, and report it when it came to your work."
+    },
+    {
+      "q": "Somebody sends spam with my address. What do I do?",
+      "also": [
+        "Somebody uses my email address to send spam",
+        "My friends get strange mails from me"
+      ],
+      "a": "Find out which of two things it is. Look into your sent mail and the list of your sign-ins. If there is something that was not you, somebody is in your account: change the password, end all sessions and tell the service desk. If there is nothing, somebody only writes your name on the envelope, as anybody can. Tell the people who got it, and do not answer."
+    },
+    {
+      "q": "What should I do before I click?",
+      "also": [
+        "What do I check before I open a link?",
+        "How do I check a link?"
+      ],
+      "a": "Stop for as long as one breath and ask: did I start this? If not, leave the link and go there on your own way. If you did, look where it leads: hold the mouse over it, or keep your finger on it, and read the name before the first single slash. Hurry, fear and a surprise are the three signs. I missed all three, and one of them was yellow."
     }
   ],
   "goal": "Recognise phishing, turn down a sign-in that nobody asked for, and get the account back safely.",

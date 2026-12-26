@@ -62,7 +62,8 @@
         "Is it risky to wait with a patch?",
         "Should I switch off automatic updates?",
         "What is a cooldown for packages?",
-        "How often should I update Windows?"
+        "How often should I update Windows?",
+        "Are automatic updates bad?"
       ],
       "a": "That depends on the update. If it closes a hole that is being used, install it today. On phones, browsers and office computers, leave automatic updates on. For the packages in your software and for special tools, let an ordinary release age for a few days. That is called a cooldown, and many poisoned releases are found in that time, by somebody else."
     },

@@ -530,7 +530,7 @@ def _chair(site, ask, org=None):
         return caller.chair
     session = site.auth.session(ask.cookies.get(site.cookie))
     if session and org:
-        if ask.headers.get("origin") is None:
+        if ask.method != "GET" and ask.headers.get("origin") is None:  # A browser sends none when it only reads, and reading changes nothing.
             raise Refused("This request has no origin.", 403)
         ask.session = session
         site.open_org(ask, org)
@@ -855,7 +855,7 @@ def org_show(site, ask, org):
     mine = site.house.chair_of(org, person)
     chairs = [item for item in seen["chairs"] if lead or item["person"] == person or item["keeper"] == person]
     for item in chairs:
-        item["lights"] = site.house.lights(item["id"])
+        item["lights"] = {name: level for name, level in site.house.lights(item["id"]).items() if level}  # Half of this page would be zeros in a house with a thousand people.
         if item["kind"] == "agent":
             item["keys"] = [dict(key) for key in site.store.all("SELECT id, name, created, expires, used FROM apikeys WHERE chair=? AND revoked IS NULL AND expires>? ORDER BY created", item["id"], stamp())]
     out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"])}, "role": role, "alone": alone, "limits": limits,

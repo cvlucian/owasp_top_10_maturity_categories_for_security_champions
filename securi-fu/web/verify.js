@@ -130,14 +130,15 @@
   function report({ pack, digest: name }) {
     const rows = pack.learners.filter((learner) => !learner.left).map((learner) => {
       const mine = (list) => list.filter((item) => item.chair === learner.chair), given = mine(pack.assignments), held = mine(pack.credentials).filter((item) => item.state === "valid");
-      return h("tr", {}, h("th", { scope: "row" }, learner.name || learner.email, h("small", {}, learner.kind === "agent" ? `AI agent of ${learner.keeper || "nobody"}` : learner.email || "")),
-        h("td", {}, given.length ? `${given.filter((item) => item.done).length} of ${given.length}` : "None given"), h("td", {}, String(given.filter((item) => item.late).length || "")),
-        h("td", {}, String(mine(pack.trainings).length || "")), h("td", {}, String(mine(pack.exams).filter((item) => item.passed).length || "")), h("td", {}, String(held.length || "")));
+      return [[learner.name || learner.email, h("small", {}, learner.kind === "agent" ? `AI agent of ${learner.keeper || "nobody"}` : learner.email || "")], given.length ? `${given.filter((item) => item.done).length} of ${given.length}` : "None given",
+        ...[given.filter((item) => item.late), mine(pack.trainings), mine(pack.exams).filter((item) => item.passed), held].map((list) => list.length ? String(list.length) : null)];
     });
-    const head = (...names) => h("thead", {}, h("tr", {}, names.map((text) => h("th", { scope: "col" }, text)))), table = (label, ...kids) => h("div", { class: "scroll", tabIndex: 0, role: "region", "aria-label": label }, h("table", { class: "list" }, kids));
+    /** On a phone each row is a card, so every cell carries the name of its column. */
+    const table = (label, heads, lines) => h("div", { class: "scroll", tabIndex: 0, role: "region", "aria-label": label }, h("table", { class: "list" }, h("thead", {}, h("tr", {}, heads.map((text) => h("th", { scope: "col" }, text)))),
+      h("tbody", {}, lines.map(([first, ...rest]) => h("tr", {}, h("th", { scope: "row" }, first), rest.map((cell, n) => h("td", { "data-head": heads[n + 1] }, cell)))))));
     return h("div", { class: "report" }, h("h2", {}, `Training record of ${pack.organisation.name}`), h("p", { class: "lead" }, `${day(pack.from)} to ${day(pack.to)}${pack.sample ? ". A sample with invented people" : ""}`),
-      h("h3", {}, "People and agents"), table("People and agents", head("Name", "Lessons done", "Late", "Trainings", "Exams passed", "Certificates that count"), h("tbody", {}, rows)),
-      pack.map.length ? h("h3", {}, "Rules that the lessons support") : null, pack.map.length ? table("Rules", head("Rule", "People with every lesson"), h("tbody", {}, pack.map.map((rule) => h("tr", {}, h("th", { scope: "row" }, `${rule.name}, ${rule.clause}`), h("td", {}, `${rule.complete} of ${rule.people}`))))) : null,
+      h("h3", {}, "People and agents"), table("People and agents", ["Name", "Lessons done", "Late", "Trainings", "Exams passed", "Certificates that count"], rows),
+      pack.map.length ? h("h3", {}, "Rules that the lessons support") : null, pack.map.length ? table("Rules", ["Rule", "People with every lesson"], pack.map.map((rule) => [`${rule.name}, ${rule.clause}`, `${rule.complete} of ${rule.people}`])) : null,
       h("p", { class: "meta" }, `${pack.map_note} ${pack.about}`), h("p", { class: "meta" }, `Digest of the pack: ${name}`),
       h("p", { class: "acts" }, h("button", { type: "button", class: "btn", onclick: () => print() }, "Print this record")));
   }
@@ -146,6 +147,8 @@
 
   async function show(place, work) {
     place.replaceChildren(h("p", {}, "Checking"));
+    const reach = () => { if (place.getBoundingClientRect().bottom > innerHeight || place.getBoundingClientRect().top < 0) place.scrollIntoView({ block: place.offsetHeight > innerHeight / 2 ? "start" : "center" }); };  // The answer must not wait below the edge of the screen.
+    reach();
     let lines, file;
     try {
       file = await work();
@@ -158,6 +161,9 @@
     place.replaceChildren(h("p", { class: `state ${good ? "good" : "bad"}` }, icon(good ? "check" : "stop"), good ? "Everything matches" : "This does not hold"),
       h("ul", { class: "checks" }, lines.map(([ok, text]) => h("li", { class: ok ? "good" : "bad" }, icon(ok ? "check" : "stop"), h("span", {}, text)))));
     $("[data-report]")?.replaceChildren(...(file?.pack && good ? [report(file)] : []));
+    reach();
+    place.tabIndex = -1;
+    place.focus({ preventScroll: true });
   }
 
   const card = $("[data-credential]");

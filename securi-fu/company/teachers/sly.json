@@ -129,7 +129,8 @@
         "Test and production use the same credentials",
         "Should production have an account of its own?",
         "Do I need a different role for each environment?",
-        "Staging can reach production"
+        "Staging can reach production",
+        "Why not use one service account for everything?"
       ],
       "a": "No, because people try things in staging, and with a shared role one bad test can change production. Make one role for each, and let production trust only its own. Then let the staging job try something harmless in production. It has to be refused, and that refusal is your proof."
     },

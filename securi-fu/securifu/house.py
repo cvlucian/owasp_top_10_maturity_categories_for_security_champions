@@ -460,7 +460,7 @@ class House:
             elif row:
                 if not self.store.allow(f"play:{chair}", PLAYS_A_DAY, 86400):
                     raise Refused(f"{PLAYS_A_DAY} scenes are enough for one day. Come back tomorrow.", 429)
-            elif not self.store.allow(f"play:{peer}", 200, 600):
+            elif not self.store.allow(f"play:{peer}", 600, 600):
                 raise Refused("Many people play from your address. Wait a few minutes or sign in.", 429)
             elif not self.store.allow("play:strangers", STRANGERS_A_DAY, 86400):
                 raise Refused("The house is full today. Sign in to go on, or come back tomorrow.", 429)

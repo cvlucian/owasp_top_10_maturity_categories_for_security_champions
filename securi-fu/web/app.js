@@ -206,7 +206,7 @@
     // ---- the team
 
     function team() {
-      const { team: figures, today } = house, people = house.chairs;
+      const { team: figures, today } = house, people = house.chairs.length > 20 ? [...house.chairs].sort((a, b) => b.late - a.late) : house.chairs;  // In a long list the late ones come first.
       const everyone = (kind) => people.filter((item) => item.kind === kind).map((item) => item.id);
       const picked = new Set(preset?.chairs || everyone("person"));
       const big = people.length > 20, begun = (item) => item.last || Object.keys(item.trained || {}).length;
@@ -248,21 +248,31 @@
       return [h("dl", { class: "figures" }, h("div", {}, h("dt", {}, figures.assigned ? `${Math.round(figures.done / figures.assigned * 100)}%` : "0"), h("dd", {}, figures.assigned ? `${figures.done} of ${figures.assigned} assigned lessons are done.` : "No lessons are assigned yet.")),
         h("div", {}, h("dt", {}, String(figures.late)), h("dd", {}, figures.late === 1 ? "lesson is late." : "lessons are late.")),
         h("div", {}, h("dt", {}, today ? today.name.split(" ")[0] : "Nobody"), h("dd", {}, "has the chair today, for one minute. The name changes every day."))),
+      big ? h("p", { class: "acts" }, [["Assign lessons", "#assign select"], ["Add people", "textarea[name=list]"]].map(([text, spot], n) => h("button", { type: "button", class: n ? "btn quiet" : "btn", onclick: () => { const target = $(spot, root); target.closest("section").scrollIntoView(); target.focus({ preventScroll: true }); } }, text))) : null,
       section("Who sits here", finder, list, more), h("div", { class: "split" }, assign, h("div", {}, invite(), behindYou()))];
     }
 
+    let unsent = "";  // Addresses without a chair stay in the field for another try.
+
     function invite() {
-      return section("Add people", form([field("Email addresses", h("textarea", { name: "list", rows: "5", required: true, spellcheck: "false", placeholder: "ana@example.com, Ana Pop\nben@example.com" }), "One person on each line. A name after a comma, if you like. Everyone gets a mail."),
+      return section("Add people", form([field("Email addresses", h("textarea", { name: "list", rows: "5", required: true, spellcheck: "false", placeholder: "ana@example.com, Ana Pop\nben@example.com" }, unsent), "One person on each line. A name after a comma, if you like. Everyone gets a mail."),
         house.staff.room ? field("Chair", h("select", { name: "staff" }, h("option", { value: "yes" }, `Staff chair (${Math.max(0, house.staff.room - house.staff.used)} free)`), h("option", { value: "no" }, `Full chair (${Math.max(0, house.room - house.used)} free)`)), "A staff chair can become a full one at any time.") : null,
         house.role === "owner" ? field("Role", h("select", { name: "role" }, h("option", { value: "member" }, "Member"), h("option", { value: "manager" }, "Manager"))) : null],
       "Add them", async (doc, node, status) => {
         const failed = [], lines = doc.list.split("\n").map((text) => text.trim()).filter(Boolean);
+        let added = 0, left = [];
         for (const [index, text] of lines.entries()) {
           status.textContent = `${index + 1} of ${lines.length}`;
           const [address, ...name] = text.split(",");
-          try { await step("members", { email: address.trim(), name: name.join(",").trim(), role: doc.role || "member", ...(doc.staff ? { staff: doc.staff === "yes" } : {}) }); } catch (problem) { if (old(problem)) throw problem; failed.push(`${address.trim()}: ${problem.message}`); if (problem.status === 402 || problem.status === 429) break; }
+          try { await step("members", { email: address.trim(), name: name.join(",").trim(), role: doc.role || "member", ...(doc.staff ? { staff: doc.staff === "yes" } : {}) }); added += 1; } catch (problem) {
+            if (old(problem)) { node.elements.list.value = lines.slice(index).join("\n"); throw problem; }
+            failed.push([text, `${address.trim()}: ${problem.message}`]);
+            if (problem.status === 402 || problem.status === 429) { left = lines.slice(index + 1); break; }  // No chair left. The others need not try.
+          }
         }
-        await reload(failed.length ? `${lines.length - failed.length} added. ${failed.join(" ")}` : `${plural(lines.length, "person has", "people have")} a chair now.`);
+        unsent = [...failed.map(([text]) => text), ...left].join("\n");
+        const so = `${added ? plural(added, "person has", "people have") : "Nobody has got"} a chair now.`, open = failed.length + left.length;
+        await reload(open ? `${so} ${plural(open, "address is", "addresses are")} still in the field. ${failed.slice(-3).map(([, why]) => why).join(" ")}` : so);
       }));
     }
 

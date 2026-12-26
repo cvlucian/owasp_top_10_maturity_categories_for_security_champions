@@ -96,7 +96,8 @@
         "Does every attempt get a new key?",
         "Where do I store the key?",
         "Can the key be a UUID?",
-        "How long is a key valid?"
+        "How long is a key valid?",
+        "Can I use the order number as a key?"
       ],
       "a": "The sender creates it, once for each payment, when the customer says yes and before anything is sent. Take a long random value, such as a random UUID, and store it with the order, so that it survives a crash. Every retry uses the stored one, because a new key for each attempt is no key at all. How long the receiver remembers it is written in its documentation."
     },

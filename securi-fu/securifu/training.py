@@ -20,7 +20,7 @@ from .ears import CLOSE, HAPPENS, against, agreed, choice, decision, denied, eno
 from .house import Refused, settle
 from .store import new_id, stamp
 
-TURNS = {"stranger": (400, 600), "chair": (3000, 86400)}  # How many turns in how many seconds.
+TURNS = {"stranger": (1200, 600), "chair": (3000, 86400)}  # How many turns in how many seconds. Strangers count by their address, and a whole workshop may sit behind one.
 TOGETHER = 60_000  # turns of all strangers in one day
 WAYS = ("talk", "path")
 NUMBERS = {word: n for n, pair in enumerate(("first one", "second two", "third three", "fourth four", "fifth five", "sixth six")) for word in pair.split()}
@@ -128,6 +128,7 @@ def several(text, options, said, many, before=()):
 DEED = re.compile(r"""(?:(?:help|omg|oh\ no|sorry|well|so|ok|okay|damn|and|but|hi|hello|yes|no|um|oops)\b[\s,.!]*)*(?:(?:i\ (?:think|believe|fear|guess)|i(?:[’']?m|\ am)\ (?:afraid|worried)|it\ (?:seems|looks)(?:\ like|\ as\ if)?|maybe|perhaps|possibly|probably)\ (?:that\ )?)?
     (?:i|we)(?:[’']?ve|\ have|\ (?:might|may|must|could)\ have)?\ (?:(?:already|just|even|also|once|maybe|accidentally|only|then)\ )*
     (?!need|feed|speed|indeed)(?:\w{2,}ed|gave|sent|told|said|took|did|left|wrote|put|let|paid|got|fell|hit|shut|made|lost|found|went|came|saw|rang|bought|forgot|broke|read|spoke|gone|done|given|taken|written|spoken)\b""", re.I | re.X)  # "I already pressed yes on one of them." Somebody confesses, and that is no answer.
+BEGINS = re.compile(r"(?:and |but |so )?(?:are|is|was|were|do|does|did|can|could|should|must|may|will|would|has|have|am)\b", re.I)  # "Are lock files enough" asks, when nobody has asked anything before.
 TELLS = re.compile(r"(?:please |can you |could you )?(?:tell|explain|show|teach|give|help)\b|(?:i|we) (?:want|need|would|like|prefer|am|are|do|have (?:a|some|one) questions?)\b|i[’']?[md]\b", re.I)
 LEANS = re.compile(r"(?:It|Its|They|Their|Them|He|She|This|That|These|Those|So|If not|If so|Then|But|And|Or|Otherwise|Both|Each one|None|Neither|One of them|The same|Also|Instead|Only then|Nobody else|\w+ then|\w+ also)\b|.*\b(?:for|about|like|of) that\.$")
 
@@ -403,7 +404,7 @@ class Talk:
             return ("question", self.questions[places[0] if places else 0]) if places or len(self.questions) == 1 else ("which", self.questions)
         known = self.ears.asked(self.teacher["id"], text)
         wish = self._wish(text, known[0][1] if known else 0)
-        if wish and not (wish[0] == "upset" and DEED.match(text)):  # "I did something stupid" is something to report, and no bad mood.
+        if wish and not (wish[0] == "upset" and DEED.match(text) or wish[0] == "real" and asks(text)):  # "I did something stupid" is something to report and no bad mood, and "what if it was really him" is a question.
             return wish
         return ("question" if text else "unclear"), text
 
@@ -683,7 +684,8 @@ class Talk:
         others, near_by = self.ears.others(self.teacher["id"], text), lambda who: self.all.company.teachers[who]["seat"][0] == self.teacher["seat"][0]
         (who, place), mark = next(iter(others), ((None, 0), 0))
         told, near_case = bool(STORY.match(text) or DEED.match(text)), lambda close: close >= (0.44 if told else 0.5)
-        cases = [self.all.company.teachers[who]["asked"][place]["q"] for (who, place), close in self.ears.cases.marks(text)[:3] if near_case(close)] if told or not asks(text) else []
+        asking = asks(text) or bool(BEGINS.match(text))
+        cases = [self.all.company.teachers[who]["asked"][place]["q"] for (who, place), close in self.ears.cases.marks(text)[:3] if near_case(close)] if told or not asking else []
         fits = (best[1] >= 0.62 or best[1] >= 0.55 and best[1] - second[1] >= 0.2) and mark < max(AWAY, best[1] + 0.2)
         if fits and (not cases or best[1] >= CLOSE or HAPPENS.search(asked[best[0]]["q"])):  # Below that only every second answer would fit, so the teacher offers the closest ones.
             return [_text(self.ears.tell(self.teacher["id"], *best, text))]
@@ -698,7 +700,7 @@ class Talk:
             return [_text(out["answer"])]
         offers = [(close, asked[n]["q"]) for n, close in known[:3] if close >= NEAR] + [(close, self.all.company.teachers[who]["asked"][n]["q"]) for (who, n), close in others[:6] if close >= (SURE if near_by(who) else 0.85)][:2]
         near = [question for _, question in sorted(offers, key=lambda item: -item[0])][:4]
-        self.state["questions"] = [*(near or [item["q"] for item in asked[:3]]), *([] if asks(text) or ORDER.match(text) or TELLS.match(text) or len(words(text)) < 3 else [REAL])]  # "Unreviewed code is live" may be a report.
+        self.state["questions"] = [*(near or [item["q"] for item in asked[:3]]), *([] if asking or ORDER.match(text) or TELLS.match(text) or len(words(text)) < 3 else [REAL])]  # "Unreviewed code is live" may be a report.
         return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*self.state["questions"])]
 
     def _on_unclear(self, text):

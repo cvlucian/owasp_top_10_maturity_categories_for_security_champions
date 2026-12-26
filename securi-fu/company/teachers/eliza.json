@@ -82,7 +82,8 @@
         "Is AI as good as a lawyer?",
         "Do I still need a lawyer?",
         "Can AI check whether a contract is legal?",
-        "Can I use AI for questions about the law?"
+        "Can I use AI for questions about the law?",
+        "Can AI read a contract for me?"
       ],
       "a": "To understand a word or to prepare your questions, yes. To decide something, no, because rules differ from country to country, and AI has even made up court cases. Lawyers have been fined for handing those in. Take its answer to your legal department, a lawyer or an advice centre, and let them decide."
     },
@@ -117,7 +118,8 @@
         "Do I have to label AI texts and pictures?",
         "Should I admit that I used ChatGPT?",
         "Is it cheating to use ChatGPT?",
-        "Can I use ChatGPT for my essay?"
+        "Can I use ChatGPT for my essay?",
+        "Is it cheating to use AI?"
       ],
       "a": "Say so when the reader would want to know, for example in a report, in an assessment or under a picture that looks real. In the European Union the AI Act demands it for deepfakes and for some texts that inform the public. Your company may have a rule of its own, so ask. Using it is no shame, but hiding it looks like one."
     },
@@ -173,7 +175,8 @@
         "Can AI add up my invoices?",
         "The numbers do not add up",
         "Can AI write a formula for a spreadsheet?",
-        "Can AI do my taxes?"
+        "Can AI do my taxes?",
+        "The numbers in the answer look odd"
       ],
       "a": "AI is better with words than with numbers. Some tools use a real calculator in the background, and you cannot always see whether they did. Let it suggest the formula, put that into your spreadsheet and try it with a case whose result you know. For pay, tax and prices, a person checks the result."
     },
@@ -292,6 +295,14 @@
         "How do I find a good source?"
       ],
       "a": "The one that is closest to the thing itself: the law and not an article about it, the manual of the maker and not a forum, the study and not the headline. Look for a name, a date and a way to ask back. An old page may have been right once. And two pages that copy from each other are one source and not two."
+    },
+    {
+      "q": "Why does AI agree with me all the time?",
+      "also": [
+        "Why does ChatGPT apologise all the time?",
+        "The AI says sorry and then makes the same mistake"
+      ],
+      "a": "Because it was taught to please, and people like to be right. So it says sorry even when it was right the first time, and that’s no proof of anything. Don’t ask “Are you sure?”. Ask for the source, or ask what speaks against it. And start a new chat when it goes round in circles, it carries its old mistakes along. Manners aren’t knowledge. I should know."
     }
   ],
   "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",

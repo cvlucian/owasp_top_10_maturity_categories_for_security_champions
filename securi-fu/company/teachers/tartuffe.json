@@ -165,7 +165,8 @@
         "The director is angry with me",
         "They threaten to complain about me",
         "Can I say no to a director?",
-        "What if it is a real emergency?"
+        "What if it is a real emergency?",
+        "What if the visitor gets angry?"
       ],
       "a": "Stay polite and make the check all the same. Say: “I will call you back in two minutes on the number in our list.” Rank and anger were always my best tools, because people wanted them to stop. If it goes on, hand the call to your manager."
     },
@@ -268,7 +269,8 @@
       "also": [
         "Someone called from HR and asked for staff data",
         "A caller wants the private number of a colleague",
-        "The bank asks about an employee"
+        "The bank asks about an employee",
+        "A recruiter called and asked who my boss is"
       ],
       "a": "Give nothing on that call, not even a yes or a no. Ask for the name, and call HR on the number in the staff list. The real HR has the data already. A landlord or a bank may have a good reason, and they get the same answer: “I will pass it on, and somebody will call you.” I collected half my knowledge in calls like that."
     },
@@ -314,6 +316,30 @@
         "Can I give a visitor the Wi-Fi password?"
       ],
       "a": "Only the one for guests, which has no way into your own network. If there is none, their phone has a connection of its own. Do not write the password for staff on the wall of the meeting room, because it appears in the next photo. The Wi-Fi was always my first wish, because nobody refuses it."
+    },
+    {
+      "q": "Somebody follows me through the door. What do I do?",
+      "also": [
+        "Somebody without a badge walks in behind me",
+        "Somebody wants to come in behind me without a badge"
+      ],
+      "a": "Turn round and be kind: “Whom are you visiting? I will take you to the front desk.” Whoever belongs there is glad, and whoever does not has forgotten something in the car. Do not hold the door open because the hands are full. Take a box off them instead. I always carried something heavy. It opened more doors than any key."
+    },
+    {
+      "q": "The new colleague asks for a lot. Is that suspicious?",
+      "also": [
+        "The new guy asks for a lot",
+        "Somebody new wants access to everything"
+      ],
+      "a": "New people ask, and that is right. Look at what they ask for. Work comes through the manager and in writing, one access for one task. If somebody new wants everything at once, in a hurry, and says that the boss is out, ask the manager on a way that you know. Be friendly both times. I was new once too, and very helpful."
+    },
+    {
+      "q": "The agency sent somebody else. What do I do?",
+      "also": [
+        "The agency sent a different person",
+        "A different technician is at the door"
+      ],
+      "a": "Call the agency, on the number from your own papers and not on the one that the visitor gives you. Ask for the name of the person who was sent. Until then they wait at the front desk with a coffee. If the name is right, write it on the list and stay with them. People do fall ill, and replacements do come. I came as the replacement every time."
     }
   ],
   "goal": "Give access only after a check and at the level that the person needs, and notice when trust arrives faster than proof.",

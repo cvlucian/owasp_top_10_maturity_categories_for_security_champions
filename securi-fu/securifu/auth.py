@@ -49,7 +49,7 @@ class Auth:
         if not self.house.person_by_email(address) and not self.store.allow(f"link:{peer}", 40, 3600):  # Two hundred colleagues share one address on the internet, and their first morning has to work. Strangers get the same answer as ever, or the limit would tell who is known here.
             return None
         if not self.store.allow(f"link:{hidden(address)[:24]}", 5, 3600):
-            return None
+            raise Refused("Five links went to this address within an hour. Use the newest one, or try again later.", 429)
         if self.config.private and not self.house.person_by_email(address):
             return None
         token = secrets.token_urlsafe(32)

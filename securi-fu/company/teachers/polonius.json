@@ -88,7 +88,8 @@
         "Is there a list of approved AI tools?",
         "Who decides which AI tools we may use?",
         "Can I put source code into Copilot?",
-        "Is DeepL allowed?"
+        "Is DeepL allowed?",
+        "Can I use AI at all here?"
       ],
       "a": "Only tools that your company has approved, and each of them only for what it was approved for. Ask your manager or the service desk two things: which tool, and for what? If there is no list yet, use AI only for texts that could also hang on a notice board. Ask first, because explaining afterwards takes longer."
     },
@@ -149,7 +150,8 @@
         "Who can read my chats and prompts?",
         "Does the AI learn from my data?",
         "Where does my data go?",
-        "Can my boss read what I type into Copilot?"
+        "Can my boss read what I type into Copilot?",
+        "How long does ChatGPT keep my data?"
       ],
       "a": "What you type goes to the company behind the tool, and it may keep it. With a private account it is often used to train the model as well, unless you switch that off, and people there may read some of it. A contract for companies can rule that out, so ask the service desk what yours says. Until you know, treat it like a postcard."
     },
@@ -318,6 +320,30 @@
         "Can everybody in the team see everything?"
       ],
       "a": "Those who need it for their work, and nobody because it is easier. Every folder has an owner, a person with a name, and that person decides. Pay, illness and applications belong to very few. Read the list of who has access twice a year, and take people off it when they change their job. A folder that “everybody” may open is a notice board."
+    },
+    {
+      "q": "May I put a photo of a colleague into an AI?",
+      "also": [
+        "Can I upload a photo of somebody to ChatGPT?",
+        "Can AI improve our team photo?"
+      ],
+      "a": "Ask the person first, and use only a tool that your company has approved. A face says who somebody is, so it is personal data. And whatever the tool makes of it, the person has to live with. For a joke or a birthday card the answer is the same. If you only need a face for a slide, take a drawing. It is patient, and it has no lawyer."
+    },
+    {
+      "q": "May I share my screen in a call?",
+      "also": [
+        "Can I share my screen with a customer?",
+        "What do others see when I share my screen?"
+      ],
+      "a": "Yes, but share one window and not the whole screen. Close the mail, the chat and the open files, and switch off the messages that pop up. Remember the names on the tabs. If the call is recorded, everything that was visible stays. When somebody asks you to hand over the mouse, say no, unless you called them. I have read a letter aloud once too often."
+    },
+    {
+      "q": "What may I note about an applicant?",
+      "also": [
+        "What about notes from a job interview?",
+        "How long may we keep applications?"
+      ],
+      "a": "What belongs to the work, and in words that you would show them, because they may ask to see it. Nothing about health, family or religion. Keep the notes where only those can read them who decide, and not in your own mailbox. Your HR department knows for how many months they may stay. Do not have an AI judge them without asking HR first."
     }
   ],
   "goal": "Use AI for everyday work, and share only what the reader and the tool may see.",

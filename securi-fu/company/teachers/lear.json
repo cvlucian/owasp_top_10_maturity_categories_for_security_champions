@@ -208,6 +208,14 @@
         "What is wrong with a permission without a date?"
       ],
       "a": "Because the reason for it ends, and nobody comes back to take it away. A job that waits in a queue, a copy of a key, an agent that somebody forgot: all of them go on with old rights. With an end, the mistake ends too. Give an hour for a task of an hour. Whoever needs more can ask again. I gave my kingdom away without a date."
+    },
+    {
+      "q": "What is a contract test?",
+      "also": [
+        "How do we test the interface between two agents?",
+        "What is a contract between two services?"
+      ],
+      "a": "A test of the promise between two sides. Both write down what goes across: which fields, in which form, and what happens when something is missing. Then each side is tested against that paper, alone and every day. When one changes the promise, its test falls before the kingdom does. Agree on it before the work begins. I agreed on nothing, and you know the storm."
     }
   ],
   "goal": "Split work between agents with one shared contract, and lend authority only with a limit and an end.",

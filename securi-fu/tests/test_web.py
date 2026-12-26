@@ -220,8 +220,14 @@ class SignIn(Web):
         visitor = self.client()
         for _ in range(5):
             self.assertIn("link", visitor.post("/api/v1/login", {"email": "ana@example.com"}).json)
-        self.assertEqual(visitor.post("/api/v1/login", {"email": "ana@example.com"}).json, {"sent": True})
+        self.assertEqual(visitor.post("/api/v1/login", {"email": "ana@example.com"}).status, 429)  # Whoever waits for the sixth mail would wait in vain.
         self.assertEqual([visitor.post("/api/v1/login", {"email": f"p{n}@example.com"}).json for n in range(41)][-1], {"sent": True})
+
+    def test_a_signed_in_person_goes_on_after_a_reload(self):
+        """A browser sends no origin when it only reads. The training is there all the same, and only for its own person."""
+        ana = self.client("ana@example.com")
+        view = ana.post("/api/v1/trainings", {"teacher": "puck", "way": "path", "org": self.house_of(ana)}).json
+        self.assertEqual((ana.get(f"/api/v1/trainings/{view['training']}", origin=None).status, self.client("ben@example.com").get(f"/api/v1/trainings/{view['training']}", origin=None).status), (200, 404))
 
     def test_a_new_address(self):
         ana, mallory = self.client("ana@example.com"), self.client("mallory@example.com")

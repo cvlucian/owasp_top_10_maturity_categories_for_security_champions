@@ -86,7 +86,8 @@
         "Our files are exposed online",
         "I made a folder public by mistake",
         "Anybody can download our files",
-        "Who do I tell about a public bucket?"
+        "Who do I tell about a public bucket?",
+        "How do I make a bucket private?"
       ],
       "a": "Note the time and the setting, close the access and delete nothing. Tell your security team now, even if you opened it yourself. If somebody switched logging on, the log shows who read what. If data about people was in there, your data protection officer has to know today, because deadlines can be short."
     },

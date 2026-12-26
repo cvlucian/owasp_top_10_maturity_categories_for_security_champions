@@ -72,7 +72,8 @@
         "How do I know that everything is fine again?",
         "The system is running again, what now?",
         "How do I know that we have fully recovered?",
-        "Customers are waiting, can I open?"
+        "Customers are waiting, can I open?",
+        "When can we go live again?"
       ],
       "a": "Back is not the same as well. Check first that the whole release is back, and that somebody has looked at the waiting jobs. Try the case that went wrong once more. When it goes right, a named person says yes. Open for a few people first, and stay close."
     },

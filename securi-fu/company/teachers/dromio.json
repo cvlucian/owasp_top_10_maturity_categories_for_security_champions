@@ -62,7 +62,8 @@
         "How do I test whether one customer can see the data of another?",
         "How do I test for an IDOR?",
         "What does a test with two tenants look like?",
-        "Which tests do I need for two customers?"
+        "Which tests do I need for two customers?",
+        "How do I test access control?"
       ],
       "a": "Create two test customers and give both a record with the same number. Ask for it as the right customer, who has to get it, and then as the other one, who has to get nothing. Do this for every way out: page, API, search, export and download. Run it with every build, because a new way out is quickly made."
     },

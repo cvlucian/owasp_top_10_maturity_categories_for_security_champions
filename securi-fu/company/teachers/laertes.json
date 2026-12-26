@@ -165,7 +165,6 @@
     {
       "q": "How do I choose a good tester?",
       "also": [
-        "What does a penetration test cost?",
         "What is the price of a pentest?",
         "How do I find a good pentester?",
         "What should I ask a pentest company?",
@@ -193,6 +192,14 @@
         "Can the testers keep a copy of our data?"
       ],
       "a": "They stop at that point. One line as proof is enough, without names, and no copy leaves your house. They tell your contact at once where it was and what kind of data. You close the hole. Your privacy contact decides whether it has to be reported, because others may have found it before. Put this rule on the sheet before the start."
+    },
+    {
+      "q": "How much does a pentest cost?",
+      "also": [
+        "What does a penetration test cost?",
+        "How long does a pentest take?"
+      ],
+      "a": "It goes by days, and the days go by the size of the target: one small web shop takes days, a company takes weeks. So write the scope first, and then ask two or three firms for an offer on the same scope. Ask what the report looks like and whether the second test after the repair is included. A very cheap one is often a scan with a nice cover."
     }
   ],
   "goal": "Set up an AI security test with a clear scope, a known tool and a way to stop it.",

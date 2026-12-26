@@ -62,7 +62,8 @@
         "Can I switch off the permission questions?",
         "Can the agent run while I sleep?",
         "Can I let the agent work alone?",
-        "Is it safe to let it run all night?"
+        "Is it safe to let it run all night?",
+        "Can I let the agent run overnight?"
       ],
       "a": "Let it work without questions only in a closed room, where nothing important can break and nothing can get out. Set a limit for time and cost, and start from a saved state, so that you can go back. On your normal computer, keep the questions on, above all for deleting, installing and sending. Afterwards, read everything that it changed before you use it."
     },
@@ -199,7 +200,8 @@
         "Can I see which commands the agent ran?",
         "Which files has the agent touched?",
         "Can I believe the agent’s report?",
-        "Where is the log of my agent?"
+        "Where is the log of my agent?",
+        "Should I read all the code that it writes?"
       ],
       "a": "Compare the files before and after, and read the list of commands and tools that it used. Its own summary is nice to read, but it is no proof. Switch the log on before you start, and keep it where the agent cannot write. Look most closely at what went out, and at changes to tests, settings and build files."
     },

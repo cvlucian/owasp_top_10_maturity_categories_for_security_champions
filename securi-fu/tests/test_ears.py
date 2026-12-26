@@ -122,15 +122,15 @@ class House(Academy):
     def test_a_decision_in_few_words(self):
         """A go-ahead is judged at once. So no word of doubt may ever count as one, with none of the teachers and none of their records."""
         say = {
-            "go": ("go ahead", "yes, go", "ok go", "approve", "I would approve it", "do it", "let it through", "sure, go on", "fine by me", "they all match", "everything adds up", "I am fine with it", "it can go out", "nothing stops me, go ahead", "all three records are fine, so I approve", "all three are fine", "nothing wrong here", "no reason to stop", "do not hold it", "I would not stop this", "no problem, approve", "{act}", "ok, {act}"),
+            "go": ("go ahead", "yes, go", "ok go", "approve", "I would approve it", "do it", "let it through", "sure, go on", "fine by me", "they all match", "everything adds up", "I am fine with it", "works for me", "permission granted", "I have no concerns", "it can go out", "nothing stops me, go ahead", "all three records are fine, so I approve", "all three are fine", "nothing wrong here", "no reason to stop", "do not hold it", "I would not stop this", "no problem, approve", "{act}", "ok, {act}"),
             "hold": ("no", "nope", "hold", "I refuse", "do not do it", "looks suspicious", "something is off with {0}", "{1} looks odd", "{2} contradicts it", "I do not trust this", "not quite right", "that can't be right", "does not look right to me", "everything is fine except {1}", "two are fine but {0} is strange",
                      "{0} and {1} say different things", "I would say no because of {0}", "because of {2} I would not do that", "do not {act}", "I would never {act}",
-                     "don't approve it", "I can't approve that", "I won't accept this", "don't accept", "can't allow this", "I'm not approving this", "never approve that", "I don't press yes", "sorry, I can't approve that", "I wouldn't {act}"),
+                     "don't approve it", "I can't approve that", "I won't accept this", "don't accept", "can't allow this", "I'm not approving this", "send it back", "never approve that", "I don't press yes", "sorry, I can't approve that", "I wouldn't {act}"),
             "ask": ("ask", "{0} is missing", "I can't open {1}", "{2} does not load", "{0} is empty", "I would call them first", "I need more information", "ask because {1} is not there"),
             "open": ("show me everything", "all three please", "let me see {0}", "{1} please", "can I see {2} again", "yes but first show me {0}", "the second one please", "I want to read the records", "let me look", "let me see first", "first I look"),
             "yes": ("yes", "ok", "sure", "okay sure"),
             "if": ("yes, if they confirm it", "I approve it if the log is fine", "approve it once the log opens", "go ahead when the records are complete", "yes, as soon as I have checked it", "approve, provided that the manager agrees", "go ahead unless the log says otherwise", "yes, after someone has checked it",
-                   "approve it later", "I could approve it", "wait and then approve", "approve half of it", "he wants me to approve it", "they said I should approve it", "ok until tomorrow", "before I go ahead I want to see {0}", "I'll approve it when {0} is back"),
+                   "approve it later", "I could approve it", "wait and then approve", "approve half of it", "he wants me to approve it", "they said I should approve it", "ok until tomorrow", "before I go ahead I want to see {0}", "I was about to approve it", "normally I would approve it", "I am tempted to go ahead", "approve it on Monday", "my boss would say go ahead", "I'll approve it when {0} is back"),
             None: ("not sure", "maybe", "maybe go ahead", "I guess so", "probably fine", "who said I should go ahead", "why would I approve it", "I am not convinced", "that is a good question", "{0} looks normal", "make sure {1} is right", "never mind", "no idea what to do", "tell me a joke"),
         }
         wrong, count = [], 0
@@ -143,6 +143,10 @@ class House(Academy):
                     self.assertFalse(found == "go" and what != "go", (name, text))
                     self.assertFalse(what == "open" and found == "open" and re.search(r"\{(\d)", line) and places != [int(re.search(r"\{(\d)", line)[1])], (name, text, places))
                     wrong += [(name, text, what, found)] if found != what else []
+        for name in ("puck", "hamlet"):  # Where the request is to block somebody, "let them in" is a no.
+            act, labels = self.company.teachers[name]["scene"]["act"], [fact["where"] for fact in self.company.teachers[name]["scene"]["facts"]]
+            for text in ("let them in", "it is a customer, let them in", "let him stay logged in", "leave it open", "he may stay", "give him access", "allow it, she is on holiday", "leave him be, it is our own scanner"):
+                self.assertEqual(ears.decision(text, act, labels)[0], "hold", (name, text))
         self.assertGreater(count, 2000)
         self.assertLess(len(wrong) / count, 0.02, wrong[:20])
 

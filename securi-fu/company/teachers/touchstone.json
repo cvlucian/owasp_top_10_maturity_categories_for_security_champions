@@ -127,7 +127,8 @@
         "What is a false negative?",
         "What is the difference between a false positive and a false negative?",
         "What do precision and recall mean?",
-        "What is recall?"
+        "What is recall?",
+        "What is a false positive rate?"
       ],
       "a": "A false positive is an alarm about something that is fine. A false negative is a fault that nobody noticed. Recall is the share of the faults that were found, and precision is the share of the alarms that were right. Always ask for both sides. A reviewer that flags everything misses nothing, and it is still useless."
     },
