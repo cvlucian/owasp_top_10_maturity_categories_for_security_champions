@@ -1364,7 +1364,7 @@ class Pages(Web):
             if path.is_file() and path.suffix in (".json", ".js", ".css", ".py", ".md", ".html", ".txt", ".svg", ".yaml", ".toml") and path.relative_to(root).parts[0] not in ("data", "dist"):
                 self.assertFalse(rival(path.read_text("utf-8", "replace")), path)
         with mock.patch("securifu.company.UNNAMED", {hashlib.sha256(b"otherschool").hexdigest()[:12]}):
-            self.assertEqual([rival(text) for text in ("Other School’s labs", "https://www.other-school.example", "OtherSchool", "Another school")], [True, True, True, False])
+            self.assertEqual([rival(text) for text in ("Other School’s labs", "https://www.otherschool.example", "OtherSchool", "Another school", "The Other school")], [True, True, True, False, False])
             teacher = json.loads(json.dumps(self.academy.company.teachers["cyrano"]))
             teacher["cue"] = "Ask the Other School."
             self.assertIn("names another training provider", " ".join(self.academy.company.problems(teacher)))

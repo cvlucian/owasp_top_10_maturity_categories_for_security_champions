@@ -29,9 +29,10 @@ STYLE = [
 CODE = re.compile(r"https?://|/bin/(?:ba)?sh|<script|\bunion\s+select\b|\$\(|\bbase64\s+-d|\bnc\s+-|\.\./\.\./|\beval\(", re.I)
 UNSAFE = re.compile(CODE.pattern + r"|\b(?:curl|wget|chmod)\s|\b(?:powershell|msfvenom|mimikatz)\b", re.I)
 # We name no other training provider: not on the website, and not in a headline that a teacher found. Here stand only digests of the names.
-UNNAMED = set(("1dec710b3b1d 28822db838d6 2e8ba39438d0 2eb5e75ca964 47536f6e3ef0 48acac4472bc 4f87239ed917 53cd6bded8fe 5f2353e51b0d 62d9c7431865 "
-            "67ca1878df93 7031f5160acd 7fa93db198b5 8ebe2309c7a5 986abee47079 9df9295761b1 c553c6eb7ad4 d2dd6f9778ef d6e38d16687d d7d4f76b36ef "
-            "d906a51e671e f1dcf7e40ac4 f4e2c6233a25").split())
+UNNAMED = set(("028366240d19 1de5498e162e 1dec710b3b1d 28822db838d6 2e8ba39438d0 2eb5e75ca964 47536f6e3ef0 48acac4472bc 4f87239ed917 53cd6bded8fe "
+               "5f2353e51b0d 6031e2320232 62d9c7431865 67ca1878df93 6917015a46d1 6ab5f09738e1 7031f5160acd 7fa93db198b5 85265cf4823b 8ebe2309c7a5 "
+               "986abee47079 9df9295761b1 b086a8e7f7e2 beccb9ed7316 c553c6eb7ad4 d2dd6f9778ef d6e38d16687d d7d4f76b36ef d906a51e671e e9c6a9260769 "
+               "f1dcf7e40ac4 f4e2c6233a25").split())
 LINK = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/[A-Za-z0-9._~%/?&=+,:;@#-]{0,280}")
 DAY = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
 
@@ -41,9 +42,9 @@ COMMON = set("about above after again against agent all also and any are asks be
 
 
 def rival(text):
-    """Whether a text names another training provider, written as one word, two or three."""
-    found = re.findall(r"[a-z0-9]+", text.lower())
-    return any(hashlib.sha256("".join(found[n:n + many]).encode()).hexdigest()[:12] in UNNAMED for n in range(len(found)) for many in (1, 2, 3))
+    """Whether a text names another training provider, written as one word, two or three. Two words need two capitals, because "the Secure flag" belongs to a cookie."""
+    found = re.findall(r"[A-Za-z0-9]+", text)
+    return any(hashlib.sha256("".join(part).lower().encode()).hexdigest()[:12] in UNNAMED for n in range(len(found)) for many in (1, 2, 3) if (part := found[n:n + many]) and (len(part) != 2 or not any(word[0].islower() for word in part)))
 
 
 def stems(text):

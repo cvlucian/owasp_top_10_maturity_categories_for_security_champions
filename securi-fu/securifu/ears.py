@@ -397,6 +397,9 @@ ORDER = re.compile(r"\b(?:go ahead|go on|go for it|do it|proceed|approved?|accep
 TODAY = re.compile(r"\b(?:go ahead|do it|proceed|approve|accept|i agree)\b")  # The visitor decides now. "She approved it" is what somebody else did.
 OTHERS = re.compile(r"\b(?:he|she|they)\b(?: \w+){0,3} (?:yes|approved?|accept(?:ed)?|agreed?|granted|happy|confirmed|signed|cleared|permission|(?:ok|okay|fine|good) with)\b")
 ONLY_READ = re.compile(r"\b(?:opened|read|seen|looked)\b(?!.*\b(?:fits?|match(?:es)?|fine|good|clear|clean|order|right|adds? up|back it|go ahead|do it|approve|proceed|no|nothing)\b)")  # "Yes, I have opened all of them" decides nothing yet.
+PART = re.compile(r"\b(?:one|two|first|second|third|these|those|this one|that one)\b")  # "Two of them are fine" speaks of a part and decides nothing.
+WHOLE = re.compile(r"\b(?:all|everything|each|every|three|both)\b")
+STEERS = re.compile(r"(?:please |now |then |just )*(?:go (?:back|on|through)|say|then i)\b")  # "Go back" and "go on" steer the talk.
 NAMED_FIRST = re.compile(r"(?:(?:yes|ok|okay|sure|then|so|please|just|i|we|would)\W+)*(?:go ahead|do it|proceed|(?:approve|accept)(?: (?:it|this|that))?) ?[,;:.]")
 I_SEE = re.compile(r"\W*(?:well|right|good|great)\W*")
 WONDERS = re.compile(r"(?:so i (?:just )?go\b|(?:so |and )?(?:is|are|am|do(?! (?:it|not)\b)|does|did|was|were|has|shall|should|(?:can|may|will|would|have|had) (?:i|we|you|he|she|it|they))\b)")  # A question without its mark.
@@ -406,7 +409,7 @@ DENIES = re.compile(r"\b(?:not|no|never|nobody|none|nothing|neither|nor|cannot|w
 def plain_yes(text, act, labels):
     """Whether every word belongs to a plain yes. A list of everything that people say instead of a yes would never be complete, and a list of what they say for a yes is short."""
     said = _plain(text)
-    if WONDERS.match(said) or ONLY_READ.search(said) or OTHERS.search(said) and not TODAY.search(OTHERS.sub(" ", said)):
+    if WONDERS.match(said) or STEERS.match(said) or ONLY_READ.search(said) or PART.search(said) and not WHOLE.search(said) and not TODAY.search(said) or OTHERS.search(said) and not TODAY.search(OTHERS.sub(" ", said)):
         return False
     said = LETS.sub(" ", FINE.sub(" ", said))
     return not DENIES.search(said) and set(words(said)) <= PLAIN | set(words(act)) | {word for label in labels for word in words(label)}

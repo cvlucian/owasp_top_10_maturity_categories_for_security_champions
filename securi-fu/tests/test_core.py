@@ -803,10 +803,13 @@ class TheHouse(Academy):
         self.assertEqual((self.house.assign(org, person, [chair], ["puck", "cyrano", "malvolio"], 14, at=at), self.house.lately(org, at)), (2, 1))  # Cyrano is open anyway, and Puck was done this year.
         self.assertEqual(self.house.take_back(org, person, at=at), (2, 0))
         self.assertEqual(rows(), before)
-        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"]), (1, 0))  # Cyrano was open. The yearly return of Puck stays.
+        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"]), (1, 0))  # Cyrano was open and repeats. Now it sleeps like Puck.
+        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"]), (0, 0))
+        self.assertEqual(self.house.assignments(org, chair, True), [])
         with moved(days=340):
-            self.assertEqual([row["teacher"] for row in self.house.assignments(org, chair, True)], ["puck"])
-        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"], yearly=True), (0, 1))
+            self.assertEqual({row["teacher"] for row in self.house.assignments(org, chair, True)}, {"puck", "cyrano"})
+        self.assertEqual(self.house.assign(org, person, [chair], ["cyrano"], 14), 1)
+        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"], yearly=True), (1, 2))
         with moved(days=340):
             self.assertEqual(self.house.assignments(org, chair, True), [])
 

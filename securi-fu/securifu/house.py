@@ -713,7 +713,7 @@ class House:
                               " OR EXISTS(SELECT 1 FROM credentials c WHERE c.chair=a.chair AND c.teacher=a.teacher AND c.revoked IS NULL AND c.until>?))", org, at, later(days=-365), stamp())["n"]
 
     def take_back(self, org, actor, chairs=(), teachers=(), at=None, yearly=False):
-        """Lessons that nobody should have been given, or that are not needed any more. Only open ones go, and the ledger remembers it. With `yearly` they do not come back next year either. With `at` it is everything that this person gave at that moment. Returns how many were open and how many asleep."""
+        """Lessons that nobody should have been given, or that are not needed any more. Only open ones go, and the ledger remembers it. One that repeats sleeps until its next date, unless `yearly` stops that as well. With `at` it is everything that this person gave at that moment. Returns how many were open and how many asleep."""
         self.need(org, actor, "owner", "manager")
         names = [teacher["id"] for teacher in map(self.company.teacher, teachers) if teacher]
         with self.store.tx() as db:
@@ -721,8 +721,19 @@ class House:
                 names = [row["teacher"] for row in db.execute("SELECT DISTINCT teacher FROM assignments WHERE org=? AND by=? AND created=? AND done IS NULL", (org, actor, at))]
                 gone, asleep = db.execute("DELETE FROM assignments WHERE org=? AND by=? AND created=? AND done IS NULL", (org, actor, at)).rowcount, 0
             else:
-                gone, asleep = (sum(db.execute(f"DELETE FROM assignments WHERE org=? AND chair=? AND teacher=? AND done IS NULL AND opens{when}?", (org, chair, name, stamp()[:10])).rowcount for chair in chairs[:2000] for name in names[:40]) if wanted else 0
-                                for when, wanted in (("<=", True), (">", yearly)))
+                gone, asleep, today = 0, 0, stamp()[:10]
+                for chair in chairs[:2000]:
+                    for name in names[:40]:
+                        rows = db.execute("SELECT id, opens, repeat_days FROM assignments WHERE org=? AND chair=? AND teacher=? AND done IS NULL ORDER BY opens DESC", (org, chair, name)).fetchall()
+                        sleeps = any(row["opens"] > today for row in rows)
+                        for row in rows:
+                            if row["opens"] > today and not yearly:
+                                continue
+                            if row["opens"] <= today and row["repeat_days"] and not sleeps and not yearly:
+                                db.execute("UPDATE assignments SET opens=?, due=? WHERE id=?", (later(days=row["repeat_days"] - 30)[:10], later(days=row["repeat_days"])[:10], row["id"]))
+                            else:
+                                db.execute("DELETE FROM assignments WHERE id=?", (row["id"],))
+                            gone, asleep = gone + (row["opens"] <= today), asleep + (row["opens"] > today)
             if gone or asleep:
                 self.store.note(org, actor, "assignments.taken-back", org, count=gone, **({"yearly": asleep} if asleep else {}), teachers=names)
         return gone, asleep
