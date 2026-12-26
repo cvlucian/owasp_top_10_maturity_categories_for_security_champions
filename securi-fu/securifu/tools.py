@@ -65,7 +65,7 @@ def fits(schema, value, path="the input"):
             if name in known:
                 fits(known[name], item, name)
             elif schema.get("additionalProperties") is False:
-                raise Refused(f"There is no field called {str(name)[:40]}.")
+                raise Refused(f"There is no field called {str(name)[:40]}. The fields are: {', '.join(known) or 'none'}.")
 
 
 ALONE = {"talk_to_teacher": "talk", "ask_teacher": "ask", "get_lesson": "lesson", "begin_play": "begin_play", "open_record": "open_record", "decide": "decide"}  # The tools of a server for one teacher, with shorter names
