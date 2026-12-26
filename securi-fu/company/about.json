@@ -1,6 +1,6 @@
 {
   "name": "Lucian Corlan",
-  "lead": "The person behind Securi Fu. Lucian has worked in security for more than 20 years, and since 2020 in the open on one question: how do you recognise everyone who helps to keep software safe?",
+  "lead": "Lucian created Securi Fu after more than 20 years in security, and has worked with security champions since 2014. In the same year, Lucian established the OWASP Cluj-Napoca chapter in Romania.",
   "links": [
     [
       "LinkedIn profile",
@@ -31,12 +31,12 @@
   "project": "https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions",
   "since": [
     [
-      "2016",
-      "Talks about security that keeps up with continuous delivery."
+      "2014",
+      "Begins to work with security champions and establishes the OWASP Cluj-Napoca chapter."
     ],
     [
-      "2018",
-      "Shows how security champions help to automate security tests."
+      "2016 to 2018",
+      "Speaks at OWASP London about security in continuous delivery, and about what champions add to it."
     ],
     [
       "2020",
@@ -62,18 +62,8 @@
     ],
     [
       "Community",
-      "Led one of the Romanian OWASP chapters, and spoke at OWASP London, at the OWASP SAMM User Day and in a webinar of ISACA London."
+      "Established the OWASP Cluj-Napoca chapter in Romania in 2014, and spoke at OWASP London, at the OWASP SAMM User Day and in a webinar of ISACA London."
     ]
-  ],
-  "studies": "A master’s degree in IT security and another one in security studies.",
-  "certificates": [
-    "CISSP",
-    "CSSLP",
-    "CISM",
-    "CISA",
-    "OSCP",
-    "CEH",
-    "SABSA Foundation"
   ],
   "talks": [
     {

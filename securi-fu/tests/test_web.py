@@ -1359,6 +1359,7 @@ class Pages(Web):
         self.assertEqual(re.findall(r'(?:src|srcset)="https?://', page) + re.findall("<iframe", page), [])
         words = re.findall("[a-z]+", re.sub("<[^>]*>", " ", page).lower())
         self.assertFalse({hashlib.sha256(word.encode()).hexdigest()[:12] for word in words} & {'383844ed2e48', '3e808ece8227', 'bbbc2caf036d', 'ffa76c268440', '7e5d4325a447'})
+        self.assertNotRegex(page, "CISSP|CISM|CISA|OSCP|master’s|[Cc]ertificates along")
         self.assertIn('href="/about">About</a>', self.client().get("/").body.decode())
 
     def test_no_other_provider_is_named(self):

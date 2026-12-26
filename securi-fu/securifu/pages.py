@@ -476,7 +476,7 @@ class Pages:
         return self.shell("Securi Fu compared", body, path="/compare", about="Securi Fu next to coding labs and awareness training: who gets trained, what a year costs, and when another kind of training is the better choice.")
 
     def about(self):
-        """The person behind the house. It names no employer, and nothing from YouTube loads here."""
+        """Who made the house. It names no employer, no degree and no certificate, because these stand on LinkedIn, and nothing from YouTube loads here."""
         data = self.company._read("about.json")
         out = lambda url, text, kind="btn quiet": f'<a class="{kind}" href="{e(url)}" rel="noopener">{icon("out")}{e(text)}</a>'
         ways = "".join(f"<li>{e(way)}</li>" for way in data["ways"])
@@ -489,10 +489,10 @@ class Pages:
 <section class="wrap split" id="champions"><div><h2>What Lucian brought to security champions</h2>{"".join(f"<p>{e(text)}</p>" for text in data["method"])}
 <blockquote><p>“{e(data["quote"])}”</p></blockquote><p class="acts">{out(data["project"], "The open project")}</p></div>
 <div><h2>Ten ways to contribute</h2><ol class="ways">{ways}</ol></div></section>
-<section class="wrap" id="since"><h2>From one talk to a house full of teachers</h2><ol class="trio four years">{since}</ol></section>
+<section class="wrap" id="since"><h2>From the first champions to a house full of teachers</h2><ol class="trio four years">{since}</ol></section>
 <section class="pale" id="talks"><div class="wrap"><h2>Talks to watch</h2><ul class="talks">{talks}</ul><p class="after">The talks open on YouTube. This page loads nothing from there.</p></div></section>
-<section class="wrap" id="work"><h2>Experience</h2><div class="trio four">{work}</div><p class="after">{e(data["studies"])} Certificates along the way: {e(", ".join(data["certificates"]))}.</p></section>"""
-        return self.shell(data["name"], body, path="/about", about=f"{data['name']}, the person behind Securi Fu: security champions, more than 20 years in security, and four talks to watch.")
+<section class="wrap" id="work"><h2>Experience</h2><div class="trio four">{work}</div></section>"""
+        return self.shell(data["name"], body, path="/about", about=f"{data['name']} created Securi Fu: security champions since 2014, more than 20 years in security, and four talks to watch.")
 
     def _draw_rehearsal(self, day):
         cast = [doc for name in ("cyrano", "malvolio", "rosencrantz", "titania") if (doc := self.company.teachers.get(name))] or list(self.company.teachers.values())
