@@ -30,6 +30,7 @@ class AtCloudflare(unittest.TestCase):
         self.assertIn(house["send_email"][0]["allowed_sender_addresses"][0], house["vars"]["SECURIFU_MAIL_FROM"])
         self.assertEqual({house["vars"]["JURISDICTION"], house["r2_buckets"][0]["jurisdiction"], *house["containers"][0]["images"]["house"]["jurisdictions"]}, {"eu"})
         self.assertFalse(house["workers_dev"] or house["preview_urls"])
+        self.assertTrue(house["keep_vars"])  # Otherwise the first build forgets who the owner is.
         image = house["containers"][0]["images"]["house"]
         self.assertTrue((ROOT / "deploy" / "cloudflare" / "house" / image["dockerfile"]).is_file())
         self.assertEqual((ROOT / "deploy" / "cloudflare" / "house" / image["build_context"]).resolve(), ROOT)

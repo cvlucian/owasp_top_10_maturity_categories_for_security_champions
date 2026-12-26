@@ -4,6 +4,7 @@
   "name": "securi-fu-house",
   "main": "index.js",
   "compatibility_date": "2026-12-01",
+  "keep_vars": true, // What somebody enters in the dashboard stays there when a new version goes out, also when it is no secret.
   "workers_dev": false, // Nobody reaches the house past the door.
   "preview_urls": false,
   "observability": { "enabled": true },
