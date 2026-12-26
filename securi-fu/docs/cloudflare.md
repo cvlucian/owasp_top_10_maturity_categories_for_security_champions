@@ -34,8 +34,10 @@ You need a Cloudflare account, this repository on GitHub and about an hour. Clou
 
 ### 1. Bring the domain to Cloudflare
 
-1. In the Cloudflare dashboard: Add a domain, `securi.foo`, free plan. Cloudflare reads the records that exist today. Compare them with the ones at Squarespace, above all those for mail (MX and TXT). Nothing changes yet.
-2. Cloudflare names two name servers. At Squarespace, open the domain and its name servers. Switch DNSSEC off first, then choose custom name servers and enter the two.
+`python3 deploy/cloudflare/check.py` tells you whether the domain uses the name servers of Cloudflare already. If it does, go on with step 2.
+
+1. In the Cloudflare dashboard: Add a domain, `securi.foo`, free plan. Cloudflare reads the records that exist today. Compare them with the ones where you bought the domain, above all those for mail (MX and TXT). Nothing changes yet.
+2. Cloudflare names two name servers. Where you bought the domain, open it and its name servers. Switch DNSSEC off first, then choose custom name servers and enter the two.
 3. Wait until Cloudflare calls the domain active. This takes minutes, sometimes a day. Your old site stays where it is, because Cloudflare has taken over its records.
 
 ### 2. Make the store
@@ -71,13 +73,15 @@ Open `https://securi-fu.pages.dev`. Everything works there except the links in m
 
 ### 6. Mail
 
-Compute, Email Service, Email Sending, Onboard Domain, `securi.foo`. Cloudflare adds the records itself. The house sends as `house@securi.foo` and needs no password for it. If you want to receive mail at your domain too, set up Email Routing next to it, or keep the service that you have.
+Compute, Email Service, Email Sending, Onboard Domain, `securi.foo`. Cloudflare adds the records itself, under names of their own, so the records of your mailbox stay as they are. The house sends as `house@securi.foo` and needs no password for it. If you want to receive mail at your domain too, set up Email Routing next to it, or keep the service that you have.
+
+If you have a mailbox at your domain, for example at iCloud or Google, look at the record `_dmarc` afterwards. When there was none, Cloudflare adds one that says `p=reject`. That tells the world to reject every mail that cannot be checked, yours included. Change it to `p=none`, and make it stricter once your own mails arrive as well.
 
 ### 7. Connect the domain
 
-**From this step on, `securi.foo` shows the new house, and the old Squarespace site is gone for visitors.**
+**From this step on, `securi.foo` shows the new house, and whatever stood there before is gone for visitors.**
 
-1. In the DNS records of the domain, delete the A and CNAME records of `securi.foo` and `www` that lead to Squarespace.
+1. In the DNS records of the domain, delete the A, AAAA and CNAME records of `securi.foo` and `www`, because they lead to the old site. Leave the MX and TXT records alone. Your mail needs them.
 2. In the Pages project, Custom domains: add `securi.foo` and then `www.securi.foo`. `www` leads to the address without it.
 3. In `deploy/cloudflare/pages/wrangler.jsonc`, change `TRIAL` to `no` and push. Now the address at pages.dev leads to the domain.
 

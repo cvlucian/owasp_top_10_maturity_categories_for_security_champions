@@ -112,6 +112,7 @@ class Checked(unittest.TestCase):
                 (f"{zone}/dns_records?per_page=500", lambda found: [{"type": "A", "name": "securi.foo", "content": "198.185.159.144", "proxied": False}, *found[1:]], "still leads to the old site: A 198.185.159.144"),
                 (f"{zone}/dns_records?per_page=500", lambda found: found[1:], "securi.foo leads nowhere"),
                 (f"{zone}/dns_records?per_page=500", lambda found: found[:2], "no DMARC record"),
+                (f"{zone}/dns_records?per_page=500", lambda found: [*found, {"type": "MX", "name": "securi.foo", "content": "mx1.mail.example"}], "Your mailbox is at mx1.mail.example"),
                 (project, None, "There is no Pages project"),
                 (project, lambda found: {**found, "deployment_configs": {"production": {"env_vars": {"TRIAL": {"value": "yes"}}}}}, "The door does not know the house"),
                 (project, lambda found: {**found, "canonical_deployment": None}, "no finished deployment"),
@@ -136,7 +137,8 @@ class Checked(unittest.TestCase):
 
     def test_from_outside(self):
         head = {"Content-Security-Policy": "script-src 'self'", "Strict-Transport-Security": "max-age=1"}
-        site = {"https://securi.foo/": (200, head, "Securi Fu"), "http://securi.foo/plans": (301, {"Location": "https://securi.foo/plans"}, ""), "https://www.securi.foo/plans": (301, {"Location": "https://securi.foo/plans"}, ""),
+        names = "https://dns.google/resolve?name=securi.foo&type=NS"
+        site = {names: (200, {}, '{"Answer": [{"data": "ada.ns.cloudflare.com."}, {"data": "bob.ns.cloudflare.com."}]}'), "https://securi.foo/": (200, head, "Securi Fu"), "http://securi.foo/plans": (301, {"Location": "https://securi.foo/plans"}, ""), "https://www.securi.foo/plans": (301, {"Location": "https://securi.foo/plans"}, ""),
                 "https://securi.foo/mcp": (200, {}, '{"result": {"tools": [{"name": "talk_to_teacher"}]}}'), "https://securi.foo/.well-known/did.json": (200, {}, '{"id": "did:web:securi.foo"}')}
 
         def look(**change):
@@ -144,7 +146,8 @@ class Checked(unittest.TestCase):
             return [text for level, text in self.check.outside(lambda url, body=None: found[url], self.door) if level != "ok"]
         self.assertEqual(look(), [])
         for url, answer, words in (("https://securi.foo/", (200, head, 'Securi Fu <script src="https://static.cloudflareinsights.com/beacon.min.js">'), "puts a script into our pages"), ("https://securi.foo/", (200, {}, "Securi Fu"), "headers"),
-                                   ("https://securi.foo/", (200, head, "Coming soon. Squarespace"), "not with our site"), ("https://www.securi.foo/plans", (200, {}, ""), "does not lead to"),
+                                   ("https://securi.foo/", (200, head, "Coming soon"), "not with our site"), ("https://securi.foo/", (525, {}, "error code: 525"), "does not work (error 525)"),
+                                   (names, (200, {}, '{"Answer": [{"data": "ns1.squarespacedns.com."}]}'), "but ns1.squarespacedns.com"), (names, (403, {}, "no"), "could not be read"), ("https://www.securi.foo/plans", (200, {}, ""), "does not lead to"),
                                    ("https://securi.foo/mcp", (403, {}, "Just a moment"), "rules for bots"), ("https://securi.foo/.well-known/did.json", (200, {}, '{"id": "did:web:other"}'), "public keys")):
             before, site[url] = site[url], answer
             self.assertIn(words, " ".join(look()), url)

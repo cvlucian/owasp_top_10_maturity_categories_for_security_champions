@@ -111,8 +111,12 @@ def inside(ask, door, house):
                 yield "stop", f"The record of {name} is not proxied, so nothing at Cloudflare protects or keeps the pages."
             else:
                 yield "ok", f"{name} leads to the Pages project."
-        if not any(row["type"] == "TXT" and row["name"] == f"_dmarc.{host}" for row in found):
+        policy = next((row["content"].replace(" ", "") for row in found if row["type"] == "TXT" and row["name"] == f"_dmarc.{host}"), "")
+        mailbox = sorted({row["content"].rstrip(".") for row in found if row["type"] == "MX" and row["name"] == host and not row["content"].rstrip(".").endswith(".mx.cloudflare.net")})
+        if not policy:
             yield "look", f"There is no DMARC record for {host}. Many mail servers want one before they take our sign-in links."
+        elif mailbox and "p=reject" in policy:
+            yield "look", f"Your mailbox is at {mailbox[0]}, and the DMARC record tells the world to reject whatever it cannot check. Send a mail from there to somebody outside. If it does not arrive, change the record to p=none."
 
     def pages():
         base = f"/accounts/{account}/pages/projects/{project}"
@@ -206,9 +210,18 @@ def outside(go, door):
     """What a visitor and an agent see. Yields (level, sentence)."""
     host = door["vars"]["HOST"]
     try:
+        servers = sorted(row["data"].rstrip(".") for row in json.loads(go(f"https://dns.google/resolve?name={host}&type=NS")[2]).get("Answer", []))
+        ours = bool(servers) and all(name.endswith(".ns.cloudflare.com") for name in servers)
+        yield ("ok", f"{host} uses the name servers of Cloudflare.") if ours else ("stop", f"{host} does not use the name servers of Cloudflare yet, but {', '.join(servers) or 'none at all'}.")
+    except (NoAnswer, ValueError, KeyError) as problem:
+        yield "look", f"The name servers of {host} could not be read: {problem}."
+    try:
         status, headers, text = go(f"https://{host}/")
     except NoAnswer as problem:
         yield "stop", f"https://{host}/ does not answer: {problem}."
+        return
+    if 520 <= status <= 530:
+        yield "stop", f"Cloudflare answers for {host}, and the server behind it does not work (error {status}). So visitors see no site at all."
         return
     if status != 200 or "Securi Fu" not in text:
         yield "stop", f"https://{host}/ answers {status}, and not with our site."
