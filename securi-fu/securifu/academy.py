@@ -59,7 +59,7 @@ class Academy:
         """A teacher answers: with an answer from its lesson when the question is clear, then with the author model, and otherwise with the questions that it knows."""
         known = self.ears.asked(teacher["id"], question)
         if known and known[0][1] >= SURE:
-            return {"answer": self.ears.reply(teacher["id"], known[0][0], question), "from": "lesson"}
+            return {"answer": self.ears.tell(teacher["id"], *known[0], question), "from": "lesson"}
         if self.author and self.store.allow("answers", self.config.answers, 86400):
             try:
                 return {"answer": self.author.speak(teacher, question, self.company.sources), "from": "model"}

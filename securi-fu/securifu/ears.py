@@ -417,6 +417,7 @@ def decision(text, act, labels):
     return ("go" if LOOKS_FINE.search(rest) and len(places) != 1 else None), places  # "The log looks normal" speaks about one record and decides nothing yet.
 
 
+CLOSE = 0.8  # Of the answers above this mark all fitted when we looked, and of those below two out of three.
 HAPPENS = re.compile(r"\bwhat (?:now|(?:do|should) (?:i|we) do)\?$", re.I)  # A question about something that has gone wrong: "I already paid. What do I do?"
 
 
@@ -447,12 +448,17 @@ class Ears:
         """The questions of one teacher that come close, as pairs of a place and a mark."""
         return self.own[teacher].marks(text)
 
+    def tell(self, teacher, place, mark, text):
+        """An answer. When the words only come close to a question, the teacher says first which one that was. So nobody takes it for the answer to something else."""
+        item = self.teachers[teacher]["asked"][place]
+        return self.reply(teacher, place, text) if mark >= CLOSE else f"If you mean “{item['q']}”: {item['a']}"
+
     def reply(self, teacher, place, text):
         """The answer to a question on the list. "Yes" and "No" belong to the question as it stands there. Somebody who asks in another way gets the rest."""
         item = self.teachers[teacher]["asked"][place]
         short = re.match(r"(?:Yes|No|Never|Not at all|Better not|Hardly ever|Not yet)\. (?=[A-Z“])", item["a"])
         near, mark = Bank(enumerate((item["q"], *item["also"]))).marks(text)[0]
-        if not short or near == 0 and mark >= 0.8:  # Not even then when the question only comes close. A wrong "yes" is worse than none.
+        if not short or near == 0 and mark >= CLOSE:  # Not even then when the question only comes close. A wrong "yes" is worse than none.
             return item["a"]
         return item["a"][short.end():]
 

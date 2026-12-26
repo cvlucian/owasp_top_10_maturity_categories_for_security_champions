@@ -664,12 +664,12 @@ class Talk:
         """An answer from the lesson. Then one from a colleague, then one from the author model. Otherwise the questions that come closest."""
         known, asked = self.ears.asked(self.teacher["id"], text), self.teacher["asked"]
         best, second = (known + [(0, 0), (0, 0)])[:2]
-        (who, place), mark = next(iter(self.ears.others(self.teacher["id"], text)), ((None, 0), 0))
-        other = self.all.company.teachers.get(who)
-        close_by = bool(other) and other["seat"][0] == self.teacher["seat"][0]  # Somebody from the same row.
+        others, near_by = self.ears.others(self.teacher["id"], text), lambda who: self.all.company.teachers[who]["seat"][0] == self.teacher["seat"][0]
+        (who, place), mark = next(iter(others), ((None, 0), 0))
         if (best[1] >= 0.62 or best[1] >= 0.55 and best[1] - second[1] >= 0.2) and mark < max(AWAY, best[1] + 0.2):  # Below that only every second answer would fit, so the teacher offers the closest ones.
-            return [_text(self.ears.reply(self.teacher["id"], best[0], text))]
-        if mark > best[1] + 0.05 and mark >= (AWAY if close_by else CERTAIN):  # Colleagues of the same row are close. Somebody from another row has to be nearly certain.
+            return [_text(self.ears.tell(self.teacher["id"], *best, text))]
+        if mark > best[1] + 0.05 and mark >= CERTAIN:  # Below that a colleague was wrong more often than right. So the question is only offered.
+            other = self.all.company.teachers[who]
             return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(who, place, text)}"), _see(other)]
         told = bool(STORY.match(text) or DEED.match(text))
         cases = [self.all.company.teachers[who]["asked"][place]["q"] for (who, place), close in self.ears.cases.marks(text)[:3] if close >= (0.44 if told else 0.5)] if told or not asks(text) else []
@@ -679,7 +679,8 @@ class Talk:
         out = self.all.academy.ask(self.teacher, text)
         if out["from"] == "model":
             return [_text(out["answer"])]
-        near = [asked[n]["q"] for n, close in known[:3] if close >= NEAR] + ([other["asked"][place]["q"]] if mark >= (SURE if close_by else 0.85) else [])
+        offers = [(close, asked[n]["q"]) for n, close in known[:3] if close >= NEAR] + [(close, self.all.company.teachers[who]["asked"][n]["q"]) for (who, n), close in others[:6] if close >= (SURE if near_by(who) else 0.85)][:2]
+        near = [question for _, question in sorted(offers, key=lambda item: -item[0])][:4]
         self.state["questions"] = near or [item["q"] for item in asked[:3]]
         return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*self.state["questions"])]
 
