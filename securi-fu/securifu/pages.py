@@ -307,8 +307,10 @@ class Pages:
         steps = ", ".join(f"{money(step['price'])} from the {step['from']}th on" for step in full["steps"][1:])
         faces = lambda docs: "".join(self.living(doc["id"], "seat") for doc in docs)
         rest = [doc for doc in self.company.teachers.values() if doc not in some]
+        rules = self.company.crosswalk["rules"]
+        enough = sum(self.company.staff_fits(rule["teachers"]) for rule in rules)
         return f"""<div class="kinds"><h{level}>Two kinds of chairs, because not everybody needs 35 teachers</h{level}>
-<article><div class="heads">{faces(some)}</div><h{level + 1}>{e(staff["name"])}, {money(staff["steps"][0]["price"])} a month</h{level + 1}><p>{e(staff["who"])}. {e(staff["gets"])}: {names(e(doc["name"]) for doc in some)}, with exams, certificates and reminders.</p></article>
+<article><div class="heads">{faces(some)}</div><h{level + 1}>{e(staff["name"])}, {money(staff["steps"][0]["price"])} a month</h{level + 1}><p>{e(staff["who"])}. {e(staff["gets"])}: {names(e(doc["name"]) for doc in some)}, with exams, certificates and reminders.</p><p class="meta">For {enough} of the {len(rules)} rules on <a href="/compliance">our map</a>, such as Article 4 of the EU AI Act, that is all we suggest to everybody.</p></article>
 <article class="full"><div class="heads">{faces([*some[:2], *rest[:: max(1, len(rest) // 5)][:5]])}<b>+ {len(self.company.teachers) - 7}</b></div><h{level + 1}>{e(full["name"])}, {money(full["steps"][0]["price"])} a month</h{level + 1}><p>{e(full["who"])}. {e(full["gets"])}, with exams and licences. {steps[0].upper() + steps[1:]}.</p></article></div>"""
 
     def opening(self, level=3):

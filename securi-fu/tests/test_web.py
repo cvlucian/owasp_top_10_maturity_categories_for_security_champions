@@ -1350,6 +1350,7 @@ class Pages(Web):
         page, company = "".join(self.site.pages.compliance()), self.academy.company
         self.assertIn("A staff chair is enough.", page)
         self.assertIn("The exams take a full chair.", page)
+        self.assertIn(f"For {sum(company.staff_fits(rule['teachers']) for rule in company.crosswalk['rules'])} of the {len(company.crosswalk['rules'])} rules", "".join(self.site.pages.plans()))
         for rule in company.crosswalk["rules"]:
             self.assertEqual(company.staff_fits(rule["teachers"]), all(company.teachers[name]["row"] == "Everyone" for name in rule["teachers"]), rule["id"])
             if rule["more"]:

@@ -379,7 +379,7 @@ input[type=range]::-moz-range-thumb{width:1.6rem;height:1.6rem;border-radius:50%
 .kinds article p{margin-top:.5rem}
 .heads{display:flex;align-items:end;margin-bottom:1.1rem;padding-right:1rem}
 .heads .face{flex:0 1 5.2rem;min-width:0;margin-right:-.95rem}
-.heads b{margin:0 0 .6rem 1.4rem;font:760 1.3rem/1 var(--title);color:var(--green)}
+.heads b{margin:0 0 .6rem 1.4rem;font:760 1.3rem/1 var(--title);color:var(--green);white-space:nowrap}
 .opening{margin-top:clamp(2.75rem,5vw,4rem);padding:clamp(1.4rem,3vw,2.4rem);border:1.5px solid var(--line);border-radius:1.6rem;scroll-margin-top:7rem}
 .opening>*+*{margin-top:.7rem}
 .opening>h2,.opening>h3{font-size:1.7rem}
