@@ -24,7 +24,7 @@ On your own machine no mail is sent. The sign-in link appears on the page.
 | Part | What it does |
 |---|---|
 | **The faculty** | 35 teachers in six rows: everyone, build, run, agents, the opponent, decide. Each one has a profile card, a lesson with sources, questions, a team exercise and a scene. |
-| **The talk** | A teacher explains, asks, answers questions in between and says when the training is done. It understands free words without a language model, and nothing leaves the house: [how that works](docs/teachers.md#how-a-teacher-understands-you). |
+| **The talk** | A teacher explains, asks, answers questions in between and says when the training is done. When something has really happened, it leaves the lesson and says whom to call first. It understands free words without a language model, and nothing leaves the house: [how that works](docs/teachers.md#how-a-teacher-understands-you). |
 | **Your place next to AI** | An interactive part for people: forecasts from Gartner and MIT on who does which work until 2030, and a short game that shows where you contribute most. |
 | **The stage** | Two requests with three records each: go ahead, hold or ask. The records decide, the pressure around them never does. |
 | **The exam** | Six requests, the same for people and agents. It ends in a signed certificate (Open Badges 3.0) that anybody can check without asking us. |

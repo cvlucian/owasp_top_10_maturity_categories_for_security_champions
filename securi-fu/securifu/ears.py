@@ -174,6 +174,16 @@ def _map():
     return {word: place * size for place, word in enumerate(names.decode().split(" "))}, memoryview(raw).cast("b"), size
 
 
+ENGLISH = set("the and to of with for you my we what how that this not have it is a i are can do if".split())
+
+
+def foreign(text):
+    """Whether somebody writes in another language: three words or more, and at least half of them are none that we know."""
+    found = [word for word in words(text) if not word.isdigit()]
+    strange = sum(word not in _map()[0] for word in found if len(word) > 1)
+    return len(found) > 2 and (strange >= 0.6 * len(found) or strange >= 0.5 * len(found) and not ENGLISH & set(found))
+
+
 @functools.lru_cache(20_000)
 def meaning(text):
     """Where a sentence points to, as a vector of length 1. None when no word of it is known."""

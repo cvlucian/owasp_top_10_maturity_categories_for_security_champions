@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import against, agreed, choice, denied, denies, signs, words
+from .ears import against, agreed, choice, denied, denies, foreign, signs, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -371,6 +371,8 @@ class Talk:
 
     def _wish(self, text, least=0.0):
         """One of the small things of a talk, such as "say that again"."""
+        if foreign(text):
+            return "language", text
         name, mark = self.ears.wish(text)
         return (name, text) if mark >= max(0.72, least if least > 0.97 else min(0.97, least)) else None
 

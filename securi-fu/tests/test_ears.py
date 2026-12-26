@@ -43,6 +43,12 @@ class Words(unittest.TestCase):
         self.assertEqual(ears.choice("not the finder, somebody who may decide", options, said)[0][0], 1)
         self.assertEqual(ears.choice("not the finder", options, said)[0][0], 0)  # Nothing else is left of it. The teacher asks back when it is not clear.
 
+    def test_another_language(self):
+        for text in ("ich verstehe das nicht", "je ne comprends pas la question", "no entiendo la pregunta", "nie rozumiem pytania", "non capisco la domanda", "kann ich das überspringen"):
+            self.assertTrue(ears.foreign(text), text)
+        heard = json.loads(HEARD.read_text("utf-8"))
+        self.assertEqual([text for text in (*(row[2] for row in heard["answers"]), *(row[1] for row in heard["questions"]), *(row[0] for row in heard["search"]), "MCP und A2A", "B and C", "3 of 6") if ears.foreign(text)], [])
+
     def test_a_no_stands_between(self):
         lines = ["Use the link in the mail", "click on the link", "sign in with the link"]
         for text in ("I would never use the link", "don't click on the link", "I will not use the link in the mail"):
