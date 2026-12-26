@@ -14,12 +14,15 @@ You can read every lesson and practise without an account.
 
 - **Your play.** We store the scene, the records you opened and your decisions, without a name. We delete it after two days.
 - **Your address on the network.** We turn it into a code that changes every day, and use that code to limit how many requests one address can send. We do not store the address itself.
-- **Your lights.** Which teachers you have visited is stored in your browser and is not sent to us.
+- **Your talk.** We store which goals you have reached with a teacher, without a name, and delete it after two days. What you write is read and forgotten.
+- **Your browser.** It remembers which teachers you have visited and your result in “Your place next to AI”. Neither is sent to us.
 
 ## With an account
 
 - **Your email address and your name.** We need the address to sign you in and to send reminders. The name is optional.
 - **Your sign-ins.** One cookie keeps you signed in for up to 30 days. We store a digest of it, the time and the way you signed in. For a passkey we store the public key.
+- **Google and LinkedIn.** If you sign in with one of them, it tells us your number there, your name and your address. We keep the number, so that we know you again. We see no contacts, messages or posts, and we send nothing back about what you do here. Google or LinkedIn learns that you sign in at Securi Fu.
+- **Your trainings.** We store which goals you have reached with a teacher and when you were done. What you write in a talk is read and forgotten.
 - **Your practice.** After two days, only the teacher, the day and the result stay. After 90 days, only the last ones with each teacher.
 - **Your exams.** We store the scene, your decisions, the time and the result. A certificate is a public page that anyone with its address can open. It holds a salted digest of your email address, and it does not show your name. The page leads to the exam itself: the scene and your decisions, without a name. When the certificate is removed, the exam is not public any more.
 - **Counts.** When you play with a teacher for the first time in a month, we count which records you missed. The counts are kept without a name and say nothing about a person.
@@ -48,7 +51,7 @@ Do not put passwords, customer data or other secrets into a question.
 
 - Sign-in links: 20 minutes. Sessions: 30 days.
 - Certificates for people count for 365 days, licences for agents for 90 days. The page stays afterwards and says that it has expired.
-- When you close your account, we remove your address, your name, your passkeys and the content of the certificates from your own chair.
+- When you close your account, we remove your address, your name, your passkeys, your connection to Google or LinkedIn and the content of the certificates from your own chair.
 - An organisation that gave you a chair keeps its records about you when you leave, with your name and your address as they were on that day. They stay until its owner deletes them. Ask the organisation for that.
 - The codes in the ledger stay, because the ledger has to stay whole.
 - Copies of the database are kept for [number] days. If we ever have to put one back, accounts that were closed since stay closed.

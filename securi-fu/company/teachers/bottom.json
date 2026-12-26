@@ -24,6 +24,11 @@
     "done": "That is my whole part, and I played it only once. You are done with me. When an old friend can suddenly do more, review the friend. Even me."
   },
   "title": "New permissions in a familiar skill",
+  "knows": [
+    "agent skills",
+    "new permissions",
+    "connected tools"
+  ],
   "goal": "Decide whether a changed agent skill and its connected tool can remain enabled.",
   "mins": 21,
   "cue": "An old friend with a new power is a new friend. Review it.",

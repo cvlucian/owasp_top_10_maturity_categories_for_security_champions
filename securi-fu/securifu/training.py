@@ -24,6 +24,7 @@ ORDINAL = re.compile(r"\b(first|second|third|fourth|fifth|sixth) one\b")
 FILLERS = re.compile(r"\b(?:option|options|answer|answers|number|record|i|would|say|choose|pick|take|it[’']?s|and|or|the|is|my|please|then|both|because of|because)\b|[(),.;:&+\"“”!?-]")
 ASKS = re.compile(r"(?:what|why|how|who|whom|whose|when|where|which|can|could|should|would|is|are|do|does|did|may|must|will|tell me|explain|i have a question|i do not understand|i don[’']t understand)\b", re.I)
 LOST = re.compile(r"\b(?:not sure|no idea|no clue|hint|help me|(?:do not|don[’']?t|dunno) ?(?:know|understand)?)\b", re.I)
+AGAIN = re.compile(r"(?:go on|continue|next|carry on)\W*", re.I)
 PLAIN = {"right": ("Right.", "Yes.", "Good.", "That is it."), "wrong": ("Not quite.", "No.", "Not that one.")}
 DICE = random.SystemRandom()
 
@@ -247,8 +248,9 @@ class Talk:
     def _question(self, lead=()):
         """The next open question. Someone who wants to be taught hears first what belongs to it."""
         out, state = list(lead), self.state
+        state["queue"] = [place for place in state["queue"] if not state["goals"][f"q{place}"]["shown"]]  # Some may be shown on the page meanwhile.
         if not state["queue"]:
-            return out + self._scene()
+            return out if state["goals"]["scene"]["shown"] else out + self._scene()
         state["step"] = "ask"
         place = state["queue"][0]
         question = self.lesson["questions"][place]
@@ -298,7 +300,9 @@ class Talk:
         if not isinstance(text, str) or len(text) > 1500:
             raise Refused("Say it in at most 1500 characters.")
         text, step = " ".join(text.split()), self.state["step"]
-        if step == "end":
+        if AGAIN.fullmatch(text) and step in ("ask", "scene"):
+            self.meant = ("again", text)
+        elif step == "end":
             self.meant = ("question", text)
         elif step == "hello":
             self.meant = ("question", text) if ASKS.match(text) and not re.fullmatch(r"(?i)i have a question\W*", text) else ("wish", text)
@@ -370,6 +374,12 @@ class Talk:
             return [_text("Ask me. I answer from my lesson."), _choices("Teach me", "Test me first")]
         self.state["mode"] = "test" if re.search(r"\b(?:test|quiz|exam|skip|know)\b", lower) else "teach"
         return self._question()
+
+    def _on_again(self, text):
+        """Somebody comes back and wants to go on."""
+        if self.state["step"] == "ask" and not self.state["goals"][f"q{self.state['queue'][0]}"]["shown"]:
+            return [self._shown(self.state["queue"][0])]
+        return [self._request()] if self.state["step"] == "scene" else self._question()
 
     def _on_question(self, text):
         """Answer something in between and come back to where the talk was."""

@@ -24,6 +24,11 @@
     "done": "You are done with me. When a voice moves you, hang up and call back. I would have hated that, and it would have stopped me."
   },
   "title": "A familiar voice asks for a change",
+  "knows": [
+    "calls from a familiar voice",
+    "changed bank details",
+    "calling back on a known number"
+  ],
   "goal": "Verify a sensitive request when the caller appears genuine.",
   "mins": 12,
   "cue": "A voice is a claim. Call back on the number you already had.",

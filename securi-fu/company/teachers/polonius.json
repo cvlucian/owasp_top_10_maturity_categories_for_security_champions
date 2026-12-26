@@ -24,6 +24,11 @@
     "done": "That is everything, and I have said it at length. You are done with me. Read the list of names before you send. Farewell."
   },
   "title": "The draft that should stay private",
+  "knows": [
+    "what you may paste into an AI tool",
+    "who may read a draft",
+    "sharing files"
+  ],
   "goal": "Use AI for everyday work while respecting the audience and data rules.",
   "mins": 14,
   "cue": "Before you send it, read the list of who will receive it.",

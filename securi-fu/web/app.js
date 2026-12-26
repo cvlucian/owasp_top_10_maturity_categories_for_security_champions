@@ -2,7 +2,7 @@
 /* Securi Fu · the signed-in area: seats, agents, team, findings, evidence and settings. */
 {
   const { $, $$, h, api, memory, list, day, SAID } = window.House, { old, form, press, sure, field, section, code, plural } = window.Desk;
-  const LIGHTS = ["dark", "dim, played more than 30 days ago", "lit", "certified"];
+  const LIGHTS = ["not met yet", "met more than 30 days ago", "met in the last 30 days", "certified"];
 
   // ---- signing in
 
@@ -56,13 +56,13 @@
   const root = $("#app");
   if (root) {
     const data = JSON.parse(root.dataset.house), faculty = Object.fromEntries(data.teachers.map((item) => [item.id, item]));
-    const who = (id) => faculty[id] || { id, name: id, title: "not on stage today", prop: data.chair };
+    const who = (id) => faculty[id] || { id, name: id, title: "not on stage today", prop: data.seat };
     const plans = Object.fromEntries(data.plans.map((item) => [item.id, item]));
     let me = null, house = null, news = "", preset = null, shownKey = null;
 
     // ---- small parts
 
-    const prop = (name, size = 44) => h("img", { class: "prop", src: who(name).prop, alt: "", width: String(size), height: String(size), loading: "lazy" });
+    const prop = (name, size = 44) => h("img", { class: "face", src: who(name).prop, alt: "", width: String(size), height: String(size), loading: "lazy" });
     const lead = () => ["owner", "manager"].includes(house.role);
     const step = (path, body) => api(`/api/v1/orgs/${house.org.id}/${path}`, body);
     const chairOf = (id) => house.chairs.find((item) => item.id === id);
@@ -99,19 +99,20 @@
     function seats() {
       const mine = house.me;
       if (!mine) return section("No chair yet", h("p", {}, "You belong to this organisation, but all its chairs are taken. Ask an owner for one."));
-      const chair = chairOf(mine.chair), exams = house.limits.exams, lit = Object.values(mine.lights).filter((level) => level > 1).length;
+      const chair = chairOf(mine.chair), place = memory.read("place", null), exams = house.limits.exams, lit = Object.values(mine.lights).filter((level) => level > 1).length;
       const rows = Object.entries(data.rows).map(([letter, name]) => h("li", { class: "row" }, h("p", {}, h("b", {}, name)), h("ul", {},
         data.teachers.filter((item) => item.seat[0] === letter).map((item) => h("li", {}, h("a", { class: "seat", href: `/faculty/${item.id}`, "data-light": mine.lights[item.id] ? String(mine.lights[item.id]) : null }, prop(item.id, 72), h("span", {}, item.name, h("i", { class: "hide" }, `, ${LIGHTS[mine.lights[item.id] || 0]}`))))),
-        letter === "F" && vacant ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "prop", src: data.chair, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null)));
+        letter === "F" && vacant ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "face", src: data.seat, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null)));
       const route = data.routes[0].teachers.concat(data.teachers.map((item) => item.id)), next = route.find((id) => (mine.lights[id] || 0) < 2);
-      const tasks = mine.tasks.map((task) => line(task.teacher, `/faculty/${task.teacher}#exam`, `${task.late ? "Late since" : "Due on"} ${day(task.due)}${task.reason ? ` · ${task.reason}` : ""}`, task.late));
+      const tasks = mine.tasks.map((task) => line(task.teacher, `/faculty/${task.teacher}#${task.needs === "training" ? "talk" : "exam"}`, `${task.late ? "Late since" : "Due on"} ${day(task.due)}${task.reason ? ` · ${task.reason}` : ""}`, task.late));
       const changed = mine.changed.map((item) => line(item.teacher, `/faculty/${item.teacher}#exam`, `New edition since your exam: ${item.notes.at(-1)}`));
       return [h("div", { class: "hall" },
-        h("div", {}, h("nav", { class: "plan", "aria-label": "Your seats" }, h("div", { class: "stage-edge", "aria-hidden": "true" }), h("ol", {}, rows)),
-          h("ul", { class: "legend" }, h("li", { class: "l1" }, "Played more than 30 days ago"), h("li", { class: "l2" }, "Played well in the last 30 days"), exams ? h("li", { class: "l3" }, "Certified") : null)),
+        h("div", {}, h("nav", { class: "plan", "aria-label": "Your seats" }, h("ol", {}, rows)),
+          h("ul", { class: "legend" }, h("li", { class: "l1" }, "Trained more than 30 days ago"), h("li", { class: "l2" }, "Trained in the last 30 days"), exams ? h("li", { class: "l3" }, "Certified") : null)),
         h("aside", { class: "next" }, h("h2", {}, tasks.length ? "To do" : "What is next"), h("ul", { class: "lines" }, tasks.slice(0, 6), changed.slice(0, 3),
-          !tasks.length && next ? line(next, `/faculty/${next}#practice`, lit ? "The next dark seat" : "A good place to begin") : null,
-          line(me.today.teacher, "/bell#tonight", `Tonight, one minute: ${me.today.cue}`)), tasks.length > 6 ? h("details", { class: "manage" }, h("summary", {}, `${tasks.length - 6} more to do`), h("ul", { class: "lines" }, tasks.slice(6))) : null, exams ? null : h("p", { class: "meta" }, "Practice is free and lights your seats. Exams with certificates are part of a paid plan. ", h("a", { href: "#plan" }, "See your plan")))),
+          !tasks.length && next ? line(next, `/faculty/${next}#talk`, lit ? "The next one to talk to" : "A good place to begin") : null,
+          line(me.today.teacher, "/bell#tonight", `Today, one minute: ${me.today.cue}`),
+          h("li", {}, h("a", { href: "/your-place" }, h("img", { class: "face", src: data.seat, alt: "", width: "44", height: "44" }), h("span", {}, h("b", {}, data.parts[place] ? `Your part: ${data.parts[place].toLowerCase()}` : "Your place next to AI"), h("small", {}, data.parts[place] ? "See how it grows until 2030" : "Five minutes that show where you contribute most"))))), tasks.length > 6 ? h("details", { class: "manage" }, h("summary", {}, `${tasks.length - 6} more to do`), h("ul", { class: "lines" }, tasks.slice(6))) : null, exams ? null : h("p", { class: "meta" }, "Talks and practice are free and fill your seats. Exams with certificates are part of a paid plan. ", h("a", { href: "#plan" }, "See your plan")))),
       exams ? section("Your certificates", chair?.credentials.length ? h("ul", { class: "papers" }, chair.credentials.map(paper)) : h("p", {}, "None yet. Pass an exam, and its certificate appears here.")) : null];
     }
 
@@ -196,23 +197,24 @@
         h("fieldset", {}, h("legend", {}, "For whom"), h("p", { class: "row-of" }, [["All people", () => pick(everyone("person"))], ["All agents", () => pick(everyone("agent"))], ["Nobody", () => pick([])]].map(([text, work]) => h("button", { type: "button", class: "btn quiet small", onclick: work }, text))), boxes),
         h("div", { class: "pair" }, field("Time to do it", h("select", { name: "days" }, [14, 30, 60, 90].map((count) => h("option", { value: String(count), selected: count === 30 }, `${count} days`)))),
           field("Again", h("select", { name: "repeat" }, h("option", { value: "0" }, "Once"), h("option", { value: "365" }, "Every year"), h("option", { value: "90" }, "Every 90 days")))),
+        field("Done when", h("select", { name: "needs" }, h("option", { value: "exam" }, "The exam is passed"), h("option", { value: "training" }, "The teacher says: you are done")), "A training is lighter. An exam gives a certificate."),
         field("Reason", h("input", { name: "reason", maxlength: "200", value: preset?.reason || "", autocomplete: "off" }), "Shown to the person and in the evidence.")],
       "Assign", async (doc, node) => {
         const chairs = $$("input[name=chair]:checked", node).map((box) => box.value);
         if (!chairs.length) throw new Error("Choose at least one person or agent.");
-        const { count } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), reason: doc.reason });
+        const { count } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
         preset = null;
         await reload(count ? `${plural(count, "lesson is", "lessons are")} assigned.` : "Everyone already had these lessons.");
       }));
       const status = (item) => [item.late ? `${item.late} late` : null, item.open - item.late > 0 ? `${item.open - item.late} open` : null].filter(Boolean).join(", ") || "Nothing open";
       const rows = people.map((item) => h("li", {}, mini(item.lights), h("div", {}, h("b", {}, item.name), h("small", {}, item.kind === "agent" ? `Agent of ${item.keeper_name || "nobody"}` : [item.email, item.role === "member" ? null : item.role].filter(Boolean).join(" · "))),
-        h("p", { class: item.late ? "bad" : null }, status(item), h("small", {}, item.last ? `Last played on ${day(item.last)}` : "Has not played yet")),
+        h("p", { class: item.late ? "bad" : null }, status(item), h("small", {}, [Object.keys(item.trained || {}).length ? plural(Object.keys(item.trained).length, "training done", "trainings done") : null, item.last ? `last seen on ${day(item.last)}` : "has not begun yet"].filter(Boolean).join(" · "))),
         item.kind === "person" && item.person !== me.id ? h("details", { class: "manage" }, h("summary", {}, "Manage"), h("div", { class: "drawer" },
           house.role === "owner" ? form([field("Role", h("select", { name: "role" }, [["member", "Member: sees their own chair"], ["manager", "Manager: assigns lessons and reads the evidence"], ["owner", "Owner: may do everything"]].map(([value, text]) => h("option", { value, selected: item.role === value }, text))))], "Change the role", async (doc) => { await step("members/role", { person: item.person, role: doc.role }); await reload("The role has changed."); }, "quiet") : null,
           h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); })))) : null));
       return [h("dl", { class: "figures" }, h("div", {}, h("dt", {}, figures.assigned ? `${Math.round(figures.done / figures.assigned * 100)}%` : "0"), h("dd", {}, figures.assigned ? `${figures.done} of ${figures.assigned} assigned lessons are done.` : "No lessons are assigned yet.")),
         h("div", {}, h("dt", {}, String(figures.late)), h("dd", {}, figures.late === 1 ? "lesson is late." : "lessons are late.")),
-        h("div", {}, h("dt", {}, today ? today.name.split(" ")[0] : "Nobody"), h("dd", {}, "has the chair tonight, for one minute. The name changes every day."))),
+        h("div", {}, h("dt", {}, today ? today.name.split(" ")[0] : "Nobody"), h("dd", {}, "has the chair today, for one minute. The name changes every day."))),
       section("Who sits here", h("ul", { class: "people" }, rows)), h("div", { class: "split" }, assign, h("div", {}, invite(), behindYou()))];
     }
 
@@ -287,10 +289,14 @@
       if (!me.sso) out.push(section("Passkeys", h("p", {}, "Sign in with your fingerprint, your face or the code of your device. A passkey cannot be given away on a false page."),
         me.passkeys.length ? h("ul", { class: "keys" }, me.passkeys.map((key) => h("li", {}, h("span", {}, h("b", {}, key.name), h("small", {}, key.used ? `used on ${day(key.used)}` : `made on ${day(key.created)}`)), sure("Remove", "You can still sign in with a link.", "Yes, remove", async () => { await api("/api/v1/passkeys/drop", { id: key.id }); await refresh("The passkey is removed."); })))) : null,
         window.PublicKeyCredential ? form([field("Name for this device", h("input", { name: "name", maxlength: "40", placeholder: "Work laptop", autocomplete: "off" }))], "Add a passkey", async (doc) => { await passkeyNew(doc.name || "Passkey"); await refresh("Your passkey is ready."); }, "quiet") : h("p", {}, "This browser does not support passkeys.")));
+      if (me.doors.length) out.push(section("Google and LinkedIn", h("p", {}, "Connect an account that you already have, and sign in with one click. We keep its number and nothing else from it."), h("ul", { class: "keys" }, me.doors.map((item) => h("li", {}, h("span", {}, h("b", {}, item.name), h("small", {}, item.on ? "connected" : "not connected")),
+        item.on ? sure("Disconnect", `You can still sign in with a link by email.`, "Yes, disconnect", async () => { await api("/api/v1/me/doors/drop", { service: item.id }); await refresh(`${item.name} is disconnected.`); }) : h("a", { class: "btn quiet", href: `/with/${item.id}?for=me` }, "Connect"))))));
       out.push(h("section", { class: "part", id: "plan" }, h("h2", {}, "Plan"), h("p", {}, h("b", {}, plan.name), `. ${plan.line}`), h("p", { class: "meta" }, `${house.room < 100000 ? house.room === 1 ? "One chair, and it is yours." : `${house.used} of ${house.room} chairs are taken.` : `${plural(house.used, "chair is", "chairs are")} taken. There is no limit.`}${house.agents.room && house.room < 100000 ? ` ${house.agents.used} of ${house.agents.room} places for agents are in use.` : ""}${org.until ? ` ${org.live ? "Paid until" : "The paid time ended on"} ${day(org.until)}.` : ""}`), owner ? buy(org) : null, owner && !data.private ? h("p", { class: "meta" }, "The number of this house, for an invoice: ", h("code", {}, org.id)) : null));
       if (owner) out.push(section("This house", form([field("Name of the house", h("input", { name: "name", value: org.name, required: true, maxlength: "80", autocomplete: "organization" }))], "Rename", async (doc) => { await step("rename", doc); await refresh("Renamed."); }, "quiet")));
       if (owner && house.limits.team) out.push(section("Keys for pipelines", h("p", {}, "For the gate and for reports from scanners. An agent has its own key."), keys("org"), form([field("Name of the key", h("input", { name: "name", maxlength: "60", placeholder: "Release pipeline", autocomplete: "off" }))], "Make a key", async (doc) => { shownKey = null; const made = await step("keys", { scope: "org", name: doc.name }); await reload("You see this key only now.", made.key); }, "quiet")));
       if (owner && house.sso) out.push(sign(house.sso));
+      if (house.limits.exams && !data.private) out.push(section("Offline edition", h("p", {}, "The whole house for a computer without a network: all teachers, talks, exams and guards. When there is a network, it fetches new signed editions over MCP."),
+        h("p", {}, h("a", { class: "btn quiet", href: `/api/v1/orgs/${org.id}/offline.zip`, download: "" }, "Download the offline edition")), h("p", { class: "meta" }, "It needs Python 3.12 or newer. ", h("a", { href: "/offline" }, "How it works"))));
       if (!(data.private && house.alone)) out.push(leaving(org));
       if (!me.sso && !data.private) out.push(section("Another house", h("p", {}, "For a second organisation with its own plan and its own people."), form([field("Name of the new house", h("input", { name: "name", required: true, maxlength: "80", autocomplete: "off" }))], "Open it", async (doc) => { const { id } = await api("/api/v1/orgs", doc); memory.write("org", id); await start(); }, "quiet")));
       if (!me.sso) out.push(section("Your data", h("p", { class: "row-of" }, h("a", { class: "btn quiet", href: "/api/v1/me.json", download: "" }, "Download everything about you"), press("Sign out on all devices", () => leave(true))),
@@ -331,8 +337,8 @@
       return section("Single sign-on", h("p", {}, sso.on ? "It is on. Your people start here:" : "Let your people sign in with the service that you already use. It has to speak OpenID Connect."), sso.on ? code(sso.start, "Address to sign in") : null,
         h("p", {}, "Allow this address in your service:"), code(sso.back, "Address to come back to"),
         form([field("Issuer", h("input", { type: "url", name: "issuer", value: sso.issuer, placeholder: "https://login.example.com", autocomplete: "off" }), "Leave it empty to switch single sign-on off."), field("Client", h("input", { name: "client", value: sso.client, autocomplete: "off" })), field("Client secret", h("input", { type: "password", name: "secret", autocomplete: "new-password", placeholder: sso.on ? "Leave empty to keep it" : "" })),
-          field("Email domains", h("input", { name: "domains", value: sso.domains.join(", "), placeholder: "example.com", autocomplete: "off" })), h("label", { class: "tick" }, h("input", { type: "checkbox", name: "join", checked: sso.join }), h("span", {}, "Give a chair to everyone who signs in"))],
-        "Save", async (doc) => { await step("sso", { ...doc, domains: doc.domains.split(/[\s,]+/).filter(Boolean), join: "join" in doc }); await reload("Saved."); }, "quiet"),
+          field("Email domains", h("input", { name: "domains", value: sso.domains.join(", "), placeholder: "example.com", autocomplete: "off" })), h("label", { class: "tick" }, h("input", { type: "checkbox", name: "join", checked: sso.join }), h("span", {}, "Give a chair to everyone who signs in")), h("label", { class: "tick" }, h("input", { type: "checkbox", name: "only", checked: sso.only }), h("span", {}, "This house opens only through this service. Owners can still use a link or a passkey, in case the service fails."))],
+        "Save", async (doc) => { await step("sso", { ...doc, domains: doc.domains.split(/[\s,]+/).filter(Boolean), join: "join" in doc, only: "only" in doc }); await reload("Saved."); }, "quiet"),
         h("h3", {}, "Directory"), h("p", {}, "Add and remove people from your directory with SCIM 2.0."), code(`${data.site}/scim/v2`, "Address for SCIM"), keys("scim"), h("p", {}, press("Make a directory key", async () => { const made = await step("keys", { scope: "scim" }); await reload("You see this key only now.", made.key); })));
     }
 
@@ -383,11 +389,14 @@
         status.closest("section").querySelector("form").replaceWith(h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, answer.link ? "Your link is ready" : "Look at your inbox"), h("p", {}, answer.link ? "This is a local installation, so no mail is sent." : "If the address is right, a link is on its way. It works once, for 20 minutes."), answer.link ? h("p", {}, h("a", { class: "btn big", href: answer.link }, "Open the link")) : null));
         $(".sent h2", root).focus();
       };
-      root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, again ? "Sign in again" : "Take your seat"), h("p", { class: "lead" }, again ? "This step needs a fresh sign-in." : "Your seats, your certificates and your agents wait behind this door. There is no password that you could lose."),
+      const mailed = location.search === "?mail" && h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, "Look at your inbox"), h("p", {}, "This is your first visit with this account, so we have sent one link to its address. Open it in this browser. From then on you come in without a mail."));
+      const quick = data.doors.length && !(again && me?.sso) ? [h("div", { class: "doors" }, data.doors.map((item) => h("a", { class: "btn quiet", href: `/with/${item.id}` }, h("img", { src: item.mark, alt: "", width: "20", height: "20" }), `Continue with ${item.name}`))), h("p", { class: "between" }, "or")] : null;
+      root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, again ? "Sign in again" : "Take your seat"), h("p", { class: "lead" }, again ? "This step needs a fresh sign-in." : "Your teachers, your certificates and your agents wait behind this door. There is no password that you could lose."), mailed, quick,
         form([field("Email address", h("input", { type: "email", name: "email", required: true, autocomplete: "username webauthn", value: again && me ? me.email : "", maxlength: "200" }))], "Send me a link", async (doc) => sent(await api("/api/v1/login", doc)), "big"),
         window.PublicKeyCredential ? h("p", { class: "or" }, "Or ", press("use a passkey", async () => { await passkeyEnter(); onward(); }, "quiet")) : null,
         again && me?.sso ? h("p", { class: "or" }, "Or ", h("a", { class: "btn quiet", href: `/sso/${me.orgs[0].id}` }, "use the sign-in service of your organisation")) : null, status,
-        h("p", { class: "meta" }, "By signing in you accept the ", h("a", { href: "/terms" }, "terms"), ". The ", h("a", { href: "/privacy" }, "privacy page"), " says what we keep.")), h("img", { src: data.chair, alt: "", width: "420", height: "420" })));
+        again ? null : h("p", { class: "meta" }, "Does your organisation have its own sign-in? Send the link to your work address. The mail also shows the way there."),
+        h("p", { class: "meta" }, "By signing in you accept the ", h("a", { href: "/terms" }, "terms"), ". The ", h("a", { href: "/privacy" }, "privacy page"), " says what we keep.")), h("img", { src: data.chair, alt: "", width: "760", height: "800" })));
       if (again) $("input", root).focus();
     }
 
@@ -407,6 +416,8 @@
         if (!org && data.private) return root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, "No chair yet"), h("p", { class: "lead" }, "You are signed in, but nobody has given you a chair. Ask the person who manages the list."), press("Sign out", () => leave(false)))));
         if (!org) return root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, "Open your house"), h("p", { class: "lead" }, "Give it a name. You can change it later."), form([field("Name", h("input", { name: "name", required: true, maxlength: "80" }))], "Open it", async (doc) => { memory.write("org", (await api("/api/v1/orgs", doc)).id); await start(); }), press("Sign out", () => leave(false)))));
         memory.write("org", org.id);
+        for (const door of $$("[data-mine]")) door.textContent = "My house";
+        if (org.start) return root.replaceChildren(h("section", { class: "arrive" }, h("div", {}, h("h1", {}, org.name), h("p", { class: "lead" }, "This organisation opens only with its own sign-in service."), h("p", { class: "row-of" }, h("a", { class: "btn big", href: org.start }, "Sign in there"), press("Sign out", () => leave(false))))));
         house = await api(`/api/v1/orgs/${org.id}`);
         draw();
         if (location.hash === "#plan") $("#plan")?.scrollIntoView();

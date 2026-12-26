@@ -24,6 +24,11 @@
     "done": "The day is over, and this was real. You are done with me. Give the next model a fair test, and believe what you see."
   },
   "title": "Does a model change deserve a release?",
+  "knows": [
+    "a change of model",
+    "evaluations",
+    "behaviour and cost"
+  ],
   "goal": "Compare candidate behaviour and cost without sending real data to a model.",
   "mins": 24,
   "cue": "One leak is a no. The average does not matter.",

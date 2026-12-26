@@ -24,6 +24,11 @@
     "done": "That is everything, I think. You are done with me. But look behind the stove before you lock the door. Somebody may still be there."
   },
   "title": "The build cache kept a withdrawn package",
+  "knows": [
+    "withdrawn packages",
+    "build caches",
+    "what a build really used"
+  ],
   "goal": "Check what the build consumed after a supplier withdrawal.",
   "mins": 21,
   "cue": "Withdrawn is not the same as gone. Look in the cache.",

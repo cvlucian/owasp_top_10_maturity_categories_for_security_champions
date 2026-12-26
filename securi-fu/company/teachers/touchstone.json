@@ -24,6 +24,11 @@
     "done": "The joke is over, and you are done with me. I counted. Show every run, above all the ones that you would rather not."
   },
   "title": "Can the AI reviewer earn its place?",
+  "knows": [
+    "AI reviewers",
+    "labelled examples",
+    "false alarms"
+  ],
   "goal": "Compare a conventional check and an AI reviewer on the same labelled examples.",
   "mins": 10,
   "cue": "Show me all the runs, the bad ones too.",

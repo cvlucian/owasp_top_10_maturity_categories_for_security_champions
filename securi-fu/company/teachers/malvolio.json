@@ -24,6 +24,11 @@
     "done": "Our lesson is complete, and you are done with me. You did not start it, so you did not approve it. You may go, in stockings of any colour."
   },
   "title": "The urgent sign-in alert",
+  "knows": [
+    "phishing",
+    "sign-in requests that you did not start",
+    "passkeys"
+  ],
   "goal": "Recognise phishing, turn down a sign-in that you did not start and recover safely.",
   "mins": 14,
   "cue": "You did not start it? Then do not approve it.",

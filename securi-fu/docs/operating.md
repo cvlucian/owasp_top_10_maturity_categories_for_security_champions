@@ -40,6 +40,19 @@ All three have a read-only file system, limits for memory and processes, and alm
 
 If you put another proxy in the place of `door`, let it take in requests of up to 64 KB completely before it passes them on. nginx does so by itself. Otherwise a few slow visitors can keep the whole house busy.
 
+### Signing in with Google and LinkedIn
+
+People can always sign in with a link by email or a passkey. Google and LinkedIn are switched on as soon as their id and secret are set.
+
+1. **Google.** Open the Google Cloud console, make a project, fill in the consent screen with the name, the logo and the address of your privacy page, and create an OAuth client of the type web application. Add `https://securi.foo/with/google/back` as an authorised redirect address. Put the client id and the secret into `SECURIFU_GOOGLE_ID` and `SECURIFU_GOOGLE_SECRET`. The scopes are `openid`, `email` and `profile`, which need no review by Google.
+2. **LinkedIn.** Open the LinkedIn developer portal, create an app for your company page and ask for the product “Sign In with LinkedIn using OpenID Connect”. Add `https://securi.foo/with/linkedin/back` as an authorised redirect address. Put the client id and the secret into `SECURIFU_LINKEDIN_ID` and `SECURIFU_LINKEDIN_SECRET`.
+
+What counts is the number that the service gives to a person, because an address can move on to somebody else. Google vouches for its own addresses and for the domains that it hosts. Everybody else gets one mail on the first visit and opens it in the same browser.
+
+### Signing in with the service of a company
+
+An organisation with the Enterprise plan connects its own service under Settings: any service that speaks OpenID Connect, for example Microsoft Entra ID, Okta or Google Workspace. The page shows the address that has to be allowed there. The owner can let the house open only through this service. People are added and removed with SCIM 2.0.
+
 Secrets can also come from files: every setting has a twin that ends in `_FILE` and names the file to read, for example `SECURIFU_SMTP_PASSWORD_FILE`.
 
 ## Backstage

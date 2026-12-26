@@ -43,7 +43,8 @@
         "Exams with signed certificates",
         "Licences for three AI agents",
         "Notice when a teacher changes what you learned",
-        "Your records as a file, at any time"
+        "Your records as a file, at any time",
+        "An offline edition that updates over MCP"
       ],
       "limits": {
         "people": 1,
@@ -101,7 +102,7 @@
         "Five AI agents with every person",
         "Single sign-on with your own provider",
         "People added and removed through SCIM",
-        "Your own installation, online or offline",
+        "Your own installation, in your cloud or without a network",
         "There: the empty chair, a teacher made from your own incidents",
         "There: your own rules for how teachers may change"
       ],

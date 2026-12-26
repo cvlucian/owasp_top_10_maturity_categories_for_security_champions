@@ -108,6 +108,31 @@ def tick(args):
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
+def update(args):
+    """New editions from the academy that this house follows: over MCP, or from a file that somebody brought along."""
+    from .config import Config
+    from .remote import Carried, Remote, save
+    config = Config.read()
+    if args.save:
+        site = config.upstream or args.site.rstrip("/")
+        try:
+            entries, editions, key = save(Remote(site), args.save, config.upstream_key)
+        except (OSError, ValueError, KeyError) as problem:
+            raise SystemExit(f"Nothing was saved. {problem}") from None
+        print(f"{args.save} holds {editions} lessons and {entries} signed entries from {site}.\nFingerprint of the keys: {key}")
+        return 0
+    if not config.upstream:
+        raise SystemExit("This house follows nobody. Set SECURIFU_UPSTREAM and SECURIFU_UPSTREAM_KEY, or use the offline edition.")
+    academy = open_academy()
+    made = academy.growth.follow(Carried(args.source) if args.source else None)
+    trouble = academy.store.one("SELECT error FROM feeds WHERE id='other'")["error"]
+    if args.quiet:
+        return 0
+    waiting = academy.store.one("SELECT COUNT(*) AS n FROM proposals WHERE state='waiting'")["n"]
+    print(trouble or (f"{made} new edition{'s' if made != 1 else ''} from {config.upstream}." + (f" {waiting} wait for your yes backstage." if waiting else "") if made else f"Everything is up to date with {config.upstream}."))
+    return int(bool(trouble))
+
+
 def due(last, hour, clock):
     """Whether the daily round of this hour (UTC) has not been made yet."""
     mark = clock.replace(hour=hour, minute=0, second=0, microsecond=0)
@@ -384,6 +409,8 @@ def run(argv):
             part.add_argument(*names, **more)
     add("serve", serve, (["--host"], {"default": "127.0.0.1"}), (["--port"], {"type": int, "default": 8140}), (["--workers"], {"type": int, "default": 2, "help": "processes of a live site"}))
     add("tick", tick, (["--study"], {"type": int, "help": "how many teachers may write a deeper draft with the author model"}))
+    add("update", update, (["--save"], {"metavar": "FILE", "help": "fetch the update into a file, for a computer without a network"}), (["--from"], {"dest": "source", "metavar": "FILE", "help": "take the update from such a file"}),
+        (["--quiet"], {"action": "store_true"}), (["--site"], site))
     add("rounds", rounds, (["--hour"], {"type": int, "default": 5, "choices": range(24), "metavar": "0-23", "help": "when the daily round begins, in UTC"}))
     add("gate", gate, (["--teachers"], {"required": True}), (["--build"], {"help": "a JSON file with model, instructions, tools and permissions. instructions may be @FILE"}), (["--site"], site))
     add("mcp", mcp, (["--no-guards"], {"action": "store_true", "help": "do not offer the tools that read local files"}))

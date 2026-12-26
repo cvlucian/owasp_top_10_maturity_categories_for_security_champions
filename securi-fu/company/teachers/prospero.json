@@ -24,6 +24,11 @@
     "done": "Your task is complete, and I release you. You are done with me. Put the rule into the tool, and check the work. Now I will drown my book."
   },
   "title": "Build a reliable harness for coding agents",
+  "knows": [
+    "rules for coding agents",
+    "safe workspaces",
+    "fast feedback"
+  ],
   "goal": "Make the safe path repeatable through the workspace, tools, dependency policy and feedback loop.",
   "mins": 10,
   "cue": "A rule in a prompt is a wish. Put it in the tool.",

@@ -3,6 +3,7 @@
 "stop" items have to be solved. "look" items are for a person to weigh.
 """
 
+import datetime
 import importlib.util
 import json
 import os
@@ -12,8 +13,9 @@ import stat
 
 from .billing import compare
 from .company import Company
+from .doors import SERVICES
 from .mail import knock
-from .store import later
+from .store import later, now
 
 
 def check(config, growth=None, prices=compare, post=knock):
@@ -43,6 +45,12 @@ def check(config, growth=None, prices=compare, post=knock):
     stop(refusal, f"The mail server {config.smtp_host}:{config.smtp_port} does not let us in, so nobody can sign in. {refusal}")
     stop(not config.owners, "SECURIFU_OWNERS is empty. Nobody could go backstage and answer a teacher.")
     if not config.private:  # A customer's own installation sells nothing.
+        off = [item["name"] for name, item in SERVICES.items() if name not in config.doors]
+        look(off, f"Signing in with {' and '.join(off)} is off. It needs an id and a secret from the service, and this address to come back to: {config.site}/with/{next((name for name in SERVICES if name not in config.doors), 'google')}/back")
+        old = (now().date() - datetime.date.fromisoformat(company._read("compare.json")["checked"])).days
+        look(old > 60, f"The comparison with other products is {old} days old. Read their pages again and change the day in company/compare.json. A comparison has to be true on the day when somebody reads it.")
+        closed = [f"{item['by']}, {item['date']}" for item in company._read("place.json")["studies"].values() if not item["opened"]]
+        look(closed, f"These figures come from press releases that nobody has opened from here: {'; '.join(closed)}. Compare them, ask Gartner whether you may quote them on a sales page, and set opened to true in company/place.json.")
         names = {"number": "company number", "office": "registered office", "contact": "contact address"}
         for key, text in names.items():
             stop(not seller[key], f"The {text} of {seller['name']} is missing in company/plans.json. The law asks for it on the website.")

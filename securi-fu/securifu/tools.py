@@ -68,8 +68,11 @@ def fits(schema, value, path="the input"):
                 raise Refused(f"There is no field called {str(name)[:40]}.")
 
 
+ALONE = {"talk_to_teacher": "talk", "ask_teacher": "ask", "get_lesson": "lesson", "begin_play": "begin_play", "open_record": "open_record", "decide": "decide"}  # The tools of a server for one teacher, with shorter names
+
+
 class Tools:
-    def __init__(self, academy, guards=False):
+    def __init__(self, academy, guards=False, teacher=None):
         self.academy, self.house, self.company = academy, academy.house, academy.company
         read = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
         act = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False}
@@ -103,6 +106,17 @@ class Tools:
                                          {"type": "object", "properties": {"guard": {"type": "string", "enum": [n for n in NAMES if n in ("titania", "lady-macbeth", "vasantasena")]},
                                                                            "path": {"type": "string", "maxLength": 1000}, "history": {"type": "boolean", "description": "lady-macbeth: read the git history as well"}},
                                           "required": ["guard", "path"], "additionalProperties": False}, read, self.stand_guard)
+        if teacher:
+            self.table = {short: self._alone(teacher, *self.table[name]) for name, short in ALONE.items()}
+
+    def _alone(self, teacher, title, text, schema, hints, work):
+        """The same tool for one teacher, who does not have to be named."""
+        if "teacher" not in schema["properties"]:
+            return title, text, schema, hints, work
+        name = self.company.known(teacher)["name"]
+        fields = {key: value for key, value in schema["properties"].items() if key != "teacher"}
+        return title.replace("a teacher", name), text.replace("Begin with the name of a teacher, then send", "Begin without an id, then send").replace("a teacher", name), {**schema, "properties": fields, "required": [key for key in schema["required"] if key != "teacher"]}, hints, \
+            lambda caller, **values: work(caller, teacher=teacher, **values)
 
     def list(self):
         return [{"name": name, "title": title, "description": text, "inputSchema": schema, "outputSchema": OUT, "annotations": {"title": title, **hints}}
@@ -166,7 +180,9 @@ class Tools:
         if out["teacher"] != doc["id"]:
             raise Refused(f"This training belongs to {out['name']}.")
         if not training and say.strip():
+            hello = out["say"][:1]
             out = trainings.say(out["training"], {"say": say}, caller.chair, caller.peer)
+            out["say"] = hello + out["say"]
         end = "The training is done." if out["done"] else f"Training {out['training']}: {out['shown']} of {out['of']} goals reached. Send this id with your next words."
         return f"{doc['name']}:\n{spoken(out['say'])}\n\n{end}", out
 

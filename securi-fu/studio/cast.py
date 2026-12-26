@@ -429,8 +429,8 @@ def sganarelle():
     h = head(b, hat=True, tone="tan", nose=0.16, long=0.10, brow=INK, mood=0.35, lift=0.05, cheeks="#dd8a68")
     hood(h, lock("#2b221d"), front=0.55, back=-0.7, hat=True)
     hat = empty(h, (0, 0.05, 0.58), (6, -4, 0))
-    lathe([(1.02, 0.0), (1.10, 0.05), (1.02, 0.14), (0.82, 0.55), (0.55, 1.15), (0.24, 1.75), (0.001, 1.95)], felt(INK), hat)
-    for z, r in ((0.45, 0.90), (0.95, 0.66)):
+    lathe([(1.02, 0.0), (1.10, 0.05), (1.02, 0.14), (0.82, 0.48), (0.55, 0.97), (0.24, 1.44), (0.001, 1.58)], felt(INK), hat)
+    for z, r in ((0.40, 0.90), (0.81, 0.66)):
         ring((0, 0, z), r, 0.035, kit.brass(), hat)
     moustache(h, "#2b221d", wide=0.58, curl=0.30, thick=0.07)
     beard(h, "#2b221d", "point", -0.12)
@@ -486,7 +486,7 @@ def peer():
         a = math.radians(-80 + n * 20)
         tube([(math.sin(a) * 0.10, -0.12 - 0.02, 1.26), (math.sin(a) * 0.66, -math.cos(a) * 0.60, 0.70), (math.sin(a) * 1.025, -math.cos(a) * 0.965, 0.05), (math.sin(a) * 0.80, -math.cos(a) * 0.74, -0.74)], 0.012, paint("#c98f4f", rough=0.5, key="vein"), h) if abs(-80 + n * 20) > 45 else None
     for n, (x, lean) in enumerate(((-0.06, -24), (0.02, 4), (0.08, 28))):
-        plate([(-0.07, 0), (-0.09, 0.45), (0, 0.98), (0.09, 0.45), (0.07, 0)], 0.03, leafy("#4fae63"), h, at=(x, -0.02, 1.42), turn=(0, lean, 0), edge=0.02)
+        plate([(-0.07, 0), (-0.09, 0.34), (0, 0.72), (0.09, 0.34), (0.07, 0)], 0.03, leafy("#4fae63"), h, at=(x, -0.02, 1.42), turn=(0, lean, 0), edge=0.02)
     tube([(-0.12, -0.13, 0.85), (0, -0.158, 0.83), (0.12, -0.13, 0.85)], 0.020, cloth(CORAL), b)
     for side in (-1, 1):
         tube([(0.075 * side, -0.165, 0.80), (0.080 * side, -0.195, 0.68), (0.085 * side, -0.200, 0.56)], 0.013, cloth(CORAL), b)
@@ -512,9 +512,9 @@ def prospero():
     beard(h, "#d9d6cf", "long", 0.75)
     moustache(h, "#d9d6cf", wide=0.46, curl=-0.10, thick=0.10)
     hat = brim(h, felt(night), wide=1.62, z=0.56, turn=(6, 0, 0), high=0.30, top=0.80, band=BRASS)
-    lathe([(0.95, 0.12), (0.80, 0.55), (0.55, 1.10), (0.30, 1.62), (0.10, 2.05), (0.001, 2.16)], felt(night), hat)
+    lathe([(0.95, 0.12), (0.78, 0.46), (0.54, 0.86), (0.30, 1.24), (0.10, 1.56), (0.001, 1.64)], felt(night), hat)
     star = [(math.sin(math.radians(36 * n)) * (1 if n % 2 == 0 else 0.45), math.cos(math.radians(36 * n)) * (1 if n % 2 == 0 else 0.45), 0) for n in range(10)]
-    for x, y, z, s in ((-0.25, -0.86, 0.62, 0.17), (0.30, -0.74, 0.86, 0.13), (-0.02, -0.55, 1.28, 0.12)):
+    for x, y, z, s in ((-0.25, -0.86, 0.50, 0.16), (0.30, -0.74, 0.68, 0.12), (-0.02, -0.55, 0.99, 0.11)):
         plate(star, 0.05, paint("#f0c75e", rough=0.3, metal=1.0, key="star"), hat, at=(x, y, z), turn=(-22, 0, 0), size=s, edge=0.02)
     rod((0.36, -0.30, 0.10), (0.35, -0.29, 1.18), 0.014, paint("#7b5838", rough=0.6, bump=0.4, scale=30, key="staff"), b)
     ball((0.35, -0.29, 1.215), 0.042, paint("#7fe3b4", rough=0.1, coat=1.0, glow=0.6, key="orb"), b)
@@ -611,9 +611,9 @@ def laertes():
     for z in (0.79, 0.72, 0.65, 0.58):
         ball((0.055, -0.185 + (z - 0.6) * 0.16, z), 0.0095, kit.brass(), b)
     steel = paint("#c9d1d3", rough=0.16, metal=1.0, key="blade")
-    rod((0.345, -0.265, 0.70), (0.41, -0.33, 1.33), 0.0065, steel, b, thin=0.004)
+    rod((0.345, -0.265, 0.70), (0.330, -0.33, 1.28), 0.0065, steel, b, thin=0.004)
     lathe([(0.001, 0.0), (0.045, 0.006), (0.056, 0.022), (0.048, 0.022), (0.001, 0.012)], kit.brass(), b, at=(0.348, -0.268, 0.757), turn=(-6, 5, 0))
-    ball((0.412, -0.332, 1.34), 0.011, paint(CORAL, key="tip"), b)
+    ball((0.330, -0.332, 1.29), 0.011, paint(CORAL, key="tip"), b)
 
 
 def titania():
@@ -628,7 +628,7 @@ def titania():
         plate(LEAF, 0.02, paint(("#f2b8cf", "#bfe6d0", "#d9c6ec")[n % 3], rough=0.4, coat=0.4, key="petal"), ringed, at=(math.sin(a) * 0.82, -math.cos(a) * 0.80, 0.02), turn=(-8, math.degrees(a) * 0.45, math.degrees(a) * 0.5), size=0.52 + 0.24 * math.cos(a), edge=0.02)
     wing = veil("#c9f5e3", 0.78)
     for side in (-1, 1):
-        group = empty(b, (0.05 * side, 0.115, 0.80), (0, 0, 0), (side, 1, 1))
+        group = empty(b, (0.05 * side, 0.115, 0.80), (0, 0, 0), (0.70 * side, 1, 0.95))
         plate([(0, 0), (0.13, 0.30), (0.36, 0.52), (0.52, 0.44), (0.47, 0.20), (0.26, 0.02)], 0.004, wing, group, edge=0.004)
         plate([(0, 0), (0.24, -0.02), (0.41, -0.16), (0.36, -0.30), (0.18, -0.26)], 0.004, wing, group, edge=0.004)
 
@@ -734,8 +734,59 @@ def alcestis():
         plate(LEAF, 0.02, leafy("#4f9a63"), h, at=(math.sin(a + 0.15) * 1.10, -math.cos(a + 0.15) * 0.86, 0.72 + 0.16 * math.cos(a)), turn=(-20, 70 if n % 2 else -70, math.degrees(a) * 0.8), size=0.24, edge=0.02)
 
 
+# ---- three who learn: a developer, a colleague from any other room, and an AI agent
+
+def developer():
+    b = figure("#3f6f8a", trousers="#2c3b4a", tone="brown", shoes="#e8ebe6", left=(0.155, -0.40, 0.690), right=(-0.155, -0.40, 0.690))
+    h = head(b, tone="brown", brow="#1f1512", mood=0.1)
+    hood(h, lock("#1f1512"), front=0.52, back=-0.62)
+    around = [(0.10 + math.sin(a) * 0.62, 0.05 - math.cos(a) * 0.45, 0.86, 0.34) for a in (math.radians(d) for d in range(0, 360, 60))]
+    blob(around + [(0.02, 0.02, 1.0, 0.42)], lock("#1f1512"), h, detail=0.07)
+    ring((0, 0.04, 0.05), 1.10, 0.075, cloth("#e97f66"), h, turn=(90, 0, 0))
+    for side in (-1, 1):
+        cushion((1.06 * side, 0.0, -0.05), (0.20, 0.42, 0.50), cloth("#e97f66"), h, round_=0.5)
+    lathe([(0.075, 0.075), (0.125, 0.05), (0.15, 0.0), (0.13, -0.03), (0.07, 0.0)], cloth("#35607a"), b, at=(0, 0.0, 0.86), turn=(-6, 0, 0))
+    cushion((0, -0.375, 0.650), (0.300, 0.215, 0.014), paint("#c9d4cf", rough=0.3, metal=0.5, key="metal"), b, turn=(4, 0, 0), round_=0.02, soft=1)
+    cushion((0, -0.492, 0.745), (0.300, 0.012, 0.190), paint("#c9d4cf", rough=0.3, metal=0.5, key="metal"), b, turn=(-14, 0, 0), round_=0.02, soft=1)
+    ball((0, -0.507, 0.745), (0.020, 0.006, 0.020), paint("#19c37d", rough=0.3, glow=0.6, key="lamp"), b)
+
+
+def colleague():
+    b = figure("#e5ae2b", shirt=WHITE, trousers="#5b4a78", tone="fair", shoes="#5b4a78", left=(0.200, -0.335, 0.800))
+    h = head(b, tone="fair", brow="#7a3f22", mood=0.25, cheeks="#efa28e")
+    hood(h, lock("#8c4a28"), front=0.50, back=-0.90)
+    ball((0, 0.22, 1.12), (0.46, 0.44, 0.40), lock("#8c4a28"), h)
+    for side in (-1, 1):
+        ring((0.37 * side, -1.06, 0.11), 0.30, 0.040, paint("#0b7a4b", rough=0.3, coat=0.5, key="frame"), h, turn=(90, 0, 12 * side))
+    rod((-0.09, -1.11, 0.13), (0.09, -1.11, 0.13), 0.034, paint("#0b7a4b", rough=0.3, coat=0.5, key="frame"), h)
+    mug = empty(b, (0.200, -0.395, 0.835), size=0.055)
+    lathe([(0.001, -0.8), (0.72, -0.8), (0.78, -0.7), (0.80, 0.8), (0.70, 0.8), (0.68, -0.6), (0.001, -0.6)], paint(WHITE, rough=0.2, coat=0.6, key="china"), mug)
+    ring((0.86, 0, 0.0), 0.44, 0.13, paint(WHITE, rough=0.2, coat=0.6, key="china"), mug, turn=(90, 0, 0))
+    ball((0, 0, 0.55), (0.66, 0.66, 0.05), paint("#4a2c1b", rough=0.2, key="coffee"), mug)
+
+
+def agent():
+    shell, dark, green = paint("#f4f8f5", rough=0.28, coat=0.6, key="shell"), paint("#10241c", rough=0.15, coat=0.8, key="screen"), paint("#19c37d", rough=0.35, coat=0.4, glow=0.25, key="green")
+    b = figure(shell, trousers=paint("#c4d3ca", rough=0.35, coat=0.4, key="limb"), sleeves=paint("#c4d3ca", rough=0.35, coat=0.4, key="limb"), shoes="#0b7a4b", tone="#f4f8f5", gloves="#0b7a4b", belly=0.96)
+    h = head(b, tone="#10241c", nose=0, brow=None, ears=False, skull=False, eye=1.12, wide=0.40, mouth=(-0.38, 0.24))
+    cushion((0, 0.06, 0.02), (2.20, 1.72, 1.86), shell, h, round_=0.52)
+    cushion((0, -0.74, 0.0), (1.74, 0.24, 1.28), dark, h, round_=0.36)
+    for side in (-1, 1):
+        cushion((1.16 * side, 0.04, 0.0), (0.20, 0.52, 0.62), green, h, round_=0.4)
+    rod((0, 0.05, 0.92), (0, 0.05, 1.34), 0.055, paint("#c4d3ca", rough=0.35, coat=0.4, key="limb"), h)
+    ball((0, 0.05, 1.45), (0.17, 0.17, 0.17), green, h)
+    cushion((0, -0.172, 0.665), (0.150, 0.030, 0.110), dark, b, turn=(-8, 0, 0), round_=0.3)
+    for n in range(3):
+        ball((-0.040 + 0.040 * n, -0.190, 0.668), (0.011, 0.008, 0.011), green, b)
+
+
+def nobody():
+    """The last seat stays empty."""
+
+
 ORDER = ("cyrano polonius malvolio stockmann eliza tartuffe dromio falstaff quince harpagon portia sganarelle firs sly birnam peer rosencrantz prospero "
          "juliet bottom truffaldino segismundo miranda lear lady-macbeth puck hamlet laertes titania vasantasena cordelia cassandra bassanio touchstone alcestis").split()
+LEARNERS = ("developer", "colleague", "agent", "nobody")
 
 
 def seat(name):

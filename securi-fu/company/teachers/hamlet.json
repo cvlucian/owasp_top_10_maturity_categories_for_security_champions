@@ -24,6 +24,11 @@
     "done": "The rest is silence, because the lesson is over. You are done with me. When the alarm rings, do not think for four acts. Act."
   },
   "title": "The file nobody should open",
+  "knows": [
+    "decoys",
+    "files that nobody should open",
+    "the first alarm"
+  ],
   "goal": "Place decoys that only an intruder would touch, and act on the first alarm.",
   "mins": 13,
   "cue": "If nobody should touch it, one touch is enough.",

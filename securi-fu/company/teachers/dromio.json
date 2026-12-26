@@ -24,6 +24,11 @@
     "done": "Done, done. You are done with both of us, my brother and me. Before you hand it over, ask whose it is. Now I have to run."
   },
   "title": "One statement, two tenants",
+  "knows": [
+    "other customers’ data",
+    "access to single records",
+    "tests with two tenants"
+  ],
   "goal": "Keep object access tied to a verified tenant on every path.",
   "mins": 20,
   "cue": "The same number can belong to two customers. Ask whose it is.",

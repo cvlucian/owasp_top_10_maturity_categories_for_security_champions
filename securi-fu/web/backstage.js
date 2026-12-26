@@ -3,7 +3,7 @@
 {
   const { $, h, api, day, list } = window.House, { complain, form, press, field, section, plural } = window.Desk, root = $("#backstage");
   const data = JSON.parse(root.dataset.house), faculty = Object.fromEntries(data.teachers.map((item) => [item.id, item]));
-  const name = (id) => faculty[id]?.name || id, prop = (id, size = 48) => h("img", { class: "prop", src: faculty[id]?.prop || data.chair, alt: "", width: String(size), height: String(size), loading: "lazy" });
+  const name = (id) => faculty[id]?.name || id, prop = (id, size = 48) => h("img", { class: "face", src: faculty[id]?.prop || data.chair, alt: "", width: String(size), height: String(size), loading: "lazy" });
   const HIDDEN = /(?!\n)[\p{C}\p{Zl}\p{Zp}\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\ufe00-\ufe0f\uffa0\u{e0100}-\u{e01ef}]/gu;
   const LEVELS = [["Asks first", "Every change waits for you."], ["Headlines", "News from the approved sources and the figures about missed records go out alone."], ["Scenes too", "Also the names and the pressure in a scene, after the examiner has agreed."]];
   const STATES = { published: "Published", rejected: "Refused", failed: "Did not pass the checks", stale: "Out of date" };

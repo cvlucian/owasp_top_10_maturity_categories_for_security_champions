@@ -24,6 +24,11 @@
     "done": "Finished, and every shirt is in its trunk. You are done with me. Ask whose memory it is, and who is looking. Is there any soup?"
   },
   "title": "A memory that crosses a boundary",
+  "knows": [
+    "the memory of an agent",
+    "retrieval",
+    "corrections"
+  ],
   "goal": "Keep retrieval, memory and corrections within the right audience.",
   "mins": 18,
   "cue": "Whose memory is this, and who else can see the screen?",

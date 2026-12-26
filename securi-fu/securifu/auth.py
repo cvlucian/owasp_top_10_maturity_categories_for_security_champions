@@ -1,4 +1,4 @@
-"""Signing in: a link by email, a passkey, or the sign-in service of an organisation.
+"""Signing in: a link by email, a passkey, an account at Google or LinkedIn, or the sign-in service of an organisation.
 
 There are no passwords here, so there is none to steal. Tokens are stored as digests only.
 """
@@ -39,7 +39,7 @@ class Session(dict):
 
 class Auth:
     def __init__(self, academy):
-        self.academy, self.store, self.house, self.config = academy, academy.store, academy.house, academy.config
+        self.academy, self.store, self.house, self.config, self.doors = academy, academy.store, academy.house, academy.config, None
 
     # ---- the link
 
@@ -58,8 +58,23 @@ class Auth:
         link = f"/enter#{token}"  # After the #, so it never reaches a log.
         if not self.config.live:
             return link
-        queue(self.store, address, "Your way in", f"Open this link to sign in at {self.config.site}. It works once and for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n\n"
+        own = "".join(f"\n{org['name']} has its own sign-in. It starts here: {self.config.site}/sso/{org['id']}\n" for org in self.house.with_sso(address))
+        queue(self.store, address, "Your way in", f"Open this link to sign in at {self.config.site}. It works once and for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n{own}\n"
               "You did not ask for it? Then you can ignore this mail. Nobody gets in without the link.", later(minutes=LINK_MINUTES))
+        return None
+
+    def confirm(self, address, door):
+        """The first visit with an account at Google or LinkedIn whose address nobody has confirmed to us. Its owner opens one link. Returns the link in local mode."""
+        if not self.store.allow(f"link:{hidden(address)[:24]}", 5, 3600) or (self.config.private and not self.house.person_by_email(address)):
+            return None
+        token, name = secrets.token_urlsafe(32), {"google": "Google", "linkedin": "LinkedIn"}[door[0]]
+        with self.store.tx() as db:
+            db.execute("INSERT INTO logins(token,email,created,expires,door) VALUES(?,?,?,?,?)", (hidden(token), address, stamp(), later(minutes=LINK_MINUTES), json.dumps(door)))
+        link = f"/enter#{token}"
+        if not self.config.live:
+            return link
+        queue(self.store, address, f"Connect {name}", f"Somebody wants to sign in at {self.config.site} with a {name} account that has this address. If it was you, open this link once, in the same browser. From then on, {name} is enough. The link works for {LINK_MINUTES} minutes.\n\n{self.config.site}{link}\n\n"
+              "It was not you? Then you can ignore this mail. Nothing happens without the link.", later(minutes=LINK_MINUTES))
         return None
 
     def move(self, session, address):
@@ -79,7 +94,7 @@ class Auth:
               "You did not ask for it? Then you can ignore this mail. Nothing changes without the link.", later(minutes=LINK_MINUTES))
         return None
 
-    def enter(self, token, session=None):
+    def enter(self, token, session=None, state=""):
         """Open a sign-in link. A link for a new address works only for the person who asked for it, so a typing error hands the account to nobody."""
         with self.store.tx() as db:
             row = db.execute("SELECT * FROM logins WHERE token=?", (hidden(str(token)),)).fetchone()
@@ -87,14 +102,19 @@ class Auth:
                 raise Refused("This link does not work any more. Ask for a new one.", 410)
             if row["person"] and (not session or session.org or session["person"] != row["person"]):
                 raise Refused("Open this link in the browser where you are signed in.", 403)
+            if row["door"] and json.loads(row["door"])[3] != hidden(state or ""):
+                raise Refused("Open this link in the browser where you began.", 403)
             db.execute("UPDATE logins SET used=? WHERE token=?", (stamp(), row["token"]))
             if row["person"]:
                 old = self.house.new_address(row["person"], row["email"])
                 queue(self.store, old, "Your address has changed", f"Your account at {self.config.site} uses another email address now. This address does not open it any more.\n\n"
                       f"Was it not you? Then tell us at once: {self.config.site}/trust#report")
-        person = self.house.person_by_email(row["email"], create=not self.config.private)
+        door = json.loads(row["door"]) if row["door"] else None
+        person = self.house.person_by_email(row["email"], create=not self.config.private, name=door[2] if door else "")
         if not person:
             raise Refused("This link does not work any more. Ask for a new one.", 410)
+        if door and self.doors:
+            self.doors.tie(door[0], door[1], person["id"])
         return self.open(person["id"], "email")
 
     # ---- the session

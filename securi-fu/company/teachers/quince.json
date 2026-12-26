@@ -24,6 +24,11 @@
     "done": "That is the whole play, and nobody was insulted. You are done with me. Keep the data in its own box. I will sweep the stage."
   },
   "title": "A report filter becomes an instruction",
+  "knows": [
+    "SQL injection",
+    "safe queries",
+    "filters and reports"
+  ],
   "goal": "Separate user data from query structure and preserve authorisation.",
   "mins": 22,
   "cue": "Data goes in as a value. Never as part of the sentence.",

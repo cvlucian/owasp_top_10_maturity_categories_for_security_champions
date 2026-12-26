@@ -24,6 +24,11 @@
     "done": "Done. That took less than forty minutes, and you are done with me. I will be back under another name, and you will know me by my knocking."
   },
   "title": "The visitor who tried every door",
+  "knows": [
+    "probing at machine speed",
+    "rate limits",
+    "blocks that you can undo"
+  ],
   "goal": "Recognise machine-speed probing by what it does, and answer with a step that you can undo.",
   "mins": 15,
   "cue": "Count what a visitor does. Ignore what it calls itself.",

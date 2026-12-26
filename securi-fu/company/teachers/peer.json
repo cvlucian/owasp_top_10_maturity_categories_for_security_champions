@@ -24,6 +24,11 @@
     "done": "That was the last layer, and look, there is something in the middle after all. You are done with me. If it does not need the key, take the key away."
   },
   "title": "A container without a reason to call the API",
+  "knows": [
+    "containers in Kubernetes",
+    "service account tokens",
+    "rights at runtime"
+  ],
   "goal": "Check the identity and runtime a workload actually receives.",
   "mins": 17,
   "cue": "If it does not need the key, it should not carry the key.",

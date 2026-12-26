@@ -24,6 +24,11 @@
     "done": "Salute. The bout is over, and nobody was hurt. You are done with me. No signature, no match."
   },
   "title": "The friendly bout",
+  "knows": [
+    "permission to test",
+    "scope",
+    "stopping a test"
+  ],
   "goal": "Commission an AI security test with a clear scope, a known tool and a way to stop it.",
   "mins": 14,
   "cue": "Before the bout, check the foils.",

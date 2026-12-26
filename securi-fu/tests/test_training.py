@@ -259,6 +259,20 @@ class Path(Talking):
                 with self.assertRaises(Refused):
                     self.trainings.did(self.number, wrong)
 
+    def test_what_the_page_has_shown_is_not_asked_again(self):
+        self.open()
+        self.trainings.say(self.number, {"say": "test me"})
+        first = self.last(self.say("go on"), "ask")
+        self.answer(first["question"])
+        play, _ = self.sit("puck", kind="practice")
+        self.trainings.did(self.number, {"play": play})
+        out = self.say("Go on")
+        while not out["done"]:
+            self.assertNotEqual(self.last(out, "ask")["question"], first["question"])
+            self.assertIsNone(self.last(out, "scene"))
+            out = self.say(self.right(self.last(out, "ask")))
+        self.assertEqual(out["shown"], out["of"])
+
     def test_somebody_changes_from_the_page_to_the_talk(self):
         org, person, chair = self.team()
         self.open(chair=chair)

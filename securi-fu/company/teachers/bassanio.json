@@ -24,6 +24,11 @@
     "done": "You chose well, and you are done with me. Do not choose by the label on the box. I owe my whole marriage to that."
   },
   "title": "Choose the right AI-DLC workflow",
+  "knows": [
+    "AI-DLC workflows",
+    "the size of a risk",
+    "decisions for people"
+  ],
   "goal": "Match an AWS AI-DLC v2 profile to the change and keep a human decision where it matters.",
   "mins": 8,
   "cue": "Do not choose by the label on the box.",

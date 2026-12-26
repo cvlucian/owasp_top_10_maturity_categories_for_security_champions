@@ -24,6 +24,11 @@
     "done": "You are done with me. Revoke it, replace it, look at who used it. In that order. Put out the light when you go."
   },
   "title": "The key in the old commit",
+  "knows": [
+    "leaked keys",
+    "Git history",
+    "new keys for old"
+  ],
   "goal": "Find leaked credentials, revoke them first and clean up afterwards.",
   "mins": 14,
   "cue": "You cannot wash a key clean. Revoke it.",

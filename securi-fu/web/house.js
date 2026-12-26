@@ -1,9 +1,12 @@
 "use strict";
-/* Securi Fu · what the public pages need: the seating plan, the search, the scenes, questions and copy buttons. */
+/* Securi Fu · what every page needs: living faces, the profile card, the search, the scenes and copy buttons. */
 {
   const $ = (query, root = document) => root.querySelector(query);
   const $$ = (query, root = document) => [...root.querySelectorAll(query)];
-  const ICONS = { check: "m5 12.5 4.5 4.5L19 7.5", stop: "M12 7v6m0 3.6v.1M12 3.5l9 16H3z" };
+  const ICONS = {
+    check: "m5 12.5 4.5 4.5L19 7.5", stop: "M12 7v6m0 3.6v.1M12 3.5l9 16H3z", shut: "M6 6l12 12M18 6 6 18", pause: "M9 6v12M15 6v12", play: "M8 5.5v13l10-6.5z", again: "M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4",
+    voice: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11", talk: "M4 5h16v11H11l-5 4v-4H4z", go: "M5 12h14m-6-6 6 6-6 6",
+  };
 
   /** Build an element. Text always goes in as text, so content can never become markup. */
   function h(tag, props = {}, ...kids) {
@@ -50,13 +53,90 @@
   const list = (items) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
   const day = (text) => new Date(`${text.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-  // ---- the lights on the seating plan
+  // ---- faces that live: their eyes follow the pointer, they blink, they sleep and they speak
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), living = new Map();
+  let aim = null, due = false;
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) if (living.has(target)) living.get(target).seen = isIntersecting;
+    look();
+  }, { rootMargin: "60px" });
+
+  /** Give life to every face inside a part of the page. */
+  function enliven(root = document) {
+    for (const node of [...(root.matches?.("[data-alive]") ? [root] : []), ...$$("[data-alive]", root)]) {
+      if (living.has(node)) continue;
+      living.set(node, { pupils: $$(".pupil", node).map((pupil) => [pupil, ...pupil.dataset.room.split(" ").map(Number)]), seen: false });
+      watch.observe(node);
+    }
+  }
+
+  function look() {
+    if (due || !aim) return;
+    due = true;
+    requestAnimationFrame(() => {
+      due = false;
+      for (const [node, one] of living) {
+        if (!node.isConnected) { living.delete(node); watch.unobserve(node); continue; }
+        if (!one.seen) continue;
+        const box = node.getBoundingClientRect(), x = aim.x - box.left - box.width / 2, y = aim.y - box.top - box.height * (box.height > box.width * 1.2 ? 0.22 : 0.42), far = Math.hypot(x, y) || 1, pull = Math.min(1, far / (box.width * 0.9));
+        turn(one, x / far * pull, y / far * pull);
+      }
+    });
+  }
+
+  const turn = (one, x, y) => { for (const [pupil, wide, high] of one.pupils) pupil.style.transform = `translate(${(x * wide).toFixed(2)}px,${(y * high).toFixed(2)}px)`; };
+
+  function blink(node) {
+    node.classList.add("blink");
+    setTimeout(() => node.classList.remove("blink"), 130);
+  }
+
+  document.addEventListener("pointermove", (event) => { if (event.pointerType !== "touch") { aim = { x: event.clientX, y: event.clientY }; look(); } }, { passive: true });
+  document.addEventListener("pointerdown", (event) => { aim = { x: event.clientX, y: event.clientY }; look(); }, { passive: true });
+  document.addEventListener("scroll", look, { passive: true });
+  if (!calm.matches) {
+    setInterval(() => {
+      if (document.hidden) return;
+      const seen = [...living].filter(([, one]) => one.seen);
+      for (const [node, one] of seen) {
+        if (Math.random() < 0.055) blink(node);
+        if ((!aim || matchMedia("(hover: none)").matches) && Math.random() < 0.09) turn(one, Math.random() * 1.6 - 0.8, Math.random() - 0.45);  // Without a pointer they look around.
+      }
+    }, 300);
+  }
+
+  /** The shape of a mouth: closed with a smile, or open by some amount. */
+  function lips(mouth, open = 0, smile = 0.95) {
+    const [x, y, w] = mouth.dataset.at.split(" ").map(Number), s = w * (1 - 0.22 * open), n = (value) => value.toFixed(2);
+    mouth.classList.toggle("open", open > 0.05);
+    mouth.setAttribute("d", open > 0.05 ? `M${n(x - s)} ${n(y)}Q${n(x)} ${n(y + w * 0.25)} ${n(x + s)} ${n(y)}Q${n(x)} ${n(y + w * (0.8 + 1.5 * open))} ${n(x - s)} ${n(y)}Z` : `M${n(x - w)} ${n(y)}Q${n(x)} ${n(y + w * smile)} ${n(x + w)} ${n(y)}`);
+  }
+
+  /** Move the mouth until the returned function is called. */
+  function speak(node) {
+    const mouths = $$(".mouth", node);
+    if (calm.matches || !mouths.length) return () => {};
+    const beat = setInterval(() => { const mouth = mouths[Math.floor(Date.now() / 1900) % mouths.length]; for (const one of mouths) lips(one, one === mouth ? 0.15 + Math.random() * 0.8 : 0); }, 95);
+    return () => { clearInterval(beat); for (const mouth of mouths) lips(mouth); };
+  }
+
+  /** A short show of feeling: glad jumps, sorry looks down. */
+  function feel(node, mood) {
+    if (!node) return;
+    node.classList.remove("glad", "sorry");
+    void node.offsetWidth;
+    node.classList.add(mood);
+    if (mood === "sorry") for (const mouth of $$(".mouth", node)) { lips(mouth, 0, -0.5); setTimeout(() => lips(mouth), 1600); }
+    setTimeout(() => node.classList.remove(mood), 1600);
+  }
+
+  enliven();
+
+  // ---- the lights: who has already trained with whom
 
   function shine(lights) {
-    for (const seat of $$("[data-plan] .seat")) {
-      const level = lights[seat.dataset.id];
-      if (level) seat.dataset.light = level;
-    }
+    for (const seat of $$("[data-crowd] [data-card]")) if (lights[seat.dataset.card]) seat.dataset.light = lights[seat.dataset.card];
   }
 
   function remember(teacher, level) {
@@ -195,7 +275,7 @@
       show(h(head, { class: "ask" }, `${title}: ${result.right} of ${result.of}`), reasons.length ? h("p", {}, reasons.join(" ")) : null,
         exam ? h("ol", { class: "trail" }, result.decisions.map((item) => h("li", {}, h("b", { class: item.right ? "good" : "bad" }, item.right ? "Right" : `Better: ${SAID[item.best]}`), h("span", {}, item.why)))) : null,
         h("div", { class: "outcome" }, h("p", { class: "rule-line paper" }, box.dataset.rule), h("p", { class: "acts" }, links)));
-      options.finished?.(result);
+      options.finished?.(result, run.play);
     }
 
     const button = $("[data-begin]", box);
@@ -205,74 +285,87 @@
 
   $$("[data-play]").filter((box) => box.classList.contains("play")).forEach((box) => play(box));
 
-  // ---- the seating plan and its ticket
+  // ---- the audience: rows that take a nap, and faces that open a profile card
 
-  const plan = $("[data-plan]"), ticket = $("[data-ticket]");
-  let shown = null;
+  const crowd = $("[data-crowd]");
 
-  function point(seat) {
-    if (!ticket || seat === shown) return;
-    shown?.classList.remove("shown");
-    shown = seat;
-    ticket.parentElement.classList.add("picked");
-    seat.classList.add("shown");
-    const own = seat.dataset.id === "empty-chair", name = own ? "Your seat" : $("span", seat).textContent;
-    $("img", ticket).src = $("img", seat).src;
-    $(".who", ticket).textContent = name;
-    $("h3", ticket).textContent = seat.dataset.title;
-    $(".cue", ticket).textContent = seat.dataset.cue;
-    $(".meta", ticket).textContent = own ? "" : `${seat.dataset.mins} minutes · from ${seat.dataset.play}${"guard" in seat.dataset ? " · also stands guard" : ""}`;
-    $(".acts", ticket).replaceChildren(...(own ? [h("a", { class: "btn", href: seat.href }, "See the last seat")] : [h("a", { class: "btn", href: `${seat.href}#practice` }, "Play a scene"), h("a", { class: "btn quiet", href: seat.href }, `Meet ${name}`)]));
+  /** Only these stay awake. Without a list everybody does. */
+  function wake(chosen) {
+    for (const seat of $$("a", crowd)) {
+      const awake = !chosen || chosen(seat);
+      $("[data-alive]", seat).classList.toggle("asleep", !awake);
+      seat.classList.toggle("naps", !awake);
+    }
   }
 
-  if (plan) {
-    const touch = matchMedia("(hover: none)");
-    for (const seat of $$(".seat", plan)) {
-      seat.addEventListener("pointerenter", (event) => event.pointerType !== "touch" && point(seat));
-      seat.addEventListener("focus", () => seat.matches(":focus-visible") && point(seat));
-      seat.addEventListener("click", (event) => { if (touch.matches && ticket && seat !== shown) { event.preventDefault(); point(seat); } });
+  if (crowd) {
+    const floor = $(".floor"), chips = $$(".chip", floor);
+    floor.hidden = false;
+    for (const chip of chips) {
+      chip.addEventListener("click", () => {
+        const on = chip.getAttribute("aria-pressed") !== "true";
+        for (const other of chips) other.setAttribute("aria-pressed", String(on && other === chip));
+        for (const seat of $$("[data-found]", crowd)) seat.removeAttribute("data-found");
+        wake(on ? (seat) => seat.dataset.row === chip.dataset.row : null);
+      });
     }
     shine(memory.read("lights", {}));
     if (memory.read("signed", false)) api("/api/v1/me/lights").then(shine).catch((problem) => problem.status === 401 && memory.write("signed", false));
   }
 
+  /** A part of a page that our own server has made. Scripts in it do not run. */
+  async function part(path, query) {
+    const answer = await fetch(path).catch(() => null);
+    if (!answer?.ok) throw new Problem("That did not load. Try again in a moment.", answer?.status || 0);
+    return document.adoptNode($(query, new DOMParser().parseFromString(await answer.text(), "text/html")));
+  }
+
+  const cards = new Map();
+  const card = (teacher) => {
+    if (!cards.has(teacher)) cards.set(teacher, part(`/faculty/${teacher}/card`, ".profile").catch((problem) => { cards.delete(teacher); throw problem; }));
+    return cards.get(teacher).then((node) => node.cloneNode(true));
+  };
+
+  /** Open a profile card on top of the page. */
+  async function show(teacher) {
+    const profile = await card(teacher), box = h("dialog", { class: "card-of", "aria-labelledby": `who-${teacher}` });
+    const shut = h("button", { type: "button", class: "round shut", "aria-label": "Close", onclick: () => box.close() }, icon("shut"));
+    box.append(shut, profile);
+    box.addEventListener("click", (event) => { if (event.target === box) box.close(); });
+    box.addEventListener("close", () => box.remove());
+    $("[data-talk-to]", box).addEventListener("click", (event) => { if (window.House.meet) { event.preventDefault(); box.close(); window.House.meet(teacher); } });
+    document.body.append(box);
+    box.showModal();
+    $("h2", box)?.focus();
+    enliven(box);
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("[data-card]");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    show(link.dataset.card).catch(() => location.assign(link.href));
+  });
+
   // ---- the search
 
   for (const form of $$(".find")) {
     const input = $("input", form), status = $(".found", form), ideas = $(".ideas", form);
-    let turn = 0, timer;
+    let round = 0, timer;
     ideas.hidden = false;
     async function find() {
-      const text = input.value.trim(), mine = ++turn;
-      if (!plan) return;
-      if (text.length < 3) { plan.classList.remove("searching"); status.textContent = ""; return; }
+      const text = input.value.trim(), mine = ++round;
+      if (!crowd) return;
+      if (text.length < 3) { wake(); for (const seat of $$("[data-found]", crowd)) seat.removeAttribute("data-found"); status.textContent = ""; return; }
       const found = await api(`/api/v1/find?q=${encodeURIComponent(text)}`).then((data) => data.teachers, () => []);
-      if (mine !== turn) return;
-      const seats = $$(".seat", plan);
-      for (const seat of seats) seat.toggleAttribute("data-found", found.includes(seat.dataset.id));
-      plan.classList.toggle("searching", found.length > 0);
-      const people = found.map((name) => $("span", seats.find((seat) => seat.dataset.id === name)).textContent);
-      status.textContent = found.length ? `${list(people)} ${found.length === 1 ? "knows" : "know"} about this.` : "Nobody teaches that yet. Try other words.";
-      if (found.length) point(seats.find((seat) => seat.dataset.id === found[0]));
+      if (mine !== round) return;
+      for (const seat of $$("a", crowd)) seat.toggleAttribute("data-found", found.includes(seat.dataset.card));
+      wake(found.length ? (seat) => found.includes(seat.dataset.card) : null);
+      const people = found.map((name) => $(`[data-card="${name}"] .name`, crowd).textContent);
+      status.textContent = found.length ? `${list(people)} ${found.length === 1 ? "knows" : "know"} about this. Everybody else takes a nap.` : "Nobody teaches that yet. Try other words.";
     }
-    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(find, 280); });
-    form.addEventListener("submit", (event) => { if (plan) { event.preventDefault(); find(); } });
-    for (const idea of $$("[data-idea]", form)) idea.addEventListener("click", () => { input.value = idea.textContent; if (plan) find(); else form.requestSubmit(); });
-  }
-
-  // ---- questions
-
-  for (const form of $$(".question")) {
-    const button = $("button", form), verdict = $(".verdict", form), answer = $("details", form);
-    button.hidden = false;
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const chosen = $$("input:checked", form).map((input) => input.value).join(" ");
-      if (!chosen) { verdict.textContent = "Choose an answer first."; return; }
-      const good = chosen === form.dataset.correct;
-      verdict.replaceChildren(h("b", { class: good ? "good" : "bad" }, good ? "Right. " : "Not quite. "), good ? $("p", answer).textContent.split(/(?<=”)\. /).at(-1) : "Look at the case again, or show the answer.");
-      if (good) answer.hidden = true;
-    });
+    if ("alone" in form.dataset) { input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(find, 280); }); form.addEventListener("submit", (event) => { if (crowd) { event.preventDefault(); find(); } }); }
+    for (const idea of $$("[data-idea]", form)) idea.addEventListener("click", () => { input.value = idea.textContent; form.requestSubmit(); });
   }
 
   // ---- copy buttons
@@ -297,5 +390,70 @@
     menu.addEventListener("keydown", (event) => { if (event.key === "Escape") { menu.open = false; $("summary", menu).focus(); } });
   }
 
-  window.House = { $, $$, h, icon, api, memory, list, day, play, SAID };
+  // ---- connecting: one tab for each client, for the whole house or for one teacher
+
+  for (const box of $$("[data-connect]")) {
+    const tabs = $$("[role=tab]", box), along = $("[data-along]", box), site = box.dataset.connect, panels = $$(".way", box);
+    const open = (tab, focus) => {
+      for (const one of tabs) { one.setAttribute("aria-selected", String(one === tab)); one.tabIndex = one === tab ? 0 : -1; }
+      for (const panel of panels) panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+      if (focus) tab.focus();
+    };
+    $("[role=tablist]", box).hidden = along.parentElement.hidden = false;
+    for (const panel of panels) { panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", panel.id.replace("way", "tab")); }
+    tabs.forEach((tab, n) => {
+      tab.addEventListener("click", () => open(tab));
+      tab.addEventListener("keydown", (event) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (step) { event.preventDefault(); open(tabs.at((n + step) % tabs.length), true); } });
+    });
+    const texts = $$("code", box).map((node) => [node, node.textContent]), deep = $("[data-deep]", box), names = Object.fromEntries([...along.options].map((option) => [option.value, option.textContent.split(":")[0]]));
+    const choose = () => {
+      const who = along.value, address = `${site}/mcp${who && `/${who}`}`, name = who ? names[who] : "Malvolio";
+      for (const [node, text] of texts) node.textContent = who && text.includes(`${site}/mcp`) ? text.replaceAll(`${site}/mcp`, address).replace(/securi-fu(?=["\s])/g, `securi-fu-${who}`) : text;
+      for (const node of $$("[data-name]", box)) node.textContent = name;
+      deep.href = `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(who ? `${name} · Securi Fu` : "Securi Fu")}&config=${encodeURIComponent(btoa(JSON.stringify({ url: address })))}`;
+    };
+    along.addEventListener("change", choose);
+    const wished = new URLSearchParams(location.search).get("teacher");
+    if (wished in names) { along.value = wished; choose(); }
+    open(tabs.find((tab) => location.hash === `#${tab.id.slice(4)}`) || tabs[0]);
+  }
+
+  // ---- what a team costs
+
+  for (const box of $$("[data-reckon]")) {
+    const { steps, larger, least, most, agents, one } = JSON.parse(box.dataset.reckon), number = $("input[type=number]", box), slide = $("[data-slide]", box);
+    const pounds = (value) => `£${value.toLocaleString("en-GB", { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+    const yearly = (list, people) => list.reduce((sum, step, n) => sum + Math.max(0, Math.min(people, (list[n + 1]?.from ?? Infinity) - 1) - step.from + 1) * step.price * 12, 0);
+    function count(people) {
+      const alone = people < least, cost = alone ? people * one : yearly(steps, people);
+      $("[data-cost]", box).textContent = pounds(cost);
+      $("[data-says]", box).textContent = alone ? `a year for ${people === 1 ? "you and 3 AI agents" : `${people} people with 3 AI agents each`}, with Individual. Business starts at ${least} people.`
+        : `a year for ${people} people and ${(people * agents).toLocaleString("en-GB")} AI agents, with Business. That is ${pounds(Math.round(cost / people / 12 * 100) / 100)} a month for each person.${people >= most ? ` With single sign-on and an installation of your own, Enterprise costs ${pounds(yearly(larger, people))}.` : ""}`;
+    }
+    slide.hidden = false;
+    slide.addEventListener("input", () => { number.value = slide.value; count(Number(slide.value)); });
+    number.addEventListener("input", () => { const people = Math.min(5000, Math.max(1, Math.round(Number(number.value)) || 1)); slide.value = people; count(people); });
+  }
+
+  // ---- the frame: a line under the header, the right word on the door, and news from the staff room
+
+  const edge = () => document.documentElement.classList.toggle("scrolled", scrollY > 8);
+  document.addEventListener("scroll", edge, { passive: true });
+  edge();
+  if (memory.read("signed", false)) for (const door of $$("[data-mine]")) door.textContent = "My house";
+
+  for (const wire of $$(".wire")) {
+    const lines = $$(".diary li", wire), hold = $("[data-hold]", wire);
+    if (lines.length < 2) continue;
+    let at = 0, held = calm.matches;
+    const say = () => lines.forEach((line, n) => { line.classList.toggle("now", n === at); line.inert = n !== at; });
+    const label = () => { hold.replaceChildren(icon(held ? "play" : "pause")); hold.setAttribute("aria-label", held ? "Go on with the news" : "Stop the news"); };
+    $(".diary", wire).classList.add("turns");
+    hold.hidden = false;
+    hold.addEventListener("click", () => { held = !held; label(); });
+    say(), label();
+    setInterval(() => { if (!held && !document.hidden && !wire.matches(":hover,:focus-within")) { at = (at + 1) % lines.length; say(); } }, 5200);
+  }
+
+  window.House = { $, $$, h, icon, api, memory, list, day, play, SAID, enliven, speak, feel, blink, calm, card, show, wake, remember, part, Problem };
 }

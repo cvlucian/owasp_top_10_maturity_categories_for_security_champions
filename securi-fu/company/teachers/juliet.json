@@ -24,6 +24,11 @@
     "done": "You are done with me, and I hope that this message reached you. When the plan changes, wait until the other side says yes."
   },
   "title": "The passenger who changed his mind",
+  "knows": [
+    "permission for agents",
+    "delegated access",
+    "consent that is withdrawn"
+  ],
   "goal": "Withdraw permission while preserving a legitimate service.",
   "mins": 20,
   "cue": "The plan has changed. Does the person at the other end know?",

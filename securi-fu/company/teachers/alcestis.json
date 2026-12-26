@@ -24,6 +24,11 @@
     "done": "You are done with me. I thought about that sentence for three days. Back is not the same as well."
   },
   "title": "The rollback that restored only the model",
+  "knows": [
+    "rollback",
+    "a release in small steps",
+    "data that does not roll back"
+  ],
   "goal": "Decide when an AI-generated change is safe to expand, stop or reverse in operation.",
   "mins": 13,
   "cue": "Back is not the same as well. Check the whole set.",

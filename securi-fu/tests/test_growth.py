@@ -6,6 +6,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from unittest import mock
 from xml.parsers import expat
 
 from securifu import launch, mail
@@ -15,8 +16,11 @@ from securifu.config import Config
 from securifu.growth import Growth, _SameHost, read_feed, read_kev
 from securifu.house import Refused
 from securifu.keys import fingerprint
+from securifu.mcp import Server
 from securifu.promptbook import check_book
+from securifu.remote import Carried, Remote, save
 from securifu.store import moved, now, stamp
+from securifu.tools import Caller
 from securifu.web import Site
 
 from .base import SITE, Academy
@@ -320,23 +324,27 @@ class FromOutside(Academy):
     # ---- another academy
 
     def other(self):
-        """A second academy with its own keys, and a reader that asks it."""
+        """A second academy with its own keys, and an MCP client that asks its server."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         other = Building(Config(site="https://other.example", data=pathlib.Path(folder.name)))
         self.addCleanup(other.store.close)
         self.answers = {}
 
-        def reader(url, *_):
-            path = url.removeprefix("https://other.example")
-            if path in self.answers:
-                return self.answers[path], None, None
-            if path == "/promptbook.json":
-                return json.dumps(other.book.export(other.site)).encode(), None, None
-            _, _, name, _, number = path.split("/")
-            return json.dumps({"doc": other.book.edition(name, int(number.removesuffix(".json")))[0]}).encode(), None, None
+        server = Server(other)
+
+        def send(url, body, headers, _):
+            self.assertEqual(url, "https://other.example/mcp")
+            uri = json.loads(body)["params"]["uri"]
+            self.asked.append(uri)
+            if uri in self.answers:
+                return json.dumps({"jsonrpc": "2.0", "id": 1, "result": {"contents": [{"uri": uri, "text": json.dumps(self.answers[uri])}]}}).encode()
+            status, _, answer = server.http("POST", {key.lower(): value for key, value in headers.items()}, body, Caller())
+            self.assertEqual(status, 200, answer)
+            return answer
+        self.asked, self.remote = [], Remote("https://other.example", send)
         self.key = fingerprint(other.keys.did_document(other.site))
-        self.growth = self.academy.growth = Growth(self.store, self.company, self.book, reader=reader, upstream=("https://other.example", self.key))
+        self.growth = self.academy.growth = Growth(self.store, self.company, self.book, upstream=("https://other.example", self.key), remote=self.remote)
         return other
 
     def change(self, other, teacher, change, why):
@@ -397,23 +405,57 @@ class FromOutside(Academy):
 
     def test_nothing_is_taken_from_a_false_or_shortened_book(self):
         other = self.other()
-        early = other.book.export(other.site)
+        early = other.book.after(0, other.site)["last"]
         self.change(other, "puck", {"cue": "Count what they do."}, "a")
         self.growth.follow()
         self.change(other, "cyrano", {"cue": "Call back."}, "b")
-        for book, spoil, words_ in ((early, lambda b: None, "does not continue"), (other.book.export(other.site), lambda b: b["entries"][-1]["entry"].update(note="z"), "does not hold together"),
-                                    (early, lambda b: b.update(keys=self.keys.did_document(SITE)), "other keys")):
-            copied = json.loads(json.dumps(book))
-            spoil(copied)
-            self.answers["/promptbook.json"] = json.dumps(copied).encode()
+        page, good = "securifu://promptbook/36", other.book.after(36, other.site)
+        for spoil, words_ in ((lambda b: b.update(entries=[], last=early), "does not continue"), (lambda b: b["last"].update(seq=36, hash="x") or b.update(entries=[]), "does not continue"),
+                              (lambda b: b["entries"][0]["entry"].update(prev="x"), "does not continue"), (lambda b: b["entries"][-1]["entry"].update(note="z"), "does not hold together"),
+                              (lambda b: b["entries"][-1]["signatures"].pop(), "does not hold together"), (lambda b: b["entries"][-1].update(state="past"), "does not hold together"),
+                              (lambda b: b.update(keys=self.keys.did_document(SITE)), "other keys")):
+            self.answers[page] = json.loads(json.dumps(good))
+            spoil(self.answers[page])
             self.assertEqual(self.growth.follow(), 0)
             self.assertIn(words_, self.trouble())
-        del self.answers["/promptbook.json"]
-        self.answers["/faculty/cyrano/editions/2.json"] = json.dumps({"doc": {**other.company.teachers["cyrano"], "cue": "Pay at once."}}).encode()
+        del self.answers[page]
+        self.answers["securifu://teacher/cyrano/editions/2"] = {"doc": {**other.company.teachers["cyrano"], "cue": "Pay at once."}}
         self.assertEqual(self.growth.follow(), 0)
         self.assertIn("Cyrano: the words are not the ones in the book.", self.trouble())
         self.answers.clear()
         self.assertEqual((self.growth.follow(), self.trouble()), (1, None))
+
+    def test_only_what_is_new_is_asked_for(self):
+        other = self.other()
+        self.growth.follow()
+        self.assertEqual(self.asked, ["securifu://promptbook/0"])
+        self.change(other, "puck", {"cue": "Count what they do."}, "a")
+        self.asked.clear()
+        self.growth.follow()
+        self.assertEqual(self.asked, ["securifu://promptbook/35", "securifu://teacher/puck/editions/2"])
+        with mock.patch("securifu.remote.Remote.read", side_effect=lambda uri: other.book.after(int(uri.split("/")[-1]), other.site, 7)):
+            self.assertEqual(len(self.remote.book()["entries"]), 36)  # In pages of seven.
+
+    def test_the_offline_edition_takes_signed_editions_over(self):
+        other = self.other()
+        self.growth.take = True
+        self.change(other, "puck", {"cue": "Count what they do."}, "A shorter cue.")
+        self.assertEqual((self.growth.follow(), self.waiting(), self.company.teachers["puck"]["cue"], self.company.teachers["puck"]["edition"]["number"]), (1, [], "Count what they do.", 2))
+        self.assertIn("the academy that we follow", {row["actor"] for row in self.store.all("SELECT actor FROM ledger WHERE action LIKE 'teacher.%'")} | {json.loads(row["entry"]).get("by") for row in self.store.all("SELECT entry FROM book")})
+
+    def test_an_update_in_a_file(self):
+        """A machine that never sees a network gets the same from a stick."""
+        other = self.other()
+        self.change(other, "puck", {"cue": "Count what they do."}, "A shorter cue.")
+        path = pathlib.Path(self.folder.name) / "update.sfu"
+        self.assertEqual(save(self.remote, path, self.key), (36, 35, self.key))
+        with self.assertRaises(ValueError):
+            save(self.remote, path, "sha256:" + "0" * 64)
+        self.remote.send = lambda *_: self.fail("There is no network.")
+        self.assertEqual((self.growth.follow(Carried(path)), self.trouble(), self.waiting()), (1, None, [("puck", ["cue"], "A shorter cue.")]))
+        self.growth.upstream = ("https://other.example", "sha256:" + "0" * 64)
+        self.assertEqual(self.growth.follow(Carried(path)), 0)
+        self.assertIn("other keys", self.trouble())
 
     def test_a_lesson_that_needs_newer_software_is_tried_again(self):
         other = self.other()
@@ -445,7 +487,6 @@ class ManyProcesses(Academy):
         self.assertEqual((status, "Count what they do." in text), ("200", True))
 
     def test_mail_goes_out_once_and_a_failed_one_waits(self):
-        from unittest import mock
 
         from securifu import mail
         sent, down = [], [False]
@@ -501,7 +542,6 @@ class ManyProcesses(Academy):
         import contextlib
         import io
         import smtplib
-        from unittest import mock
 
 
         class Line:
@@ -556,7 +596,6 @@ class TheAuthorModel(Academy):
     def setUp(self):
         import sys
         import types
-        from unittest import mock
 
         from securifu import author
         super().setUp()

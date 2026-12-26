@@ -138,6 +138,13 @@ class PromptBook:
     def by_content(self, content):
         return self._sound(self.store.one("SELECT * FROM book WHERE content=?", content))
 
+    def after(self, seq, site, most=250):
+        """A page of the book: the entries after a number. Reading on from the last one leads to the end."""
+        rows = self.store.all("SELECT entry, signatures, hash, state FROM book WHERE seq>? ORDER BY seq LIMIT ?", seq, most)
+        last = self.head()
+        return {"keys": self.keys.did_document(site), "last": {"seq": last[0], "hash": last[1]},
+                "entries": [{"entry": json.loads(r["entry"]), "signatures": json.loads(r["signatures"]), "hash": r["hash"], "state": r["state"]} for r in rows]}
+
     def export(self, site):
         rows = self.store.all("SELECT entry, signatures, hash, state FROM book ORDER BY seq")
         return {"about": "Every edition of every teacher at Securi Fu. Each entry is signed with Ed25519 and ML-DSA-65.",
@@ -145,8 +152,8 @@ class PromptBook:
                 "entries": [{"entry": json.loads(r["entry"]), "signatures": json.loads(r["signatures"]), "hash": r["hash"], "state": r["state"]} for r in rows]}
 
 
-def check_book(book, did_document=None, signed=verify_book_entry):
-    """Check a downloaded prompt book. Returns a list of problems, empty when all is well."""
+def check_book(book, did_document=None, signed=verify_book_entry, known=0):
+    """Check a downloaded prompt book. Returns a list of problems, empty when all is well. The first `known` entries were checked before, and their state may be an old one."""
     if isinstance(book, (bytes, str)):
         book = loads(book, SIZE)
     did_document = did_document or book["keys"]
@@ -155,9 +162,9 @@ def check_book(book, did_document=None, signed=verify_book_entry):
         entry, teacher = item["entry"], item["entry"]["teacher"]
         if entry["seq"] != index or entry["prev"] != prev:
             bad.append(f"entry {index} does not follow the one before it")
-        if digest(entry) != item["hash"]:
+        if index > known and digest(entry) != item["hash"]:
             bad.append(f"entry {index} has a wrong hash")
-        if not signed(entry, item["signatures"], did_document):
+        if index > known and not signed(entry, item["signatures"], did_document):
             bad.append(f"entry {index} does not have two good signatures")
         if entry["replaces"] != live.get(teacher):
             bad.append(f"entry {index} replaces an edition that was not live")
@@ -169,5 +176,5 @@ def check_book(book, did_document=None, signed=verify_book_entry):
         own[entry["edition"]] = index, "live"
         prev, live[teacher], lesson[teacher] = item["hash"], entry["content"], entry["words"]
     truth = {index: state for own in states.values() for index, state in own.values()}
-    bad += [f"entry {index} is not {item['state']} but {truth.get(index)}" for index, item in enumerate(book["entries"], 1) if item["state"] != truth.get(index)]
+    bad += [f"entry {index} is not {item['state']} but {truth.get(index)}" for index, item in enumerate(book["entries"], 1) if index > known and item["state"] != truth.get(index)]
     return bad

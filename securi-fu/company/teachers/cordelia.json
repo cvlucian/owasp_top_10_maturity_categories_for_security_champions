@@ -24,6 +24,11 @@
     "done": "You are done with me. I have nothing to add. That is also a number."
   },
   "title": "Does the dashboard tell the truth?",
+  "knows": [
+    "dashboards",
+    "missing evidence",
+    "percentages that look strong"
+  ],
   "goal": "Challenge a strong percentage when evidence is missing.",
   "mins": 16,
   "cue": "Ask what the 100% is a percentage of.",

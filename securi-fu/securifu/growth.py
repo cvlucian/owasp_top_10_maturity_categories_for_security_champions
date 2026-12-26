@@ -32,7 +32,8 @@ from .guards.common import BLANK
 from .guards.titania import screen
 from .house import Refused
 from .keys import fingerprint
-from .promptbook import QUIET, SIZE, check_book, words
+from .promptbook import QUIET, check_book, words
+from .remote import Remote
 from .store import new_id, now, stamp
 
 LIMIT, ITEMS = 8_000_000, 300  # bytes, and the newest items of a feed
@@ -41,7 +42,7 @@ ENOUGH = 40  # plays before a miss rate says anything
 FREE = {1: {"news", "missed"}, 2: {"news", "missed", "scene.slots", "scene.lure", "scene.scare"}}
 IGNORED = {"edition.number", "edition.released", "edition.note", "edition.by"}
 IDENTITY = ("id", "seat", "row", "course", "name", "play", "guard")  # No teacher can change these alone.
-FILE, OTHER = "the file", "another academy"  # Where new words can come from. They never go live without a person.
+FILE, OTHER = "the file", "another academy"  # Where new words can come from. They never go live without a person, unless the owner trusts the other academy once and for all.
 
 
 # ---- reading the outside world
@@ -142,8 +143,8 @@ def read_kev(raw, base):
 
 
 class Growth:
-    def __init__(self, store, company, book, author=None, reader=fetch, upstream=("", "")):
-        self.store, self.company, self.book, self.author, self.reader, self.upstream = store, company, book, author, reader, upstream
+    def __init__(self, store, company, book, author=None, reader=fetch, upstream=("", ""), remote=None, take=False):
+        self.store, self.company, self.book, self.author, self.reader, self.upstream, self.remote, self.take = store, company, book, author, reader, upstream, remote, take
         self.clash = {}  # teacher → why the new words in its file could not be offered
 
     # ---- freedom
@@ -353,38 +354,42 @@ class Growth:
                 else:
                     self.store.meta(f"file:{name}", json.dumps(doc, ensure_ascii=False))
 
-    def follow(self):
-        """Read the prompt book of the academy that this house follows and offer what is new in its lessons. Returns how many offers there are."""
+    def follow(self, other=None):
+        """Read over MCP what is new in the prompt book of the academy that this house follows, and offer it. `other` is a file that somebody brought along. Returns how many offers there are."""
         site, trusted = self.upstream
-        if not site:
+        if not site and not other:
             return 0
-        made, trouble = 0, []
+        made, trouble, other = 0, [], other or self.remote or Remote(site)
         try:
-            book = loads(self.reader(f"{site}/promptbook.json", None, None, SIZE)[0], SIZE)
-            entries, last = book["entries"], json.loads(self.store.meta("other") or "[0, null]")
+            have = [json.loads(row["item"]) for row in self.store.all("SELECT item FROM other ORDER BY seq")]
+            book = other.book(len(have))
+            entries, last = have + book["entries"], book["last"]
             if fingerprint(book["keys"]) != trusted:
                 raise ValueError("The book is signed with other keys than the ones we trust.")
-            if problems := check_book(book):
-                raise ValueError(f"The book does not hold together: {problems[0]}.")
-            if last[0] and (len(entries) < last[0] or entries[last[0] - 1]["hash"] != last[1]):
+            if have and (last["seq"] < len(have) or last["seq"] == len(have) and last["hash"] != have[-1]["hash"] or book["entries"] and book["entries"][0]["entry"]["prev"] != have[-1]["hash"]):
                 raise ValueError("The book does not continue the one from our last visit.")
+            if problems := check_book({"keys": book["keys"], "entries": entries}, known=len(have)):
+                raise ValueError(f"The book does not hold together: {problems[0]}.")
+            with self.store.tx() as db:
+                db.executemany("INSERT INTO other VALUES(?,?)", [(item["entry"]["seq"], json.dumps(item, ensure_ascii=False)) for item in book["entries"]])
             trail = {}
             for item in entries:
                 trail.setdefault(item["entry"]["teacher"], []).append(item["entry"])
             for name in self.company.teachers.keys() & trail.keys():
                 try:
-                    made += self._catch_up(site, name, trail[name])
+                    made += self._catch_up(other, name, trail[name])
                 except Exception as problem:  # One teacher does not stop the others. The next round tries again.
                     trouble.append(f"{self.company.teachers[name]['name']}: {_cause(problem)}")
-            self.store.meta("other", json.dumps([len(entries), entries[-1]["hash"]]))
         except Exception as problem:
             trouble = [f"Nothing was taken over. {_cause(problem)}"]
         with self.store.tx() as db:
             db.execute("""INSERT INTO feeds(id,checked,error,found) VALUES('other',?,?,?) ON CONFLICT(id) DO UPDATE SET checked=excluded.checked, error=excluded.error,
                 found=found+excluded.found""", (stamp(), " ".join(sorted(trouble))[:600] or None, made))
+        for row in self.store.all("SELECT id FROM proposals WHERE author=? AND state='waiting'", OTHER) if self.take else ():
+            self.decide(row["id"], "the academy that we follow", True)
         return made
 
-    def _catch_up(self, site, teacher, entries):
+    def _catch_up(self, other, teacher, entries):
         """One teacher: find the edition over there that has our words, and offer what was changed after it."""
         seen = json.loads(self.store.meta(f"other:{teacher}") or "null")
         old, trail, made = seen["doc"] if seen else self.book.first(teacher), [entry["words"] for entry in entries], 0
@@ -392,7 +397,7 @@ class Growth:
             raise ValueError("our first edition is not the one that we signed.")
         new, mine = old, digest(words(old))
         if trail[-1] != mine:
-            new = loads(self.reader(f"{site}/faculty/{teacher}/editions/{int(entries[-1]['edition'])}.json", None, None, 2_000_000)[0], 2_000_000)["doc"]
+            new = other.edition(teacher, entries[-1]["edition"])
             if digest(new) != entries[-1]["content"] or digest(words(new)) != trail[-1] or new["id"] != teacher:
                 raise ValueError("the words are not the ones in the book.")
             if mine in trail:  # If we never had the same words, there is nothing to compare. Then we follow from here on.

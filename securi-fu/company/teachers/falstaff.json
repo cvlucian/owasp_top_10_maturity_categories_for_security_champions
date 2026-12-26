@@ -24,6 +24,11 @@
     "done": "You are done with me, my friend, and that is the first true report I have made all week. Let somebody else write the test. Somebody sober."
   },
   "title": "A generated patch with perfect tests",
+  "knows": [
+    "AI-written patches",
+    "tests that repeat a mistake",
+    "reviewing generated code"
+  ],
   "goal": "Detect a shared mistake between generated code and generated tests.",
   "mins": 20,
   "cue": "Who wrote the test? If it was the author of the code, ask someone else.",

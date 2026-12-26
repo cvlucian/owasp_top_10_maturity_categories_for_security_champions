@@ -36,12 +36,14 @@ class Config:
     stripe_hook: str = dataclasses.field(default="", repr=False)
     stripe_tax: bool = False  # Stripe Tax adds VAT. Switch it on in the Stripe dashboard first.
     prices: dict = dataclasses.field(default_factory=dict)  # plan id → Stripe price id
+    doors: dict = dataclasses.field(default_factory=dict, repr=False)  # google and linkedin → (client id, client secret)
     author: bool = False  # let the author model draft lessons and answer questions
     study: int = 2  # how many teachers may write a deeper draft in one daily round, when the author model is on
     answers: int = 300  # how many questions the author model answers in one day, for the whole house. After that, the lessons answer.
     private: bool = False  # an installation for one organisation: no public sign-up
     upstream: str = ""  # another academy whose new lessons are offered here, for example https://securi.foo
     upstream_key: str = ""  # the fingerprint of the keys of its prompt book
+    upstream_take: bool = False  # take its signed editions over without asking, as the offline edition does
 
     @property
     def live(self):
@@ -68,7 +70,7 @@ class Config:
         if not parts.netloc or parts.path or parts.scheme not in ("http", "https") or (mode == "live" and parts.scheme != "https"):
             raise SystemExit("SECURIFU_SITE is the address of the site without a path. A live site needs https.")
         upstream, key = get("UPSTREAM").rstrip("/"), get("UPSTREAM_KEY")
-        if upstream and not re.fullmatch(r"https://[^/\s]+", upstream):
+        if upstream and not re.fullmatch(r"https://[^/\s]+|http://localhost:\d+", upstream):
             raise SystemExit("SECURIFU_UPSTREAM is the address of the academy that this house follows, for example https://securi.foo")
         if upstream and not re.fullmatch(r"sha256:[0-9a-f]{64}", key):
             raise SystemExit("SECURIFU_UPSTREAM_KEY has to hold the fingerprint of the keys behind that prompt book. This command shows it: securifu book verify --site-keys")
@@ -78,4 +80,6 @@ class Config:
             smtp_host=get("SMTP_HOST"), smtp_port=int(get("SMTP_PORT", "465")), smtp_user=get("SMTP_USER"), smtp_password=get("SMTP_PASSWORD"), mail_from=get("MAIL_FROM"),
             stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"), stripe_tax=get("STRIPE_TAX", "off") == "on",
             prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business") if get(f"PRICE_{plan.upper()}")},
-            author=get("AUTHOR", "off") == "on", study=int(get("STUDY", "2")), answers=int(get("ANSWERS", "300")), private=get("PRIVATE", "no") == "yes", upstream=upstream, upstream_key=key)
+            doors={name: (get(f"{name.upper()}_ID"), get(f"{name.upper()}_SECRET")) for name in ("google", "linkedin") if get(f"{name.upper()}_ID") and get(f"{name.upper()}_SECRET")},
+            author=get("AUTHOR", "off") == "on", study=int(get("STUDY", "2")), answers=int(get("ANSWERS", "300")), private=get("PRIVATE", "no") == "yes", upstream=upstream, upstream_key=key,
+            upstream_take=get("UPSTREAM_TAKE", "no") == "yes")

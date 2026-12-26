@@ -24,6 +24,11 @@
     "done": "How quickly that went. You are done with me. There are many wonderful things out there. Ask each one what it can reach."
   },
   "title": "The agent inherits a workspace",
+  "knows": [
+    "AI pair programming",
+    "context for a project",
+    "instructions in files"
+  ],
   "goal": "Give an AI pair programmer useful context without granting authority through files or prompts.",
   "mins": 9,
   "cue": "It came with the workspace. That does not make it yours to use.",

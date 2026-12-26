@@ -24,6 +24,11 @@
     "done": "The books are closed and they balance. You are done with me. No answer is not no payment. I have to check the garden now."
   },
   "title": "Retry a payment without paying twice",
+  "knows": [
+    "retries",
+    "double payments",
+    "lost responses"
+  ],
   "goal": "Distinguish a lost response from a failed business action.",
   "mins": 18,
   "cue": "No answer does not mean no payment. Look before you retry.",

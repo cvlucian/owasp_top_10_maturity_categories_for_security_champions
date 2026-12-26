@@ -24,6 +24,11 @@
     "done": "You are cured, and this time it is true. You are done with me. Fix the bug, leave the heart alone, and never ask me for medicine."
   },
   "title": "Fix the bug and protect the rest",
+  "knows": [
+    "test-driven fixes",
+    "old mistakes that come back",
+    "behaviour that has to stay"
+  ],
   "goal": "Use test-driven and behaviour-driven development to protect the behaviour a fix must preserve.",
   "mins": 10,
   "cue": "Fix the bug. Leave the heart where it is.",

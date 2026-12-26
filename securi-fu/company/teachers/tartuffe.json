@@ -24,6 +24,11 @@
     "done": "You are done with me, and I could not fool you today. Stay friendly. Verify first. I mean that, and you may check it."
   },
   "title": "The colleague who never existed",
+  "knows": [
+    "new colleagues and contractors",
+    "proof of identity",
+    "trust that grows too fast"
+  ],
   "goal": "Give access to people you have verified, at the level they need, and notice when trust arrives faster than proof.",
   "mins": 13,
   "cue": "Friendly is not the same as verified.",

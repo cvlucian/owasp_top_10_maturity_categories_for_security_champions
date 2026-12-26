@@ -24,6 +24,11 @@
     "done": "The case is closed, and you have won it. You are done with me. When a sentence cannot be tested, write it again. Take your time."
   },
   "title": "Make the specification testable",
+  "knows": [
+    "requirements that can be tested",
+    "GitHub Spec Kit and Kiro",
+    "acceptance criteria"
+  ],
   "goal": "Carry a security requirement through GitHub Spec Kit or Kiro into an observable test.",
   "mins": 10,
   "cue": "If you cannot test the sentence, rewrite the sentence.",

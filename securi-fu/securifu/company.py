@@ -118,7 +118,7 @@ FORM = {
     "id": re.compile(r"[a-z][a-z-]{1,30}"), "seat": re.compile(r"[A-F][1-6]"), "row": 40, "course": re.compile(r"[A-Z0-9-]{3,10}"), "name": 40,
     "play": {"title": 80, "author": 60, "year": 40}, "story": 330, "hello": 130, "voice": 160,
     "talk": {"right": (110, 2, 4), "wrong": (110, 2, 4), "done": 240},
-    "title": 80, "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
+    "title": 80, "knows": (44, 3, 3), "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
     "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200}, 3, 8),
                "practice": 300, "rubric": (160, 1, 6), "next": 240},
     "scene": {"setting": 190, "ask": 170, "act": 32, "facts": ({"id": re.compile(r"[a-z][a-z-]{1,20}"), "where": 60, "ok": (170, 2, 6), "bad": (170, 2, 6), "why": 150}, 3, 3),

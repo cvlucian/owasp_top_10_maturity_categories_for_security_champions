@@ -15,6 +15,7 @@ import shlex
 import tempfile
 import threading
 import time
+import zipfile
 from unittest import mock
 from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
 
@@ -22,11 +23,11 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
-from securifu import audit, bell, billing, findings, launch, net, stage, web
+from securifu import audit, bell, billing, doors, findings, launch, net, stage, web
 from securifu.academy import Academy as Building
 from securifu.canon import b64u
 from securifu.config import Config
-from securifu.keys import Keys
+from securifu.keys import Keys, fingerprint
 from securifu.promptbook import check_book
 from securifu.store import moved, now, stamp
 
@@ -734,6 +735,139 @@ class Directory(Web):
         self.assertEqual(self.ask("GET", "/Users")[0], 401)
 
 
+class OtherDoors(SingleSignOn):
+    """Google and LinkedIn. The service behind them is the same one that stands in for a company's own."""
+
+    def setUp(self):
+        super().setUp()
+        self.academy, self.site = self.again(doors={"google": ("g-id", "g-secret"), "linkedin": ("l-id", "l-secret")})
+        self.house, self.store = self.academy.house, self.academy.store
+        changed = {name: {**item, "about": self.issuer, "issuers": (self.issuer,)} for name, item in doors.SERVICES.items()}
+        patch = mock.patch.object(doors, "SERVICES", changed)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def provide(self, handler, body):
+        if handler.path == "/token":
+            handler.headers["Authorization"] = handler.headers["Authorization"] or ""
+        super().provide(handler, body)
+
+    def visit(self, service, visitor=None, mine=False, break_=None, **claims):
+        visitor = visitor or self.client()
+        gone = visitor.get(f"/with/{service}{'?for=me' if mine else ''}")
+        if gone.status != 303:
+            return visitor, gone
+        self.sent = {key: value[0] for key, value in parse_qs(urlsplit(gone.headers["Location"]).query).items()}
+        self.claims = {"iss": self.issuer, "aud": self.sent["client_id"], "sub": "n-1", "iat": time.time(), "exp": time.time() + 300, "email": "mia@gmail.com", "email_verified": True, "name": "Mia Lund", **({"nonce": self.sent["nonce"]} if "nonce" in self.sent else {}), **claims}
+        self.claims = {key: value for key, value in self.claims.items() if value is not None}
+        return visitor, visitor.get(f"/with/{service}/back?{urlencode({'code': 'c1', 'state': self.sent['state']} | (break_ or {}))}")
+
+    def who(self, visitor):
+        answer = visitor.get("/api/v1/me")
+        return answer.json.get("email") if answer.status == 200 else None
+
+    def test_google_knows_its_own_addresses(self):
+        mia, back = self.visit("google")
+        self.assertEqual((back.status, back.headers["Location"], self.who(mia), mia.get("/api/v1/me").json["name"]), (303, "/app", "mia@gmail.com", "Mia Lund"))
+        self.assertEqual(self.sent["code_challenge"], b64u(hashlib.sha256(self.asked["code_verifier"].encode()).digest()))
+        self.assertEqual((self.asked["client_id"], self.asked["client_secret"], self.asked["redirect_uri"]), ("g-id", "g-secret", "https://securi.foo/with/google/back"))
+        again, _ = self.visit("google", email="other@example.org", email_verified=False)  # The number counts from now on, whatever the address says.
+        self.assertEqual(self.who(again), "mia@gmail.com")
+        ben, _ = self.visit("google", sub="n-2", email="ben@fjord.example", hd="fjord.example")
+        self.assertEqual(self.who(ben), "ben@fjord.example")
+
+    def test_any_other_address_gets_one_mail_first(self):
+        victim = self.client("eve@example.com")
+        for service, claims in (("google", {"email": "eve@example.com"}), ("google", {"email": "eve@example.com", "hd": "another.example"}), ("linkedin", {"email": "eve@example.com"}), ("linkedin", {"email": "mia@gmail.com"})):
+            guest, back = self.visit(service, **claims)
+            link = back.headers["Location"]
+            self.assertTrue(link.startswith("/enter#"), link)
+            self.assertIsNone(self.who(guest))
+            self.assertEqual(self.client().post("/api/v1/enter", {"token": link[7:]}).status, 403)  # Another browser, for example of somebody who was talked into it.
+            self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM identities")["n"], 0)
+        guest, back = self.visit("linkedin", sub="l-9", email="eve@example.com")
+        self.assertNotIn("nonce", self.sent)
+        self.assertNotIn("code_verifier", self.asked)
+        self.assertEqual(guest.post("/api/v1/enter", {"token": back.headers["Location"][7:]}).status, 200)
+        self.assertEqual((self.who(guest), guest.get("/api/v1/me").json["id"]), ("eve@example.com", victim.get("/api/v1/me").json["id"]))
+        again, back = self.visit("linkedin", sub="l-9", email=None)
+        self.assertEqual((back.headers["Location"], self.who(again)), ("/app", "eve@example.com"))
+
+    def test_what_opens_no_door(self):
+        for name, claims, break_ in (("no address", {"email": None}, None), ("an address that nobody confirmed", {"email_verified": False}, None), ("another service", {"iss": "https://evil.example"}, None), ("another client", {"aud": "x"}, None), ("another visit", {"nonce": "x"}, None),
+                                     ("an old answer", {"exp": time.time() - 90}, None), ("no number", {"sub": ""}, None), ("another browser", {}, {"state": "x"}), ("a no", {}, {"code": ""})):
+            guest, back = self.visit("google", break_=break_, **claims)
+            self.assertEqual((back.status, self.who(guest)), (403, None), name)
+        self.assertEqual(self.client().get("/with/facebook").status, 404)
+        _, site = self.again(doors={})
+        self.assertEqual(Client(site).get("/with/google").status, 404)
+
+    def test_connecting_and_leaving(self):
+        ana = self.client("ana@example.com")
+        self.assertEqual([item["on"] for item in ana.get("/api/v1/me").json["doors"]], [False, False])
+        _, back = self.visit("linkedin", ana, mine=True, sub="l-1", email=None)
+        self.assertEqual((back.status, back.headers["Location"], ana.get("/api/v1/me").json["doors"][1]["on"]), (303, "/app#settings", True))
+        guest, _ = self.visit("linkedin", sub="l-1", email=None)
+        self.assertEqual(self.who(guest), "ana@example.com")
+        self.assertEqual(self.visit("linkedin", self.client("bo@example.com"), mine=True, sub="l-1")[1].status, 409)
+        self.assertEqual([item["service"] for item in ana.get("/api/v1/me.json").json["accounts"]], ["linkedin"])
+        with moved(minutes=31):
+            self.assertEqual((ana.get("/with/google?for=me").status, ana.post("/api/v1/me/doors/drop", {"service": "linkedin"}).status), (403, 403))
+        self.assertEqual(ana.post("/api/v1/me/doors/drop", {"service": "linkedin"}).status, 200)
+        self.assertTrue(self.visit("linkedin", sub="l-1", email="ana@example.com")[1].headers["Location"].startswith("/enter#"))
+        self.visit("google", ana, mine=True, sub="g-1", email=None)
+        self.house.close_account(ana.get("/api/v1/me").json["id"])
+        self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM identities")["n"], 0)
+
+    def test_a_house_that_opens_only_through_its_own_service(self):
+        self.boss = self.client("ana@example.com")
+        self.house.add_member(self.org, self.owner, "bo@example.com", "Bo")
+        bo = self.client("bo@example.com")
+        self.assertEqual(bo.get(f"/api/v1/orgs/{self.org}").status, 200)
+        self.assertEqual(self.save(only=True).status, 200)
+        self.assertEqual((bo.get(f"/api/v1/orgs/{self.org}").status, [org.get("start") for org in bo.get("/api/v1/me").json["orgs"] if org["id"] == self.org]), (403, [f"/sso/{self.org}"]))
+        self.assertEqual(bo.post("/api/v1/plays", {"teacher": "puck", "org": self.org}).status, 403)
+        self.assertEqual(self.boss.get(f"/api/v1/orgs/{self.org}").status, 200)  # An owner can repair it.
+        inside, _ = self.come("bo@example.com")
+        self.assertEqual((inside.get(f"/api/v1/orgs/{self.org}").status, [org.get("start") for org in inside.get("/api/v1/me").json["orgs"]]), (200, [None]))
+
+    def test_a_mail_shows_the_way_to_the_own_service(self):
+        for address, known in (("new@example.com", True), ("new@example.org", False)):
+            self.assertEqual([org["id"] for org in self.house.with_sso(address)], [self.org] if known else [])
+        self.boss = self.client("ana@example.com")
+        self.save(join=False)
+        self.assertEqual([len(self.house.with_sso(address)) for address in ("new@example.com", "ana@example.com")], [0, 1])
+
+
+class Offline(Web):
+    def test_the_offline_edition(self):
+        """A paying member takes the whole house along. Its lessons are the ones of today, and nothing of ours comes with it."""
+        poor = self.client("bo@example.com")
+        self.assertEqual(poor.get(f"/api/v1/orgs/{self.house_of(poor)}/offline.zip").status, 402)
+        org, owner, _ = self.team()
+        self.assertEqual(poor.get(f"/api/v1/orgs/{org}/offline.zip").status, 404)
+        self.growth.decide(self.growth.propose("puck", {"cue": "Count what they do."}, "x", [], "a person"), "owner", True)
+        answer = self.client("ana@example.com").get(f"/api/v1/orgs/{org}/offline.zip")
+        self.assertEqual((answer.status, answer.headers["Content-Type"]), (200, "application/zip"))
+        pack = zipfile.ZipFile(io.BytesIO(answer.body))
+        names = pack.namelist()
+        self.assertEqual(len(names), len(set(names)))
+        self.assertFalse([name for name in names if "keys.json" in name or name.endswith((".db", ".pyc")) or "/tests/" in name or "/studio/" in name])
+        settings = dict(line.split("=", 1) for line in pack.read("securi-fu/settings.env").decode().splitlines() if "=" in line)
+        self.assertEqual((settings["SECURIFU_OWNERS"], settings["SECURIFU_UPSTREAM"], settings["SECURIFU_UPSTREAM_KEY"], settings["SECURIFU_PRIVATE"]), ("ana@example.com", SITE, fingerprint(self.keys.did_document(SITE)), "yes"))
+        compile(pack.read("securi-fu/start.py"), "start.py", "exec")
+        self.assertIn(b"python3 start.py update --from FILE", pack.read("securi-fu/READ ME FIRST.txt"))
+        with tempfile.TemporaryDirectory() as folder:
+            pack.extractall(folder)
+            home = pathlib.Path(folder) / "securi-fu"
+            building = Building(Config(site=SITE, data=home / "data", company=home / "company", private=True, owners=("ana@example.com",)))
+            self.addCleanup(building.store.close)
+            self.assertEqual((len(building.company.teachers), building.company.teachers["puck"]["cue"], building.company.check()), (35, "Count what they do.", []))
+            front = Client(web.Site(building)).get("/").body.decode()
+            self.assertFalse([word for word in ("SecureFlag", "£12", 'href="/plans"', 'href="/compare"') if word in front])
+            self.assertIn("It talks with you", front)
+
+
 class Money(Web):
     PRICES = {"individual": "price_i", "individual_year": "price_y", "business": "price_b"}
 
@@ -957,7 +1091,7 @@ class Pages(Web):
 
     def test_a_teacher_of_our_own_takes_the_last_seat(self):
         visitor, owner = self.client(), self.client("owner@example.com")
-        self.assertIn("One empty chair", visitor.get("/").body.decode())
+        self.assertIn("35 teachers and one empty seat", visitor.get("/").body.decode())
         self.company.first["our-friday"] = own(topics=["night shift"])
         self.growth.take_files()
         self.assertEqual(visitor.get("/faculty/our-friday").status, 404)
@@ -966,7 +1100,7 @@ class Pages(Web):
         self.assertEqual(owner.post("/api/v1/backstage/decide", {"proposal": asked["id"], "yes": True}).json["state"], "published")
         self.assertIn("/faculty/our-friday/editions/1.json", self.walk()["/faculty/our-friday"].links)
         front, chair = (visitor.get(path).body.decode() for path in ("/", "/empty-chair"))
-        self.assertIn("36 teachers. One of them is ours.", front)
+        self.assertIn("36 teachers, and one of them is ours", front)
         self.assertNotIn("Your seat", front)
         self.assertIn("In this house", chair)
         self.assertEqual(visitor.get("/api/v1/find?q=night+shift").json["teachers"][0], "our-friday")
@@ -1003,7 +1137,7 @@ class Pages(Web):
             self.assertFalse([pair for pair in zip(page.levels, page.levels[1:]) if pair[1] > pair[0] + 1], path)
             for link in page.links:
                 target = urlsplit(link)
-                self.assertIn(target.scheme, ("", "https", "mailto"), link)
+                self.assertTrue(target.scheme in ("", "https", "mailto") or link.startswith("cursor://anysphere.cursor-deeplink/mcp/install?"), link)
                 if target.netloc in ("", HOST) and target.path.startswith("/"):
                     waiting.append(target.path + (f"?{target.query}" if target.query else ""))
         for path, page in pages.items():
@@ -1015,7 +1149,7 @@ class Pages(Web):
         return pages
 
     def test_many_visitors_and_one_count(self):
-        """The front page shows how habits do in the exam. Counting is work, so one visitor does it for all, also for the other processes."""
+        """The page about the exam shows how habits do in it. Counting is work, so one visitor does it for all, also for the other processes."""
         with mock.patch("securifu.academy.stage.habits", wraps=stage.habits) as count:
             seen = self.crowd(self.site)
             self.assertEqual(({answer.status for answer in seen}, len({answer.body for answer in seen}), count.call_count), ({200}, 1, 1))
@@ -1041,7 +1175,7 @@ class Pages(Web):
             self.assertEqual(count.call_count, 2)
 
     def visit(self, site, answers):
-        answers.append(Client(site).get("/"))
+        answers.append(Client(site).get("/exam"))
         site.store.close()
 
     def crowd(self, site):

@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS book(
 CREATE TRIGGER IF NOT EXISTS book_no_edit BEFORE UPDATE OF seq, teacher, edition, content, entry, hash, doc ON book
   BEGIN SELECT RAISE(ABORT, 'The prompt book is append only.'); END;
 CREATE TRIGGER IF NOT EXISTS book_no_delete BEFORE DELETE ON book BEGIN SELECT RAISE(ABORT, 'The prompt book is append only.'); END;
+CREATE TABLE IF NOT EXISTS other(seq INTEGER PRIMARY KEY, item TEXT NOT NULL);  -- the prompt book of the academy that this house follows, checked
 CREATE TABLE IF NOT EXISTS news(
   id TEXT PRIMARY KEY, source TEXT NOT NULL, url TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, published TEXT, seen TEXT NOT NULL,
   cwe TEXT NOT NULL DEFAULT '[]', teachers TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '');
@@ -78,7 +79,8 @@ CREATE TABLE IF NOT EXISTS trust(teacher TEXT PRIMARY KEY, level INTEGER NOT NUL
 CREATE TABLE IF NOT EXISTS diary(
   id INTEGER PRIMARY KEY, teacher TEXT NOT NULL, at TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, link TEXT);
 CREATE INDEX IF NOT EXISTS diary_teacher ON diary(teacher, id);
-CREATE TABLE IF NOT EXISTS logins(token TEXT PRIMARY KEY, email TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, used TEXT, person TEXT) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS logins(token TEXT PRIMARY KEY, email TEXT NOT NULL, created TEXT NOT NULL, expires TEXT NOT NULL, used TEXT, person TEXT, door TEXT) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS identities(service TEXT NOT NULL, number TEXT NOT NULL, person TEXT NOT NULL REFERENCES people(id), created TEXT NOT NULL, used TEXT NOT NULL, PRIMARY KEY(service, number)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES people(id), created TEXT NOT NULL, expires TEXT NOT NULL,
   fresh TEXT NOT NULL, method TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES people(id), public TEXT NOT NULL, count INTEGER NOT NULL,
@@ -94,7 +96,7 @@ CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subjec
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
-NUMBER = "5"  # Counts up when the tables change, or the form of what is in them.
+NUMBER = "6"  # Counts up when the tables change, or the form of what is in them.
 ZERO = "sha256:" + "0" * 64
 
 

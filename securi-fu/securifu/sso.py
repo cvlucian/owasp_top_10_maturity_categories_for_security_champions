@@ -33,10 +33,10 @@ class Sso:
     def show(self, org):
         """The settings without the secret."""
         found = self.settings(org) or {}
-        return {"issuer": found.get("issuer", ""), "client": found.get("client", ""), "domains": found.get("domains", []), "join": found.get("join", False), "on": bool(found),
+        return {"issuer": found.get("issuer", ""), "client": found.get("client", ""), "domains": found.get("domains", []), "join": found.get("join", False), "only": found.get("only", False), "on": bool(found),
                 "start": f"{self.academy.site}/sso/{org}", "back": self.back}
 
-    def save(self, org, actor, issuer, client, secret, domains, join=False):
+    def save(self, org, actor, issuer, client, secret, domains, join=False, only=False):
         self.house.need(org, actor, "owner")
         if not self.house.limits(org).get("sso"):
             raise Refused("Single sign-on is part of the Enterprise plan.", 402)
@@ -50,12 +50,17 @@ class Sso:
             issuer = issuer.rstrip("/")
             if not secret and (old.get("issuer") != issuer or old.get("client") != client):
                 raise Refused("Enter the client secret again. It belongs to one service and one client.")
-            settings["sso"] = {"issuer": issuer, "client": clean(client, 200, "The client id"), "domains": sorted({d.lower() for d in domains[:20]}), "join": bool(join),
+            settings["sso"] = {"issuer": issuer, "client": clean(client, 200, "The client id"), "domains": sorted({d.lower() for d in domains[:20]}), "join": bool(join), "only": bool(only),
                                "secret": self.keys.lock(clean(secret, 500, "The client secret"), f"sso:{org}:{issuer}") if secret else old["secret"]}
             self._about(issuer)
         with self.store.tx() as db:
             db.execute("UPDATE orgs SET settings=? WHERE id=?", (json.dumps(settings), org))
             self.store.note(org, actor, "sso.changed", org, issuer=settings.get("sso", {}).get("issuer"))
+
+    def closed(self, org, session, role):
+        """Whether this organisation opens only through its own service. An owner can always come in another way, or nobody could repair it."""
+        found = self.settings(org) or {}
+        return bool(found.get("only")) and session.org != org and role != "owner" and bool(self.house.limits(org).get("sso"))
 
     def _about(self, issuer):
         """The description that the service publishes about itself."""
@@ -93,7 +98,7 @@ class Sso:
             raise Refused("We cannot use the secret of this sign-in service any more. An owner of the organisation has to enter it again in the settings.", 503) from None
         answer = ask(about["token_endpoint"], urlencode({"grant_type": "authorization_code", "code": query["code"], "redirect_uri": self.back, "code_verifier": saved["verifier"]}).encode(),
                      {"Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + base64.b64encode(f"{name}:{secret}".encode()).decode()}, self.inside)
-        claims = self._claims(answer.get("id_token"), found, saved["nonce"], ask(about["jwks_uri"], inside=self.inside))
+        claims = claims_of(answer.get("id_token"), (found["issuer"],), found["client"], saved["nonce"], ask(about["jwks_uri"], inside=self.inside))
         address = email(claims.get("email"))
         if claims.get("email_verified") is False or address.split("@")[1] not in found["domains"]:
             raise Refused("This address does not belong to the organisation.", 403)
@@ -104,21 +109,22 @@ class Sso:
             person = {"id": self.house.add_member(org, "scim", address, str(claims.get("name") or "")[:80])}
         return self.auth.open(person["id"], f"sso:{org}")
 
-    def _claims(self, token, found, nonce, keys):
-        """Check an ID token: the signature, who made it, for whom, for which request and until when."""
-        try:
-            head, body, signature = token.split(".")
-            header, claims = loads(unb64u(head)), loads(unb64u(body))
-            fits = [key for key in keys["keys"] if key.get("kid") == header.get("kid") and key.get("use", "sig") == "sig"]
-            _verify(fits[0], header.get("alg"), unb64u(signature), f"{head}.{body}".encode())
-            clock, audience = now().timestamp(), claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]]
-            good = (claims["iss"].rstrip("/") == found["issuer"] and found["client"] in audience and (len(audience) == 1 or claims.get("azp") == found["client"])
-                    and claims.get("nonce") == nonce and clock < claims["exp"] + 60 and clock > claims["iat"] - 300)
-        except (AttributeError, KeyError, IndexError, TypeError, ValueError, InvalidSignature):
-            good = False
-        if not good:
-            raise Refused("The answer of the sign-in service did not pass our checks.", 403)
-        return claims
+
+def claims_of(token, issuers, client, nonce, keys):
+    """Check an ID token: the signature, who made it, for whom, for which request and until when. Returns what it says."""
+    try:
+        head, body, signature = token.split(".")
+        header, claims = loads(unb64u(head)), loads(unb64u(body))
+        fits = [key for key in keys["keys"] if key.get("kid") == header.get("kid") and key.get("use", "sig") == "sig"]
+        _verify(fits[0], header.get("alg"), unb64u(signature), f"{head}.{body}".encode())
+        clock, audience = now().timestamp(), claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]]
+        good = (claims["iss"].rstrip("/") in issuers and client in audience and (len(audience) == 1 or claims.get("azp") == client)
+                and (nonce is None or claims.get("nonce") == nonce) and clock < claims["exp"] + 60 and clock > claims["iat"] - 300)
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError, InvalidSignature):
+        good = False
+    if not good:
+        raise Refused("The answer of the sign-in service did not pass our checks.", 403)
+    return claims
 
 
 def _verify(key, alg, signature, data):

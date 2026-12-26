@@ -41,7 +41,7 @@ class Desk:
             name, about = f"{teacher['name']} · Securi Fu", f"{teacher['name']} is an AI teacher. {teacher['goal']}"
             path, version = f"/a2a/{teacher['id']}", f"{teacher['edition']['number']}"
             taught = [teacher]
-            icon = f"{site}/art/props/{teacher['id']}.svg"
+            icon = f"{site}/art/small/{teacher['id']}.webp"
         else:
             name, about = "Securi Fu", f"{len(company.teachers)} AI teachers for security. They teach people and AI agents with short scenes, and they check what was learned."
             path, version, taught, icon = "/a2a", f"{__version__}+{self.academy.book.seated[0]}", list(company.teachers.values()), f"{site}/brand/mark.svg"

@@ -24,6 +24,11 @@
     "done": "You are done with me, and I give you nothing but this. Lend power with a limit and a last day. I learned it in the rain. You did not have to."
   },
   "title": "Parallel agents, one shared contract",
+  "knows": [
+    "agents that work in parallel",
+    "shared contracts",
+    "delegated authority"
+  ],
   "goal": "Split work into Units and Bolts while keeping delegated authority valid across branches and retries.",
   "mins": 10,
   "cue": "Lend authority with a limit and an end.",

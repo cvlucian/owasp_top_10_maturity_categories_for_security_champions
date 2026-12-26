@@ -34,7 +34,7 @@ class Academy:
             author = writing.Author()
         self.author = author
         self.trainings = Trainings(self)
-        self.growth = Growth(self.store, self.company, self.book, author, upstream=(config.upstream, config.upstream_key))
+        self.growth = Growth(self.store, self.company, self.book, author, upstream=(config.upstream, config.upstream_key), take=config.upstream_take)
         self.growth.take_files()
         if not self.company.teachers:
             raise SystemExit("Nobody can teach here. Look for the reason with: securifu company check")

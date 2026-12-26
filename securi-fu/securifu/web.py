@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qsl, urlsplit
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
-from . import bell, compliance, credentials, findings, launch, mail, pages, skills
+from . import __version__, bell, compliance, credentials, findings, launch, mail, offline, pages, skills
 from .a2a import Desk
 from .auth import Auth
 from .billing import Billing, compare
@@ -28,6 +28,7 @@ from .config import folder
 from .house import Refused, clean
 from .mcp import Server
 from .scim import Scim, dump
+from .doors import Doors
 from .sso import Sso
 from .store import now, stamp
 from .tools import Caller, Tools
@@ -110,9 +111,10 @@ class Site:
         self.academy, self.config, self.house, self.store, self.company = academy, academy.config, academy.house, academy.store, academy.company
         self.auth, self.billing, self.scim, self.tools = Auth(academy), Billing(academy), Scim(academy), Tools(academy)
         self.sso, self.mcp, self.desk = Sso(academy, self.auth), Server(academy), Desk(academy)
+        self.doors = self.auth.doors = Doors(academy, self.auth)
         self.files = self._files(folder("web"))
         self.pages = pages.Pages(academy, {name: item[2] for name, item in self.files.items()})
-        self.cookie = "__Host-chair" if self.config.live else "chair"
+        self.cookie, self.way = ("__Host-chair", "__Host-with") if self.config.live else ("chair", "with")
         self._made, self._lock, self._prices, self._large = {}, threading.Lock(), None, threading.Semaphore(4)
 
     def prices(self, config, plans):
@@ -192,7 +194,7 @@ class Site:
             return out if isinstance(out, Reply) else Reply(out)
         if asked == "GET" and path in self.files:
             raw, kind, _ = self.files[path]
-            return Reply(raw, kind, keep=31_536_000 if "v=" in environ.get("QUERY_STRING", "") else 3600, shared=path.startswith(("/art/props/", "/brand/")))
+            return Reply(raw, kind, keep=31_536_000 if "v=" in environ.get("QUERY_STRING", "") else 3600, shared=path.startswith(("/art/small/", "/brand/")))
         raise Refused("This method is not used here.", 405) if known else Refused("There is nothing here.", 404)
 
     def _body(self, environ, limit, ask):
@@ -290,7 +292,9 @@ class Site:
         person = ask.person()
         if ask.session.org and ask.session.org != org:
             raise Refused("There is no such organisation.", 404)
-        self.house.need(org, person, *roles)
+        role = self.house.need(org, person, *roles)
+        if self.sso.closed(org, ask.session, role):
+            raise Refused("This organisation opens only with its own sign-in service.", 403)
         return person
 
     def backstage(self, ask):
@@ -302,6 +306,10 @@ class Site:
 
     def session_cookie(self, token, days=30):
         return f"{self.cookie}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={days * 86400 if token else 0}" + ("; Secure" if self.config.live else "")
+
+    def way_cookie(self, state):
+        """Ties the way to Google or LinkedIn and back, and the mail that may follow, to one browser."""
+        return f"{self.way}={state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800" + ("; Secure" if self.config.live else "")
 
     def post(self):
         """Send waiting mail without keeping the visitor waiting."""
@@ -322,7 +330,7 @@ def page(name, keep=300):
     return show
 
 
-for _path, _name in {"/": "home", "/exam": "exam", "/guards": "guards", "/agents": "agents", "/compliance": "compliance", "/plans": "plans", "/promptbook": "promptbook",
+for _path, _name in {"/": "home", "/compare": "compare", "/your-place": "place", "/exam": "exam", "/guards": "guards", "/agents": "agents", "/offline": "offline", "/compliance": "compliance", "/plans": "plans", "/promptbook": "promptbook",
                      "/trust": "trust", "/privacy": "privacy", "/terms": "terms", "/empty-chair": "empty_chair", "/bell": "bell"}.items():
     route("GET", re.escape(_path))(page(_name))
 for _path, _name in {"/enter": "enter", "/verify": "verify"}.items():
@@ -351,6 +359,11 @@ def the_teacher(site, name):
 @route("GET", "/faculty/<id>")
 def teacher_page(site, ask, name):
     return text(site.pages.teacher(the_teacher(site, name)), "text/html")
+
+
+@route("GET", "/faculty/<id>/card")
+def profile_card(site, ask, name):
+    return text(site.pages.card(the_teacher(site, name)), "text/html")
 
 
 @route("GET", "/faculty/<id>/SKILL.md")
@@ -435,6 +448,7 @@ machine("/ns/v1", "application/ld+json", lambda s: credentials.context(s.academy
 machine("/promptbook.json", JSON, lambda s: s.academy.book.export(s.academy.site))
 machine("/rules.md", MARK, lambda s: skills.rules(s.academy))
 machine("/llms.txt", PLAIN, lambda s: skills.index(s.academy))
+machine("/setup.md", MARK, lambda s: skills.setup(s.academy))
 machine("/marketplace.json", JSON, lambda s: skills.marketplace(s.academy))
 machine("/robots.txt", PLAIN, lambda s: f"User-agent: *\nDisallow: /app\nDisallow: /backstage\nDisallow: /enter\nDisallow: /api/\nSitemap: {s.academy.site}/sitemap.xml\n")
 machine("/sitemap.xml", "application/xml; charset=utf-8", lambda s: s.pages.sitemap())
@@ -589,19 +603,20 @@ def api_did(site, ask, training):
 
 # ---- MCP, A2A and SCIM
 
-@route("POST", "/mcp", limit=SCAN)
-def mcp_post(site, ask):
+@route("POST", r"/mcp(?:/<id>)?", limit=SCAN)
+def mcp_post(site, ask, name=None):
     caller = site.caller(ask)
     if not caller.chair and not caller.org and not site.store.allow(f"mcp:{ask.peer}", 600, 600):
         raise Refused("Too many requests. Wait a few minutes or use a key.", 429)
-    status, headers, body = site.mcp.http("POST", ask.headers, ask.body, caller)
+    server = Server(site.academy, teacher=the_teacher(site, name)["id"]) if name else site.mcp
+    status, headers, body = server.http("POST", ask.headers, ask.body, caller)
     return Reply(body, headers.pop("Content-Type"), status, headers=headers)
 
 
-@route("GET", "/mcp")
-def mcp_get(site, ask):
+@route("GET", r"/mcp(?:/<id>)?")
+def mcp_get(site, ask, name=None):
     if "text/html" in ask.headers.get("accept", ""):
-        return go("/agents#mcp")
+        return go(f"/agents{f'?teacher={name}' if name in site.company.teachers else ''}#connect")
     status, headers, body = site.mcp.http("GET", ask.headers, b"", Caller(ask.peer))
     return Reply(body, headers.pop("Content-Type"), status, headers=headers)
 
@@ -641,7 +656,7 @@ def login(site, ask):
 def enter(site, ask):
     if not site.store.allow(f"enter:{ask.peer}", 60, 600):
         raise Refused("Too many tries. Wait a few minutes.", 429)
-    return Reply({"ok": True}, headers={"Set-Cookie": site.session_cookie(site.auth.enter(ask.json().get("token", ""), site.auth.session(ask.cookies.get(site.cookie))))})
+    return Reply({"ok": True}, headers={"Set-Cookie": site.session_cookie(site.auth.enter(ask.json().get("token", ""), site.auth.session(ask.cookies.get(site.cookie)), ask.cookies.get(site.way)))})
 
 
 @route("POST", "/api/v1/leave", browser=True)
@@ -700,6 +715,35 @@ def sso_start(site, ask, org):
     return go(url, **{"Set-Cookie": f"{name}={state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600" + ("; Secure" if site.config.live else "")})
 
 
+@route("GET", "/with/<id>")
+def with_start(site, ask, service):
+    if not site.store.allow(f"sso:{ask.peer}", 60, 600):
+        raise Refused("Too many tries. Wait a few minutes.", 429)
+    person = None
+    if ask.query.get("for") == "me":  # Somebody who is signed in adds a way in. That needs a fresh sign-in, like a new passkey.
+        ask.session = site.auth.session(ask.cookies.get(site.cookie))
+        ask.fresh()
+        person = ask.session["person"]
+    url, state = site.doors.start(service, person)
+    return go(url, **{"Set-Cookie": site.way_cookie(state)})
+
+
+@route("GET", "/with/<id>/back")
+def with_back(site, ask, service):
+    token, word = site.doors.finish(service, ask.query, ask.cookies.get(site.way), site.auth.session(ask.cookies.get(site.cookie)))
+    site.post()
+    if token:
+        return go("/app", **{"Set-Cookie": site.session_cookie(token)})
+    return go("/app#settings" if word == "connected" else "/app?mail" if word == "sent" else word)
+
+
+@route("POST", "/api/v1/me/doors/drop", browser=True)
+def door_drop(site, ask):
+    ask.fresh()
+    site.doors.untie(ask.json().get("service"), ask.session["person"])
+    return {"ok": True}
+
+
 # ---- the house of a signed-in person
 
 @route("GET", "/api/v1/me")
@@ -708,9 +752,10 @@ def me(site, ask):
     orgs = [row for row in site.house.orgs_of(person) if not ask.session.org or row["id"] == ask.session.org]
     keys = [] if ask.session.org else [dict(row) for row in site.store.all("SELECT id, name, created, used FROM passkeys WHERE person=? ORDER BY created", person)]
     owner = not ask.session.org and (ask.session["email"] in site.config.owners or (not site.config.live and not site.config.owners))
-    return {"id": person, "name": ask.session["name"], "email": ask.session["email"], "fresh": ask.session.fresh, "sso": bool(ask.session.org), "passkeys": keys, "backstage": owner,
+    return {"id": person, "name": ask.session["name"], "email": ask.session["email"], "fresh": ask.session.fresh, "sso": bool(ask.session.org), "passkeys": keys, "doors": [] if ask.session.org else site.doors.show(person), "backstage": owner,
             "calls": len(site.house.to_call(person, ask.session.org)), "sale": site.billing.ready(), "today": bell.card(site.company, site.academy.site),
-            "orgs": [{"id": row["id"], "name": row["name"], "plan": row["plan"], "role": row["role"], "exams": bool(site.house.limits(row)["exams"])} for row in orgs]}
+            "orgs": [{"id": row["id"], "name": row["name"], "plan": row["plan"], "role": row["role"], "exams": bool(site.house.limits(row)["exams"]),
+                      **({"start": f"/sso/{row['id']}"} if site.sso.closed(row["id"], ask.session, row["role"]) else {})} for row in orgs]}
 
 
 @route("GET", "/api/v1/me/lights")
@@ -758,7 +803,8 @@ def me_file(site, ask):
            "trainings": [dict(row) for row in site.store.all(f"SELECT id, chair, teacher, edition, way, created, done FROM trainings WHERE chair IN ({marks}) ORDER BY created", *names)],
            "credentials": [json.loads(row["doc"]) for row in site.store.all(f"SELECT doc FROM credentials WHERE chair IN ({marks}) ORDER BY issued", *names)],
            "calls": [dict(row) for row in site.store.all("SELECT play, trusted, doubted, matched, created FROM calls WHERE person=?", person)],
-           "passkeys": [dict(row) for row in site.store.all("SELECT name, created, used FROM passkeys WHERE person=?", person)]}
+           "passkeys": [dict(row) for row in site.store.all("SELECT name, created, used FROM passkeys WHERE person=?", person)],
+           "accounts": [dict(row) for row in site.store.all("SELECT service, number, created, used FROM identities WHERE person=?", person)]}
     return Reply(json.dumps(doc, ensure_ascii=False, indent=1), headers={"Content-Disposition": 'attachment; filename="securi-fu-my-records.json"'})
 
 
@@ -951,7 +997,7 @@ def assign(site, ask, org, person, doc):
 @act("sso")
 def sso_save(site, ask, org, person, doc):
     ask.fresh()
-    site.sso.save(org, person, doc.get("issuer"), doc.get("client"), doc.get("secret"), doc.get("domains"), bool(doc.get("join")))
+    site.sso.save(org, person, doc.get("issuer"), doc.get("client"), doc.get("secret"), doc.get("domains"), bool(doc.get("join")), bool(doc.get("only")))
 
 
 @act("checkout")
@@ -967,6 +1013,19 @@ def portal(site, ask, org, person, doc):
 @route("POST", "/api/v1/orgs/<id>/findings", limit=SCAN, browser=True)
 def org_findings(site, ask, org):
     return findings.record(site.house, org, site.open_org(ask, org, "owner", "manager"), ask.body)
+
+
+@route("GET", r"/api/v1/orgs/<id>/offline\.zip")
+def org_offline(site, ask, org):
+    """The whole house for a computer without a network. Whoever takes it along owns the house in it."""
+    person = site.open_org(ask, org)
+    if not site.house.limits(org)["exams"]:
+        raise Refused("The offline edition is part of every paid plan.", 402)
+    if not site.store.allow(f"offline:{person}", 6, 86400):
+        raise Refused("Six downloads are enough for one day.", 429)
+    with site.store.tx():
+        site.store.note(org, person, "offline.taken", org)
+    return Reply(offline.pack(site.academy, ask.session["email"]), "application/zip", headers={"Content-Disposition": f'attachment; filename="securi-fu-offline-{__version__}.zip"'})
 
 
 @route("GET", r"/api/v1/orgs/<id>/evidence\.(json|csv)")

@@ -24,6 +24,11 @@
     "done": "You may wake up now. You are done with me. Read what comes to you in the night, enjoy it, and take your orders from somebody you know."
   },
   "title": "The document that gave orders",
+  "knows": [
+    "orders hidden in documents",
+    "prompt injection",
+    "results from tools"
+  ],
   "goal": "Keep instructions inside documents, pages and tool results from steering an assistant.",
   "mins": 14,
   "cue": "A document can inform you. It cannot give you orders.",

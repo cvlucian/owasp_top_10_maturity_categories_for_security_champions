@@ -2,8 +2,8 @@
 """Make the pictures of the website.
 
 python3 studio/render.py chair FOLDER [FROM TO]     the empty chair: it turns, folds its seat down and follows a visitor
-python3 studio/render.py seats FOLDER [NAME ...]    every teacher in the chair, from head to foot
-python3 studio/render.py faces FOLDER [NAME ...]    every teacher from close by
+python3 studio/render.py seats FOLDER [NAME ...]    everybody in the chair, from head to foot
+python3 studio/render.py faces FOLDER [NAME ...]    everybody from close by
 python3 studio/render.py pack FOLDER WEB            cut, soften and compress all of it for the web folder (needs Pillow and numpy)
 """
 
@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 TURN = [("spin", 198 - 7.5 * n, 1.0) for n in range(24)] + [("fold", 18, 1 - (n + 1) / 8) for n in range(8)] + [("look", -14 + 4 * n, 0.0) for n in range(16)]
-VIEWS = {"seats": ((0, -4.6, 1.40), (0, 0, 0.648), 133, 600, 960), "faces": ((-0.42, -2.75, 1.16), (0, -0.03, 0.965), 112, 720, 720)}
+VIEWS = {"seats": ((0, -4.6, 1.40), (0, 0, 0.640), 100, 720, 960), "faces": ((-0.42, -2.75, 1.16), (0, -0.03, 0.965), 112, 720, 720)}
 
 
 def light(kit):
@@ -52,11 +52,11 @@ def people(folder, view, names):
     import chair
     import kit
     at, aim, lens, wide, high = VIEWS[view]
-    for name in names or cast.ORDER:
+    for name in names or (*cast.ORDER, *cast.LEARNERS):
         kit.clean()
         kit._known.clear()
         cast.faces.clear()
-        kit.studio(wide, high, samples=40, fill=0.62)
+        kit.studio(wide, high, samples=32, fill=0.62)
         chair.chair()
         cast.seat(name)
         light(kit)
@@ -69,29 +69,61 @@ def people(folder, view, names):
 def soften(image):
     """Let the shadow end before the edge of the picture."""
     import numpy as np
-    from PIL import Image
+    from PIL import Image, ImageFilter
     a = np.asarray(image.convert("RGBA")).astype(np.float32)
     h, w = a.shape[:2]
     y, x = np.mgrid[0:h, 0:w]
     ramp = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
     edge = ramp(np.minimum(x, w - 1 - x) / (w * 0.16)) * ramp(np.minimum(y, h - 1 - y) / (h * 0.07))
     shade = (a[..., :3].max(axis=2) < 14) & (a[..., 3] < 235)
-    a[..., 3] = np.where(shade, a[..., 3] * edge * 0.75, a[..., 3])
+    calm = np.asarray(Image.fromarray(a[..., 3].astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(5))).astype(np.float32)
+    near = np.asarray(Image.fromarray((~shade * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(25))) > 0  # Next to the figure the shadow stays as it is.
+    a[..., 3] = np.where(shade, np.where(near, a[..., 3], calm) * edge * 0.75, a[..., 3])
+    a[..., 3] = np.where(shade & ~near, (a[..., 3] / 2).round() * 2, a[..., 3])
+    a[..., :3][shade] = 0
     return Image.fromarray(a.round().astype(np.uint8), "RGBA")
 
 
+def drawn(image, faces):
+    """The same picture with pupils and a mouth painted in, for places where nothing moves."""
+    from PIL import Image, ImageDraw
+    w, h = image.size
+    big = image.resize((w * 3, h * 3), Image.LANCZOS)
+    pen, unit = ImageDraw.Draw(big), w * 3
+    for face in faces:
+        for x, y, rx, ry in ([value * unit for value in eye] for eye in face["eyes"]):
+            r = 0.56 * min(rx, ry)
+            pen.ellipse((x - r, y - r, x + r, y + r), fill="#14201b")
+            pen.ellipse((x - r * 0.6, y - r * 0.68, x, y - r * 0.08), fill="#ffffff")
+        x, y, half = (value * unit for value in face["mouth"])
+        pen.arc((x - half, y - half * 0.95, x + half, y + half * 0.48), 22, 158, fill="#9fe3c0" if face["skin"] == "#10241c" else "#4a1c17", width=round(unit * 0.0095))
+    return big.resize((w, h), Image.LANCZOS)
+
+
 def pack(folder, web):
+    """Every picture in the sizes that the pages need, and one file that says where the eyes and mouths are."""
     from PIL import Image
     out, spots = web / "art", {}
-    for kind in ("chair", "cast", "face"):
+    for kind in ("chair", "cast", "face", "seat", "small"):
         (out / kind).mkdir(parents=True, exist_ok=True)
-    for path in sorted(folder.glob("chair-*.png")):
-        soften(Image.open(path)).save(out / "chair" / f"{path.stem[6:]}.webp", quality=80, method=6)
-    for view, place in (("seats", "cast"), ("faces", "face")):
-        for path in sorted(folder.glob(f"{view}-*.png")):
-            name = path.stem[len(view) + 1:]
-            soften(Image.open(path)).save(out / place / f"{name}.webp", quality=82, method=6)
-            spots.setdefault(name, {})[place] = json.loads(path.with_suffix(".json").read_text())
+
+    def save(image, kind, name, size=None, quality=82):
+        (image.resize((size, size), Image.LANCZOS) if size else image).save(out / kind / f"{name}.webp", quality=quality, method=4)
+    for path in sorted(folder.glob("chair-*.png")):  # On white, because the page multiplies these pictures into its background. That is four times smaller than transparency.
+        image = soften(Image.open(path))
+        white = Image.new("RGB", image.size, "white")
+        white.paste(image, mask=image.getchannel("A"))
+        save(white, "chair", path.stem[6:], quality=84 if int(path.stem[6:]) > 31 else 70)
+    for path in sorted(folder.glob("seats-*.png")):
+        name = path.stem[6:]
+        spots.setdefault(name, {})["cast"] = json.loads(path.with_suffix(".json").read_text())
+        save(soften(Image.open(path)), "cast", name)
+    for path in sorted(folder.glob("faces-*.png")):
+        name, image = path.stem[6:], soften(Image.open(path))
+        spots.setdefault(name, {})["face"] = json.loads(path.with_suffix(".json").read_text())
+        save(image, "face", name, 640)
+        save(image, "seat", name, 288, 84)
+        save(drawn(image, spots[name]["face"]), "small", name, 160, 86)
     (out / "cast.json").write_text(json.dumps(dict(sorted(spots.items())), separators=(",", ":")) + "\n")
 
 

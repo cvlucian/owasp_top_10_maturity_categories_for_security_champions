@@ -100,6 +100,15 @@ class House:
             self.create_org(person, "My chair", "community")
         return self.store.one("SELECT * FROM people WHERE id=?", person)
 
+    def with_sso(self, address):
+        """The organisations whose own sign-in service opens for this address. Only a mail to this address may say so."""
+        domain, person, out = address.split("@")[1], self.person_by_email(address), []
+        for org in self.store.all("SELECT * FROM orgs WHERE state='open' AND settings LIKE '%\"sso\"%'"):
+            found = json.loads(org["settings"]).get("sso")
+            if found and domain in found["domains"] and self.limits(org).get("sso") and (found["join"] or person and self.role(org["id"], person["id"])):
+                out.append(org)
+        return out
+
     def open_private(self, owners):
         """In an installation for one organisation, the owners get its only house, with everything in it."""
         for address in owners:
@@ -814,7 +823,7 @@ class House:
                 else:
                     self.remove_member(org["id"], person, person)
             db.execute("UPDATE people SET email=NULL, name='', closed=? WHERE id=?", (stamp(), person))
-            for table in ("sessions", "passkeys"):
+            for table in ("sessions", "passkeys", "identities"):
                 db.execute(f"DELETE FROM {table} WHERE person=?", (person,))
             self.store.note(None, person, "person.closed", person)
 

@@ -24,6 +24,11 @@
     "done": "I believe that you are done with me, and Guildenstern believes it too. An approval counts for one version. Do read it before you sail."
   },
   "title": "The patch changed after approval",
+  "knows": [
+    "approvals",
+    "changes after a review",
+    "pull requests by agents"
+  ],
   "goal": "Review agent-authored pull requests and prevent a changed revision inheriting approval.",
   "mins": 10,
   "cue": "An approval counts for one version. Check which one.",

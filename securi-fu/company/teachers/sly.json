@@ -24,6 +24,11 @@
     "done": "Well, that is my lot. You are done with me, and I am back to mending pots. Give a job its own name, and never a lord’s."
   },
   "title": "When a workload inherits a human role",
+  "knows": [
+    "identities of workloads",
+    "roles that are too large",
+    "proof that access is gone"
+  ],
   "goal": "Reduce build identity privileges and prove revocation.",
   "mins": 18,
   "cue": "A job is not a person. Do not let it wear one’s account.",

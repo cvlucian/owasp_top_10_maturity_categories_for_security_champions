@@ -24,6 +24,11 @@
     "done": "You are done with me. You may walk on. When you come back, look again, because by then I may have moved."
   },
   "title": "Cloud drift after a support change",
+  "knows": [
+    "infrastructure as code",
+    "drift",
+    "emergency changes"
+  ],
   "goal": "Connect infrastructure review to the effective configuration.",
   "mins": 20,
   "cue": "The map is not the forest. Look at the live setting.",

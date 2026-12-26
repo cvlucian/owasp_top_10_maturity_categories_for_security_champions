@@ -24,6 +24,11 @@
     "done": "You are done with me. Say what you saw, what you do not know, and who can stop it. Four sentences are enough. That was the fourth."
   },
   "title": "The first ten minutes of an incident",
+  "knows": [
+    "the first ten minutes",
+    "what to write down",
+    "whom to call"
+  ],
   "goal": "Report a suspected exposure without amplifying it.",
   "mins": 15,
   "cue": "Say what you saw. Say what you do not know. Say it to the people who can stop it.",

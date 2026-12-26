@@ -156,6 +156,7 @@ def _again(draft):
     db = draft.db
     db.execute("DELETE FROM main.members WHERE (org, person) IN (SELECT c.org, c.person FROM main.chairs c JOIN today.chairs t ON t.id=c.id WHERE c.person IS NOT NULL AND t.person IS NULL)")  # Forgotten.
     db.execute("DELETE FROM main.passkeys WHERE person IN (SELECT id FROM today.people) AND id NOT IN (SELECT id FROM today.passkeys)")
+    db.execute("DELETE FROM main.identities WHERE person IN (SELECT id FROM today.people) AND (service, number) NOT IN (SELECT service, number FROM today.identities)")
     db.execute("UPDATE main.passkeys AS c SET count=t.count FROM today.passkeys t WHERE t.id=c.id AND t.count>c.count")
     found = {word: _take(draft, *rule) for word, *rule in AWAY}
     db.execute("UPDATE main.people SET email=NULL WHERE noted('person.moved', id, NULL)")  # Two people may have swapped addresses. No address is there twice in between.

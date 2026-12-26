@@ -24,6 +24,11 @@
     "done": "That’s all I’ve got, and you got all of it. You’re done here. If it sounds right, open the source anyway. Mind how you go."
   },
   "title": "The answer that sounded right",
+  "knows": [
+    "answers that only sound right",
+    "invented sources",
+    "the moment to ask a person"
+  ],
   "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",
   "mins": 12,
   "cue": "It sounds right. Have you opened the source?",

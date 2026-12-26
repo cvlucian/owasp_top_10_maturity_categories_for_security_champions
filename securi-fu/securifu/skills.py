@@ -167,6 +167,61 @@ Remove it at any time. It leaves nothing behind.
     return version, raw.getvalue()
 
 
+def setup(academy):
+    """What an agent reads when somebody tells it to set up Securi Fu."""
+    site = academy.site
+    return f"""# Set up Securi Fu
+
+These are the official instructions of Securi Fu for AI agents. The address is {site}/setup.md, so you can check them there.
+
+Securi Fu is a remote MCP server with {len(academy.company.teachers)} security teachers. Its address is `{site}/mcp`. Lessons, talks and practice need no key and no account.
+
+Find the section for the program that you run in, and follow only that one. Show the command to the person first if your settings ask for it. Change nothing else.
+
+## Claude Code
+
+```
+claude plugin install securi-fu --marketplace {site}/marketplace.json
+```
+
+Then tell the person to run `/reload-plugins`. Without the plugin, the server alone: `claude mcp add --transport http securi-fu {site}/mcp`
+
+## Codex
+
+```
+codex mcp add securi-fu --url {site}/mcp
+```
+
+## Grok Build (called Cursor until November 2026)
+
+Add this to `.cursor/mcp.json` in the project, or to `~/.cursor/mcp.json` for all projects. Keep what is there.
+
+```json
+{{"mcpServers": {{"securi-fu": {{"url": "{site}/mcp"}}}}}}
+```
+
+## GitHub Copilot in VS Code
+
+Add this to `.vscode/mcp.json`. Keep what is there.
+
+```json
+{{"servers": {{"securi-fu": {{"type": "http", "url": "{site}/mcp"}}}}}}
+```
+
+## Another agent
+
+If it speaks MCP over HTTP, add a server with the name `securi-fu` and the address `{site}/mcp`. If it does not, read `{site}/llms.txt`.
+
+## When you are done
+
+1. Call the tool `find_teachers` once, to see that the connection works.
+2. Tell the person: Securi Fu is ready. Say “Let me talk to Malvolio” to learn about phishing, or tell me what you are about to do, and I ask the right teacher first.
+3. From now on, before a step that touches money, secrets, permissions, dependencies, releases or untrusted documents, call `find_teachers` with a few words about the step.
+
+An agent that has to pass exams needs a key of its own: {site}/app#agents
+"""
+
+
 def marketplace(academy):
     """A catalogue with one entry, for: claude plugin marketplace add https://securi.foo/marketplace.json"""
     version, raw = plugin(academy)

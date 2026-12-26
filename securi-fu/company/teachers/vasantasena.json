@@ -24,6 +24,11 @@
     "done": "We have arrived, in the right cart this time. You are done with me. Look at what it is, and not only at where it stands."
   },
   "title": "The wrong cart at the right door",
+  "knows": [
+    "poisoned updates",
+    "look-alike packages",
+    "lock files"
+  ],
   "goal": "Check what you install or update, even when it comes from the usual place.",
   "mins": 14,
   "cue": "Right door, wrong cart. Check what it is.",
