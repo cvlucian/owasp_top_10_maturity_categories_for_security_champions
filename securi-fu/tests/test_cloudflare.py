@@ -84,7 +84,7 @@ class Checked(unittest.TestCase):
             f"{zone}/email/sending/subdomains": [{"name": "securi.foo", "enabled": True}],
             **{f"{zone}/settings/{name}": {"id": name, "value": fine[0]} for name, (fine, _) in self.check.SETTINGS.items()},
             f"{zone}/rulesets/phases/http_response_headers_transform/entrypoint": {"rules": [{"enabled": True, "action_parameters": {"headers": {"X-Shop": {"operation": "set", "value": "1"}}}}, {"enabled": False, "action_parameters": {"headers": {"Content-Security-Policy": {"operation": "set", "value": "default-src *"}}}}]},
-            "/accounts/a1/rum/site_info/list?per_page=100": [{"auto_install": False, "ruleset": {"zone_name": "securi.foo"}}, {"auto_install": True, "ruleset": {"zone_name": "example.com"}}],
+            f"{zone}/settings/rum": {"id": "rum", "value": "manual"},
             f"{zone}/bot_management": {"fight_mode": False, "enable_js": False, "ai_user": "disabled", "ai_search": "disabled", "ai_training": "block", "crawler_protection": "disabled", "ai_agents": {"anthropic_agent": "disabled"}},
         }
 
@@ -134,7 +134,7 @@ class Checked(unittest.TestCase):
                 (f"{zone}/settings/security_level", {"value": "under_attack"}, "Under Attack"),
                 (f"{zone}/settings/browser_cache_ttl", {"value": 14400}, "Respect Existing Headers"),
                 (f"{zone}/rulesets/phases/http_response_headers_transform/entrypoint", lambda found: {"rules": [{**found["rules"][1], "enabled": True}]}, "overwrites Content-Security-Policy"),
-                ("/accounts/a1/rum/site_info/list?per_page=100", lambda found: [{**found[0], "auto_install": True}], "Web Analytics puts a script"),
+                (f"{zone}/settings/rum", {"value": "on"}, "Web Analytics puts a script"),
                 (f"{zone}/bot_management", lambda found: {**found, "fight_mode": True, "ai_user": "block", "ai_agents": {"anthropic_agent": "block", "openai_agent": "disabled"}}, "Switch off Bot Fight Mode, the block on AI assistants, the block on anthropic agent."),
                 (f"{zone}/bot_management", lambda found: {**found, "enable_js": True}, "JavaScript Detections"),
                 (f"{zone}/bot_management", self.check.NoAnswer("the token has no right to read this"), "The rules for bots could not be checked: the token has no right to read this.")):

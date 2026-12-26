@@ -7,6 +7,6 @@
   "vars": {
     "HOST": "securi.foo",
     // yes: everything can be seen under the address that Pages gives. Change it to no as soon as the domain is connected.
-    "TRIAL": "yes"
+    "TRIAL": "no"
   }
 }

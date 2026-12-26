@@ -194,9 +194,9 @@ def inside(ask, door, house):
             if over and rule.get("enabled", True):
                 wrong += 1
                 yield "stop", f"A rule from before overwrites {', '.join(over)}, and that header protects our pages. Switch the rule off: Rules, Transform Rules, Modify Response Header."
-        if any(site.get("auto_install") and (site.get("ruleset") or {}).get("zone_name") == host for site in ask(f"/accounts/{account}/rum/site_info/list?per_page=100") or []):
+        if (ask(f"{zone_path}/settings/rum") or {}).get("value") == "on":  # The switch of the site in the list of Web Analytics is not enough. This one counts.
             wrong += 1
-            yield "stop", "Web Analytics puts a script into our pages, and they refuse it. Switch off the automatic setup for this site."
+            yield "stop", "Web Analytics puts a script into our pages, and they refuse it. Switch it off for the whole domain: Analytics & Logs, Web Analytics, Manage site, Disable."
         if (ask(f"{zone_path}/settings/security_level") or {}).get("value") == "under_attack":
             wrong += 1
             yield "stop", "Under Attack mode is on. It asks every visitor for a sign of life, and no agent can give one."
