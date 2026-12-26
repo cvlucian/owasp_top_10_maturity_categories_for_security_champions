@@ -191,6 +191,15 @@
         "Why does one account open so many folders?"
       ],
       "a": "Intruders rarely land where the valuables are. So they look around, list folders, try the passwords they find and go on from one computer to the next. That is lateral movement. It is also when they are easiest to see, because they do not know your house. Decoys stand in their way. Separate networks and few rights slow them down."
+    },
+    {
+      "q": "We get too many alerts. What do I do?",
+      "also": [
+        "Too many alerts",
+        "Nobody looks at the alarms any more",
+        "What is alert fatigue?"
+      ],
+      "a": "Ask of each alarm: what did somebody do when it rang? If the answer is nothing, three times in a row, change it or take it away. Keep the few that are nearly always true, and give each of them a name and a first step. A decoy file is such a one, because nobody has a reason to touch it. One good sign is worth more than a thousand ghosts."
     }
   ],
   "goal": "Place decoys that only an intruder would touch, and act on the first alarm.",

@@ -199,6 +199,14 @@
         "I have had no answer yet"
       ],
       "a": "Ask the last receiver, and wait for an answer in words, such as “Sunday, the library, yes”. “Saved” and “sent” only say that it has left you. If no answer comes, treat it as not arrived, and call. Decide beforehand how long you will wait. I once relied on a letter, and it never arrived."
+    },
+    {
+      "q": "Two agents have done the same thing twice. What now?",
+      "also": [
+        "Two agents booked the same seat",
+        "Both agents changed the same booking"
+      ],
+      "a": "Stop both, and look at what the passenger really has now. Keep one result, undo the other, and tell the passenger which is which. Then give each thing one owner: one agent changes the booking, and the others ask it. And let every order carry a number, so that a second one is seen as a copy."
     }
   ],
   "goal": "Take back a permission of an agent everywhere, and keep the service going for the person who needs it.",

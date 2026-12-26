@@ -127,7 +127,8 @@
         "We have never tested our backup",
         "How often do we need a backup?",
         "How should I store backups?",
-        "What is an immutable backup?"
+        "What is an immutable backup?",
+        "How often should we test a restore?"
       ],
       "a": "Restore something from it, today, and measure how long it takes. A copy that nobody has ever restored is only a hope. Attackers look for backups too, so keep one copy away from your normal network, in a form that nobody can change or delete for a set time. That is what immutable means. Copy so often that you could do the lost work again."
     },
@@ -196,6 +197,14 @@
         "What is business continuity?"
       ],
       "a": "Ask the people who do the work what hurts after an hour, a day and a week. The longest time that you can be without a service is the RTO. The RPO says how much new data you can lose. Write the plan in that order and keep it on paper too: which service, who restores it, from where. How the work goes on meanwhile is called business continuity."
+    },
+    {
+      "q": "What is a runbook?",
+      "also": [
+        "What belongs in a runbook?",
+        "Do we need a written plan for a rollback?"
+      ],
+      "a": "The steps for a bad day, written on a good one: what comes first, who decides, which commands, and how you see that it worked. Keep it short enough to read under pressure, and keep a copy where you can reach it when everything is down. Practise it with somebody who did not write it. Where they stumble, change it."
     }
   ],
   "goal": "Decide whether a new version of an AI service may go to more people, has to stop or has to go back, and bring back the whole set.",

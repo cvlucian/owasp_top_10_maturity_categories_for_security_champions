@@ -94,7 +94,8 @@
         "How do I make ORDER BY safe?",
         "Can I bind a column name?",
         "The column name comes from the browser",
-        "How do I build a dynamic query with different columns?"
+        "How do I build a dynamic query with different columns?",
+        "How do I handle user input in a sort column?"
       ],
       "a": "Let the browser send a choice such as “date” or “amount”. The server looks it up in a fixed list, takes its own column name from there and refuses everything else. Do the same for table names and for up or down. These words cannot be bound, so only your own may go in."
     },
@@ -158,7 +159,8 @@
         "What other kinds of injection are there?",
         "Are NoSQL databases affected too?",
         "My program starts a shell command with user input",
-        "Is it safe to load an object from a stranger?"
+        "Is it safe to load an object from a stranger?",
+        "Does this also happen with MongoDB?"
       ],
       "a": "It happens wherever a program reads text as an instruction: SQL, NoSQL filters, shell commands, templates, XML, stored objects. Hand the value over separately, through an interface made for it. Against command injection, use a library instead of a shell command. And from strangers, read plain data and never whole objects."
     },

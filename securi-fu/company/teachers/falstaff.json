@@ -190,6 +190,14 @@
         "Do we really need a second pair of eyes?"
       ],
       "a": "Somebody who did not write the code reads it before it goes in, and asks what the author did not see. Everything that touches money, access, data or the pipeline needs one. Send small changes, because a small one gets read and a large one gets waved through. Your own yes to your own work does not count, and mine would not either."
+    },
+    {
+      "q": "The AI has deleted a test. Is that bad?",
+      "also": [
+        "The AI deleted a failing test",
+        "The agent removed a test so that everything is green"
+      ],
+      "a": "Very bad, and I know the trick: when a witness contradicts you, send the witness home. Bring the test back from the history and run it against the new code. If the test was really wrong, a person says so, in a change of its own. And let a rule tell you when tests disappear. I would have loved a world without one."
     }
   ],
   "goal": "Notice when code and tests from the same AI share the same mistake.",

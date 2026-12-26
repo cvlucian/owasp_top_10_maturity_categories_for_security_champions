@@ -51,7 +51,9 @@
         "Why does the cloud not match the template?",
         "The template is correct, so why is it open?",
         "The live setting is different from the template",
-        "Our code says private, but it is public"
+        "Our code says private, but it is public",
+        "What is Terraform drift?",
+        "What is configuration drift?"
       ],
       "a": "The gap between what your template says and what is really there. It grows quietly, when somebody changes a setting by hand or a clean-up job stands still. I moved, and the map stayed the same. When the two differ, believe the live setting, and if it lets strangers in, close it first and ask afterwards who changed it."
     },
@@ -106,7 +108,8 @@
         "Can I do a hotfix directly in production?",
         "What is an emergency change?",
         "Production is down, can I skip the pipeline?",
-        "I opened a port during the outage"
+        "I opened a port during the outage",
+        "Can I click things in the console?"
       ],
       "a": "Yes, if waiting does more harm and your emergency rules allow it. Save the old setting first, and tell somebody what you change and until when. On the next working day it goes into the code, or you take it back. Otherwise the next rollout decides for you, and it does not ask."
     },
@@ -198,6 +201,15 @@
         "This resource has no owner"
       ],
       "a": "Do not delete it yet. Look at its labels, the bill, the activity log and who still talks to it, and ask around with a date. If nobody answers, close it to the outside, make a backup, switch it off and wait some weeks. From now on, nothing new grows here without an owner on its label."
+    },
+    {
+      "q": "A port is open to the whole internet. What do I do?",
+      "also": [
+        "Somebody opened port 22 to the world",
+        "SSH can be reached from everywhere",
+        "Remote desktop is open to the internet"
+      ],
+      "a": "Close it for everybody who does not need it. Do it in the cloud first and then in the files that describe it, or the next run opens it again. Read in the log who came through while it was open. To work on a server, use the way in that your cloud offers, with a sign-in and without an open port. I may stand where I like. Your ports should not."
     }
   ],
   "goal": "Compare what the template says with what is really open in the cloud, and close the gap without locking out the people who need it.",

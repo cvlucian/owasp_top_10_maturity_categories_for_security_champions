@@ -213,6 +213,14 @@
         "Should we use Docker?"
       ],
       "a": "Both run the same images, and both can be used carefully or carelessly. Podman works without a central service and is made for running without root. Docker can do that too, but you have to set it up. More important than the name: no root, few rights, a small image and regular updates. Take the one that your team keeps up to date."
+    },
+    {
+      "q": "How do I scan an image?",
+      "also": [
+        "How do I check a container for vulnerabilities?",
+        "What does an image scanner do?"
+      ],
+      "a": "A scanner peels the image and compares each layer with a list of known holes. Let it run in the build, and every day for what is already running, because the list grows while the image sleeps. Repair first what can be reached. A small base image has fewer layers to cry about. And a clean scan only says that nobody has found anything yet."
     }
   ],
   "goal": "Check what a program in a container really gets when it runs, and take away what it does not need.",

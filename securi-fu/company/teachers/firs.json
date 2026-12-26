@@ -92,7 +92,8 @@
         "How can I tell whether we are affected?",
         "What is a transitive dependency?",
         "We never installed this package, so where does it come from?",
-        "A package that we use was withdrawn this morning, are we affected?"
+        "A package that we use was withdrawn this morning, are we affected?",
+        "How do I know if we use Log4j?"
       ],
       "a": "Ask the records and not your memory: lock files, SBOMs, images, caches and the running systems. Most packages come in behind another one. Those are called transitive dependencies, and nobody remembers inviting them. Search for the digest as well as the name, and write down which places you could not check."
     },
@@ -135,7 +136,8 @@
         "Do I have to update everything at once?",
         "Is the newest version always the best?",
         "We are years behind with our updates",
-        "Should updates run automatically?"
+        "Should updates run automatically?",
+        "Should I update all dependencies at once?"
       ],
       "a": "Often and in small steps, for example on a fixed day each week, and a hole that is under attack goes first, today. A brand-new version may rest for a few days, unless it closes such a hole. If you are years behind, begin with what strangers can reach. Let a tool propose the updates, and let your tests and a person decide."
     },
@@ -202,6 +204,14 @@
         "Is a withdrawn package always dangerous?"
       ],
       "a": "There are three usual reasons: a mistake in it, a quarrel about rights, or something evil that somebody has put in. From outside they look alike, so read the note of the publisher and ask. Until you know, treat it as the third. Hold the releases with it and look for copies. A withdrawn book still stands on many shelves."
+    },
+    {
+      "q": "The check shows forty problems. Where do I begin?",
+      "also": [
+        "npm audit shows 40 problems",
+        "So many vulnerable dependencies, what comes first?"
+      ],
+      "a": "With those that are in the finished program, that can be reached from outside, and that somebody is attacking already. CISA keeps a public list of the last kind. Often one update cures ten of them. What runs only on your build machine comes later, but it does come. Do not switch the check off because it is tiring. I know how that ends."
     }
   ],
   "goal": "Find out what really went into a release after a supplier has withdrawn a package.",

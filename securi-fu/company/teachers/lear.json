@@ -60,7 +60,8 @@
         "Are many agents better?",
         "How many agents should I run?",
         "Does it make sense to use more than one agent?",
-        "Is one agent enough?"
+        "Is one agent enough?",
+        "How many agents at once make sense?"
       ],
       "a": "Begin with one, because for one connected task it is usually enough. More agents help when the work has parts that do not need each other, or when somebody should check it with fresh eyes. Every further agent costs more, and something gets lost at each handover. Add another only when you can say where its part ends, and never run more than you can check."
     },
@@ -82,7 +83,8 @@
         "One agent makes mistakes and the others go on",
         "Is there an emergency stop for all agents?",
         "How do I stop them all?",
-        "How do I stop a swarm?"
+        "How do I stop a swarm?",
+        "How do I stop an agent that runs wild?"
       ],
       "a": "Take away the rights that they all work with, and stop the queue, or the next job starts a minute later. That is quick only when all of them get their rights from one place, so build a switch there. Then find out which agents worked with the result of the one that went wrong. Practise this in good weather, and write down who may use the switch at night."
     },
@@ -148,7 +150,8 @@
         "How do several agents work together?",
         "How do I split a big task between several agents?",
         "How do I divide work between agents?",
-        "How do I coordinate several agents?"
+        "How do I coordinate several agents?",
+        "How do I split the work between agents?"
       ],
       "a": "Write down everything that more than one of them relies on: names, formats, rights, times and what happens after an error. That is the shared contract. Give it a version number and one owner. Whoever wants to change it tells the others first. Only then divide the rest. If a piece cannot be described without the other piece, keep both in one hand."
     },
@@ -181,7 +184,8 @@
         "Which of my agents made this change?",
         "How do I trace what the agents did?",
         "We need a log for all our agents",
-        "All our agents use the same account"
+        "All our agents use the same account",
+        "Who is responsible when several agents work together?"
       ],
       "a": "Look in the log for the identity that acted. That works only when each agent has its own, and when each job carries a number that stays with it through all hands. Then you see who started it, who passed it on, with which permission and what came of it. If all of them use one account today, change that first. Keep the log where no agent can write."
     },

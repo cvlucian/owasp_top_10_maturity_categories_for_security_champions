@@ -49,7 +49,9 @@
         "How does a sandbox work?",
         "Is it safe to run an agent on my own computer?",
         "Is a container enough for an agent?",
-        "How do I protect my computer from the agent?"
+        "How do I protect my computer from the agent?",
+        "Should I use a dev container?",
+        "How do I limit internet access for an agent?"
       ],
       "a": "Give it a closed room: a container or a virtual machine with only the folder that it needs. Leave your keys, your mail and your sign-ins outside. Allow only the internet addresses that the task needs. Throw the room away afterwards and keep only the result. Then ask one more question: what could it still reach from in there?"
     },
@@ -82,7 +84,8 @@
         "How do I stop the agent from reading a file?",
         "How do I hide secrets from an agent?",
         "How do I hide API keys from the agent?",
-        "How do I stop the agent from seeing our passwords?"
+        "How do I stop the agent from seeing our passwords?",
+        "The agent can read my SSH keys"
       ],
       "a": "It can read them in every file that it can open. “Do not read this file” is only a request. Take secrets out of the project, and let the program fetch them from a vault when it runs. For the agent, use test keys that open nothing important. If it has already read a real one, tell the owner of the key and have it replaced."
     },
@@ -199,6 +202,15 @@
         "Where is the log of my agent?"
       ],
       "a": "Compare the files before and after, and read the list of commands and tools that it used. Its own summary is nice to read, but it is no proof. Switch the log on before you start, and keep it where the agent cannot write. Look most closely at what went out, and at changes to tests, settings and build files."
+    },
+    {
+      "q": "May an agent push to the main branch?",
+      "also": [
+        "Can the agent push to main?",
+        "Can an agent publish by itself?",
+        "Can the agent merge its own change?"
+      ],
+      "a": "Let it make a branch and a pull request, and no more. Protect the main branch, so that nobody can push to it, neither the agent nor you at midnight. A person reads the change and says yes. And give the agent a token that cannot do more than that, because a rule in a prompt is only a wish. It is wonderful what they can do. It is also very quick."
     }
   ],
   "goal": "Give a coding agent the context that it needs, and only the access that the task needs.",

@@ -200,6 +200,22 @@
         "Why do I need a test when I have a rule?"
       ],
       "a": "The rule says what has to be true, and the test shows whether it is. “Nobody sees the statements of others” is a rule. “Ana asks for Ben’s statement and is refused” is a test. A rule without a test is a wish. A test without a rule checks something that nobody asked for. Write them together, and give both the same number."
+    },
+    {
+      "q": "Who signs off the requirements?",
+      "also": [
+        "Who approves the specification?",
+        "Who decides what the software has to do?"
+      ],
+      "a": "One person who knows the business and can say no, by name. They read it together with somebody who builds it and somebody who tests it, because each of them sees another hole. The approval counts for this version. When a sentence changes, they read again. A signature under a text that nobody has read is worth nothing."
+    },
+    {
+      "q": "The customer keeps changing their mind. What do I do?",
+      "also": [
+        "The client keeps changing his mind",
+        "The requirements change all the time"
+      ],
+      "a": "Let them, but write each change down: the day, the reason, and what falls out for it. Then have it approved again. Keep the steps small, so that a new idea costs a week and not a year. What must not change without a word are the conditions for done and the rules for safety. I once won a case because one sentence had stayed as it was."
     }
   ],
   "goal": "Turn a security rule into a test that has to pass before anything goes live.",

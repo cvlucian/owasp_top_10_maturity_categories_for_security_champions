@@ -206,6 +206,15 @@
         "When does the auditor come back?"
       ],
       "a": "Each finding gets an owner, a date and a test that will show the repair. Then the owners repair, somebody else tries it, and only then is a finding closed. What you do not repair, somebody has to accept by name. Ask for the next visit now, in three months and not in a year, because a date makes things move."
+    },
+    {
+      "q": "What is ISO 27001?",
+      "also": [
+        "Do we need ISO 27001?",
+        "What is SOC 2?",
+        "What is an ISMS?"
+      ],
+      "a": "A standard for how a company looks after its security: who is responsible, which risks there are, what is done about them, and how that is checked. An outside auditor can certify it. SOC 2 is a report by an auditor with a similar aim, and customers in America ask for it most. Neither says that nothing will happen. They say that you have a way to notice and to improve."
     }
   ],
   "goal": "Tell a recommendation from a repair, and close a finding only with proof.",

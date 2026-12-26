@@ -62,7 +62,8 @@
         "What is a vanity metric?",
         "Which KPIs do we need for security?",
         "How do I choose useful numbers?",
-        "What should we measure?"
+        "What should we measure?",
+        "Which security metrics matter?"
       ],
       "a": "A good one can change a decision. Ask before you start: what will we do when it rises, and what when it falls? If the answer is nothing, it is a vanity metric, and you can leave it out. A KPI is one of the few that you steer by. Three that I trust: the share of systems that was really tested, the days that a serious finding stays open, and how quickly people report."
     },
@@ -198,6 +199,14 @@
         "Do Champions get extra time?"
       ],
       "a": "A colleague in a normal team who looks after security there, next to their own work. They ask early, help the others and know whom to call, so a small security team reaches further. They do not carry the blame. If you want to become one, tell your team lead, and agree on the hours first. A Champion without time is only a name on a list."
+    },
+    {
+      "q": "What is MTTR?",
+      "also": [
+        "What does mean time to repair mean?",
+        "What are MTTD and MTTR?"
+      ],
+      "a": "Mean time to repair, or to respond. Say which one you count and when the clock starts, because people choose the kind one. One long night disappears in an average. So show the longest case as well. MTTD is the time until somebody noticed."
     }
   ],
   "goal": "Ask what a good number counts and what it leaves out, and say honestly what is not known yet.",

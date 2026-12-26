@@ -194,6 +194,15 @@
         "I found a second bug on the way"
       ],
       "a": "One change, one cure: repair the bug in one change and tidy up in another. Then the reviewer sees what was the cure, and you can take back one without the other. If you find a second bug on the way, write it down and give it a change of its own. I once cured six things at once, and nobody knew which one helped."
+    },
+    {
+      "q": "How do I find the change that broke it?",
+      "also": [
+        "How do I find the commit that broke it?",
+        "What is git bisect?",
+        "Since when is it broken?"
+      ],
+      "a": "Do not guess, halve. Take a version in which it worked and one in which it does not, and test the one in the middle. Then take the middle of the half that is left. For a thousand changes that makes ten steps, and git bisect does it for you when you have a test that fails. It is the only method in medicine that I ever understood."
     }
   ],
   "goal": "Fix a bug with a test that fails first, and show that everything else has stayed as it was.",

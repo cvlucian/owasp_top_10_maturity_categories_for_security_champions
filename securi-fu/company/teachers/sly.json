@@ -62,7 +62,8 @@
         "What is OIDC trust?",
         "How can a job sign in without a password?",
         "Can the pipeline sign in without a stored key?",
-        "How does OIDC work for a pipeline?"
+        "How does OIDC work for a pipeline?",
+        "What is OIDC in GitHub Actions?"
       ],
       "a": "The platform that runs your job vouches for it, mostly with a standard called OIDC. The cloud checks that and hands out a pass that ends after a short time, so no key lies around. Say exactly which repository, branch and environment you trust, or the jobs of strangers may get in as well. Then let one wrong job try it, and see that it is refused."
     },
@@ -150,7 +151,8 @@
         "How do we get rid of stored keys without an outage?",
         "What breaks when I turn off the old key?",
         "Who still uses this key?",
-        "I am afraid to delete this key"
+        "I am afraid to delete this key",
+        "How do I get rid of long-lived keys?"
       ],
       "a": "Read the log first: who used the key, when and from where. Give each of these jobs a role and move one at a time, staging first. Then switch the key off, and delete it only after a few quiet weeks, so that you can bring it back if something stops. If it has leaked, switch it off now and do the rest afterwards."
     },

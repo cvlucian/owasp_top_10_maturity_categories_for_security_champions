@@ -84,7 +84,8 @@
         "How long do I wait between two retries?",
         "What is exponential backoff with jitter?",
         "Which errors may I retry?",
-        "Should I retry a declined card?"
+        "Should I retry a declined card?",
+        "Can I just retry three times?"
       ],
       "a": "A few times, with a longer pause each time and a little randomness in it, so that not all workers knock at once: that is backoff with jitter. Retry only what can get better, such as a timeout or a busy server. A declined card or a wrong amount stays wrong. After the last attempt, put the case in front of a person."
     },
@@ -203,6 +204,24 @@
         "The refund ran twice"
       ],
       "a": "A refund is a payment in the other direction, so the same rule counts. Look into the ledger first: was it charged once or twice, and has somebody paid back already? Then refund through the payment service, with the number of the original payment and a key of its own, so that a retry changes nothing. Tell the customer when it will arrive."
+    },
+    {
+      "q": "How do I check that a webhook is real?",
+      "also": [
+        "How do I verify a Stripe webhook?",
+        "Can somebody fake a webhook?",
+        "How do I check the signature of a webhook?"
+      ],
+      "a": "Do not believe a message because it came to the right address. Your payment provider signs each one. Check that signature with the secret that the provider gave you, before anything else reads the message, and refuse old ones. Then ask the provider yourself how the payment stands. I trust nobody who tells me that money has arrived."
+    },
+    {
+      "q": "May I store card numbers?",
+      "also": [
+        "Should I store card numbers?",
+        "Where do I keep credit card data?",
+        "What is PCI DSS?"
+      ],
+      "a": "Better not. Let the payment provider take the card on its own page, and keep only the token that it gives you, and the last four digits for the customer. What you do not have, nobody can steal from you. Whoever stores card numbers has to follow all of PCI DSS, the rules of the card companies. And the security code is never kept after the payment."
     }
   ],
   "goal": "Tell a lost answer from a failed payment, and make sure that a retry never pays twice.",
