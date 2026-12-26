@@ -56,7 +56,8 @@
         "What is a hallucination?",
         "Why does AI hallucinate?",
         "How do I know whether ChatGPT made that up?",
-        "Why does it sound so sure when it is wrong?"
+        "Why does it sound so sure when it is wrong?",
+        "The AI says that it is 99% sure"
       ],
       "a": "AI writes what sounds likely, and that is not always what is true. When it has nothing to go on, it often fills the gap with a nice name and a number, and it does not notice. That is called a hallucination. It sounds just as sure when it is wrong, so open the source."
     },
@@ -67,7 +68,8 @@
         "The source does not exist",
         "The link to the source does not work",
         "The source is about something else",
-        "The answer names a source, is that enough?"
+        "The answer names a source, is that enough?",
+        "Is Wikipedia a good source?"
       ],
       "a": "Open it yourself and ask three things. Does it exist, does it really say that, and does it fit your case today? If you cannot find it within a few minutes, treat it as made up. Do not ask the assistant whether its own source is good, because it will most likely say yes."
     },
@@ -78,7 +80,8 @@
         "Is ChatGPT good for legal advice?",
         "Is AI as good as a lawyer?",
         "Do I still need a lawyer?",
-        "Can AI check whether a contract is legal?"
+        "Can AI check whether a contract is legal?",
+        "Can I use AI for questions about the law?"
       ],
       "a": "To understand a word or to prepare your questions, yes. To decide something, no, because rules differ from country to country, and AI has even made up court cases. Lawyers have been fined for handing those in. Take its answer to your legal department, a lawyer or an advice centre, and let them decide."
     },
@@ -110,7 +113,8 @@
         "Do I have to say that it was written by AI?",
         "Do I have to label AI texts and pictures?",
         "Should I admit that I used ChatGPT?",
-        "Is it cheating to use ChatGPT?"
+        "Is it cheating to use ChatGPT?",
+        "Can I use ChatGPT for my essay?"
       ],
       "a": "Say so when the reader would want to know, for example in a report, in an assessment or under a picture that looks real. In the European Union the AI Act demands it for deepfakes and for some texts that inform the public. Your company may have a rule of its own, so ask. Using it is no shame, but hiding it looks like one."
     },
@@ -143,7 +147,8 @@
         "How do I recognise a fake picture?",
         "Is this news story true?",
         "How do I recognise fake news?",
-        "What is disinformation?"
+        "What is disinformation?",
+        "How do I know if a picture was made by AI?"
       ],
       "a": "Ask where it comes from: who showed it first, when, and who else reports the same? If you cannot find that out, do not pass it on. Do not look for strange hands in a picture, because good fakes have none. False stories that somebody spreads on purpose are called disinformation, and they need people in a hurry."
     },
@@ -164,7 +169,8 @@
         "Can ChatGPT calculate?",
         "Can AI add up my invoices?",
         "The numbers do not add up",
-        "Can AI write a formula for a spreadsheet?"
+        "Can AI write a formula for a spreadsheet?",
+        "Can AI do my taxes?"
       ],
       "a": "AI is better with words than with numbers. Some tools use a real calculator in the background, and you cannot always see whether they did. Let it suggest the formula, put that into your spreadsheet and try it with a case whose result you know. For pay, tax and prices, a person checks the result."
     },
@@ -241,6 +247,15 @@
         "I am worried about AI"
       ],
       "a": "Nobody can tell you that honestly, and I will not pretend. Some tasks are going to machines already. What helps you is to know what the tool can do and to notice when it is wrong, because somebody has to. And ask your boss what they plan, it is a fair question."
+    },
+    {
+      "q": "Which AI is the best?",
+      "also": [
+        "Which AI should I use?",
+        "Is ChatGPT better than Claude?",
+        "Which AI makes the fewest mistakes?"
+      ],
+      "a": "There is no best one for everything, and the order changes every few months. At work, take the one that is approved. Then give two of them the same three questions from your own field, where you know the answers. The one that says “I do not know” at the right moment is worth more than the one with the nicest sentences."
     }
   ],
   "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",

@@ -195,6 +195,23 @@
         "How do I deal with a compromised container?"
       ],
       "a": "Cut its network and call your security team, but do not delete it, because the traces go with it. Write down the time, the pod and the host. Every credential that it could read counts as stolen, so have them all replaced. A new one starts only from an image that you know, and after the hole is closed."
+    },
+    {
+      "q": "How do I switch the service account token off?",
+      "also": [
+        "How do I turn off the service account token?",
+        "How do I stop a pod from getting a token?",
+        "What is automountServiceAccountToken?"
+      ],
+      "a": "Set automountServiceAccountToken to false, in the pod or in the service account that it uses. If both say something, the pod wins. Then look into the running pod, because something that the cluster adds later can bring a credential of its own. If the folder with the token is not there, you are done. Give pods that do need one an account of their own."
+    },
+    {
+      "q": "Docker or Podman, which is better?",
+      "also": [
+        "Is Podman safer than Docker?",
+        "Should we use Docker?"
+      ],
+      "a": "Both run the same images, and both can be used carefully or carelessly. Podman works without a central service and is made for running without root. Docker can do that too, but you have to set it up. More important than the name: no root, few rights, a small image and regular updates. Take the one that your team keeps up to date."
     }
   ],
   "goal": "Check what a program in a container really gets when it runs, and take away what it does not need.",
@@ -336,7 +353,7 @@
       {
         "ask": "You took a credential away from a job that makes PDFs. Which two notes show best that this was right?",
         "options": [
-          "The job as it was admitted, with all secrets blacked out",
+          "The job as it really runs now, and that credential is not in it",
           "The PDF came out, and a call to the cluster was refused",
           "A copy of the credential that you removed",
           "The template from before the helper was added"
@@ -348,9 +365,9 @@
         "why": "The first note shows what the job really has. The second shows that it can do its work and nothing else.",
         "said": [
           [
-            "the running job with the secrets removed",
-            "what the cluster admitted, without the secrets",
-            "the final specification, redacted"
+            "the running job, and the token is gone",
+            "what the cluster admitted, without that credential",
+            "the final specification of the running job"
           ],
           [
             "it still makes PDFs and cannot reach the cluster",

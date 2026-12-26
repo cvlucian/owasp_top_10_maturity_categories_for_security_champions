@@ -191,6 +191,14 @@
         "What if something changes while the job is waiting?"
       ],
       "a": "Check at the moment that the rule names. If it speaks of delivery, a check at the start is not enough, because in between somebody may leave or a permission may be withdrawn. So check again just before the file goes out. If your rule names no moment, that is the first thing to repair."
+    },
+    {
+      "q": "What is the difference between a rule and a test?",
+      "also": [
+        "Is a requirement the same as a test?",
+        "Why do I need a test when I have a rule?"
+      ],
+      "a": "The rule says what has to be true, and the test shows whether it is. “Nobody sees the statements of others” is a rule. “Ana asks for Ben’s statement and is refused” is a test. A rule without a test is a wish. A test without a rule checks something that nobody asked for. Write them together, and give both the same number."
     }
   ],
   "goal": "Turn a security rule into a test that has to pass before anything goes live.",

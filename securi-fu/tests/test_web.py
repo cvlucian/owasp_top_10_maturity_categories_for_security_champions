@@ -1127,6 +1127,16 @@ class Pages(Web):
         dark = "".join(f"M{x + 4} {y + 4}h1v1h-1z" for y, row in enumerate(qr.grid(f"{SITE}/c/{paper}")) for x, bit in enumerate(row) if bit)
         self.assertIn(dark, page)
 
+    def test_the_licence_of_an_agent_that_has_changed(self):
+        """The signed record stays as it is. The head of the answer says whether it still counts, so that a check of many records can tell."""
+        org, person, _ = self.team()
+        agent, _ = self.house.seat_agent(org, person, "Helper", "", CARD)
+        paper = self.sit("titania", agent)[1]["credential"]["id"]
+        before = self.client().get(f"/c/{paper}.json")
+        self.house.set_build(agent, {**CARD, "model": "m-2"}, agent)
+        after = self.client().get(f"/c/{paper}.json")
+        self.assertEqual((before.headers["Securifu-Standing"], after.headers["Securifu-Standing"], before.body == after.body), ("valid", "stale", True))
+
     def test_the_sample_for_auditors(self):
         page, pack = self.client().get("/verify").body.decode(), self.client().get("/sample-evidence.json").json
         self.assertTrue(pack["pack"]["sample"] and 'id="sample"' in page and 'type="file"' in page)
@@ -1329,11 +1339,22 @@ class Pages(Web):
         """Without it no page claims that a model writes something."""
         def said():
             return "".join([*self.site.pages.home(), *self.site.pages.trust(), *self.site.pages.privacy()])
-        claims = "they draft a new edition of their lesson", "When a question goes beyond the lesson, an AI model answers", "is sent to Anthropic"
+        claims = "the teacher writes a draft and a person approves it", "When a question goes beyond the lesson, an AI model answers", "is sent to Anthropic"
         self.assertEqual([claim in said() for claim in claims], [False] * 3)
         self.assertIn("At the moment no AI model writes drafts or answers here.", said())
         self.academy.author = object()
         self.assertEqual([claim in said() for claim in claims], [True] * 3)
+
+    def test_a_rule_says_who_needs_what(self):
+        """Most rules speak to everybody and ask more of some. The page says which chair is enough, and names only teachers who are there."""
+        page, company = "".join(self.site.pages.compliance()), self.academy.company
+        self.assertIn("A staff chair is enough.", page)
+        self.assertIn("The exams take a full chair.", page)
+        for rule in company.crosswalk["rules"]:
+            self.assertEqual(company.staff_fits(rule["teachers"]), all(company.teachers[name]["row"] == "Everyone" for name in rule["teachers"]), rule["id"])
+            if rule["more"]:
+                self.assertIn(html.escape(rule["more"]["who"]), page)
+                self.assertFalse(set(rule["more"]["teachers"]) & set(rule["teachers"]), rule["id"])
 
     def test_the_launch_list(self):
         found = dict((text, level) for level, text in launch.check(self.academy.config, self.growth))

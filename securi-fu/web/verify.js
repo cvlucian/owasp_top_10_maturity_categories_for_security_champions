@@ -68,7 +68,10 @@
     out.push(record.validUntil > now ? [true, `It counts until ${day(record.validUntil)}.`] : [false, `It counted until ${day(record.validUntil)}.`]);
     const gone = await withdrawn(record, issuer);
     out.push([!gone, gone ? "The academy has withdrawn it." : "It has not been withdrawn."]);
-    if (record.credentialSubject.agentBuild) out.push([true, `It counts only for the build ${record.credentialSubject.agentBuild}.`]);
+    if (record.credentialSubject.agentBuild) {  // The record itself cannot know what became of the agent. The academy does.
+      const number = String(record.id).match(/[0-9a-f]{24}/)?.[0], standing = number && (await fetch(`/c/${number}.json`, { cache: "no-cache" })).headers.get("securifu-standing");
+      out.push(standing === "stale" ? [false, "The agent has changed since the exam. Its model, instructions, tools or permissions are different now."] : standing === "chair left" ? [false, "This agent was retired."] : [true, `It counts only for the build ${record.credentialSubject.agentBuild}.`]);
+    }
     return out;
   }
 
@@ -86,7 +89,7 @@
 
   /** Every certificate that a pack names, looked up on its public page. Eight at a time. */
   async function looked(certificates, issuer, tell) {
-    const found = { good: 0, over: 0, gone: 0, wrong: [] }, lists = new Map(), waiting = [...certificates];
+    const found = { good: 0, over: 0, gone: 0, changed: 0, wrong: [] }, lists = new Map(), waiting = [...certificates];
     const one = async (item) => {
       const number = String(item.id).match(/^[0-9a-f]{24}$/)?.[0], answer = number && await fetch(`/c/${number}.json`, { cache: "no-cache" });
       if (!answer?.ok) { answer?.status === 410 ? found.gone++ : found.wrong.push(number || "a number that is none"); return; }
@@ -95,7 +98,8 @@
       const list = record.credentialStatus.statusListCredential;
       if (!lists.has(list)) lists.set(list, withdrawn(record, issuer).then(() => true));
       await lists.get(list);
-      if (await withdrawn(record, issuer)) found.gone++; else if (until <= new Date().toISOString()) found.over++; else found.good++;
+      const standing = answer.headers.get("securifu-standing") || "valid";
+      if (await withdrawn(record, issuer) || standing.startsWith("withdrawn")) found.gone++; else if (until <= new Date().toISOString()) found.over++; else if (standing !== "valid") found.changed++; else found.good++;
     };
     const work = async () => { while (waiting.length) { await one(waiting.shift()); tell(certificates.length - waiting.length); } };
     await Promise.all(Array.from({ length: 8 }, work));
@@ -116,7 +120,7 @@
     out.push([whole, whole ? `The list of changes is whole: ${plural(pack.ledger.lines.length, "line", "lines")}, each fits its digest.` : "The list of changes has a gap or a line that was changed."]);
     if (pack.credentials.length) {
       const found = await looked(pack.credentials, issuer, tell);
-      out.push([!found.wrong.length, `${plural(pack.credentials.length, "certificate was", "certificates were")} looked up on public pages: ${[[found.good, "count today"], [found.over, "have run out"], [found.gone, "were withdrawn or removed since"], [found.wrong.length, "do not fit"]].filter(([count]) => count).map(([count, text]) => `${count} ${text}`).join(", ")}.`]);
+      out.push([!found.wrong.length, `${plural(pack.credentials.length, "certificate was", "certificates were")} looked up on public pages: ${[[found.good, "count today"], [found.changed, "belong to agents that have changed or left since"], [found.over, "have run out"], [found.gone, "were withdrawn or removed since"], [found.wrong.length, "do not fit"]].filter(([count]) => count).map(([count, text]) => `${count} ${text}`).join(", ")}.`]);
       if (found.wrong.length) out.push([false, `These do not fit: ${found.wrong.slice(0, 8).join(", ")}.`]);
     }
     return out;

@@ -28,12 +28,13 @@ PHRASES = [(re.compile(rf"\b(?:{old})\b"), f" {new} ") for old, new in (
     (r"(i|you|we|they|he|she|it|that)'(?:ll|d)", r"\1 will"), (r"'s", ""),
     (r"can ?not|can'?t", "can not"), (r"won'?t", "will not"), (r"(do|does|did|is|are|was|were|would|should|could|has|have|had|must|need|ai)n'?t", r"\1 not"),
     (r"service ?desk|help ?desk|it[- ](?:support|department|team|people|guys?|desk)|(?:security|support|it) team|tech support|the it", "servicedesk"),
-    (r"(?:turn|turned|turning) (?:it |them |that )?down|(?:say|said|press|tap|hit|click|choose|answer) (?:on )?no|not (?:approve|accept|allow|authori[sz]e)", "refuse"),
+    (r"(?:turn|turned|turning) (?:it |them |that )?down|(?:say|said|press|tap|hit|click|choose|answer) (?:on )?no|not (?:approve|accept|allow|authori[sz]e)|no to(?= (?:it|all|every|both|each|them|that|the)\b)", "refuse"),
     (r"(?:say|said|press|tap|hit|click|choose|answer) (?:on )?(?:yes|ok|okay)", "approve"),
     (r"(?:sign|signed|signing|log|logged|logging)[- ]?(?:in|on|into)|login|logon|signin", "signin"), (r"(?:sign|signed|signing|log|logged|logging)[- ]?(?:out|off)|logout", "signout"),
     (r"(?:two|2|multi|second)[- ]?(?:factor|step|fa)s?(?: authentication| verification)?|mfa|2fa|authenticator(?: app)?", "secondfactor"),
+    (r"(?:mobile|cell|smart) phones?|(?:my|your|his|her|their|our|lost|stolen|work|company) phones?(?! (?:calls?|numbers?|lines?)\b)|(?:i|smart|cell)phones?|handsets?|mobiles?", "mobile"),  # The thing in a pocket, and not a call.
     (r"e-?mails?", "mail"), (r"text messages?|sms", "text"), (r"pull requests?|merge requests?|prs?", "pullrequest"),
-    (r"right away|straight away|at once|immediately|asap|as soon as possible|instantly", "now"), (r"(?:call|ring|phone)(?:ing)? (?:them |him |her |you |me |it )?back|callback", "callback"),
+    (r"(?:(?:do|does|did|will|would) )?not (\w+) anything", r"\1 nothing"), (r"right away|straight away|at once|immediately|asap|as soon as possible|instantly", "now"), (r"(?:call|ring|phone)(?:ing)? (?:them |him |her |you |me |it )?back|callback", "callback"),
     (r"(?:chat ?gpt|copilot|gemini|claude|chat ?bots?|llms?|language models?|ai (?:assistants?|tools?|chat|models?))", "assistant"), (r"artificial intelligence", "ai"),
     (r"(?:on|by|with) my own|by myself|myself|my own|your own|own", "own"), (r"co-?workers?|team ?mates?", "colleague"), (r"made[- ]up|make(?:s)? (?:things |stuff |it )?up|making (?:things |stuff |it )?up", "invent"),
     (r"look(?:s|ed|ing)? (?:at|into|up)|take a look", "check"), (r"set ?up", "setup"), (r"roll(?:ed|ing)? ?back|go back to", "rollback"), (r"least privileges?", "leastprivilege"),
@@ -41,7 +42,7 @@ PHRASES = [(re.compile(rf"\b(?:{old})\b"), f" {new} ") for old, new in (
 GROUPS = """
 refuse decline reject refuse deny dismiss
 approve approve accept allow authorise authorize permit
-report report tell inform notify alert flag escalate raise
+report report tell told inform notify alert flag escalate raise
 call call phone ring dial telephone
 fake fake false bogus fraud fraudulent scam phoney phony spoof spoofed forged counterfeit
 real real genuine authentic legit legitimate trustworthy
@@ -93,6 +94,12 @@ undo undo revert rollback restore
 company company organisation organization firm business employer
 proof proof evidence
 owner owner responsible accountable
+steal steal stole stolen theft thief thieves robbed nicked pinched swiped snatched burgled
+lose lose lost loss missing mislaid misplaced
+break break broke broken crash crashed
+strange strange odd weird suspicious unusual fishy dodgy
+money money cash funds
+child child children kid kids son daughter
 """
 OPPOSITE = {"approve": "refuse", "refuse": "approve", "real": "fake", "fake": "real", "safe": "danger", "danger": "safe"}
 NOT = {"not", "no", "never", "without", "nor", "neither"}
@@ -102,6 +109,7 @@ EMPTY = set("a an the this that these those it its i me my we us our you your he
             "thing things way ways use using used kind sort lot bit going go goes come comes put take takes well okay ok yes hi hello hey thanks thank".split())
 CONCEPT = {}
 MAP = 0.55  # How much the meaning counts, next to the words.
+VOTES = (1, 0.6, 0.5, 0.5, 0.4, 0.4, 0.3, 0.3)  # How much each of the best sentences of a teacher counts when somebody looks for one.
 
 
 def _stem(word):
@@ -253,7 +261,39 @@ class Bank:
         return sorted(best.items(), key=lambda item: (-item[1], str(item[0])))
 
 
+SAYS_NO = re.compile(r"\b(?:not(?! (?:sure|only|just|simply)\b)|never|no(?! (?:problem|problems|matter|worries|doubt)\b)|nor|neither|nobody|nothing|none)\b")
+NEVER = re.compile(r"\s*(?:(?:no|well|and|but|so|then|i|we|you|they|would|will|should|must|do|does|can|may|probably|definitely|certainly|just|absolutely) )*(?:not(?! (?:sure|only|just|simply|know|think|believe|see|understand|care|mind|want|like|have|need|remember)\b)|never)\b")  # A sentence that begins with a no: "I would never", "do not".
+PARTS = re.compile(r"\s*[,;.]\s*|\s+\b(?:but|instead|rather|so)\b\s+", re.I)
 RULED_OUT = re.compile(r"(?:^|[,;.]|\b(?:and|but)\b)\s*(?:not|never)\s+(?!only|just|simply)(?:the|a|an|my|our|his|her|their|this|that|those|by|with|from|on|in|to|at|for)\b[^,;.]*?(?=[,;.]|\b(?:and|but)\b|$)", re.I)
+
+
+def denies(text):
+    """Whether a sentence says "not" in some way. "Not approve" is one word here, "refuse", and does not count."""
+    return bool(SAYS_NO.search(_plain(text)))
+
+
+def agreed(text):
+    """The parts of a message without a "not". "Never the link, I open my bookmark" leaves "I open my bookmark"."""
+    return ", ".join(part for part in PARTS.split(text) if part.strip() and not denies(part))
+
+
+def denied(text):
+    """The parts of a message that say "not"."""
+    return [part for part in PARTS.split(text) if part.strip() and denies(part)]
+
+
+def against(text, lines):
+    """Whether "not" stands between a message and the closest of these sentences. "I would never use the link" does not mean "Use the link"."""
+    near = Bank(enumerate(lines)).marks(text)
+    if not near:
+        return False
+    mine, theirs = set(signs(text)), {sign for line in lines for sign in signs(line)}
+    close, said = _plain(lines[near[0][0]]), _plain(text)
+    if NEVER.match(said) or len(PARTS.split(text)) == 1 and re.search(r"\b(?:i|we) (?:would |will )?(?:not|never)\b", said) and not re.search(r"\bso\b", said):
+        return not NEVER.match(close) and not any(sign[0] == "~" and sign in theirs for sign in mine)
+    if denies(text):  # "The short way, users will not notice." Here the "not" gives a reason. It has to hit a word of the option.
+        return any(sign[0] == "~" and sign not in theirs and sign[1:] in theirs for sign in mine)
+    return bool(SAYS_NO.search(close)) and any("~" + sign in theirs and sign not in theirs for sign in mine)
 
 
 def choice(text, options, said):
@@ -279,9 +319,10 @@ class Ears:
     def __init__(self, company):
         self.teachers = company.teachers
         self.wishes, self.moves = (Bank((name, line) for name, lines in company.house[key].items() for line in lines) for key in ("wishes", "moves"))
+        self.said = company.house["moves"]
         self.own = {name: Bank((n, line) for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"])) for name, doc in company.teachers.items()}
         self.all = Bank(((name, n), line) for name, doc in company.teachers.items() for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"]))
-        self.subjects = Bank((name, line) for name, doc in company.teachers.items() for line in (doc["title"], doc["goal"], doc["cue"], *doc["knows"], *doc["when"], *doc["topics"]))
+        self.subjects = Bank(((name, n), line) for name, doc in company.teachers.items() for n, line in enumerate((doc["title"], doc["goal"], doc["cue"], *doc["knows"], *doc["when"], *doc["topics"])))
 
     def wish(self, text):
         """The small thing that somebody wants, and how sure that is."""
@@ -315,7 +356,12 @@ class Ears:
             if found and found[0][1] > max(0.5, marks.get(move, 0)) and (move == "hold") == any(sign.startswith("~") or sign == "refuse" for sign in signs(text)):
                 marks[move] = found[0][1]
         ranked = sorted(marks.items(), key=lambda item: -item[1])
-        return ranked[0] if ranked and ranked[0][1] >= 0.45 and (len(ranked) == 1 or ranked[0][1] >= 1.08 * ranked[1][1]) else (None, 0)
+        if not ranked or ranked[0][1] < 0.45 or len(ranked) > 1 and ranked[0][1] < 1.08 * ranked[1][1]:
+            return None, 0
+        move, mark = ranked[0]
+        if move != "ask" and mark < 1 and denies(text) and against(text, self.said[move]):  # "Do not hold it" is a go-ahead.
+            move = "go" if move == "hold" else "hold"
+        return move, mark
 
     @staticmethod
     def label(labels, text):
@@ -326,10 +372,11 @@ class Ears:
         return [marks[0][1]] if marks[0][0] >= 0.5 and marks[0][0] > marks[1][0] else []
 
     def find(self, text, most=6):
-        """Teachers for a free text, the best first, with their marks."""
+        """Teachers for a free text, the best first, each with the mark of its best sentence. Several fitting sentences are a better sign than one."""
         marks = {}
-        for (name, _), mark in self.all.marks(text):
-            marks[name] = max(marks.get(name, 0), mark)
-        for name, mark in self.subjects.marks(text):
-            marks[name] = max(marks.get(name, 0), mark)
-        return sorted(marks.items(), key=lambda item: (-item[1], self.teachers[item[0]]["seat"]))[:most]
+        for bank in (self.all, self.subjects):
+            for (name, _), mark in bank.marks(text):
+                marks.setdefault(name, []).append(mark)
+        total = {name: sum(vote * mark for vote, mark in zip(VOTES, sorted(found, reverse=True))) for name, found in marks.items()}
+        least = 0.72 * max(total.values(), default=0)
+        return [(name, max(marks[name])) for name in sorted(total, key=lambda name: (-total[name], self.teachers[name]["seat"])) if total[name] >= least][:most]

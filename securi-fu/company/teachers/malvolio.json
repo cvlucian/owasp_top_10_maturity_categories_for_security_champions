@@ -59,7 +59,9 @@
       "also": [
         "Are passkeys better than passwords?",
         "How does a passkey work?",
-        "Should I switch to passkeys?"
+        "Should I switch to passkeys?",
+        "Is Face ID safe?",
+        "Can I sign in with my fingerprint?"
       ],
       "a": "A passkey takes the place of a password. Your phone or computer keeps a secret and signs you in with your finger, your face or a PIN. It works only on the real site, so a false page gets nothing. Use one wherever it is offered."
     },
@@ -89,7 +91,9 @@
         "What should I do if I already gave away my password?",
         "I typed my password on a fake page",
         "My password was stolen",
-        "Somebody knows my password"
+        "Somebody knows my password",
+        "I gave the code to the caller",
+        "I told somebody my code on the phone"
       ],
       "a": "Report it now, even if it feels silly. Say when it was and on which device. Ask support to close all open sessions, then change the password, also everywhere else you used it. If you passed on a code or approved a request as well, say that first."
     },
@@ -118,7 +122,9 @@
       "also": [
         "How long should a password be?",
         "How often should I change my password?",
-        "Do I need special characters in my password?"
+        "Do I need special characters in my password?",
+        "Can I use the same password twice?",
+        "Do I have to change my password every month?"
       ],
       "a": "A long one that you use in one place only. Three random words are easier to remember than signs and numbers. Change it when somebody may know it, and not because a month is over. Where a passkey is offered, take that instead."
     },
@@ -158,7 +164,9 @@
         "Is a QR code dangerous?",
         "What is smishing?",
         "I got a strange text message",
-        "What is vishing?"
+        "What is vishing?",
+        "A text message says that my parcel is waiting and I have to pay",
+        "Is it safe to scan the code on a parking meter?"
       ],
       "a": "The same trick on other roads. Smishing comes by text, vishing by phone, and quishing hides the link in a QR code. The answer stays the same: you did not start it, so do not use the link, the number or the code. Go there on your own way."
     },
@@ -167,9 +175,12 @@
       "also": [
         "Is MFA enough?",
         "Can somebody get around two-factor authentication?",
-        "Can MFA be hacked?"
+        "Can MFA be hacked?",
+        "What is MFA?",
+        "What is two-factor authentication?",
+        "What is a second factor?"
       ],
-      "a": "It stops a lot, but not everything. A false page can pass your password and your code on to the real site within seconds, and then it has your session. A passkey stops that, because it checks the address. With every other second step, make sure that you are on the real site."
+      "a": "A second factor is one more proof besides the password: an app, a key or a code. It stops a lot, but not everything. A false page can pass your password and your code on to the real site within seconds, and then it has your session. A passkey stops that, because it checks the address. With every other one, make sure that you are on the real site."
     },
     {
       "q": "May I approve a sign-in for a colleague?",
@@ -206,6 +217,36 @@
         "Do criminals use AI for phishing?"
       ],
       "a": "Yes, without mistakes, in every language, and with your name and your project in it. So good spelling tells you nothing any more. One question still helps: did I start this?"
+    },
+    {
+      "q": "I approved a sign-in by mistake. What now?",
+      "also": [
+        "I approved one by mistake",
+        "I tapped yes on a request that was not mine",
+        "I accepted the login by accident",
+        "I pressed approve without thinking"
+      ],
+      "a": "Call the service desk now, and ask them to close all sessions of your account. Then change the password on a device that you trust, and look whether somebody has added a phone number or an app for recovery. Say when it was and what you were doing. It takes one tap in a busy minute, and it has happened to careful people."
+    },
+    {
+      "q": "I cannot get into my account any more. What do I do?",
+      "also": [
+        "My account is locked, how do I get back in?",
+        "I am locked out",
+        "I have forgotten my password",
+        "My password does not work any more"
+      ],
+      "a": "Go to the real site on your own way and use the way back in that you find there, or call the service desk on the number that you know. Never use a link or a caller that promises to open it for you, because that is an old trick. If you cannot explain why it is locked, say so: somebody may have tried your password."
+    },
+    {
+      "q": "I opened a strange mail but clicked nothing. Is that bad?",
+      "also": [
+        "Can they hack me if I only opened the mail?",
+        "I only looked at the mail",
+        "I replied to a phishing mail, is that bad?",
+        "Should I click unsubscribe in spam?"
+      ],
+      "a": "Looking is almost never the problem. The click, the file, the password and the code are. Report the mail, and delete it. A reply or a click on “unsubscribe” only tells a stranger that somebody reads this address, so leave both alone. If you have replied already, expect more of them, and tell them nothing else."
     }
   ],
   "goal": "Recognise phishing, turn down a sign-in that nobody asked for, and get the account back safely.",

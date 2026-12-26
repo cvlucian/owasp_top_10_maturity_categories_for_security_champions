@@ -192,6 +192,15 @@
         "Nobody knows how this was built"
       ],
       "a": "The recipe: the commit, the worker, every package with its digest, and the digest of the result. With that you can explain a release, and build it again. Keep it at least as long as the release runs anywhere, and ask your compliance team whether contracts or auditors want longer. We once had a recipe for dried cherries, and nobody wrote it down."
+    },
+    {
+      "q": "Why does a supplier withdraw a package?",
+      "also": [
+        "Why would a supplier take something back?",
+        "What does it mean when a package is withdrawn?",
+        "Is a withdrawn package always dangerous?"
+      ],
+      "a": "There are three usual reasons: a mistake in it, a quarrel about rights, or something evil that somebody has put in. From outside they look alike, so read the note of the publisher and ask. Until you know, treat it as the third. Hold the releases with it and look for copies. A withdrawn book still stands on many shelves."
     }
   ],
   "goal": "Find out what really went into a release after a supplier has withdrawn a package.",

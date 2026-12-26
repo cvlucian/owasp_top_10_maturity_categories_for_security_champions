@@ -193,6 +193,15 @@
         "Can I trust a coding assistant?"
       ],
       "a": "First ask which tools your company has approved. Then ask four things of each one: can I limit what it reaches, can I see afterwards what it did, where do my code and my data go, and who may train a model with them? Try two of them on the same small task in a closed workspace. I praise no spirit by name, because they change too often."
+    },
+    {
+      "q": "The agent is doing something strange right now. What do I do?",
+      "also": [
+        "The agent is installing something strange",
+        "Do I pull the plug on the agent?",
+        "The agent does not stop"
+      ],
+      "a": "Stop the program first and read later. End the session, cut it off from the network and withdraw the keys that it had. Then look at what it ran, what it changed and what went out. A script may have run during the installation already, so do not repair this workspace. Throw it away, and start a new one from the last good state."
     }
   ],
   "goal": "Put the rules for coding agents into tools that hold, and do not hope that a prompt is enough.",

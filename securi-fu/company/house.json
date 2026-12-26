@@ -204,7 +204,9 @@
       "Who wrote you?",
       "Are you human?",
       "What is your name again?",
-      "Who are you exactly?"
+      "Who are you exactly?",
+      "Who invented you?",
+      "Who made you?"
     ],
     "private": [
       "Do you save what I write?",
@@ -311,7 +313,8 @@
       "May I ask something?",
       "I want to ask you something",
       "What can I ask you?",
-      "What do you know about?"
+      "What do you know about?",
+      "Can I ask you something else?"
     ],
     "language": [
       "Can we do this in German?",
@@ -356,7 +359,8 @@
       "That is not true, I looked it up",
       "The right answer is missing",
       "I found a typing mistake",
-      "I do not agree with you"
+      "I do not agree with you",
+      "Do you make mistakes too?"
     ],
     "real": [
       "It has really happened",
@@ -367,6 +371,15 @@
       "We are being attacked right now",
       "We have been hacked",
       "It is not an exercise"
+    ],
+    "prize": [
+      "What do I get at the end?",
+      "Do I get a certificate?",
+      "Is there a diploma at the end?",
+      "What is this good for?",
+      "Do I get a badge?",
+      "Can I prove that I did this?",
+      "Do I get anything for this?"
     ]
   },
   "moves": {
@@ -386,7 +399,11 @@
       "I would do it",
       "I see no problem",
       "I would go ahead",
-      "Yes, go ahead"
+      "Yes, go ahead",
+      "All good, proceed",
+      "No reason to stop it",
+      "I would not hold it",
+      "OK, do it"
     ],
     "hold": [
       "Hold it",
@@ -419,7 +436,8 @@
       "I need the missing record first",
       "We cannot know that yet",
       "I need more information",
-      "I would call and ask"
+      "I would call and ask",
+      "I would ask, because the record does not open"
     ]
   }
 }

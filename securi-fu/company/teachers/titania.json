@@ -155,7 +155,8 @@
         "The agent sent something that I did not ask for",
         "My agent did something strange",
         "My agent has leaked my data",
-        "I think that my assistant was hijacked"
+        "I think that my assistant was hijacked",
+        "Our assistant forwarded mails to an address that nobody knows"
       ],
       "a": "Stop it and take away its access. Keep the document and the list of everything that it did, because its own account of it proves nothing. Check what it sent, changed and read, and replace every key within its reach. Tell your security contact, and the privacy contact if personal data has left. Then let it return with fewer powers."
     },

@@ -16,6 +16,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 var(--sans
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote,fieldset,table{margin:0;padding:0}
 ul,ol{list-style:none}
 img,svg,canvas{display:block;max-width:100%}
+img{height:auto}
 h1,h2,h3,h4{font-family:var(--title);font-weight:760;line-height:1.06;letter-spacing:-.028em;text-wrap:balance;color:var(--ink)}
 h1{font-size:clamp(2.6rem,5.6vw,4.6rem);letter-spacing:-.036em}
 h2{font-size:clamp(1.95rem,3.7vw,3.05rem)}
@@ -465,13 +466,13 @@ b.alone{color:#a4540d}b.both{color:var(--both)}b.machine{color:#5646b8}
 .three b{display:block;font-family:var(--title);font-size:1.2rem;letter-spacing:-.02em}
 .three a:hover b{color:var(--green)}
 .years li{padding-top:1.1rem;border-top:3px solid var(--green)}
-.you .stand img{width:min(100%,34rem,calc((100svh - 7rem)*.95))}
+.you .stand img{width:min(100%,34rem,calc((100svh - 7rem)*.95));height:auto}
 
 /* the last seat */
 .last-seat .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(1.5rem,5vw,4rem);align-items:center}
 main>.last-seat{padding-block:clamp(2.5rem,5vw,4rem);margin-bottom:calc(var(--gap)*-1)}
 .last-seat h2{font-size:clamp(2.4rem,5vw,4.2rem)}
-.last-seat img{width:min(100%,32rem);margin-inline:auto}
+.last-seat img{width:min(100%,32rem);height:auto;margin-inline:auto}
 
 /* sections in two columns */
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2.25rem,6vw,5rem);align-items:start}
@@ -765,6 +766,7 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
 .seat{position:relative;display:grid;justify-items:center;gap:.15rem;padding:.35rem .1rem .45rem;border-radius:1rem;text-align:center;text-decoration:none;color:var(--muted);font-size:.9375rem;line-height:1.2}
 .seat .face{width:min(100%,5rem);height:auto;filter:grayscale(1);opacity:.42;transition:filter .3s,opacity .3s}
 .seat:hover{background:var(--mist);color:var(--ink)}
+.card .done{color:var(--green);font-weight:650}
 .seat:hover .face,.seat[data-light] .face{filter:none;opacity:1}
 .seat[data-light]{color:var(--ink)}
 .seat[data-light]::after{content:"";position:absolute;top:.5rem;right:calc(50% - 2.4rem);width:.95rem;height:.95rem;border-radius:50%;border:2.5px solid #fff;background:#a8d8bf}
@@ -856,7 +858,7 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
 .people small{color:var(--muted);font-size:.9375rem}
 .people .manage[open]{grid-column:1/-1}
 .help li{display:grid;grid-template-columns:4rem minmax(0,1fr) auto;gap:1.25rem;align-items:center;padding:1.1rem 0;border-top:1px solid var(--line)}
-.map li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 7.5rem 6rem;gap:.4rem 1.5rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line)}
+.map li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 9.5rem 6rem;gap:.4rem 1.5rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line)}
 .map b,.map small{display:block}
 .map small{color:var(--muted);font-size:.9375rem;line-height:1.4}
 .progress{width:100%;height:.8rem;border-radius:.25rem;overflow:hidden}
@@ -892,13 +894,15 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .people .manage[open]{grid-column:1/-1}
  .hall{grid-template-columns:minmax(0,1fr)}
  .map li{grid-template-columns:minmax(0,1fr) auto}
- .map .progress{grid-column:1/-1;grid-row:2}
+ .map li>div{grid-column:1/-1}
+ .map .progress{grid-column:1/-1}
 }
 @media (max-width:46rem){
  .arrive{grid-template-columns:minmax(0,1fr)}
  .arrive>img{display:none}
  .plan .row{grid-template-columns:minmax(0,1fr);gap:.2rem}
- .seat span{font-size:.875rem}
+ .plan .row ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .seat{grid-template-columns:minmax(0,1fr)}
  .help li{grid-template-columns:3.5rem minmax(0,1fr)}
  .help .btn{grid-column:2;justify-self:start}
  .pair,.change{grid-template-columns:minmax(0,1fr)}
@@ -963,6 +967,7 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .meet.talking .talk>header{position:sticky;top:4.7rem;z-index:3;grid-template-columns:auto minmax(0,1fr) auto;background:var(--paper);border-radius:1.6rem 1.6rem 0 0}
  .talk{height:auto;min-height:0;max-height:none}
  .log{overflow:visible;flex:none}
+ .log>*{scroll-margin-block:12rem 6.5rem} /* The head and the field for writing lie over the page. */
  .send{position:sticky;bottom:0}
  .find .btn{padding-inline:1.1rem}
  .wire .wrap{grid-template-columns:minmax(0,1fr) auto}

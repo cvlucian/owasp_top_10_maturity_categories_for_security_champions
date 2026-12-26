@@ -681,7 +681,7 @@ class House:
     # ---- assignments
 
     def assign(self, org, actor, chairs, teachers, days=30, reason="", repeat_days=0, needs="exam"):
-        """Give lessons to people and agents. `needs` says what closes them: the training, or the exam with its certificate."""
+        """Give lessons to people and agents. `needs` says what closes them: the training, or the exam with its certificate. Where a staff chair does not cover an exam, the training closes the lesson."""
         self.need(org, actor, "owner", "manager")
         if not self.limits(org).get("team"):
             raise Refused("Assignments start with the Business plan.", 402)
@@ -697,20 +697,24 @@ class House:
                     teacher = self.company.teacher(name)
                     if not teacher:
                         raise Refused("There is no teacher with that name.", 404)
-                    if needs == "exam" and not self.covers(seat, teacher):
-                        raise Refused(f"Somebody on your list has a staff chair, and that does not cover the exam of {teacher['name']}. Ask for the training instead, or give a full chair.", 409)
+                    closes = needs if self.covers(seat, teacher) else "training"
                     old = db.execute("SELECT id, opens FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (chair, teacher["id"])).fetchone()
                     if old and old["opens"] <= stamp()[:10]:
                         continue
                     why, due = clean(reason, 200, "The reason", True), later(days=days)[:10]
                     if old:  # The yearly lesson is asleep. It is wanted now.
-                        db.execute("UPDATE assignments SET opens=?, due=?, reason=?, by=?, needs=? WHERE id=?", (stamp()[:10], due, why, actor, needs, old["id"]))
+                        db.execute("UPDATE assignments SET opens=?, due=?, reason=?, by=?, needs=? WHERE id=?", (stamp()[:10], due, why, actor, closes, old["id"]))
                     else:
                         db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created,needs) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, stamp(), needs))
+                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, stamp(), closes))
                     made += 1
             self.store.note(org, actor, "assigned", org, count=made, teachers=[self.company.teacher(t)["id"] for t in teachers[:40]])
         return made
+
+    def lighter(self, org, chairs, teachers):
+        """How many of these people have a staff chair that does not cover all exams of these teachers."""
+        found = [teacher for teacher in map(self.company.teacher, teachers) if teacher]
+        return sum(not all(self.covers(self.chair(chair, org), teacher) for teacher in found) for chair in chairs)
 
     def assignments(self, org, chair=None, open_only=False):
         today = stamp()[:10]

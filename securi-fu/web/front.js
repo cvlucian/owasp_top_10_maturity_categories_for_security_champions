@@ -1,7 +1,7 @@
 "use strict";
 /* Securi Fu · the front page: the chair that turns, the exam that plays itself, and what a team costs. */
 {
-  const { $, $$, h, icon, api, enliven, speak, feel, calm, card } = window.House;
+  const { $, $$, h, icon, api, enliven, speak, feel, calm, inside, card } = window.House;
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
   // ---- the chair
@@ -63,7 +63,7 @@
 
   function bubble(who) {
     const talk = h("button", { type: "button", class: "btn", onclick: () => meet(who.teacher) }, icon("talk"), `Talk to ${who.name}`);
-    stage.append(h("div", { class: "bubble" }, h("p", {}, who.cue), h("small", {}, h("b", {}, who.name), `: ${who.title.toLowerCase()}`)), h("p", { class: "plate" }, talk, h("button", { type: "button", class: "btn quiet", "aria-label": `Profile of ${who.name}`, onclick: () => window.House.show(who.teacher) }, "Profile")));
+    stage.append(h("div", { class: "bubble" }, h("p", {}, who.cue), h("small", {}, h("b", {}, who.name), `: ${inside(who.title)}`)), h("p", { class: "plate" }, talk, h("button", { type: "button", class: "btn quiet", "aria-label": `Profile of ${who.name}`, onclick: () => window.House.show(who.teacher) }, "Profile")));
     const hush = speak(who.figure);
     setTimeout(hush, Math.min(2600, who.cue.length * 45));
   }
@@ -135,7 +135,7 @@
       const who = await seat(teachers[0]);
       if (!who) return;
       feel(who.figure, "glad");
-      status.replaceChildren(h("b", {}, who.name), ` knows about this: ${who.title.toLowerCase()}.`, teachers.length > 1 ? ` ${teachers.length - 1} more ${teachers.length === 2 ? "teacher fits" : "teachers fit"}. ` : " ", teachers.length > 1 ? h("a", { href: `/faculty?q=${encodeURIComponent(text)}` }, "See all") : null);
+      status.replaceChildren(...[h("b", {}, who.name), ` knows about this: ${inside(who.title)}.`, teachers.length > 1 ? ` ${teachers.length - 1} more ${teachers.length === 2 ? "teacher fits" : "teachers fit"}. ` : " ", teachers.length > 1 ? h("a", { href: `/faculty?q=${encodeURIComponent(text)}` }, "See all") : null].filter(Boolean));
       bubble(who);
     } catch (problem) { status.textContent = problem.message; }
   });

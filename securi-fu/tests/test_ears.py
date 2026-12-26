@@ -3,6 +3,7 @@
 import json
 import math
 import pathlib
+import re
 import types
 import unittest
 
@@ -42,6 +43,16 @@ class Words(unittest.TestCase):
         self.assertEqual(ears.choice("not the finder, somebody who may decide", options, said)[0][0], 1)
         self.assertEqual(ears.choice("not the finder", options, said)[0][0], 0)  # Nothing else is left of it. The teacher asks back when it is not clear.
 
+    def test_a_no_stands_between(self):
+        lines = ["Use the link in the mail", "click on the link", "sign in with the link"]
+        for text in ("I would never use the link", "don't click on the link", "I will not use the link in the mail"):
+            self.assertTrue(ears.against(text, lines), text)
+        for text in ("I would click on the link", "use the link, no matter what", "not sure, but I would use the link", "the link, nobody will mind"):
+            self.assertFalse(ears.against(text, lines), text)
+        self.assertFalse(ears.against("do not open it", ["leave it closed and do not open it"]))
+        self.assertTrue(ears.against("change it", ["leave it as it is", "do not change it"]))
+        self.assertEqual((ears.agreed("do not trust it, call them back"), ears.denied("do not trust it, call them back")), ("call them back", ["do not trust it"]))
+
     def test_questions_without_a_question_mark(self):
         for text in ("is it safe to click update now", "can the agent choose by itself", "am i allowed to say no", "what is a canary", "whats a digest", "how much coverage do we need", "why does it matter", "hi, where do i start", "tell me more about it",
                      "i already pasted the whole file, what now", "we use ai to read cvs, is that safe", "omg i pushed a password, waht do i do", "who can i ask about this", "do child tasks get their own token", "Really?", "how to find white text", "which one is the best"):
@@ -64,6 +75,20 @@ class House(Academy):
             for line in lines:
                 self.assertEqual(self.academy.ears.wish(line), (name, 1.0))
 
+    def test_every_order_turned_round(self):
+        """"I would not report it" is no way to say "report it". This holds for every sentence on our lists that begins like an order."""
+        order, passed, count = re.compile(r"(?:I (?:would |will )?)?(report|decline|call|ring|open|ask|tell|keep|stop|check|look|remove|delete|hold|send|use|give|set|leave|write|close|change|revoke|block|test|run|make|compare|confirm|restore)\b(.*)", re.I), [], 0
+        for name, doc in self.company.teachers.items():
+            for place, question in enumerate(doc["lesson"]["questions"]):
+                for said in question["said"] if len(question["correct"]) == 1 else ():
+                    for line in said:
+                        if found := order.fullmatch(line.rstrip(".")):
+                            text, count = f"I would never {found[1].lower()}{found[2]}", count + 1
+                            kind, value = self.meant(name, place, text)
+                            passed += [(name, place, text)] if kind == "choice" and question["said"][value[0]] is said else []
+        self.assertGreater(count, 200)
+        self.assertLess(len(passed) / count, 0.05, passed)
+
     def meant(self, name, place, text):
         """What a teacher makes of a message while this question is waiting, and the options that it stands for."""
         teacher, talk = self.company.teachers[name], Talk.__new__(Talk)
@@ -72,8 +97,8 @@ class House(Academy):
         kind, value = talk._choice({"say": text}, " ".join(text.split()))
         return kind, value if kind in ("choice", "half", "between") else []
 
-    def test_people_who_have_not_seen_our_lists(self):
-        """Somebody wrote these messages with only the lessons in front of them. The shares say what the teachers made of them, so that no change makes it worse without a word."""
+    def test_visitors_who_have_not_seen_our_lists(self):
+        """AI agents in the role of visitors wrote these messages with only the lessons in front of them. The shares say what the teachers made of them, so that no change makes it worse without a word."""
         heard = json.loads(HEARD.read_text("utf-8"))
         wrong, back, taken = [], [], []
         for name, place, text, means in heard["answers"]:

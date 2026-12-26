@@ -85,13 +85,13 @@
       const option = (value, text) => h("option", { value, selected: value === selected }, text);
       return h("select", { name: "what", required: true }, h("option", { value: "" }, "Choose"),
         h("optgroup", { label: "Routes" }, data.routes.map((item) => option(`route:${item.id}`, `${item.name}, ${item.teachers.length} lessons`))),
-        house.map ? h("optgroup", { label: "Rules" }, house.map.map((item) => option(`rule:${item.rule}`, `${item.name}, ${item.lessons.length} lessons`))) : null,
+        house.map ? h("optgroup", { label: "Rules" }, house.map.flatMap((item) => [option(`rule:${item.rule}`, `${item.name}, ${item.clause}: ${plural(item.lessons.length, "lesson", "lessons")}`), ...(item.more ? [option(`more:${item.rule}`, `${item.name}, ${item.clause}: ${plural(item.more.teachers.length, "lesson", "lessons")} for ${item.more.who[0].toLowerCase()}${item.more.who.slice(1)}`)] : [])])) : null,
         h("optgroup", { label: "Single teachers" }, data.teachers.map((item) => option(`teacher:${item.id}`, `${item.name}: ${item.title}`))));
     }
 
     function chosen(value) {
       const [kind, id] = value.split(":");
-      return kind === "route" ? data.routes.find((item) => item.id === id).teachers : kind === "rule" ? house.map.find((item) => item.rule === id).lessons : [id];
+      return kind === "route" ? data.routes.find((item) => item.id === id).teachers : kind === "rule" ? house.map.find((item) => item.rule === id).lessons : kind === "more" ? house.map.find((item) => item.rule === id).more.teachers : [id];
     }
 
     // ---- my seats
@@ -202,9 +202,9 @@
       "Assign", async (doc, node) => {
         const chairs = $$("input[name=chair]:checked", node).map((box) => box.value);
         if (!chairs.length) throw new Error("Choose at least one person or agent.");
-        const { count } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
+        const { count, lighter } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
         preset = null;
-        await reload(count ? `${plural(count, "lesson is", "lessons are")} assigned.` : "Everyone already had these lessons.");
+        await reload(count ? `${plural(count, "lesson is", "lessons are")} assigned.${lighter ? ` ${plural(lighter, "person has", "people have")} a staff chair. Where it does not cover an exam, the finished training counts.` : ""}` : "Everyone already had these lessons.");
       }));
       const status = (item) => [item.late ? `${item.late} late` : null, item.open - item.late > 0 ? `${item.open - item.late} open` : null].filter(Boolean).join(", ") || "Nothing open";
       const rows = people.map((item) => h("li", {}, mini(item.lights), h("div", {}, h("b", {}, item.name), h("small", {}, item.kind === "agent" ? `Agent of ${item.keeper_name || "nobody"}` : [item.email, item.role === "member" ? null : item.role, item.staff ? "staff chair" : null].filter(Boolean).join(" · "))),
@@ -265,8 +265,8 @@
       const get = (kind) => () => location.assign(`/api/v1/orgs/${house.org.id}/evidence.${kind}?since=${since.value}&until=${until.value}`);
       return [section("Evidence pack", h("p", {}, "Who learned what, when, and how the exam went. The JSON file is signed and holds everything. The table is for reading."),
         h("div", { class: "stack" }, h("div", { class: "pair" }, field("From", since), field("Until", until)), h("p", { class: "row-of" }, h("button", { type: "button", class: "btn", onclick: get("json") }, "Signed pack (JSON)"), h("button", { type: "button", class: "btn quiet", onclick: get("csv") }, "Table (CSV)")))),
-        section("The rules on the map", h("p", {}, "How many people hold every lesson that we suggest for a rule, from the last 12 months."), h("ul", { class: "map" }, house.map.map((rule) => h("li", {}, h("div", {}, h("b", {}, h("a", { href: `/compliance#${rule.rule}` }, rule.name)), h("small", {}, rule.clause)), bar(rule.complete, rule.begun, rule.people),
-          h("p", {}, `${rule.complete} of ${rule.people}`, rule.begun ? h("small", {}, `${rule.begun} have begun`) : null),
+        section("The rules on the map", h("p", {}, "How many people have learned every lesson that we suggest to everybody, in the last 12 months, and how many hold the certificates for it. Some rules ask more of people with more responsibility."), h("ul", { class: "map" }, house.map.map((rule) => h("li", {}, h("div", {}, h("b", {}, h("a", { href: `/compliance#${rule.rule}` }, rule.name)), h("small", {}, `${rule.clause} · ${rule.staff ? "staff chair" : "full chair"}`)), bar(rule.complete, rule.trained - rule.complete, rule.people),
+          h("p", {}, `${rule.trained} of ${rule.people} trained`, h("small", {}, `${rule.complete} certified${rule.begun ? `, ${rule.begun} in part` : ""}`)),
           rule.complete < rule.people ? h("button", { type: "button", class: "btn quiet small", "aria-label": `Assign the lessons for ${rule.name}`, onclick: () => { preset = { what: `rule:${rule.rule}`, reason: rule.name }; go("team", "assign"); } }, "Assign") : h("span", {}, "Complete")))), h("p", { class: "meta" }, data.basis)),
         house.trust?.length ? section("Do people know their agents?", h("p", {}, "From the calls: how often a keeper was right about what their agent would do."), h("ul", { class: "keys" }, house.trust.map((item) => h("li", {}, h("span", {}, h("b", {}, item.name), h("small", {}, `${item.matched} of ${item.matched + item.trusted + item.doubted} right · trusted too much ${plural(item.trusted, "time", "times")} · doubted too much ${plural(item.doubted, "time", "times")}`)))))) : null];
     }

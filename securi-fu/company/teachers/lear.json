@@ -194,6 +194,15 @@
         "How do Units and Bolts belong together?"
       ],
       "a": "Both words come from AI-DLC, a way to build software with AI agents. A Unit is a part of the work that can be built on its own. A Bolt is a planned delivery of one Unit, or of several that depend on each other. A sprint ends on a date, and a Bolt when its part is done. Make a Unit so small that you can describe its border in a few sentences."
+    },
+    {
+      "q": "Why does a permission need an end?",
+      "also": [
+        "Why does permission have to run out at all?",
+        "Why not give agents rights for ever?",
+        "What is wrong with a permission without a date?"
+      ],
+      "a": "Because the reason for it ends, and nobody comes back to take it away. A job that waits in a queue, a copy of a key, an agent that somebody forgot: all of them go on with old rights. With an end, the mistake ends too. Give an hour for a task of an hour. Whoever needs more can ask again. I gave my kingdom away without a date."
     }
   ],
   "goal": "Split work between agents with one shared contract, and lend authority only with a limit and an end.",

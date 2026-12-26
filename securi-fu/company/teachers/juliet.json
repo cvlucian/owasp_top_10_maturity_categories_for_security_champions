@@ -319,10 +319,10 @@
       {
         "ask": "You want to close the case. Which two notes show that the passenger gets the right trip?",
         "options": [
-          "What the passenger wants today, and who may decide that today",
+          "What the passenger wants now, and who may decide that now",
           "The destination that the driver has confirmed",
           "The website’s message that the change was saved",
-          "The receipt that the first queue has cancelled its job"
+          "The receipt that one of the queues has cancelled its job"
         ],
         "correct": [
           0,

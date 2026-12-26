@@ -13,17 +13,22 @@
       "basis": "text",
       "says": "Providers and deployers of AI systems take measures to support the development of AI literacy of their staff, and of others who operate and use AI systems on their behalf.",
       "who": "Staff and others who operate AI systems for you",
-      "helps": "Lessons for everyone who works with an assistant, and a dated record for each person.",
+      "helps": "When to trust an answer, what may go into an AI and what a copied voice can do, with a dated record for each person.",
       "caveat": "The text was amended in July 2026 by Regulation (EU) 2026/1744. Nobody has to guarantee a level of literacy, and it names no certificate or test.",
       "url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng#art_1",
       "teachers": [
         "eliza",
-        "malvolio",
-        "stockmann",
-        "titania",
-        "juliet",
-        "truffaldino"
+        "polonius",
+        "cyrano"
       ],
+      "more": {
+        "who": "People who set up or run assistants and agents",
+        "teachers": [
+          "titania",
+          "juliet",
+          "truffaldino"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -43,6 +48,7 @@
         "touchstone",
         "cordelia"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -64,6 +70,7 @@
         "bassanio",
         "alcestis"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -85,6 +92,7 @@
         "eliza",
         "tartuffe"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -104,10 +112,15 @@
         "malvolio",
         "stockmann",
         "eliza",
-        "tartuffe",
-        "alcestis",
-        "cordelia"
+        "tartuffe"
       ],
+      "more": {
+        "who": "Senior management, and people who keep services running",
+        "teachers": [
+          "cordelia",
+          "alcestis"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -118,14 +131,19 @@
       "basis": "text",
       "says": "The data protection officer monitors compliance. That includes awareness-raising and training of staff who process personal data, and the related audits.",
       "who": "Staff who work with personal data",
-      "helps": "Polonius and Truffaldino teach what an assistant may see and remember. Dr Stockmann teaches how to report a breach. Dated records show who was trained.",
+      "helps": "Polonius teaches what may go into an assistant, and Truffaldino what it may remember. Dr Stockmann teaches how to report a breach. Dated records show who was trained.",
       "caveat": "The rights of the people behind the data and the legal grounds are no lessons here, so add that part. The United Kingdom has its own version of this law.",
       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_39",
       "teachers": [
         "polonius",
-        "stockmann",
-        "truffaldino"
+        "stockmann"
       ],
+      "more": {
+        "who": "People who set up assistants with a memory",
+        "teachers": [
+          "truffaldino"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -145,6 +163,7 @@
         "tartuffe",
         "polonius"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -168,6 +187,7 @@
         "vasantasena",
         "lady-macbeth"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -189,6 +209,7 @@
         "eliza",
         "tartuffe"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -206,9 +227,14 @@
         "cyrano",
         "tartuffe",
         "malvolio",
-        "polonius",
-        "titania"
+        "polonius"
       ],
+      "more": {
+        "who": "People whose assistants read mail from outside",
+        "teachers": [
+          "titania"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -228,10 +254,15 @@
         "malvolio",
         "stockmann",
         "eliza",
-        "tartuffe",
-        "sly",
-        "birnam"
+        "tartuffe"
       ],
+      "more": {
+        "who": "People who run your systems",
+        "teachers": [
+          "sly",
+          "birnam"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -255,6 +286,7 @@
         "eliza",
         "titania"
       ],
+      "more": null,
       "checked": "2026-12-25"
     },
     {
@@ -274,11 +306,16 @@
         "malvolio",
         "stockmann",
         "eliza",
-        "tartuffe",
-        "quince",
-        "sly",
-        "puck"
+        "tartuffe"
       ],
+      "more": {
+        "who": "People in specialised roles, such as development and operation",
+        "teachers": [
+          "quince",
+          "sly",
+          "puck"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -298,10 +335,15 @@
         "malvolio",
         "stockmann",
         "eliza",
-        "tartuffe",
-        "cordelia",
-        "cassandra"
+        "tartuffe"
       ],
+      "more": {
+        "who": "People with security roles",
+        "teachers": [
+          "cordelia",
+          "cassandra"
+        ]
+      },
       "checked": "2026-12-25"
     },
     {
@@ -323,6 +365,7 @@
         "eliza",
         "tartuffe"
       ],
+      "more": null,
       "checked": "2026-12-25"
     }
   ],

@@ -192,6 +192,23 @@
         "Does the CSV export need the same rules?"
       ],
       "a": "Only those that were approved for this report, each one by name. Never take all columns because it is quick, or the next new column comes along by itself. The screen, the export, the preview and the API need the same list. If you want one more field, ask the owner of the data or your data protection contact."
+    },
+    {
+      "q": "What is a query?",
+      "also": [
+        "What does SQL mean?",
+        "What is a database query?",
+        "What is SQL?"
+      ],
+      "a": "A question to a database, in a language called SQL. “Show me all orders by O’Neill” becomes a sentence that the database understands. The trouble begins when the name and the sentence are glued together. Then somebody can type more than a name, and the database takes it as part of the question. So the name goes in separately, as a value."
+    },
+    {
+      "q": "How do I pass a list of values to a query?",
+      "also": [
+        "How do I bind a list for an IN clause?",
+        "How do I use placeholders with a list?"
+      ],
+      "a": "Write one placeholder for each value, and hand the list over separately. Most libraries have a function for that. Do not join the values into the text, not even when they are numbers today. Set a limit for the length, because a very long list makes the database slow. If the list comes from another table, join the tables instead."
     }
   ],
   "goal": "Keep what people type apart from the query, and show each of them only what they may see.",

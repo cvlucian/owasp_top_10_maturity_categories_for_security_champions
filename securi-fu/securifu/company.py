@@ -130,12 +130,12 @@ FORM = {
     "edition": {"number": range(1, 1_000_000), "released": DAY, "reviewed": DAY, "review_by": DAY, "note": 300},
 }
 SOURCE = {"label": 120, "url": LINK, "checked": _maybe(DAY)}  # no day: nobody has read it yet
-RULE = {"id": re.compile(r"[a-z][a-z0-9-]{1,20}"), "name": 60, "where": 60, "clause": 60, "basis": re.compile("text|summary"), "says": 300, "who": 160, "helps": 200, "caveat": 200, "url": LINK, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 12), "checked": DAY}
+RULE = {"id": re.compile(r"[a-z][a-z0-9-]{1,20}"), "name": 60, "where": 60, "clause": 60, "basis": re.compile("text|summary"), "says": 300, "who": 160, "helps": 200, "caveat": 200, "url": LINK, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 12), "more": _maybe({"who": 100, "teachers": (re.compile("[a-z][a-z-]{1,30}"), 1, 8)}), "checked": DAY}
 FEED = {"id": re.compile(r"(?!other$)[a-z][a-z0-9-]{1,20}"), "name": 60, "url": LINK, "kind": re.compile("feed|kev"), "tag": _maybe(40), "read": _maybe(DAY)}
 HEADLINE = 170  # letters
 TRAP = (lambda value, path, broken, bad: _text(str(value), 200, path, bad, trap=True), 2, 8)
 HOUSE = {"name": 40, "house": 60, "full": 100, "site": 100, "version": 20, "line": 120, "rows": ({"id": re.compile("[A-F]"), "name": 40, "text": 120}, 6, 6), "missing": (170, 2, 12), "heckles": {"go": TRAP, "hold": TRAP},
-         "wishes": {name: (110, 3, 30) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask", "language", "wait", "back", "invented", "mistake", "real")},
+         "wishes": {name: (110, 3, 30) for name in ("again", "repeat", "simpler", "lost", "tell", "skip", "why", "case", "long", "who", "private", "thanks", "hello", "stop", "upset", "teach", "test", "ask", "language", "wait", "back", "invented", "mistake", "real", "prize")},
          "moves": {name: (110, 3, 20) for name in ("go", "hold", "ask")}}
 
 
@@ -294,6 +294,15 @@ class Company:
         """The rows of teachers that a staff chair covers."""
         return {row for plan in self.plans["plans"] for chair in plan.get("chairs", ()) for row in chair.get("rows", ())}
 
+    def staff_fits(self, names):
+        """Whether a staff chair covers the exams of all these teachers."""
+        return all(name not in self.teachers or self.teachers[name]["row"] in self.staff_rows for name in names)
+
+    @staticmethod
+    def suggested(rule):
+        """All teachers that we suggest for a rule: the ones for everybody, and then the ones for people with more responsibility."""
+        return [*rule["teachers"], *((rule.get("more") or {}).get("teachers") or [])]
+
     def plan(self, name):
         return next((plan for plan in self.plans["plans"] if plan["id"] == name), None)
 
@@ -347,5 +356,5 @@ class Company:
             found = []
             _fit(value, form, "", found, found)
             bad += [f"{place}: {problem}" for problem in found]
-        named = [name for rule in self.crosswalk["rules"] + self.crosswalk["routes"] for name in rule["teachers"]]
+        named = [name for rule in self.crosswalk["rules"] for name in self.suggested(rule)] + [name for route in self.crosswalk["routes"] for name in route["teachers"]]
         return bad + [f"the compliance map names {name}, who does not teach here" for name in sorted(set(named) - set(self.first))]

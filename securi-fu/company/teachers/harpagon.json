@@ -193,6 +193,15 @@
         "Is a signature enough against a replay?"
       ],
       "a": "Somebody keeps a copy of a real request and sends it again, to be paid twice. The signature is still right, so the signature alone does not help. Put a one-time value, called a nonce, and the time into what is signed. Then refuse what you have seen before and what is too old."
+    },
+    {
+      "q": "How do I give money back without doing it twice?",
+      "also": [
+        "How do I make a refund?",
+        "How do I refund a payment in Stripe?",
+        "The refund ran twice"
+      ],
+      "a": "A refund is a payment in the other direction, so the same rule counts. Look into the ledger first: was it charged once or twice, and has somebody paid back already? Then refund through the payment service, with the number of the original payment and a key of its own, so that a retry changes nothing. Tell the customer when it will arrive."
     }
   ],
   "goal": "Tell a lost answer from a failed payment, and make sure that a retry never pays twice.",

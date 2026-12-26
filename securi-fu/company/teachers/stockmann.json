@@ -31,7 +31,7 @@
   ],
   "when": [
     "Tell people that something went wrong",
-    "Report a lost phone, tablet or laptop",
+    "Report a lost or stolen phone, tablet or laptop",
     "Admit that you sent something to the wrong person",
     "Call the service desk about a virus",
     "Switch off a computer that behaves oddly",
@@ -118,7 +118,9 @@
         "Maybe it is nothing",
         "Maybe I am overreacting",
         "I am not sure whether it is serious",
-        "Should I report it even if I am not sure?"
+        "Should I report it even if I am not sure?",
+        "The Wi-Fi is slow, is that an attack?",
+        "My computer is slow, is that an attack?"
       ],
       "a": "Then it has cost somebody five minutes, and that is a good price. Say it just as it is: “I am not sure, but this looks strange.” Nobody expects proof from you. The expensive reports are the ones that come on Friday about something that somebody saw on Monday."
     },
@@ -140,7 +142,9 @@
         "I cannot open my files any more",
         "There is a ransom note on my screen",
         "Somebody is blackmailing us",
-        "They want bitcoin for our data"
+        "They want bitcoin for our data",
+        "The screen says that I have to pay in bitcoin",
+        "My files have strange endings now"
       ],
       "a": "Pull out the network cable, switch off the Wi-Fi, and leave the computer on. Call your service desk from a phone, and warn the colleagues next to you. Take a photo of the message, but do not answer it and do not pay. The demand is a matter for management and the police, and paying guarantees nothing."
     },
@@ -162,7 +166,8 @@
         "Can the report wait until tomorrow?",
         "It happened last week, is it too late?",
         "What is the 72-hour rule?",
-        "Do we have to tell the authorities?"
+        "Do we have to tell the authorities?",
+        "How long do we have to report a breach?"
       ],
       "a": "Report it now, even if it is late. If personal data is involved, a company in the European Union or the United Kingdom usually has 72 hours to tell the data protection authority, and the weekend counts. That is not your job, but your report gives them the time for it. So call first, and finish your work afterwards."
     },
@@ -241,6 +246,15 @@
         "How do I prepare my team?"
       ],
       "a": "Write on one sheet whom to call, the second number if the first one is dead, and who leads. Print it, because the computer may be off. Then call the number on a quiet day and see who answers. I had no such sheet, only a long speech, and you know how that ended."
+    },
+    {
+      "q": "Who decides that a system is switched off?",
+      "also": [
+        "Who decides whether we shut everything down?",
+        "May I switch off the server?",
+        "Who may stop the business?"
+      ],
+      "a": "One person who was named beforehand, and a second one for nights and holidays. Write both names down today, with their phone numbers. In an emergency this person decides within minutes and needs no meeting. You may always take your own computer off the network. For a server, call first, unless you see that data is leaving right now."
     }
   ],
   "goal": "Report something odd early and in private, with what is known and what is not.",

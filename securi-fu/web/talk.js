@@ -3,6 +3,7 @@
 {
   const { $, $$, h, icon, api, memory, list, day, SAID, enliven, speak, feel, calm, remember } = window.House;
   const NUMBERS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  const mouse = matchMedia("(hover:hover) and (pointer:fine)");  // On a phone the keyboard would cover the first words, so nothing gets the focus by itself.
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
   /** One training with one teacher, shared by everything on the page that shows it. */
@@ -16,16 +17,16 @@
 
     take(view) {
       this.view = view;
-      if (view.done) { memory.write(`training:${this.teacher}`, null); remember(this.teacher, 2); } else if (view.shown || view.way === "talk") memory.write(`training:${this.teacher}`, view.training);
+      if (view.done) { memory.write(`training:${this.teacher}`, null); memory.write(`done:${this.teacher}`, view.training); remember(this.teacher, 2); } else if (view.shown || view.way === "talk") memory.write(`training:${this.teacher}`, view.training);
       for (const work of this.watchers) work(view);
       return view;
     }
 
-    /** Go on with the training that this browser knows, if there is one. */
-    async back() {
-      const number = memory.read(`training:${this.teacher}`, null);
+    /** Go on with the training that this browser knows, if there is one. With `done` it is the one that was finished last. */
+    async back(done = false) {
+      const key = `${done ? "done" : "training"}:${this.teacher}`, number = memory.read(key, null);
       if (!number) return null;
-      try { const view = await api(`/api/v1/trainings/${number}`); return view.done ? null : this.take(view); } catch (problem) { if ([401, 403, 404].includes(problem.status)) memory.write(`training:${this.teacher}`, null); return null; }
+      try { const view = await api(`/api/v1/trainings/${number}`); return view.done && !done ? null : this.take(view); } catch (problem) { if ([401, 403, 404].includes(problem.status)) memory.write(key, null); return null; }
     }
 
     async begin(way) {
@@ -74,9 +75,10 @@
     const form = h("form", { class: "send", onsubmit: (event) => { event.preventDefault(); const text = input.value.trim(); if (text) write(text); else onward?.(); } }, input, send);
     const aloud = h("button", { type: "button", class: "round", "aria-label": "Read aloud", "aria-pressed": "false", hidden: true, onclick: () => { loud = !loud; memory.write("aloud", loud); aloud.setAttribute("aria-pressed", String(loud)); if (!loud) speechSynthesis.cancel(); } }, icon("voice"));
     const panel = h("section", { class: "talk", "aria-label": `Talk with ${name}` }, h("header", {}, small ? h("div", { class: "small-face" }, small) : null, h("div", {}, h(`h${level}`, {}, name), h("p", {}, title)), h("div", { class: "tools-row" }, aloud, shut ? h("button", { type: "button", class: "round", "aria-label": "Leave the talk", onclick: () => { leave(); shut(); } }, icon("shut")) : null), goals), log, form);
-    let busy = false, loud = memory.read("aloud", false), hush = null, gone = false, hurry = false;
+    let busy = false, loud = memory.read("aloud", false), hush = null, gone = false, hurry = false, farewell = "";
 
     box.replaceChildren(panel);
+    if (mouse.matches) input.focus({ preventScroll: true });
     const offer = () => { aloud.hidden = !voices().length; aloud.setAttribute("aria-pressed", String(loud && !aloud.hidden)); };
     offer();
     if ("speechSynthesis" in window) speechSynthesis.addEventListener?.("voiceschanged", offer);
@@ -140,6 +142,7 @@
         if (item.kind === "pause") { await pause(item.text); hurry = false; } else if (item.kind === "text") {
           if (item.mood === "right" || item.mood === "done") for (const face of faces) feel(face, "glad");
           if (item.mood === "wrong") for (const face of faces) feel(face, "sorry");
+          if (item.mood === "done") farewell = item.text;
           await speakOut(h("p", { class: `word ${item.mood || ""}` }), item.text);
           if (!calm.matches && !hurry) await wait(160);
         } else if (item.kind === "notes") put(h("div", { class: "word" }, h("ul", {}, item.items.map((text) => h("li", {}, text)))));
@@ -214,7 +217,7 @@
     // ---- done
 
     function over(item) {
-      const node = h("div", { class: "over" }, h(`h${Math.min(level + 1, 4)}`, {}, `Your training with ${item.name} is done`), h("p", {}, `${NUMBERS[item.goals] || item.goals} goals reached on ${day(item.date)}.`),
+      const node = h("div", { class: "over" }, h(`h${Math.min(level + 1, 4)}`, {}, `Your training with ${item.name} is done`), farewell ? h("p", { class: "farewell" }, `“${farewell}”`) : null, h("p", {}, `${NUMBERS[item.goals] || item.goals} goals reached on ${day(item.date)}.`),
         h("p", { class: "acts" }, h("a", { class: "btn", href: `/faculty/${teacher}#exam` }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: `/faculty/${teacher}#path` }, "Look at the lesson")), ...nexts(item.next, leave));
       put(node);
       input.placeholder = `You can still ask ${item.name} something`;
@@ -295,7 +298,10 @@
       meet.scrollIntoView({ block: "start" });
     };
     for (const link of $$(`[data-talk-to="${teacher}"]`)) link.addEventListener("click", (event) => { event.preventDefault(); open(); });
-    if (location.hash === "#talk") open();
+    if (location.hash === "#talk") {
+      open();
+      addEventListener("load", () => setTimeout(() => mouse.matches && panel?.input.focus({ preventScroll: true })));  // The browser goes to the address first and forgets the field.
+    }
     addEventListener("hashchange", () => { if (location.hash === "#talk") open(); });
 
     // the path: each question and the scene report what was reached
@@ -312,7 +318,7 @@
       $("[data-stop=done]", rail).classList.toggle("done", Boolean(view.done));
       $("[data-count]", rail).textContent = view.done ? "All goals reached." : `${view.shown} of ${view.of} goals reached.`;
     });
-    if (memory.read(`training:${teacher}`, null)) training.back();
+    if (memory.read(`training:${teacher}`, null)) training.back(); else if (memory.read(`done:${teacher}`, null)) training.back(true);
 
     function settle(form, why) {
       if (!form || form.classList.contains("shown")) return;

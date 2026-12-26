@@ -195,6 +195,15 @@
         "What does merge mean?"
       ],
       "a": "A request to take a change into the shared code: others read it, ask about it and approve it. A commit is one saved step with its own number, the revision. The diff shows which lines are new and which are gone. To merge means to take the change in."
+    },
+    {
+      "q": "How big should a pull request be?",
+      "also": [
+        "Is my pull request too large?",
+        "How many lines can I review?",
+        "The pull request is huge, what do I do?"
+      ],
+      "a": "Small enough that somebody can read all of it in one go, so better two hundred lines than two thousand. An agent easily writes more than a person can read. Then ask it to split the work: one purpose for each pull request, and generated files apart. Approving what you have not read is a signature under a blank page."
     }
   ],
   "goal": "Review changes by coding agents, and make sure that an approval counts for one exact version.",
@@ -275,7 +284,7 @@
       {
         "ask": "A pull request changed after its review. Which approval do you need before it goes live?",
         "options": [
-          "One from somebody else, for exactly the revision that was tested",
+          "One from a person who did not write it, for exactly the revision that was tested",
           "The one from before, because it is the same branch",
           "The green check of the bot"
         ],

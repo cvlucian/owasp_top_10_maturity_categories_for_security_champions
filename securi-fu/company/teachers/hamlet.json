@@ -59,7 +59,8 @@
         "Where should I put the decoy?",
         "What name should the decoy have?",
         "How do I start with decoys?",
-        "How many decoys do I need?"
+        "How many decoys do I need?",
+        "Where should I put a file like that?"
       ],
       "a": "Start with one file. Give it a name that fits your folders, and put it where an intruder would look, for example into a shared folder for finance. Nothing real goes into it. Switch on an alarm for every time it is opened, and test it. On Linux, my guard can plant such a file and ring. Write down where it lies, who knows about it and who gets the call. Then make two more."
     },
@@ -197,7 +198,7 @@
   "rule": "Treat the use of a decoy as a real alarm. Rule out the backup and the monthly test first. Then close the sessions and keep the log. Never open or test a decoy yourself.",
   "lesson": {
     "case": "A payroll file that does not matter lies in a shared folder. Two people know that it is a decoy. At 04.12 someone opens it with the account of a colleague who is on holiday.",
-    "teach": "A decoy is a file, an address or an account that nobody has a reason to use. One touch tells you more than a thousand ordinary alerts. Make your own. Attack agents can learn to recognise well-known, ready-made traps. Give each decoy a name that fits your house, write down who knows about it, and test the alarm every month. Never put real data or a working key in it. When it rings, assume that the account is taken. Close its sessions, keep the logs and find out what else it opened. Tell your privacy contact what the decoy records.",
+    "teach": "A decoy is a file, an address or an account that nobody has a reason to use. One touch tells you more than a thousand ordinary alerts. Make your own. Attack agents can learn to recognise well-known, ready-made traps. Give each decoy a name that fits your house, write down who knows about it, because these people can set it off by accident, and test the alarm every month. Never put real data or a working key in it. When it rings, assume that the account is taken. Close its sessions, keep the logs and find out what else it opened. Tell your privacy contact what the decoy records.",
     "records": [
       "Decoy · payroll-final-v3, placed in March, two people know",
       "04.12 · opened with an account whose owner is on holiday",

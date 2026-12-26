@@ -399,10 +399,11 @@ def backstage_page(site, ask):
 
 @route("GET", r"/c/<id>\.json")
 def credential_file(site, ask, number):
-    doc = json.loads(site.house.credential(number)["doc"])
+    row = site.house.credential(number)
+    doc = json.loads(row["doc"])
     if not doc.get("proof"):
         raise Refused("The holder removed this credential.", 410)
-    return Reply(doc, "application/vc+ld+json", shared=True)
+    return Reply(doc, "application/vc+ld+json", headers={"Securifu-Standing": site.house.standing(row)[0]}, shared=True)  # The document says what was. The head says whether it counts today.
 
 
 @route("GET", r"/c/<id>/evidence\.json")
@@ -994,7 +995,9 @@ def key_drop(site, ask, org, person, doc):
 
 @act("assign")
 def assign(site, ask, org, person, doc):
-    return {"count": site.house.assign(org, person, words(doc.get("chairs")), words(doc.get("teachers"), 40), doc.get("days", 30), doc.get("reason", ""), doc.get("repeat", 0), doc.get("needs", "exam"))}
+    chairs, teachers, needs = words(doc.get("chairs")), words(doc.get("teachers"), 40), doc.get("needs", "exam")
+    count = site.house.assign(org, person, chairs, teachers, doc.get("days", 30), doc.get("reason", ""), doc.get("repeat", 0), needs)
+    return {"count": count, "lighter": site.house.lighter(org, chairs[:2000], teachers) if needs == "exam" else 0}
 
 
 @act("sso")

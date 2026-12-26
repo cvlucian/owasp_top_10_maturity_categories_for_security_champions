@@ -136,8 +136,17 @@
   // ---- the lights: who has already trained with whom
 
   function shine(lights) {
-    for (const seat of $$("[data-crowd] [data-card]")) if (lights[seat.dataset.card]) seat.dataset.light = lights[seat.dataset.card];
+    for (const seat of $$("[data-card]")) {
+      const level = lights[seat.dataset.card];
+      if (!level) continue;
+      seat.dataset.light = level;
+      const line = $(".meta", seat);
+      if (line && level > 1 && !$(".done", line)) line.append(" · ", h("span", { class: "done" }, level > 2 ? "certified" : "done"));
+    }
   }
+
+  /** The title of a lesson inside a sentence. "AI-DLC" keeps its capitals. */
+  const inside = (title) => (/^(?:[A-Z][a-z]|A )/.test(title) ? title[0].toLowerCase() + title.slice(1) : title);
 
   function remember(teacher, level) {
     const lights = memory.read("lights", {});
@@ -311,6 +320,8 @@
         wake(on ? (seat) => seat.dataset.row === chip.dataset.row : null);
       });
     }
+  }
+  if ($("[data-card]")) {
     shine(memory.read("lights", {}));
     if (memory.read("signed", false)) api("/api/v1/me/lights").then(shine).catch((problem) => problem.status === 401 && memory.write("signed", false));
   }
@@ -476,5 +487,5 @@
     setInterval(() => { if (!held && !document.hidden && !wire.matches(":hover,:focus-within")) { at = (at + 1) % lines.length; say(); } }, 5200);
   }
 
-  window.House = { $, $$, h, icon, api, memory, list, day, play, SAID, enliven, speak, feel, blink, calm, card, show, wake, remember, part, Problem };
+  window.House = { $, $$, h, icon, api, memory, list, day, inside, play, SAID, enliven, speak, feel, blink, calm, card, show, wake, remember, part, Problem };
 }

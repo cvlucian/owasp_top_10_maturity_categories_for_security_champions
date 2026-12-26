@@ -579,9 +579,9 @@ class TheHouse(Academy):
         self.house.begin("quince", "practice", seat(bo)["id"])
         with self.assertRaisesRegex(Refused, "staff chair"):
             self.house.begin("quince", "exam", seat(bo)["id"])
-        with self.assertRaisesRegex(Refused, "staff chair"):
-            self.house.assign(org, ana, [seat(bo)["id"]], ["quince"], 7)
-        self.house.assign(org, ana, [seat(bo)["id"]], ["quince"], 7, needs="training")
+        self.house.assign(org, ana, [seat(bo)["id"]], ["quince", "malvolio"], 7)  # The exam of Quince is not for a staff chair. So the training closes that lesson.
+        self.assertEqual({row["teacher"]: row["needs"] for row in self.house.assignments(org, seat(bo)["id"])}, {"quince": "training", "malvolio": "exam"})
+        self.assertEqual((self.house.lighter(org, [seat(bo)["id"], seat(ana)["id"]], ["quince", "malvolio"]), self.house.lighter(org, [seat(bo)["id"]], ["malvolio"])), (1, 0))
         with self.assertRaisesRegex(Refused, "All 2 staff chairs are taken"):
             self.house.add_member(org, ana, "di@example.com", "Di", staff=True)
         self.house.change_chair(org, ana, seat(bo)["id"], False)

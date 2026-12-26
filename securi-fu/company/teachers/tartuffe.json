@@ -63,7 +63,8 @@
         "Somebody says that they started today",
         "Somebody is new here and nobody told me",
         "I have never met the new contractor",
-        "Is the new contractor genuine?"
+        "Is the new contractor genuine?",
+        "How do I check a contractor?"
       ],
       "a": "Call the person who hired them, on a number that you find yourself in the staff list. Never take that number from the new colleague. Compare the name, the first day and the face with the hiring record, or let HR do it. An honest person passes this in five minutes."
     },
@@ -85,9 +86,11 @@
         "Can I hold the door open for somebody?",
         "Somebody without a badge wants to come into the building",
         "A technician is at the door and nobody knows about it",
-        "A stranger followed me into the building"
+        "A stranger followed me into the building",
+        "What is tailgating?",
+        "I saw a stranger in the server room"
       ],
-      "a": "Ask whom they want to see, and call that person yourself, or the company on their jacket, on a number that you look up. Until then the door stays shut, or you stay with them. Tell your manager at once if they would rather leave than wait. A ladder and a smile open most doors, and I should know."
+      "a": "Ask whom they want to see, and call that person yourself, or the company on their jacket, on a number that you look up. Until then the door stays shut, or you stay with them. Tell your manager at once if they would rather leave than wait. Walking in behind somebody is called tailgating. A ladder and a smile open most doors, and I should know."
     },
     {
       "q": "Somebody needs a new password. How do I check them?",
@@ -172,7 +175,9 @@
         "I reset the password for the wrong person",
         "I trusted the wrong person",
         "I was tricked",
-        "I let a stranger into the office"
+        "I let a stranger into the office",
+        "I let somebody in without checking",
+        "We already sent the laptop, and now we cannot reach them"
       ],
       "a": "Tell the service desk or your manager now, and say exactly what you gave: a door, a password, a device or a file. Then they can take it back, and every minute helps. Write down the name they used, the time and what they asked for. My host took four acts to admit it, and by then I had his house."
     },
@@ -227,7 +232,8 @@
         "What should I not post online?",
         "Can I post a photo from the office?",
         "Is it risky to write about my job online?",
-        "How do strangers know so much about our company?"
+        "How do strangers know so much about our company?",
+        "Somebody on LinkedIn asks which software we use"
       ],
       "a": "Strangers can learn enough to sound like a colleague: names, photos, projects, holidays and the badge on your desk. That was always the first hour of my work. So leave out who is away, who pays the invoices and what your badge looks like. And remember that somebody who knows all this has perhaps only read it."
     },
@@ -241,6 +247,16 @@
         "Somebody is moving the mouse on my screen"
       ],
       "a": "Do not let anybody in, unless you asked for help yourself and have called the service desk on the number that you know. If somebody is on your screen right now, pull out the network cable and switch off the Wi-Fi, then call the service desk from your phone. No software company calls you out of the blue because of a problem on your computer. I always came to help, too."
+    },
+    {
+      "q": "May I lend somebody my badge or my password?",
+      "also": [
+        "A colleague asks me for my password",
+        "Can I lend my badge?",
+        "Can a colleague work with my login?",
+        "May I share my account?"
+      ],
+      "a": "Never, not even for five minutes, and not to a friend. Whatever they do then carries your name. Offer something better: “I will come down and open the door”, or “I will ask IT for a sign-in of your own”. Somebody who is honest takes that gladly. I always asked for the small exception first."
     }
   ],
   "goal": "Give access only after a check and at the level that the person needs, and notice when trust arrives faster than proof.",

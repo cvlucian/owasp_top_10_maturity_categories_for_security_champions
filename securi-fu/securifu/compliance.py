@@ -10,7 +10,7 @@ from .store import ZERO, now, stamp
 
 
 def coverage(house, org):
-    """For each rule on the map: how many people hold a certificate that counts today for every lesson that we suggest, and how many finished all those trainings in the last year."""
+    """For each rule on the map: how many people have learned every lesson that we suggest to everybody, by a training that they finished in the last year or by a certificate that counts today, and how many hold a certificate for all of them."""
     people = house.store.all("SELECT id FROM chairs WHERE org=? AND kind='person' AND left IS NULL", org)
     held = {}
     for row in house.store.all("SELECT c.chair, c.teacher FROM credentials c JOIN book b ON b.teacher=c.teacher AND b.edition=c.edition WHERE c.org=? AND c.revoked IS NULL AND c.until>? AND b.state<>'withdrawn'", org, stamp()):
@@ -21,7 +21,7 @@ def coverage(house, org):
     for rule in house.company.crosswalk["rules"]:
         wanted = set(rule["teachers"])
         got = [held.get(p["id"], set()) & wanted for p in people]
-        out.append({"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(wanted), "people": len(people), "trained": sum(wanted <= trained.get(p["id"], set()) for p in people),
+        out.append({"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(wanted), "more": rule["more"], "staff": house.company.staff_fits(wanted), "people": len(people), "trained": sum(wanted <= trained.get(p["id"], set()) | held.get(p["id"], set()) for p in people),
                     "complete": sum(len(g) == len(wanted) for g in got), "begun": sum(0 < len(g) < len(wanted) for g in got)})
     return out
 
@@ -98,7 +98,7 @@ def sample(house):
            "from": day(365), "to": day(0), "made": day(0), "learners": [{"chair": chair, "kind": kind, "name": name, "email": None if kind == "agent" else f"{name.split()[0].lower()}@example.com", "keeper": "Robin Ash" if kind == "agent" else None,
                                                                            "build": "sha256:" + "0" * 64 if kind == "agent" else None, "since": day(95), "left": None} for chair, kind, name, _ in people],
            "assignments": tasks, "trainings": [], "exams": exams, "credentials": [], "calls": [],
-           "map": [{"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(rule["teachers"]), "people": 3, "trained": 0, "complete": 2, "begun": 1} for rule in house.company.crosswalk["rules"] if set(rule["teachers"]) <= names],
+           "map": [{"rule": rule["id"], "name": rule["name"], "clause": rule["clause"], "lessons": sorted(rule["teachers"]), "more": rule["more"], "staff": house.company.staff_fits(rule["teachers"]), "people": 3, "trained": 2, "complete": 2, "begun": 1} for rule in house.company.crosswalk["rules"] if set(rule["teachers"]) <= names],
            "map_note": house.company.crosswalk["note"], "ledger": {"lines": lines, "whole": True},
            "check": {"keys": f"{house.site}/.well-known/did.json", "editions": f"{house.site}/promptbook.json", "how": f"{house.site}/trust#evidence"}}
     return {"pack": doc, "digest": digest(doc), "signature": {"key": house.keys.badge_id, "alg": "Ed25519", "value": b64u(house.keys.badge.sign(jcs(doc)))}}

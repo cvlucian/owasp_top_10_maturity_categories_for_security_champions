@@ -106,7 +106,8 @@
         "I was scammed",
         "We paid a false invoice",
         "Can I get my money back?",
-        "Will I get into trouble because I paid?"
+        "Will I get into trouble because I paid?",
+        "My grandmother was tricked"
       ],
       "a": "Call your bank now, on the number on your card or in your contract, and ask them to stop the payment or to get it back. Every hour counts, so tell your manager and the police straight after that. Keep the mails, the voice note and the phone number. You met somebody who does this for a living, and there is no shame in that."
     },
@@ -159,7 +160,9 @@
         "How does CEO fraud work?",
         "What is business email compromise?",
         "What is BEC?",
-        "What is invoice fraud?"
+        "What is invoice fraud?",
+        "The invoice looks completely normal",
+        "Can I trust the signature in an email?"
       ],
       "a": "Somebody pretends to be your director or a supplier and asks for a payment. Sometimes the address is false, and sometimes they sit in the real mailbox and wait for a real invoice. Specialists also say business email compromise, or BEC. What helps is a habit: no new account and no unusual payment without a call to a number that you already had."
     },
@@ -235,6 +238,26 @@
         "What do I write down about the call?"
       ],
       "a": "Report it, even if nothing happened, because the next call goes to a colleague. Write down the time, the number, what they wanted and what you told them. Keep the voice note, but do not send it around. Then tell the service desk or whoever looks after security."
+    },
+    {
+      "q": "Why do two people have to approve a payment?",
+      "also": [
+        "What is a second approval?",
+        "What is the four-eyes principle?",
+        "How many approvals do I need?",
+        "Is one signature enough?"
+      ],
+      "a": "Because the first one may be the one who was fooled. The second person opens the record again, compares the account and the amount, and does not simply ask you whether it is fine. Two is the least for a new account or an unusual sum. It is no sign of distrust. It protects whoever was called at five to five."
+    },
+    {
+      "q": "Is a small amount all right without a check?",
+      "also": [
+        "How much may I pay without asking?",
+        "How much is a small amount that I can just pay?",
+        "It is only ten pounds",
+        "Can I send one pound to test the account?"
+      ],
+      "a": "Do not go by the amount. False bills are often small, because nobody looks at them. And a test payment of one pound shows that an account exists, and not whose it is. What counts is the change: a new account, a new number, a new hurry. Then call back, for ten pounds as for ten thousand."
     }
   ],
   "goal": "Check a sensitive request through a known number, even when the voice, the face and the story fit.",

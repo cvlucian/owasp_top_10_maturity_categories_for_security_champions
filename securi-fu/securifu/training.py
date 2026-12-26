@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import choice
+from .ears import against, agreed, choice, denied, denies, signs, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -43,7 +43,7 @@ ASKS = re.compile(rf"""(?:(?:hi|hello|hey|ok|okay|and|but|so|well|sorry|please|a
   | [,;.]\ (?:right|ok|correct|why|or\ not|is\ it)$ )""", re.I | re.X | re.S)
 AND = re.compile(r"\s*(?:[,;\n&+]|\b(?:and|plus|also|as well as|together with)\b)\s*", re.I)
 GOOD, AHEAD, SURE, NEAR = 0.38, 1.2, 0.58, 0.3  # How well words have to fit an answer and how far ahead of the next one, when a question is clear, and what is worth offering.
-AWAY = 0.64  # How sure a teacher has to be before it sends somebody to a colleague.
+AWAY, CERTAIN = 0.64, 0.95  # How sure a teacher has to be before a colleague of the same row answers, and one of another row.
 LIKE, KNOWN, TOLD = 0.8, 0.45, 0.6  # How well a question has to fit an answer before it counts as one, how well a story has to fit something that the teacher knows, and how well it has to fit an answer.
 STORY = re.compile(r"""(?!.*\b(?:should|would|will|i[’']?d|if)\b)(?:(?:help|omg|please|sorry|hi|hello|and|so|but)\b[\s,.!]*)*(?:i|i[’']?m|we|he|she|they|it|my|our|the|a|an|some(?:body|one)|every(?:body|one)|there|theres|since|last|this\ morning|tonight|yesterday)\b
     (?=.*\b(?:tonight|yesterday|tomor+ow|right\ now|since|last\ (?:week|night|month|year)|this\ (?:morning|week)|al+ready|still|\w+\ (?:hours?|minutes?|weeks?|days?)\ ago|on\ (?:mon|tues|wednes|thurs|fri|satur|sun)day
@@ -71,11 +71,19 @@ def picked(text, count):
 
 
 REAL = "It has really happened"
+ORDER = re.compile(r"""(?:(?:i|we)(?:[’']d|[’']ll|\ would|\ will)?\ |(?:just|first|then|please|maybe|probably|simply|quickly)\ )*(?:not\ |never\ |don[’']?t\ )?(?:accept|add|answer|approve|ask|believe|block|buy|call|cancel|change|check|clear|click|close|compare|confirm|contact|count|cut
+    |decline|delete|deny|deploy|disable|do|drop|email|find|fix|forward|get|give|go|hang|have|hide|hold|ignore|inform|install|keep|kill|leave|let|limit|lock|log|look|mail|make|mark|measure|merge|message|move|open|pause|pay|phone|post|press|pull|push|put|read|rebuild|refuse|reject|release|remove|repeat|replace|reply|report
+    |reset|restore|review|revoke|ring|roll|rotate|run|save|scan|search|send|set|share|ship|show|sign|speak|split|start|stop|switch|take|talk|tap|tell|test|throw|transfer|treat|trust|try|turn|type|unplug|update|use|verify|wait|walk|warn|wipe|write)\b""", re.I | re.X)  # "Rotate it" is an answer, also when the teacher knows a question about it.
+
+
+def last(text):
+    """What comes after a question in the middle. "He still got a file? I would stop it." is an answer."""
+    return re.split(r"\?+\s+(?=\w)", text.strip())[-1]
 
 
 def asks(text):
     """Whether somebody asks something. Many people leave the question mark out, so the order of the words counts as well."""
-    return "?" in text or bool(ASKS.match(text))
+    return last(text).endswith("?") or bool(ASKS.match(last(text)))
 
 
 def clear(marks):
@@ -83,17 +91,28 @@ def clear(marks):
     return marks[0][0] if marks[0][1] >= GOOD and marks[0][1] >= AHEAD * marks[1][1] else None
 
 
+def meant(text, options, said):
+    """The one option that somebody means, or nothing. It is -1 when they only say what they would not do."""
+    place = clear(choice(text, options, said))
+    if place is None or not against(text, [options[place], *said[place]]):
+        return place
+    rest = agreed(text)  # "Do not trust it, call them back." The part without "not" says what they mean, unless they have just ruled it out.
+    place = clear(choice(rest, options, said)) if rest else None
+    return -1 if place is None or against(rest, [options[place], *said[place]]) or place in [clear(choice(part, options, said)) for part in denied(text)] else place
+
+
 def several(text, options, said, many, before=()):
     """The options that somebody names in one sentence, or in two. `before` holds the ones from the last sentence."""
-    found = set(before)
+    heard = {place: 1 for place in before}
     for part in [part for part in AND.split(text) if part.strip()]:
-        place = clear(choice(part, options, said))
-        if place is not None:
-            found.add(place)
+        place = meant(part, options, said)
+        if place is not None and place >= 0 and ((mark := dict(choice(part, options, said))[place]) >= SURE or len(signs(part)) > 1):  # "We tried it" says too little alone.
+            heard[place] = max(mark, heard.get(place, 0))
+    found = set(sorted(heard, key=lambda place: -heard[place])[:many])
     if len(found) < many:
         marks = choice(text, options, said)
         if marks[many - 1][1] >= max(0.45, 0.62 * marks[0][1]) and (len(marks) == many or marks[many - 1][1] >= AHEAD * marks[many][1]):  # The last one has to be nearly as clear as the first.
-            found |= {place for place, _ in marks[:many]}
+            found |= {place for place, _ in marks[:many] if not against(text, [options[place], *said[place]])}
     return sorted(found)
 
 
@@ -370,16 +389,19 @@ class Talk:
             return "choice", places
         if not text:
             return "unclear", text
-        places = picked(text, len(shown)) or [n for n, option in enumerate(shown) if option.lower().rstrip(".") == text.lower().rstrip(".")]
-        half = [n for n, place in enumerate(order) if place in self.state.get("half", ())]
+        places, half = picked(text, len(shown)), [n for n, place in enumerate(order) if place in self.state.get("half", ())]
         if places:
             return ("choice", sorted({*places, *half})) if many > 1 and len(places) < many else ("choice", places)
-        marks, known, asking = choice(text, shown, said), self.ears.asked(self.teacher["id"], text), asks(text)
+        if same := [n for n, option in enumerate(shown) if words(text) and any(words(line) == words(text) for line in (option, *said[n]))]:  # Word for word.
+            found = sorted({*half, same[0]}) if many > 1 else same[:1]
+            return ("choice" if len(found) >= many else "half"), found
+        marks, known = choice(text, shown, said), self.ears.asked(self.teacher["id"], text)
         about, best = known[0][1] if known else 0, marks[0][1]
+        asking = asks(text) and not (not ASKS.match(last(text)) and clear(marks) is not None and best > about)  # "That the patch is short?" is a guess and no question.
         named = not asking and clear(marks) is not None  # "Stop it" may be the answer, and not the wish to go.
         if wish := self._wish(text, max(about, 1.25 if named and best > 0.97 else best + 0.25 if named else 0 if asking else best)):
             return wish
-        if about > best and about >= KNOWN or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
+        if about > best and about >= KNOWN and not ORDER.match(text) or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
             return "question", text
         if NEAR <= best < TOLD and STORY.match(text):
             return "story", marks[0][0]
@@ -389,8 +411,8 @@ class Talk:
                 return "choice", found
             if len(found) > len(half):
                 return "half", found
-        elif clear(marks) is not None:
-            return "choice", [clear(marks)]
+        elif (place := meant(text, shown, said)) is not None:
+            return ("choice", [place]) if place >= 0 else ("instead", text)
         places = self._ask_model(question["ask"], shown, text)
         if places:
             return ("question", text) if places == "question" else ("choice", places)
@@ -422,6 +444,8 @@ class Talk:
         if start:
             places = picked(rest, len(records)) or ()
             return "open", names if re.search(r"\b(?:all|every|everything|them|records)\b", rest) and not written else [names[n] for n in places] or named
+        if re.search(r"\b(?:see|look at|look into|open|read|check|show)\b.*\b(?:all|every|everything|them|records)\b", lower) and not denies(text):  # "Let me see all three."
+            return "open", names
         if start := re.fullmatch(r"(go(?: ahead)?|approve|accept|proceed|hold|stop|block|reject|refuse|deny|ask)\b\W*(.*)", lower):  # Short and in the words of the page.
             move, rest = {"hold": "hold", "ask": "ask"}.get(start[1], "go" if start[1].startswith("go") or start[1] in ("approve", "accept", "proceed") else "hold"), start[2]
             places = picked(rest, len(records)) or ()
@@ -431,9 +455,9 @@ class Talk:
         about, (move, mark) = known[0][1] if known else 0, self.ears.move(text, self._play()["act"])
         if wish := self._wish(text, max(about, mark)):
             return wish
-        if asking and named and mark < SURE:  # "What does the call log say?"
+        if asking and named:  # "What does the call log say?"
             return "open", named
-        if move and mark >= about and not (asking and mark < SURE):
+        if move and (mark >= about and not asking or mark >= SURE and mark > about or mark >= 0.5 and not asking):
             return "move", (move, named[0] if named and move != "go" else None)
         return ("question", text) if asking or about >= NEAR else ("open", named) if named else ("unclear", text)
 
@@ -538,6 +562,9 @@ class Talk:
     def _on_invented(self, text):
         return self._here(_text("The case is invented, so nobody has to blush. The facts in the lesson have sources, and they stand on my page."))
 
+    def _on_prize(self, text):
+        return self._here(_text("When all goals are reached, I say so, and the date goes on your record. If you want to show it to others, take my exam afterwards. It ends with a signed certificate."))
+
     def _on_mistake(self, text):
         """Somebody finds the lesson wrong. That is worth more than a right answer."""
         contact = self.all.company.plans["seller"]["contact"]
@@ -567,6 +594,10 @@ class Talk:
         shown = [options[self.state["order"][n]] for n in places]
         return [_text("Do you mean one of these?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither", "say": "Repeat the question"}]}]
 
+    def _on_instead(self, text):
+        """Somebody says only what they would not do."""
+        return [_text("Not that, then. And what instead?"), self._shown(self.state["queue"][0])]
+
     def _on_story(self, place):
         """It sounds like something that has really happened. Then a lesson is not what this person needs."""
         option = self.lesson["questions"][self.state["queue"][0]]["options"][self.state["order"][place]]
@@ -591,21 +622,16 @@ class Talk:
         """An answer from the lesson. Then one from a colleague, then one from the author model. Otherwise the questions that come closest."""
         known, asked = self.ears.asked(self.teacher["id"], text), self.teacher["asked"]
         best, second = (known + [(0, 0), (0, 0)])[:2]
-        others = self.ears.others(self.teacher["id"], text)
-        better = others[0][1] - best[1] if others and others[0][1] >= AWAY else 0
-        if better < 0.2 and (best[1] >= SURE or best[1] >= SURE - 0.1 and best[1] - second[1] >= 0.08):
+        (who, place), mark = next(iter(self.ears.others(self.teacher["id"], text)), ((None, 0), 0))
+        other = self.all.company.teachers.get(who)
+        if (best[1] >= 0.62 or best[1] >= 0.55 and best[1] - second[1] >= 0.2) and mark < max(AWAY, best[1] + 0.2):  # Below that only every second answer would fit, so the teacher offers the closest ones.
             return [_text(self.ears.reply(self.teacher["id"], best[0], text))]
-        if better > 0.05:
-            other = self.all.company.teachers[others[0][0][0]]
-            return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(other['id'], others[0][0][1], text)}"), _see(other)]
+        if mark > best[1] + 0.05 and mark >= (AWAY if other["seat"][0] == self.teacher["seat"][0] else CERTAIN):  # Colleagues of the same row are close. Somebody from another row has to be nearly certain.
+            return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(who, place, text)}"), _see(other)]
         out = self.all.academy.ask(self.teacher, text)
         if out["from"] == "model":
             return [_text(out["answer"])]
-        near = [asked[n]["q"] for n, mark in known[:3] if mark >= NEAR]
-        found = [name for name, mark in self.ears.find(text, 1) if mark >= AWAY and name != self.teacher["id"]]
-        if found:
-            other = self.all.company.teachers[found[0]]
-            return [_text(f"That is not my subject. {other['name']} knows about {_or(other['knows'])}."), _see(other)]
+        near = [asked[n]["q"] for n, close in known[:3] if close >= NEAR] + ([other["asked"][place]["q"]] if mark >= max(SURE, best[1]) else [])
         return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*(near or [item["q"] for item in asked[:3]]), *([REAL] if STORY.match(text) else []))]
 
     def _on_unclear(self, text):

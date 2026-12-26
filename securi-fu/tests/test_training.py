@@ -194,6 +194,26 @@ class Talk(Talking):
         self.assertIn("a person can correct it", out["say"][0]["text"])
         self.assertFalse(any(goal["tries"] for goal in out["goals"]))
 
+    def test_what_somebody_would_not_do(self):
+        """A "no" to an option is not an answer yet, neither a right nor a wrong one."""
+        self.begin()
+        self.say({"say": "Test me first"})
+        out = self.say({"say": "I would never use the link in the mail"})
+        self.assertEqual(out["say"][0]["text"], "Not that, then. And what instead?")
+        self.assertFalse(any(goal["tries"] for goal in out["goals"]))
+        out = self.say({"say": "not the link, I open my own bookmark"})
+        self.assertEqual(sum(goal["shown"] for goal in out["goals"]), 1)
+
+    def test_a_colleague_answers_only_when_that_is_sure(self):
+        """The rows stand for subjects. Somebody from another row answers only when nearly every word fits. Otherwise the question is offered."""
+        self.begin()
+        out = self.say({"say": "should we pay the ransom?"})
+        self.assertIn("That is a question for Alcestis", out["say"][0]["text"])
+        for text in ("what is the weather in london", "who won the football yesterday", "my knee hurts when I walk"):
+            out = self.say({"say": text})
+            self.assertNotIn("That is a question for", out["say"][0]["text"], text)
+            self.assertTrue(self.last(out, "choices")["items"], text)
+
     def test_two_answers_in_two_sentences(self):
         self.begin()
         out = self.say("test me")

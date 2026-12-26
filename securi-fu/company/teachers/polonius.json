@@ -51,7 +51,8 @@
         "Can I paste customer data into ChatGPT?",
         "Is it safe to paste an email into an AI?",
         "Can AI answer my emails to customers?",
-        "Can I upload a CV to an AI?"
+        "Can I upload a CV to an AI?",
+        "Can I put customer names into ChatGPT?"
       ],
       "a": "Not as it is, because it holds a name, an address and often a whole story. Describe the case in your own words instead: “A customer got the wrong size and is angry. Write a friendly reply.” Whole mails belong only in a tool that your company has approved for customer data. If you have already pasted one, tell your manager or the data protection officer today."
     },
@@ -115,7 +116,9 @@
         "I sent an email to the wrong customer",
         "I sent the wrong attachment",
         "The mail went to the wrong address",
-        "Can I recall or undo an email?"
+        "Can I recall or undo an email?",
+        "I mailed the minutes to the whole company",
+        "I sent it to everybody by mistake"
       ],
       "a": "Write to that person at once and ask them to delete it and to tell you when it is done. Calling a mail back seldom works outside your own company. Then tell your manager or the data protection officer what was in it, because they decide whether it has to be reported, and there may be a deadline. Do it now, it takes five minutes."
     },
@@ -190,7 +193,8 @@
         "What can I paste into an AI without worry?",
         "Which texts are harmless for ChatGPT?",
         "What can I use AI for without risk?",
-        "Which tasks is AI good for?"
+        "Which tasks is AI good for?",
+        "Can I upload a table with salaries?"
       ],
       "a": "Anything that you could also read aloud in the canteen: a notice for the door, ideas for a party, a formula for a spreadsheet, a friendlier version of your own sentence. Leave out people, customers and figures of the company. With an approved tool you may go further, as far as its rules allow. When in doubt, think of the canteen."
     },
@@ -233,6 +237,24 @@
         "May I use my own laptop for work?"
       ],
       "a": "Please do not, because nobody at work can protect a file in your private mailbox or on your own laptop, and it stays there for years. The same goes for a USB stick that travels in a coat pocket. Ask the service desk how you can work from home safely. One call, and you sleep better."
+    },
+    {
+      "q": "May an AI read my inbox?",
+      "also": [
+        "May Copilot read my mails?",
+        "Can I connect an assistant to my mailbox?",
+        "May the AI read our shared folder?"
+      ],
+      "a": "Only the one that your company has approved for mail. An inbox is not yours alone: it holds what customers, colleagues and perhaps a doctor have written to you. Ask what the tool keeps, who else can search it, and whether you can leave folders out. Begin with a draft for one letter, and not with the whole box."
+    },
+    {
+      "q": "May an AI write an appraisal or a reference?",
+      "also": [
+        "Can ChatGPT write my performance review?",
+        "Can AI write a reference for an employee?",
+        "Can I use AI for a job application?"
+      ],
+      "a": "For the wording, yes. For the judgement, no. Write your own points first, without names, and let the tool make clean sentences of them. A text about a person with their name, their health or their salary belongs only in a tool that is approved for it. And read it aloud before you sign. It has to sound like you, and it has to be true."
     }
   ],
   "goal": "Use AI for everyday work, and share only what the reader and the tool may see.",

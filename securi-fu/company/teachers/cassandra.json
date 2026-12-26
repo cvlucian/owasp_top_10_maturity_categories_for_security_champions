@@ -196,6 +196,15 @@
         "What is a CVE?"
       ],
       "a": "A vulnerability is a weak spot, and a known one usually has a number, the CVE. A finding is written proof that something is not as it should be. A risk is what could happen to you because of it, and how bad that would be. You repair the first, close the second and decide about the third."
+    },
+    {
+      "q": "What happens after an audit?",
+      "also": [
+        "The audit is over, what now?",
+        "What do we do with the audit report?",
+        "When does the auditor come back?"
+      ],
+      "a": "Each finding gets an owner, a date and a test that will show the repair. Then the owners repair, somebody else tries it, and only then is a finding closed. What you do not repair, somebody has to accept by name. Ask for the next visit now, in three months and not in a year, because a date makes things move."
     }
   ],
   "goal": "Tell a recommendation from a repair, and close a finding only with proof.",
@@ -250,12 +259,12 @@
         "options": [
           "A named person with the authority to decide, who did not report it",
           "The assistant itself, because it knows its own rules",
-          "Whoever reported it, once the automatic score is there"
+          "Whoever reported it, because they know it best"
         ],
         "correct": [
           0
         ],
-        "why": "Somebody independent has to see the evidence. An assistant cannot judge its own case, and a score decides nothing.",
+        "why": "Somebody independent has to see the evidence. Neither the assistant nor the finder can judge their own case.",
         "said": [
           [
             "an independent human",
@@ -274,7 +283,7 @@
             "the reporter",
             "the person who handed it in",
             "the one who found it",
-            "the submitter, after a look at the score"
+            "the reporter knows the matter best"
           ]
         ]
       },

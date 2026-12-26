@@ -190,6 +190,14 @@
         "Can a scanner find access control bugs?"
       ],
       "a": "List every place where an ID, a name or a file key comes in from outside, and find the line that checks the owner. Begin with money, personal data, exports and downloads. A scanner often misses this hole, because it does not know whose record it is. A test with two customers finds it."
+    },
+    {
+      "q": "Why can two customers have the same number?",
+      "also": [
+        "Why is the invoice number not unique?",
+        "How can two records have the same ID?"
+      ],
+      "a": "Each customer counts for itself. Statement 1001 exists at customer Blue and at customer Amber, just as two streets can both have a house number 7. That is fine, as long as the service always asks for the street as well. My brother has the same name as I have, so I know what happens when nobody asks."
     }
   ],
   "goal": "Show everybody only their own data on every way out: on the page, in a download and in a job that runs later.",

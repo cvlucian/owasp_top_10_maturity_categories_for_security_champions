@@ -161,7 +161,8 @@
         "We found a webshell on the server",
         "I think that our server was hacked",
         "Somebody is running commands on our machine",
-        "There is a strange process on our server"
+        "There is a strange process on our server",
+        "What is a shell, and why is that bad?"
       ],
       "a": "Treat it as a break-in. A web shell is a page that lets a stranger give commands to your server. Take the server off the network, leave it on, keep the logs and call your incident team. Then look at its neighbours: new accounts, new keys, sign-ins from this server. Be quick, because intruders can move on within minutes."
     },

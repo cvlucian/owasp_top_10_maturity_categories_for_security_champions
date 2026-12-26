@@ -281,7 +281,7 @@
       {
         "ask": "The assistant says: “Draft saved, nothing sent.” What shows that this is true?",
         "options": [
-          "The draft is there, a test send was refused, and the test mailbox works and stayed empty",
+          "The draft is there, sending is blocked, and only my own trial message is in the test mailbox",
           "The assistant says so, and it was always right so far",
           "The test mailbox is empty, although nobody has tried whether it works"
         ],

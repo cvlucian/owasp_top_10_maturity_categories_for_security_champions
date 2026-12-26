@@ -208,7 +208,7 @@ class Pages:
         """The profile card: who it is, the two ways to begin, what it can do and what it may not."""
         name, page = e(doc["name"]), f"/faculty/{doc['id']}"
         row = next(row for row in self.company.house["rows"] if row["id"] == doc["seat"][0])
-        rules = [rule for rule in self.company.crosswalk["rules"] if doc["id"] in rule["teachers"]]
+        rules = [rule for rule in self.company.crosswalk["rules"] if doc["id"] in self.company.suggested(rule)]
         stats = [("Time", f"{doc['mins']} minutes"), ("Goals", len(doc["lesson"]["questions"]) + 1), ("Edition", doc["edition"]["number"]), ("Next review", date(doc["edition"]["review_by"]))]
         if rules:
             stats.append(("Supports", f"{len(rules)} training rule{'s' if len(rules) > 1 else ''}"))
@@ -263,8 +263,9 @@ class Pages:
                 f'<tbody>{"".join(lines)}</tbody></table>')
 
     def rule_card(self, rule, level=3):
-        found = self.company.on_stage(rule["teachers"])
-        return (f'<article class="rule" id="{rule["id"]}">{self.mini(rule["teachers"], names(doc["name"] for doc in found))}<div><h{level}>{e(rule["name"])}</h{level}><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p></div></article>')
+        lit = self.company.suggested(rule)
+        found = self.company.on_stage(lit)
+        return (f'<article class="rule" id="{rule["id"]}">{self.mini(lit, names(doc["name"] for doc in found))}<div><h{level}>{e(rule["name"])}</h{level}><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p></div></article>')
 
     def price(self, plan, level=3):
         """One plan with its price as proposed."""
@@ -533,7 +534,7 @@ class Pages:
 {versus}
 <div class="trio four"><div class="rises">{icon("talk")}<h3>It talks with you</h3><p>No videos and no slides. You talk with somebody who knows one subject, asks you questions and plays the difficult moment with you.</p></div>
 <div class="rises">{icon("check")}<h3>It ends</h3><p>There are no hours to sit through. When you have shown that you can do it, your teacher says so: “You are done with me.”</p></div>
-<div class="rises">{icon("news")}<h3>It stays fresh</h3><p>Every day the teachers read {len(self.company.feeds)} security feeds. {"When something changes, they draft a new edition of their lesson, and a person signs it off." if self.academy.author else "What matters goes into the next edition of their lesson, and a person signs it off."}</p></div>
+<div class="rises">{icon("news")}<h3>It stays fresh</h3><p>Every day the teachers read {len(self.company.feeds)} security feeds. A headline that belongs to a subject appears at its teacher by itself. When a lesson has to change, {"the teacher writes a draft and a person approves it" if self.academy.author else "a person writes and approves the new edition"}.</p></div>
 <div class="rises">{icon("seal")}<h3>It leaves proof</h3><p>A signed certificate for people and a licence for each build of an agent. Anyone can check them, without an account and without asking us.</p></div></div></section>
 
 <section class="audience" id="seats"><div class="wrap"><h2>{count} teachers{", and one of them is ours" if own else " and one empty seat"}</h2><p class="lead">Each one knows one subject and nothing else. Choose a row, and the others take a nap. Choose a face, and you see what it can do.</p></div>{self.crowd()}</section>
@@ -584,7 +585,7 @@ class Pages:
         name, order, count = e(doc["name"]), list(self.company.teachers), len(lesson["questions"])
         place = order.index(doc["id"])
         near = [self.company.teachers[order[(place + step) % len(order)]] for step in (-1, 1)]
-        rules = [rule for rule in self.company.crosswalk["rules"] if doc["id"] in rule["teachers"]]
+        rules = [rule for rule in self.company.crosswalk["rules"] if doc["id"] in self.company.suggested(rule)]
         questions = []
         for number, item in enumerate(lesson["questions"]):
             many = len(item["correct"]) > 1
@@ -720,9 +721,10 @@ class Pages:
     def compliance(self):
         crosswalk, parts = self.company.crosswalk, []
         for rule in crosswalk["rules"]:
-            found = self.company.on_stage(rule["teachers"])
-            parts.append(f'<article class="clause" id="{rule["id"]}">{self.mini(rule["teachers"], names(doc["name"] for doc in found))}<div><h2>{e(rule["name"])}</h2><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p><dl><div><dt>For whom</dt><dd>{e(rule["who"])}</dd></div><div><dt>What helps</dt><dd>{e(rule["helps"])}</dd></div><div><dt>Mind this</dt><dd>{e(rule["caveat"])}</dd></div>'
-                         f'<div><dt>Teachers</dt><dd>{", ".join(f"<a href=\"/faculty/{doc['id']}\">{e(doc['name'])}</a>" for doc in found)}</dd></div></dl><p class="meta">{e(crosswalk["basis"][rule["basis"]].replace("{day}", date(rule["checked"])))} <a href="{e(rule["url"])}" rel="noopener">Where to find the text</a></p></div></article>')
+            lit, more, links = self.company.suggested(rule), rule["more"], lambda ids: names(f'<a href="/faculty/{doc["id"]}">{e(doc["name"])}</a>' for doc in self.company.on_stage(ids))
+            enough = "A staff chair is enough." if self.company.staff_fits(rule["teachers"]) else "The exams take a full chair."
+            parts.append(f'<article class="clause" id="{rule["id"]}">{self.mini(lit, names(doc["name"] for doc in self.company.on_stage(lit)))}<div><h2>{e(rule["name"])}</h2><p class="meta">{e(rule["where"])} · {e(rule["clause"])}</p><p>{e(rule["says"])}</p><dl><div><dt>For whom</dt><dd>{e(rule["who"])}</dd></div><div><dt>What helps</dt><dd>{e(rule["helps"])}</dd></div><div><dt>Mind this</dt><dd>{e(rule["caveat"])}</dd></div>'
+                         f'<div><dt>Teachers</dt><dd>{links(rule["teachers"])}. {enough}</dd></div>{f"<div><dt>For some</dt><dd>{e(more['who'])}: {links(more['teachers'])}. Their exams take a full chair.</dd></div>" if more else ""}</dl><p class="meta">{e(crosswalk["basis"][rule["basis"]].replace("{day}", date(rule["checked"])))} <a href="{e(rule["url"])}" rel="noopener">Where to find the text</a></p></div></article>')
         agents = crosswalk["agents"]
         body = self.head("Compliance", "Training rules ask three questions: who learned what, when, and can you show it? Here is how our lessons and records answer them.", who="portia", story="{who} won her case because she had read every word of the contract.") + f"""
 <section class="wrap split"><div><h2>What is in an evidence pack</h2><ul><li>Everyone on the list, people and agents, with the keeper of each agent</li><li>Every assignment with its date, and who was late</li><li>Every exam with the edition of the lesson</li><li>The state of each certificate on that day</li><li>A list of changes that cannot be edited</li></ul></div>
