@@ -3,13 +3,14 @@
   securifu serve                        the website, the API and the MCP server
   securifu tick                         the daily round: read the news, reflect, publish, remind, send mail
   securifu rounds                       stays awake: sends mail every minute and makes the daily round once a day
+  securifu vault days | get FILE        the daily copies in the place of the running copy, and one of them as a file
   securifu guard NAME …                 one of the nine guards. Works without any setup
   securifu gate --teachers A,B          exit code 0 when the agent behind SECURIFU_KEY holds valid licences
   securifu mcp                          the teachers as MCP tools for an agent on this machine
   securifu bell [--hook]                the rule of the day
   securifu book export | verify FILE    the signed log of every teacher edition
   securifu replay FILE                  repeats a sealed exam and compares it with the signed certificate
-  securifu export plugin | rules | skills DIR
+  securifu export plugin | rules | skills | site DIR
   securifu company check | draft NAME   the teachers' files, and an empty one for a teacher of your own
   securifu company habits               plays every exam with fixed habits, to show that only careful play passes
   securifu company save                 writes the lessons that are live now back into the teachers' files
@@ -89,7 +90,11 @@ def read(source):
 
 def serve(args):
     from .config import Config
-    if not Config.read().live:
+    config = Config.read()
+    if config.vault:  # This machine loses its disk. So one container does everything and keeps a running copy in another place.
+        from .alone import run as alone
+        return alone(config, args.host, args.port)
+    if not config.live:
         from .web import serve as run
         return run(open_academy(), args.host, args.port)
     if importlib.util.find_spec("gunicorn") is None:
@@ -157,6 +162,30 @@ def rounds(args):
             traceback.print_exc()
         rest -= 1
         time.sleep(60)
+
+
+def the_vault():
+    from .config import Config
+    from .vault import Place, Vault
+    config = Config.read()
+    if not config.vault:
+        raise SystemExit("There is no place for a running copy. Set SECURIFU_VAULT and SECURIFU_VAULT_KEY.")
+    return config, Vault(Place(config.vault), config.vault_key)
+
+
+def vault(args):
+    """What is in the running copy. A database from there goes back into the house with: securifu restore FILE"""
+    _, place = the_vault()
+    if args.action == "days":
+        print("\n".join(place.days()) or "There is no daily copy yet.")
+        return 0
+    if not args.file:
+        raise SystemExit("Name the file for the copy.")
+    found = place.fetch(args.file, args.day)
+    if not found:
+        raise SystemExit("There is no such copy.")
+    print(f"{args.file} is the database as it was at {found['at']}. The signing keys are not in it.")
+    return 0
 
 
 def gate(args):
@@ -245,6 +274,10 @@ def replay(args):
 
 
 def export(args):
+    if args.what == "site":
+        from .files import pages
+        print(f"{pages(pathlib.Path(args.to or 'dist'))} files and the door for Cloudflare Pages are in {args.to or 'dist'}.")
+        return 0
     from . import skills
     academy, target = open_academy(), pathlib.Path(args.to or ".")
     if args.what == "rules":
@@ -412,12 +445,13 @@ def run(argv):
     add("update", update, (["--save"], {"metavar": "FILE", "help": "fetch the update into a file, for a computer without a network"}), (["--from"], {"dest": "source", "metavar": "FILE", "help": "take the update from such a file"}),
         (["--quiet"], {"action": "store_true"}), (["--site"], site))
     add("rounds", rounds, (["--hour"], {"type": int, "default": 5, "choices": range(24), "metavar": "0-23", "help": "when the daily round begins, in UTC"}))
+    add("vault", vault, (["action"], {"choices": ("days", "get")}), (["file"], {"nargs": "?"}), (["--day"], {"metavar": "YYYY-MM-DD", "help": "the copy of one day instead of the last one"}))
     add("gate", gate, (["--teachers"], {"required": True}), (["--build"], {"help": "a JSON file with model, instructions, tools and permissions. instructions may be @FILE"}), (["--site"], site))
     add("mcp", mcp, (["--no-guards"], {"action": "store_true", "help": "do not offer the tools that read local files"}))
     add("bell", ring, (["--hook"], {"action": "store_true", "help": "in the form of a SessionStart hook"}), (["--site"], site))
     add("book", book, (["action"], {"choices": ("export", "verify")}), (["file"], {"nargs": "?"}), (["--site"], site), (["--site-keys"], {"action": "store_true"}))
     add("replay", replay, (["file"], {"help": "the evidence of a credential, as a file or an address"}), (["--certificate"], {"help": "a saved certificate"}), (["--book"], {"help": "a saved prompt book"}), (["--site"], site))
-    add("export", export, (["what"], {"choices": ("plugin", "rules", "skills")}), (["to"], {"nargs": "?"}))
+    add("export", export, (["what"], {"choices": ("plugin", "rules", "skills", "site")}), (["to"], {"nargs": "?"}))
     add("company", company, (["action"], {"choices": ("check", "draft", "habits", "save")}), (["name"], {"nargs": "?"}), (["--to"], {"help": "save: another folder for the files, for example outside a container"}))
     add("keys", keys, (["action"], {"choices": ("new", "change")}), (["--dir"], {"help": "with new: another folder for the file"}), (["--stolen"], {"action": "store_true", "help": "with change: the old keys were stolen or lost, so they do not count any more"}))
     add("check", check)

@@ -70,7 +70,7 @@ The seller is Securitystack Ltd. Nothing is on sale until the owner approves the
 | `action/` | the gate as a GitHub action |
 | `tests/` | `python3 -m unittest discover -s tests -t .` |
 
-More to read: [running the house](docs/operating.md) · [the teachers](docs/teachers.md) · [agents and pipelines](docs/agents.md) · [the nine guards](docs/guards.md) · [security of the house](docs/security.md) · [before the opening night](docs/launch.md)
+More to read: [running the house](docs/operating.md) · [the house at Cloudflare](docs/cloudflare.md) · [the teachers](docs/teachers.md) · [agents and pipelines](docs/agents.md) · [the nine guards](docs/guards.md) · [security of the house](docs/security.md) · [before the opening night](docs/launch.md)
 
 Version 3 of the Empty Chair stays where it is, in [`academy/`](../academy/README.md).
 

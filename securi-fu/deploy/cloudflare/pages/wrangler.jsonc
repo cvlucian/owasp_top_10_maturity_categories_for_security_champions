@@ -1,0 +1,12 @@
+// The door: the website on Cloudflare Pages. See docs/cloudflare.md.
+{
+  "name": "securi-fu",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "HOUSE", "service": "securi-fu-house" }],
+  "vars": {
+    "HOST": "securi.foo",
+    // yes: everything can be seen under the address that Pages gives. Change it to no as soon as the domain is connected.
+    "TRIAL": "yes"
+  }
+}

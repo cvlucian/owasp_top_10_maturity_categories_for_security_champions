@@ -134,6 +134,12 @@ Everything else is as it was in the copy. What came later is gone, for example n
 
 Sometimes the removals were the mistake. With `--exactly` the copy comes back as it is. Then withdrawn keys work again and closed accounts are back, so take away once more what has to go.
 
+### A machine that loses its disk
+
+Containers at a cloud provider forget everything when they stop. For them, `serve` can do the whole work alone: set `SECURIFU_VAULT` to a place that keeps things by name over HTTP, and `SECURIFU_VAULT_KEY` to the result of `openssl rand -hex 32`. Then one container runs the website and the rounds, and sends everything that is new to that place every few seconds, locked with your key. When it starts on an empty disk, it brings the house back from there first. If anything about that is unclear, it does not start, so nothing is written over.
+
+[The house at Cloudflare](cloudflare.md) is set up like this. The place is a small Worker in front of an R2 bucket, in `deploy/cloudflare/house/index.js`. The head of `securifu/vault.py` says what such a place has to do.
+
 ### When the server is lost
 
 You need the signing keys from your safe, the last copy and your `.env`. On the new server:

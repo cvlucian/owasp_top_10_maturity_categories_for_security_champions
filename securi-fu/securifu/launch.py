@@ -40,9 +40,9 @@ def check(config, growth=None, prices=compare, post=knock):
     else:
         stop(json.loads(keys.read_text()).get("trial"), "The signing keys are trial keys from a local run. Make real ones with: securifu keys change")
         stop(stat.S_IMODE(keys.stat().st_mode) & 0o077, f"{keys} can be read by others. Run: chmod 600 {keys}")
-    stop(not config.smtp_host or "@" not in config.mail_from, "No mail server is set. Without SECURIFU_SMTP_HOST and SECURIFU_MAIL_FROM nobody can sign in.")
-    refusal = post(config) if config.smtp_host else ""
-    stop(refusal, f"The mail server {config.smtp_host}:{config.smtp_port} does not let us in, so nobody can sign in. {refusal}")
+    stop(not config.mails or "@" not in config.mail_from, "No mail server is set. Without SECURIFU_SMTP_HOST and SECURIFU_MAIL_FROM nobody can sign in.")
+    refusal = post(config) if config.mails else ""
+    stop(refusal, f"The {'way out for mails' if config.mail_door else f'mail server {config.smtp_host}:{config.smtp_port}'} does not let us in, so nobody can sign in. {refusal}")
     stop(not config.owners, "SECURIFU_OWNERS is empty. Nobody could go backstage and answer a teacher.")
     if not config.private:  # A customer's own installation sells nothing.
         off = [item["name"] for name, item in SERVICES.items() if name not in config.doors]

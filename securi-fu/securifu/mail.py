@@ -3,10 +3,13 @@
 import contextlib
 import email.message
 import email.utils
+import json
 import smtplib
 import ssl
 import sys
 import time
+import urllib.error
+import urllib.request
 
 from .store import later, new_id, stamp
 
@@ -30,9 +33,35 @@ def _take(store):
     return rows
 
 
+class Door:
+    """The way out through the machine that runs us, for example a Worker at Cloudflare. It takes one mail as JSON and wants no password."""
+
+    def __init__(self, address):
+        self.address, self.line, self.gone = address, urllib.request.build_opener(urllib.request.ProxyHandler({})), None
+        self.line.open(address, timeout=20).close()
+
+    def send_message(self, message, to_addrs):
+        body = {"from": str(message["From"]), "to": to_addrs[0], "subject": str(message["Subject"]), "text": message.get_content(), "headers": {"Auto-Submitted": message["Auto-Submitted"]}}
+        try:
+            self.line.open(urllib.request.Request(self.address, json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=20).close()
+        except OSError as problem:
+            if isinstance(problem, urllib.error.HTTPError) and problem.code < 500:  # It does not like this mail. The next one may go.
+                raise smtplib.SMTPResponseException(problem.code, problem.read(200)) from None
+            self.gone = problem
+            raise
+
+    def rset(self):
+        """A door that is shut stays shut for the others, so none of them loses a try."""
+        if self.gone:
+            raise self.gone
+
+
 @contextlib.contextmanager
 def _line(config):
     """A line to the mail server that lets us in. Port 465 is encrypted from the first byte, every other port after STARTTLS."""
+    if config.mail_door:
+        yield Door(config.mail_door)
+        return
     where = (config.smtp_host, config.smtp_port, config.host.split(":")[0])  # We greet with the name of the house. Otherwise smtplib asks the DNS for the name of this machine.
     context = ssl.create_default_context()
     with smtplib.SMTP_SSL(*where, timeout=20, context=context) if config.smtp_port == 465 else smtplib.SMTP(*where, timeout=20) as line:
@@ -65,7 +94,7 @@ def send(store, config):
     """Send what is waiting. The text is deleted once it is sent. The log says when it fails, but never to whom.
 
     A mail that fails is tried again after 1, 5, 25 minutes, 2 hours and 10 hours, and holds up no other mail. When the server cannot be used at all, no mail loses a try."""
-    rows, done, begun = _take(store) if config.smtp_host else [], 0, time.monotonic()
+    rows, done, begun = _take(store) if config.mails else [], 0, time.monotonic()
     if not rows:
         return 0
     try:

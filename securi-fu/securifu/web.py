@@ -10,7 +10,6 @@ import datetime
 import hashlib
 import ipaddress
 import json
-import mimetypes
 import re
 import socketserver
 import threading
@@ -24,7 +23,7 @@ from .a2a import Desk
 from .auth import Auth
 from .billing import Billing, compare
 from .canon import loads
-from .config import folder
+from .files import SECURITY, SHARED, everything
 from .house import Refused, clean
 from .mcp import Server
 from .scim import Scim, dump
@@ -34,9 +33,6 @@ from .store import now, stamp
 from .tools import Caller, Tools
 
 ROUTES = []
-SECURITY = {
-    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "Cross-Origin-Opener-Policy": "same-origin", "X-Frame-Options": "DENY",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"}
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; "
           "form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 SMALL, USUAL, SCAN = 64_000, 300_000, 6_000_000  # Bytes. The proxy in front takes in the small ones completely.
@@ -112,7 +108,7 @@ class Site:
         self.auth, self.billing, self.scim, self.tools = Auth(academy), Billing(academy), Scim(academy), Tools(academy)
         self.sso, self.mcp, self.desk = Sso(academy, self.auth), Server(academy), Desk(academy)
         self.doors = self.auth.doors = Doors(academy, self.auth)
-        self.files = self._files(folder("web"))
+        self.files = everything()
         self.pages = pages.Pages(academy, {name: item[2] for name, item in self.files.items()})
         self.cookie, self.way = ("__Host-chair", "__Host-with") if self.config.live else ("chair", "with")
         self._made, self._lock, self._prices, self._large = {}, threading.Lock(), None, threading.Semaphore(4)
@@ -122,18 +118,6 @@ class Site:
         if not self._prices or now() - self._prices[0] > datetime.timedelta(minutes=10):
             self._prices = now(), compare(config, plans)
         return self._prices[1]
-
-    def _files(self, home):
-        """Everything below web/ in memory, with its kind and a short digest for its address."""
-        out = {}
-        for path in sorted(home.rglob("*"), key=lambda path: (path.suffix == ".css", path)):
-            if path.is_file() and not any(part.startswith(".") for part in path.relative_to(home).parts):
-                raw = path.read_bytes()
-                if path.suffix == ".css":  # Styles name their fonts and pictures with a digest too, so that nothing is loaded twice.
-                    raw = re.sub(rb'url\("(/[^"?]+)"\)', lambda m: b'url("%s?v=%s")' % (m[1], out[m[1].decode()][2].encode()), raw)
-                kind = {".js": "text/javascript", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".webp": "image/webp"}.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-                out["/" + path.relative_to(home).as_posix()] = (raw, kind + ("; charset=utf-8" if kind.startswith(("text/", "image/svg", "application/manifest")) else ""), hashlib.sha256(raw).hexdigest()[:12])
-        return out
 
     def made(self, name, build):
         """Files that depend on the faculty and on our keys only: made once for each state of both."""
@@ -194,7 +178,7 @@ class Site:
             return out if isinstance(out, Reply) else Reply(out)
         if asked == "GET" and path in self.files:
             raw, kind, _ = self.files[path]
-            return Reply(raw, kind, keep=31_536_000 if "v=" in environ.get("QUERY_STRING", "") else 3600, shared=path.startswith(("/art/small/", "/brand/")))
+            return Reply(raw, kind, keep=31_536_000 if "v=" in environ.get("QUERY_STRING", "") else 3600, shared=path.startswith(SHARED))
         raise Refused("This method is not used here.", 405) if known else Refused("There is nothing here.", 404)
 
     def _body(self, environ, limit, ask):
@@ -318,7 +302,7 @@ class Site:
                 mail.send(self.store, self.config)
             finally:
                 self.store.close()
-        if self.config.smtp_host:
+        if self.config.mails:
             threading.Thread(target=work, daemon=True).start()
 
 
