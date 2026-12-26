@@ -29,6 +29,13 @@
     "GitHub Spec Kit and Kiro",
     "acceptance criteria"
   ],
+  "when": [
+    "Plan a new feature",
+    "Write a specification for a coding agent",
+    "Write requirements or user stories",
+    "Describe what the software has to do",
+    "Accept software that a supplier delivers"
+  ],
   "asked": [
     {
       "q": "How do I write a testable requirement?",

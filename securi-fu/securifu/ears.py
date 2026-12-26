@@ -276,7 +276,7 @@ class Ears:
         self.wishes, self.moves = (Bank((name, line) for name, lines in company.house[key].items() for line in lines) for key in ("wishes", "moves"))
         self.own = {name: Bank((n, line) for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"])) for name, doc in company.teachers.items()}
         self.all = Bank(((name, n), line) for name, doc in company.teachers.items() for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"]))
-        self.subjects = Bank((name, line) for name, doc in company.teachers.items() for line in (doc["title"], doc["goal"], doc["cue"], *doc["knows"], *doc["topics"]))
+        self.subjects = Bank((name, line) for name, doc in company.teachers.items() for line in (doc["title"], doc["goal"], doc["cue"], *doc["knows"], *doc["when"], *doc["topics"]))
 
     def wish(self, text):
         """The small thing that somebody wants, and how sure that is."""

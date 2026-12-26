@@ -29,6 +29,13 @@
     "shared contracts",
     "delegated authority"
   ],
+  "when": [
+    "Run several agents at the same time",
+    "Split a big task between agents",
+    "Let one agent give work to another",
+    "Plan work with AI-DLC",
+    "Build a system of many agents"
+  ],
   "asked": [
     {
       "q": "Can two agents work on the same files?",

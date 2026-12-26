@@ -29,6 +29,14 @@
     "roles that are too large",
     "proof that access is gone"
   ],
+  "when": [
+    "Give a program or a build job access",
+    "Set up a deployment",
+    "Create a service account or an API key",
+    "Take over the jobs of a colleague who leaves",
+    "Give somebody administrator rights",
+    "Delete old accounts"
+  ],
   "asked": [
     {
       "q": "What is a service account?",

@@ -29,6 +29,16 @@
     "proof of identity",
     "trust that grows too fast"
   ],
+  "when": [
+    "Hire somebody",
+    "Give a new colleague a laptop and a sign-in",
+    "Take on a freelancer or a contractor",
+    "Reset somebody’s password",
+    "Let a technician into the building",
+    "Interview somebody by video",
+    "Say goodbye to a colleague who leaves",
+    "Answer a recruiter"
+  ],
   "asked": [
     {
       "q": "What is social engineering?",

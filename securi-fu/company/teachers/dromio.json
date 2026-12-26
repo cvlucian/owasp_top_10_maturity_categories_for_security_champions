@@ -29,6 +29,14 @@
     "access to single records",
     "tests with two tenants"
   ],
+  "when": [
+    "Build a page where customers see their own data",
+    "Put grades, invoices or results online for each person",
+    "Let customers download files",
+    "Add a customer area to a website",
+    "Write an API",
+    "Keep the data of two customers apart"
+  ],
   "asked": [
     {
       "q": "What is an IDOR?",
@@ -37,7 +45,8 @@
         "What is BOLA?",
         "What is broken access control?",
         "What is an insecure direct object reference?",
-        "Is it a problem when somebody changes the ID in the URL?"
+        "Is it a problem when somebody changes the ID in the URL?",
+        "I changed the number in the address bar and saw somebody else’s invoice"
       ],
       "a": "Somebody changes a number in a request and gets a record that belongs to somebody else, because the server never asked whose it is. IDOR stands for insecure direct object reference, and in an API people call it BOLA. It is one kind of broken access control. The cure: look up every record together with its owner, on the server, every time."
     },
@@ -88,7 +97,8 @@
         "Where in the code should I check permissions?",
         "Should the front end or the back end check the permission?",
         "Is it enough to hide the button in the front end?",
-        "How do I make sure that nobody forgets the check in the code?"
+        "How do I make sure that nobody forgets the check in the code?",
+        "Is it not enough that the list shows only their own things?"
       ],
       "a": "On the server, as close to the data as you can. Best is one shared function that adds the tenant to every query, so that nobody has to remember it. Hiding a button is only good manners. And refuse by default: where no rule says yes, the answer is no."
     },

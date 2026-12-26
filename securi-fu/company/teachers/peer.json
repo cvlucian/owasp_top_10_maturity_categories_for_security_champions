@@ -29,6 +29,14 @@
     "service account tokens",
     "rights at runtime"
   ],
+  "when": [
+    "Put a program into a container",
+    "Write a Dockerfile",
+    "Run something on Kubernetes",
+    "Give a container a password",
+    "Choose a base image",
+    "Move an application to a cluster"
+  ],
   "asked": [
     {
       "q": "What is a container?",

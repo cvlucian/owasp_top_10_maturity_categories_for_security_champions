@@ -29,6 +29,14 @@
     "safe queries",
     "filters and reports"
   ],
+  "when": [
+    "Write a database query",
+    "Add a search field to a page",
+    "Let people filter and sort a report",
+    "Build a form",
+    "Let people upload files",
+    "Let an AI write SQL"
+  ],
   "asked": [
     {
       "q": "What is SQL injection?",
@@ -59,7 +67,8 @@
         "I escape the quotes, is that enough?",
         "Is it enough to validate the input?",
         "Is a web application firewall enough?",
-        "We have a WAF in front"
+        "We have a WAF in front",
+        "Names with an apostrophe break our search, why?"
       ],
       "a": "A filter alone is not enough, because a list of forbidden signs is never complete and hurts honest people such as O’Neill. Bind the value, that is the repair. Checking the input on the server is still good: a date has to be a date. A firewall in front is a second net until the repair is done."
     },

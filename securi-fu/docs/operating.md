@@ -229,6 +229,18 @@ The key is the fingerprint of the signing keys. Get it by phone or on paper, not
 
 For teachers of your own, see [the teachers](teachers.md#a-teacher-of-your-own).
 
+### Without a network
+
+Customers with a paid plan download the offline edition under Settings: one zip file with the software, the website and the lessons of that day. `python3 start.py` opens the house on the computer where it lies. It holds the fingerprint of the academy that it came from, and asks there for new editions over MCP:
+
+```
+python3 start.py update                     # from https://securi.foo/mcp
+python3 start.py update --save new.sfu      # into a file, on a computer with a network
+python3 start.py update --from new.sfu      # from that file, on a computer without one
+```
+
+The updates come as MCP resources, `securifu://promptbook/…` for the signed book and `securifu://teacher/…/editions/…` for a lesson. So any MCP client can read them too. The house takes an edition only when both signatures fit and the entry continues the book that it knows. In this edition new lessons go live at once, because `SECURIFU_UPSTREAM_TAKE=yes` is set. In a house with an owner who wants to say yes to each one, leave that out.
+
 ## When something goes wrong
 
 | What happened | What to do |

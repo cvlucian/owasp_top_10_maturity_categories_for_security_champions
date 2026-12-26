@@ -29,6 +29,14 @@
     "rate limits",
     "blocks that you can undo"
   ],
+  "when": [
+    "Put a website online",
+    "Look at strange visitors in the log",
+    "Protect a login page",
+    "React to an attack on your website",
+    "Patch a server",
+    "Open an online shop"
+  ],
   "asked": [
     {
       "q": "What does rate limiting do?",
@@ -59,7 +67,8 @@
         "How do I see a scan in the log?",
         "How do I know if somebody is scanning us?",
         "Is this an attack?",
-        "How do I tell a bot from a person?"
+        "How do I tell a bot from a person?",
+        "My site gets thousands of errors every night, is that an attack?"
       ],
       "a": "Count for each visitor and minute: how many different pages, how many errors? My guard, a small program for your own machines, can do the counting. People ask for few pages and find most of them. A scanner asks for many, finds almost none and tries the same idea again with small changes. A search engine reads a lot too, but it keeps to your rules for robots and gets few errors."
     },

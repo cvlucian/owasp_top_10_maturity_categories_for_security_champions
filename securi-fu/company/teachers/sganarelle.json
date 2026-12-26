@@ -29,6 +29,14 @@
     "old mistakes that come back",
     "behaviour that has to stay"
   ],
+  "when": [
+    "Fix a bug",
+    "Write a test",
+    "Change old code that nobody understands",
+    "Repair something in a hurry",
+    "Tidy up code",
+    "Correct how prices are rounded"
+  ],
   "asked": [
     {
       "q": "What is a regression test?",
@@ -47,7 +55,8 @@
         "Every fix breaks something else",
         "I broke something while I fixed a bug",
         "I am afraid to touch this code",
-        "How can I be sure that nothing else has changed?"
+        "How can I be sure that nothing else has changed?",
+        "I fixed one bug, and now something else is broken"
       ],
       "a": "Write down three things first: what happens now, what should happen, and what must not move. Make a test for the second and the third, and change only what the bug needs. If a test turns red that has nothing to do with your bug, stop and look. You have touched the heart."
     },

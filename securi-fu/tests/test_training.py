@@ -141,7 +141,7 @@ class Talk(Talking):
         self.assertIn("We are through", self.say(" ")["say"][0]["text"])
 
     def test_ways_to_answer(self):
-        for text, places in (("b", [1]), ("B and c", [1, 2]), ("the second one", [1]), ("Option 3, please.", [2]), ("both A and D", [0, 3]), ("first and third", [0, 2]), ("a phishing mail", None), ("e", None), ("7", None), ("", None)):
+        for text, places in (("b", [1]), ("B and c", [1, 2]), ("the second one", [1]), ("Option 3, please.", [2]), ("both A and D", [0, 3]), ("first and third", [0, 2]), ("a phishing mail", None), ("a third", None), ("one third of them", None), ("e", None), ("7", None), ("", None)):
             self.assertEqual(picked(text, 4), places, text)
         questions = self.company.teachers["malvolio"]["lesson"]["questions"]
         mail, notes = questions[0], questions[5]

@@ -29,6 +29,13 @@
     "scope",
     "stopping a test"
   ],
+  "when": [
+    "Order a penetration test",
+    "Let somebody test your website",
+    "Scan your own network",
+    "Try an AI attack tool such as ARTEX",
+    "Read the report of a security test"
+  ],
   "asked": [
     {
       "q": "What is a penetration test?",

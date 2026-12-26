@@ -29,6 +29,14 @@
     "delegated access",
     "consent that is withdrawn"
   ],
+  "when": [
+    "Give an AI agent access to something",
+    "Connect an app to your account",
+    "Let an assistant book or order for you",
+    "Take back a permission",
+    "Let an agent send messages in your name",
+    "Stop an agent"
+  ],
   "asked": [
     {
       "q": "What is an AI agent?",
@@ -70,7 +78,9 @@
         "How do I withdraw a permission?",
         "How do I cancel an approval?",
         "I have changed my mind and no longer want this",
-        "How do I take an agent’s rights away again?"
+        "How do I take an agent’s rights away again?",
+        "What happens to jobs that are already waiting when I say no?",
+        "How do I throw out an app that I connected last year?"
       ],
       "a": "Switch it off where you gave it, in the account or in the tool. Then look for jobs that are already waiting, in a queue or with another agent. They were allowed when they went in, so they can still run. Stop them too, and ask the last receiver what has arrived. What you have confirmed yourself can stay as it is."
     },

@@ -31,7 +31,7 @@ On your own machine no mail is sent. The sign-in link appears on the page.
 | **The licence** | An agent’s certificate counts for one exact build. New instructions, tools or permissions mean a new exam. |
 | **The guards** | Nine teachers also work. They are small tools for your own machines and need no account: [the nine guards](docs/guards.md). |
 | **The prompt book** | Every edition of every teacher in one signed, append-only log. |
-| **The door for agents** | MCP, A2A, Agent Skills, a Claude Code plugin, plain text files and a pipeline gate: [agents and pipelines](docs/agents.md). A page with one step each for Claude, ChatGPT, Cursor and Grok Build. |
+| **The door for agents** | MCP, A2A, Agent Skills, a Claude Code plugin, plain text files and a pipeline gate: [agents and pipelines](docs/agents.md). One page with a step each for Claude, ChatGPT and Grok Build, which was called Cursor until November 2026. |
 | **The house of a team** | Seats for people and agents, assignments with dates, evidence that an auditor can check in the browser, sign-in with Google, LinkedIn, a passkey or the company’s own service, SCIM, scanner reports that become lessons. |
 | **The offline edition** | The whole house in one file, for networks without internet. It takes new lessons over MCP from `securi.foo/mcp`, or from a file that somebody carries in. |
 | **The bell** | One rule a day: on a screen, in a feed, in a calendar, in chat or at the start of an agent’s session. |

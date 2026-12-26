@@ -29,6 +29,16 @@
     "who may read a draft",
     "sharing files"
   ],
+  "when": [
+    "Paste a text into ChatGPT",
+    "Send a file to a customer",
+    "Share a folder with people outside",
+    "Send out payslips or personal letters",
+    "Make slides or a letter with an AI tool",
+    "Write the minutes of a meeting",
+    "Hand over patients, pupils or customers to a colleague",
+    "Post a photo of colleagues or children"
+  ],
   "asked": [
     {
       "q": "Can I paste a customer email into ChatGPT?",
@@ -120,7 +130,8 @@
         "Does ChatGPT store my data?",
         "Who can read my chats and prompts?",
         "Does the AI learn from my data?",
-        "Where does my data go?"
+        "Where does my data go?",
+        "Can my boss read what I type into Copilot?"
       ],
       "a": "What you type goes to the company behind the tool, and it may keep it. With a private account it is often used to train the model as well, unless you switch that off, and people there may read some of it. A contract for companies can rule that out, so ask the service desk what yours says. Until you know, treat it like a postcard."
     },

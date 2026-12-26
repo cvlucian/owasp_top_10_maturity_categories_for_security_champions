@@ -29,6 +29,14 @@
     "drift",
     "emergency changes"
   ],
+  "when": [
+    "Set up a server or a cloud store",
+    "Open a port in the firewall",
+    "Change a cloud setting by hand",
+    "Clean up the cloud",
+    "Write Terraform",
+    "Check what is open to the internet"
+  ],
   "asked": [
     {
       "q": "What is drift?",
@@ -103,7 +111,8 @@
         "The exception has expired, so is it closed?",
         "How do I clean up old exceptions?",
         "Who removes an exception when it ends?",
-        "The end date has passed"
+        "The end date has passed",
+        "The exception ran out last week, so it is closed now, right?"
       ],
       "a": "An end date removes nothing by itself. Write down who owns the exception, when it ends and who checks. On that day, read the live setting and try to get in. Look at the clean-up job too, because one that is paused is as quiet as one that has nothing to do."
     },

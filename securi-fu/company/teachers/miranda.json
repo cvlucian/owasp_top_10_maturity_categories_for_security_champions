@@ -29,6 +29,13 @@
     "context for a project",
     "instructions in files"
   ],
+  "when": [
+    "Write code with an AI assistant",
+    "Open somebody else’s repository with an agent",
+    "Let a coding agent read your project",
+    "Start with Copilot, Claude Code or Grok Build",
+    "Write an AGENTS.md file"
+  ],
   "asked": [
     {
       "q": "How do I sandbox an agent?",
@@ -59,7 +66,9 @@
         "What does the agent have access to?",
         "The agent can see other projects",
         "Which tools does my agent have?",
-        "Where does this connection come from?"
+        "Where does this connection come from?",
+        "Should I give the agent my whole repository?",
+        "How do I give it read access only?"
       ],
       "a": "Mostly more than you think: the folder that you opened, everything that your account may do, and all tools that came with the workspace. Let it list its tools and sign-ins, and look into the settings yourself. Compare that with the task, and switch off the rest. It came with the workspace, and that does not make it yours to use."
     },
@@ -92,7 +101,8 @@
         "Where do I write down the rules for my agent?",
         "How does the agent learn the rules of our project?",
         "Who may change the rules for the agent?",
-        "Does the agent read AGENTS.md by itself?"
+        "Does the agent read AGENTS.md by itself?",
+        "A project that I downloaded has a file for AI agents, does mine follow it?"
       ],
       "a": "A text file in a project with guidance for coding agents: how to build, how to test and what to leave alone. Many agents read it by themselves at the start. So whoever can change it steers your agent. Keep it short, review every change like code, and do not let the agent rewrite it alone. In a strange project, read it before your agent does."
     },

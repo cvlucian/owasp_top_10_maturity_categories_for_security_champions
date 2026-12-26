@@ -29,6 +29,14 @@
     "proof of improvement",
     "before and after"
   ],
+  "when": [
+    "Prepare for an audit",
+    "Close a finding",
+    "Answer an auditor",
+    "Decide which hole to fix first",
+    "Accept a risk",
+    "Fill in a security questionnaire"
+  ],
   "asked": [
     {
       "q": "Why does nobody fix the findings of an audit?",
@@ -48,7 +56,8 @@
         "What evidence does an auditor want?",
         "The team says that it is done",
         "What do I need to show that it is fixed?",
-        "Is it done when the ticket is closed?"
+        "Is it done when the ticket is closed?",
+        "How can I prove that it got better?"
       ],
       "a": "A finding is closed when the behaviour has changed and you can show it. You need the change with its version, one case that is now refused, one that still works, and somebody independent who looked. “Done” in a ticket is only a word. I have heard it before."
     },

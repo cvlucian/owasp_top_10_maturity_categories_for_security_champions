@@ -29,6 +29,14 @@
     "double payments",
     "lost responses"
   ],
+  "when": [
+    "Build a checkout",
+    "Charge a customer’s card",
+    "Send a payment again after an error",
+    "Connect a payment service",
+    "Give a customer the money back",
+    "Let an agent buy something"
+  ],
   "asked": [
     {
       "q": "What is an idempotency key?",
@@ -47,7 +55,8 @@
         "Should I send the payment again after a timeout?",
         "The payment service does not answer",
         "I do not know whether the payment went through",
-        "The response from the bank got lost"
+        "The response from the bank got lost",
+        "The page hangs, can I press pay again?"
       ],
       "a": "Do not send it again yet, but ask the receiver for the status of the same reference. If it is booked, stop, and if it is not there, retry with the same reference. If nobody can say, mark it as “unknown” and ask again later. Tell the customer that you are checking, or they press the button again."
     },

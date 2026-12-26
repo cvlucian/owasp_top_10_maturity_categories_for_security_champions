@@ -29,6 +29,14 @@
     "Git history",
     "new keys for old"
   ],
+  "when": [
+    "Push code to GitHub",
+    "Put a key or a password into code",
+    "Make a repository public",
+    "Share a password with a colleague",
+    "Connect a program to an API",
+    "Write a settings file"
+  ],
   "asked": [
     {
       "q": "I committed an API key, what now?",
@@ -81,7 +89,8 @@
         "It was only a key for testing",
         "The repository is private, so is it a problem?",
         "Nobody has seen the key",
-        "The key is old, does it matter?"
+        "The key is old, does it matter?",
+        "It was only online for five minutes, does that matter?"
       ],
       "a": "Yes. Programs read new public code all day, so a few minutes are enough. In a private repository, everybody with a copy can read the key, and so can every tool that reads the code. Test keys and old keys often open more than people remember. Revoke it, and you can stop wondering."
     },

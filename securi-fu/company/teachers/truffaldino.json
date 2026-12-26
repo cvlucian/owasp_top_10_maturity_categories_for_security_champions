@@ -29,6 +29,13 @@
     "retrieval",
     "corrections"
   ],
+  "when": [
+    "Share one assistant with your family or team",
+    "Let a chatbot remember something",
+    "Build a chatbot on your own documents",
+    "Correct what an assistant remembers",
+    "Delete what an assistant knows about you"
+  ],
   "asked": [
     {
       "q": "What is agent memory?",
@@ -81,7 +88,8 @@
         "I want my data removed from the assistant",
         "How do I clear the memory?",
         "Is a deleted note really gone?",
-        "Can I erase what the assistant knows?"
+        "Can I erase what the assistant knows?",
+        "How do I switch off the memory in ChatGPT?"
       ],
       "a": "Delete the source first, then every copy: memory, search index, cache and summaries. Ask for it again after the next rebuild, once as yourself and once as somebody else. If it comes back, you have missed a copy. Backups may keep it for a while, so ask the administrator how long. For personal data, your data protection contact knows what has to go."
     },

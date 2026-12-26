@@ -29,6 +29,14 @@
     "a release in small steps",
     "data that does not roll back"
   ],
+  "when": [
+    "Roll out a new version to a few people first",
+    "Go back to the old version",
+    "Restore a backup",
+    "Deploy on a Friday",
+    "Plan for a day when everything is down",
+    "Reopen a service after an outage"
+  ],
   "asked": [
     {
       "q": "What do I have to roll back besides the model?",

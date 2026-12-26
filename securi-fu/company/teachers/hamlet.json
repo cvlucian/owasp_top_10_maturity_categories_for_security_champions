@@ -29,6 +29,13 @@
     "files that nobody should open",
     "the first alarm"
   ],
+  "when": [
+    "Find out whether somebody is inside your network",
+    "Set a trap for intruders",
+    "Watch a shared folder",
+    "Notice a stolen account",
+    "Set up an alarm"
+  ],
   "asked": [
     {
       "q": "What is a honeypot?",
@@ -70,7 +77,8 @@
         "Do I need permission for a honeypot?",
         "Am I allowed to watch my colleagues?",
         "Is a honeypot entrapment?",
-        "What about GDPR and data protection?"
+        "What about GDPR and data protection?",
+        "Is that not spying on your own staff?"
       ],
       "a": "That depends on your country and on what you record, so ask before you start. Your privacy contact and a lawyer can tell you, and the works council if you have one. Show them what the decoy writes down: time, account and address, and nothing more. Its purpose is to find intruders. It is no tool for watching colleagues."
     },

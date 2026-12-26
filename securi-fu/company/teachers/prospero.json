@@ -29,6 +29,13 @@
     "safe workspaces",
     "fast feedback"
   ],
+  "when": [
+    "Set up a coding agent",
+    "Write rules for Claude Code or Grok Build",
+    "Let an agent install packages",
+    "Set up the tools of the developers",
+    "Let an agent work overnight"
+  ],
   "asked": [
     {
       "q": "What is a harness?",
@@ -48,7 +55,8 @@
         "Can I forbid something in the prompt?",
         "I told the agent not to do that",
         "The agent does not follow my rules",
-        "Is an AGENTS.md file a protection?"
+        "Is an AGENTS.md file a protection?",
+        "The agent ignores my rules file all the time"
       ],
       "a": "Yes, as a direction, but not as a limit, because the agent can overlook a sentence, and a strange text can talk it into something else. My spirits have heard many fine speeches. Write down how you want the work done. What must never happen goes into the tool: a key that it does not have, a folder that is read only, a source that is blocked."
     },

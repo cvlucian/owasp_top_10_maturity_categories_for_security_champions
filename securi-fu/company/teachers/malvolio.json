@@ -29,6 +29,16 @@
     "sign-in requests that you did not start",
     "passkeys"
   ],
+  "when": [
+    "Open an odd email",
+    "Click on a link in a text message about a parcel",
+    "Approve a sign-in on your phone",
+    "Choose a new password",
+    "Sign in on a page that a mail led you to",
+    "Open an attachment from a stranger",
+    "Sign in on a borrowed computer",
+    "Answer a message about a blocked account"
+  ],
   "asked": [
     {
       "q": "What is phishing?",
@@ -63,7 +73,8 @@
         "How do I spot a fake email?",
         "What are the signs of a phishing mail?",
         "How do I recognise a scam message?",
-        "Is this mail genuine?"
+        "Is this mail genuine?",
+        "How can I see that a mail is fake?"
       ],
       "a": "Often you cannot, and you do not have to. Look at what it wants. Does it want you to sign in, pay or open something? Then leave the mail and go there on your own way: your bookmark, the app or a number that you already had. If the matter is real, you will find it there."
     },

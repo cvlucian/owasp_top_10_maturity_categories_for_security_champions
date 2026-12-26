@@ -29,6 +29,14 @@
     "labelled examples",
     "false alarms"
   ],
+  "when": [
+    "Buy a tool that checks code",
+    "Let AI review your code",
+    "Compare two tools",
+    "Switch on a scanner",
+    "Deal with too many false alarms",
+    "Believe what a vendor promises"
+  ],
   "asked": [
     {
       "q": "Can an AI review code?",
@@ -136,7 +144,8 @@
         "Should I run it twice?",
         "Why is the result different today?",
         "How often do I have to run it?",
-        "The AI reviewer is not consistent"
+        "The AI reviewer is not consistent",
+        "Can I trust the result of a single run?"
       ],
       "a": "That is normal for these models, even if you changed nothing. So one run proves little. Run the same changes at least three times and show every result, above all the ugly ones. For a gate the worst run counts, not the average. If that one is not good enough, let the AI comment and nothing more."
     },

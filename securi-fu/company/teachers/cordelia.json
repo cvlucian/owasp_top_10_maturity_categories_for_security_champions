@@ -29,6 +29,14 @@
     "missing evidence",
     "percentages that look strong"
   ],
+  "when": [
+    "Report to the board",
+    "Build a dashboard",
+    "Finish the quarterly report",
+    "Explain a risk to your manager",
+    "Choose numbers for a report",
+    "Look for Security Champions"
+  ],
   "asked": [
     {
       "q": "Which security number should I report to the board?",
@@ -158,7 +166,8 @@
         "Where does this number come from?",
         "Why are the numbers different?",
         "How do I verify a report?",
-        "How reliable is this data?"
+        "How reliable is this data?",
+        "How do I ask where a number comes from without being rude?"
       ],
       "a": "Follow it back to the list behind it. Ask on which day it was taken, who counted, and what was left out. Then pick ten entries and check them yourself. If two reports differ, they often count different things or different days. If nobody can show you the list, call the number an estimate."
     },

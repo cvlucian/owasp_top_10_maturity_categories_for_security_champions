@@ -29,6 +29,13 @@
     "tests that repeat a mistake",
     "reviewing generated code"
   ],
+  "when": [
+    "Merge code that an AI wrote",
+    "Let an AI write the tests",
+    "Trust a green build",
+    "Review code from a coding agent",
+    "Build an app with AI and without reading the code"
+  ],
   "asked": [
     {
       "q": "Can I trust AI-written tests?",
@@ -78,7 +85,8 @@
         "What does test coverage tell me?",
         "How much coverage do I need?",
         "We have 100 per cent coverage",
-        "Is coverage a good number?"
+        "Is coverage a good number?",
+        "All my tests are green, so what is the problem?"
       ],
       "a": "Coverage says which lines ran, and not whether the result was right. A test that checks nothing counts as well, so no percentage is enough by itself. Read the number the other way round: it shows you what no test has ever touched. Then ask for every important rule which test turns red when somebody breaks it."
     },

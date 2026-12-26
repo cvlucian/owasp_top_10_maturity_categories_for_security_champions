@@ -29,6 +29,16 @@
     "changed bank details",
     "calling back on a known number"
   ],
+  "when": [
+    "Pay a new supplier",
+    "Change the bank details of an employee or a supplier",
+    "Do what the boss asks on the phone",
+    "Answer a call from the bank",
+    "Give information about somebody on the phone",
+    "Help a child who calls from a strange number",
+    "Join a video call with people you have never met",
+    "Buy gift cards for somebody"
+  ],
   "asked": [
     {
       "q": "What is a deepfake?",
@@ -58,7 +68,8 @@
         "What if it really is my boss?",
         "My boss gets angry when I check first",
         "My boss says that there is no time to check",
-        "My boss wants it done today"
+        "My boss wants it done today",
+        "The director phoned and wants me to transfer money right now"
       ],
       "a": "Then a call back costs them two minutes. Say: “I will do it as soon as I have called you back on your usual number.” A real boss can live with that, and a false one will argue. Agree on this rule on a quiet day, and nobody will take it badly."
     },

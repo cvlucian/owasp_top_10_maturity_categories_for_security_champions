@@ -29,6 +29,14 @@
     "new permissions",
     "connected tools"
   ],
+  "when": [
+    "Install a plugin or a browser extension",
+    "Add an MCP server",
+    "Give your assistant a new skill",
+    "Connect a tool to Claude or ChatGPT",
+    "Update a plugin",
+    "Build a tool for agents"
+  ],
   "asked": [
     {
       "q": "What is an MCP server?",
@@ -103,7 +111,8 @@
         "Can I give my agent all the tools?",
         "Should I remove tools that nobody uses?",
         "How many MCP servers are too many?",
-        "My agent has too many tools"
+        "My agent has too many tools",
+        "Can this thing send emails without asking me?"
       ],
       "a": "As few as the task needs. Every tool is one more thing that can go wrong, and an agent that somebody has fooled can use them all. Too much power is called excessive agency. Take away what it has not needed for weeks. And do not let one agent read mail from strangers and send messages without a person in between. I would play every part, and that is exactly the trouble."
     },
@@ -136,7 +145,8 @@
         "What does a remote server see?",
         "Can a skill read my passwords?",
         "What data does an MCP server get?",
-        "What can a skill see on my computer?"
+        "What can a skill see on my computer?",
+        "Where do I see what a skill is allowed to do?"
       ],
       "a": "Yes, everything that its access allows. A local one runs on your computer, often with all your rights. Put it into a closed environment with only the folder that it needs. A remote one receives whatever the agent sends to it, and that can be part of your conversation. Ask who runs it, what they keep and for how long."
     },

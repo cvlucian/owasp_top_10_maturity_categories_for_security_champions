@@ -29,6 +29,14 @@
     "prompt injection",
     "results from tools"
   ],
+  "when": [
+    "Let AI read emails, CVs or web pages",
+    "Go through a pile of applications",
+    "Summarise documents from strangers",
+    "Let an assistant browse the web",
+    "Connect an assistant to your mailbox",
+    "Build an agent that reads tickets"
+  ],
   "asked": [
     {
       "q": "What is prompt injection?",
@@ -37,7 +45,8 @@
         "What is indirect prompt injection?",
         "Can you explain prompt injection to me?",
         "How can a web page or a document control my AI?",
-        "What is a hidden instruction?"
+        "What is a hidden instruction?",
+        "Can a PDF really tell my AI what to do?"
       ],
       "a": "Somebody writes an order into a text that your assistant will read: a web page, a mail, a file or the answer of a tool. The assistant cannot always tell that text from your own wishes, and may obey. Nobody has to break in. The text only has to be read. When the order waits in a document or a page, it is called indirect prompt injection."
     },

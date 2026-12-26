@@ -50,10 +50,12 @@ class Academy:
 
     def find(self, text, most=6):
         """Teachers for a free text, best first. Known subjects count, and what people ask."""
-        known, heard = self.company.search(text, most), [(name, mark) for name, mark in self.ears.find(text) if mark >= 0.4]
-        if heard and heard[0][1] >= 0.62 or not known:
-            return list(dict.fromkeys([name for name, mark in heard if mark >= 0.85 * heard[0][1]] + known))[:most] if heard else known
-        return list(dict.fromkeys([name for name in known if name in dict(heard)] + known + [name for name, mark in heard if mark >= 0.55]))[:most]
+        known, heard = self.company.search(text, most), self.ears.find(text)
+        best = heard[0][1] if heard else 0
+        close = [name for name, mark in heard if mark >= max(0.33, 0.8 * best)]
+        if best >= 0.5 or not known:  # What people say counts more than single words of a lesson.
+            return list(dict.fromkeys(close + known))[:most]
+        return list(dict.fromkeys([name for name in close if name in known] + close[:2] + known))[:most]
 
     def ask(self, teacher, question):
         """A teacher answers: with an answer from its lesson when the question is clear, then with the author model, and otherwise with the questions that it knows."""

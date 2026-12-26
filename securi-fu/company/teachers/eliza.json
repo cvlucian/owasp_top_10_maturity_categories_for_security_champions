@@ -29,6 +29,16 @@
     "invented sources",
     "the moment to ask a person"
   ],
+  "when": [
+    "Use an answer from ChatGPT",
+    "Ask AI about medicine, the law or money",
+    "Write a report with AI",
+    "Prepare a lesson or a speech with AI",
+    "Mark essays with AI",
+    "Plan the shifts with AI",
+    "Check whether a story or a picture is true",
+    "Look something up with an assistant"
+  ],
   "asked": [
     {
       "q": "Why does AI make things up?",
@@ -37,7 +47,9 @@
         "Why does ChatGPT invent facts?",
         "Why does ChatGPT lie to me?",
         "What is a hallucination?",
-        "Why does AI hallucinate?"
+        "Why does AI hallucinate?",
+        "How do I know whether ChatGPT made that up?",
+        "Why does it sound so sure when it is wrong?"
       ],
       "a": "AI writes what sounds likely, and that is not always what is true. When it has nothing to go on, it often fills the gap with a nice name and a number, and it does not notice. That is called a hallucination. It sounds just as sure when it is wrong, so open the source."
     },
@@ -208,7 +220,8 @@
         "May AI reject an applicant?",
         "Is AI biased?",
         "Can AI discriminate against people?",
-        "Is AI fair to people?"
+        "Is AI fair to people?",
+        "Is it legal to let AI choose applicants?"
       ],
       "a": "AI learned from what people wrote and did, prejudices included, so it can be unfair in the politest words. When it is about a job, pay, a loan or a flat, a person has to look at it, decide and sign. Ask your HR department and the data protection officer before you use it for that. And if a computer has turned you down, ask for a person."
     },

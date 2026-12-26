@@ -29,6 +29,15 @@
     "what to write down",
     "whom to call"
   ],
+  "when": [
+    "Tell people that something went wrong",
+    "Report a lost phone, tablet or laptop",
+    "Admit that you sent something to the wrong person",
+    "Call the service desk about a virus",
+    "Switch off a computer that behaves oddly",
+    "Tell customers about a problem",
+    "Write down what happened"
+  ],
   "asked": [
     {
       "q": "I think my laptop has a virus, what do I do?",
@@ -103,7 +112,8 @@
         "I do not want to raise a false alarm",
         "Maybe it is nothing",
         "Maybe I am overreacting",
-        "I am not sure whether it is serious"
+        "I am not sure whether it is serious",
+        "Should I report it even if I am not sure?"
       ],
       "a": "Then it has cost somebody five minutes, and that is a good price. Say it just as it is: “I am not sure, but this looks strange.” Nobody expects proof from you. The expensive reports are the ones that come on Friday about something that somebody saw on Monday."
     },

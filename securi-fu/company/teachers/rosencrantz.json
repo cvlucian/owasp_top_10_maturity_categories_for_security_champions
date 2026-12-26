@@ -29,6 +29,13 @@
     "changes after a review",
     "pull requests by agents"
   ],
+  "when": [
+    "Approve a pull request",
+    "Review a colleague’s code",
+    "Put a new version live",
+    "Merge a branch before the weekend",
+    "Sign a release"
+  ],
   "asked": [
     {
       "q": "Does an approval count after a new commit?",
@@ -37,7 +44,9 @@
         "The branch changed after it was approved",
         "Is an approval still valid after a rebase?",
         "Do I need a new approval for one more line?",
-        "Why was the approval dismissed?"
+        "Why was the approval dismissed?",
+        "Does GitHub drop my approval when somebody pushes again?",
+        "I approved it, and then it changed"
       ],
       "a": "No, it counts for the revision that the reviewer saw. Ask for another look, also after a tiny change, and show what is new, so that it takes only a minute. Many platforms can drop an approval by themselves when a new commit arrives, so switch that on. I know what one swapped page can do."
     },

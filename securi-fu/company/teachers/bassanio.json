@@ -29,6 +29,14 @@
     "the size of a risk",
     "decisions for people"
   ],
+  "when": [
+    "Make a quick change before lunch",
+    "Change a text or a label in an application",
+    "Decide how much process a change needs",
+    "Let an AI build a feature",
+    "Leave out a step because of a deadline",
+    "Write rules for AI in your team"
+  ],
   "asked": [
     {
       "q": "How do I choose a process for AI-written code?",

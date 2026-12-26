@@ -281,6 +281,7 @@ main>.wire{margin-block:0}
 .profile h2{font-size:2.5rem}
 .profile .teaches{font-family:var(--title);font-weight:700;font-size:1.25rem;line-height:1.25;letter-spacing:-.015em;color:var(--green);margin-top:.35rem}
 .profile .cue{margin-top:.8rem;font-size:1.125rem;color:var(--ink)}
+.before{margin-top:.6rem;color:var(--soft);text-wrap:pretty}
 .can{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.6rem;margin-top:1.6rem;padding-top:1.6rem;border-top:1px solid var(--line)}
 .can li{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.8rem;align-items:start;line-height:1.4;font-size:1rem}
 .can .icon{width:2.4rem;height:2.4rem;padding:.5rem;border-radius:.8rem;background:var(--leaf);color:var(--deep);stroke-width:1.8}
@@ -951,7 +952,7 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .meet .stand{order:-1;position:static}
  .meet .stand .figure{width:min(68%,17rem)}
  .meet:is(.you,.lone) .stand{order:1}
- .meet:is(.you,.lone) .stand img{width:min(62%,15rem)}
+ .meet:is(.you,.lone) .stand img{width:min(62%,15rem);height:auto}
  .role{grid-template-columns:minmax(0,6.5rem) minmax(0,1fr);gap:1rem;padding:1rem 1.1rem 1rem .7rem}
  .one .spot{width:min(82%,20rem)}
  .meet.talking{scroll-margin-top:4.6rem}

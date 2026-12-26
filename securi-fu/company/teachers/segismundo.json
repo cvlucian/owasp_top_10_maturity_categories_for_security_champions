@@ -29,6 +29,13 @@
     "evaluations",
     "behaviour and cost"
   ],
+  "when": [
+    "Switch to a new AI model",
+    "Choose an AI model",
+    "Test a chatbot before it goes live",
+    "Change the instructions of a chatbot",
+    "Find out why the answers got worse"
+  ],
   "asked": [
     {
       "q": "What is an eval?",
@@ -70,7 +77,8 @@
         "How do I compare two models?",
         "Which model is the best for us?",
         "The new model is cheaper and faster",
-        "Is a newer model always better?"
+        "Is a newer model always better?",
+        "It failed one case out of thirty, is that bad?"
       ],
       "a": "Write down before the test what better means: what must never happen, what it has to get right and what it may cost. Give both models the same cases from your own work. First count the forbidden mistakes, then the useful answers, then price and speed. A ranking shows how it did on the tasks of others. Read the worst answers yourself."
     },

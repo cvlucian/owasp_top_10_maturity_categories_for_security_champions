@@ -213,7 +213,7 @@ class Pages:
         if rules:
             stats.append(("Supports", f"{len(rules)} training rule{'s' if len(rules) > 1 else ''}"))
         return (f'<article class="profile" data-teacher="{doc["id"]}" data-name="{name}"><div class="show">{self.living(doc["id"], "cast", False)}</div><div class="facts"><p class="where">{e(row["name"])}, seat {e(doc["seat"])}</p>'
-                f'<h{level} id="who-{doc["id"]}" tabindex="-1">{name}</h{level}><p class="teaches">{e(doc["title"])}</p><p class="cue">“{e(doc["cue"])}”</p>'
+                f'<h{level} id="who-{doc["id"]}" tabindex="-1">{name}</h{level}><p class="teaches">{e(doc["title"])}</p><p class="cue">“{e(doc["cue"])}”</p>{self.before(doc)}'
                 f'<p class="acts"><a class="btn" href="{page}#talk" data-talk-to="{doc["id"]}">{icon("talk")}Talk to {name}</a><a class="btn quiet" href="{page}#path">{icon("path")}Follow the path</a></p>{self.can(doc)}'
                 f'<dl class="stats">{"".join(f"<div><dt>{e(head)}</dt><dd>{e(text)}</dd></div>" for head, text in stats)}</dl><p class="meta">{e(doc["voice"])} From {e(doc["play"]["title"])}, {e(doc["play"]["author"])}.</p></div></article>')
 
@@ -222,6 +222,11 @@ class Pages:
         items = "".join(f'<li>{icon(sign)}<span><b>{e(head)}</b>{e(text)}</span></li>' for _, sign, head, text in profile.abilities(self.company, doc))
         return (f'<ul class="can">{items}<li>{icon("plug")}<span><b>Works where you work</b>On this site, and in {names(profile.WORKS)}. <a href="/agents?teacher={doc["id"]}#connect">Connect {e(doc["name"])}</a></span></li>'
                 f'<li class="not">{icon("lock")}<span><b>Has limits</b>{e(profile.limits(doc))}</span></li></ul>')
+
+    def before(self, doc):
+        """When somebody should think of this teacher, in the words of a normal day."""
+        one, two, three = (e(lower(deed)) for deed in doc["when"][:3])
+        return f'<p class="before">Come to {e(doc["name"])} before you {one}, {two}, or {three}.</p>'
 
     def play(self, doc, kind="practice", label="Take the chair", level=3):
         """A scene to play. The script fills it after the first click."""
@@ -607,7 +612,7 @@ class Pages:
         stops = [("case", "The case", ""), ("rule", "The rule", ""), ("questions", f"{WORDS[count]} questions", ""), ("practice", "Two live requests", ' data-goal="scene"'), ("done", f"Done with {name}", "")]
         rail = "".join(f'<li data-stop="{key}"{goal}><a href="#{key}">{e(text)}</a></li>' for key, text, goal in stops)
         body = f"""<section class="meet" data-meet="{doc["id"]}" data-name="{name}" data-title="{e(doc["title"])}" id="talk"><div class="wrap"><div class="say"><p class="where"><a href="/faculty#row-{row["id"].lower()}">{e(row["name"])}</a>, seat {e(doc["seat"])}</p>
-<h1>{name}</h1><p class="teaches">{e(doc["title"])}</p><p class="cue">“{e(doc["cue"])}”</p>
+<h1>{name}</h1><p class="teaches">{e(doc["title"])}</p><p class="cue">“{e(doc["cue"])}”</p>{self.before(doc)}
 <p class="acts"><a class="btn big" href="#talk" data-talk-to="{doc["id"]}">{icon("talk")}Talk to {name}</a><a class="btn big quiet" href="#path">{icon("path")}Follow the path</a></p>
 {self.can(doc)}</div>
 <div class="stand">{self.living(doc["id"], "cast", False)}</div><template data-small>{self.living(doc["id"], "seat", False)}</template></div></section>

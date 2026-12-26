@@ -26,9 +26,10 @@ WAYS = ("talk", "path")
 NUMBERS = {word: n for n, pair in enumerate(("first one", "second two", "third three", "fourth four", "fifth five", "sixth six")) for word in pair.split()}
 ORDINAL = re.compile(r"\b(first|second|third|fourth|fifth|sixth) one\b")
 FILLERS = re.compile(r"\b(?:option|options|answer|answers|number|record|i|would|say|choose|pick|take|it[’']?s|and|or|the|is|my|please|then|both|because of|because)\b|[(),.;:&+\"“”!?-]")
-ASKS = re.compile(r"(?:what|why|how|who|whom|whose|when|where|which|can|could|should|would|is|are|do|does|did|may|must|will|tell me|explain|i have a question|i do not understand|i don[’']t understand)\b", re.I)
+ASKS = re.compile(r"(?:what|why|how|who|whom|whose|when|where|which|can|could|should|would|is|are|do(?! not\b|n[’']?t)|does|did|may|must|will|tell me|explain|i have a question|i do not understand|i don[’']t understand)\b", re.I)
 AND = re.compile(r"\s*(?:[,;\n&+]|\b(?:and|plus|also|as well as|together with)\b)\s*", re.I)
 GOOD, AHEAD, SURE, NEAR = 0.38, 1.2, 0.58, 0.3  # How well words have to fit an answer and how far ahead of the next one, when a question is clear, and what is worth offering.
+AWAY = 0.64  # How sure a teacher has to be before it sends somebody to a colleague.
 PLAIN = {"right": ("Right.", "Yes.", "Good.", "That is it."), "wrong": ("Not quite.", "No.", "Not that one.")}
 DICE = random.SystemRandom()
 
@@ -36,6 +37,8 @@ DICE = random.SystemRandom()
 def picked(text, count):
     """A, B and C or the first and the third, as places in the list. None when the text says anything else."""
     out = []
+    if re.search(r"\b(?:a|one) (?:second|third|fourth|fifth|sixth)\b(?! one)", text.lower()):  # "A third" is a share, and not the answers A and C.
+        return None
     for word in FILLERS.sub(" ", ORDINAL.sub(r"\1", text.lower())).split() if len(text) < 60 else ("no",):
         if len(word) == 1 and word.isalpha():
             place = ord(word) - 97
@@ -493,7 +496,19 @@ class Talk:
         if not left:
             return [_text("Nothing is left. You are done with me.")]
         minutes = max(1, round(self.teacher["mins"] * left / len(self.state["goals"])))
-        return self._here(_text(f"{_count(left, 'thing').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}."))
+        return self._here(_text(f"{_count(left, 'thing').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}. You can stop at any time, and your place is kept."))
+
+    def _on_language(self, text):
+        return self._here(_text("I teach in English only, in short sentences. Your browser can translate the page while we talk."))
+
+    def _on_wait(self, text):
+        return [_text("Take your time. I stay where I am.")]
+
+    def _on_back(self, text):
+        return self._here(_text("There is no way back, and nothing is lost. A wrong answer comes again later, and a right one stays."))
+
+    def _on_invented(self, text):
+        return self._here(_text("The case is invented, so nobody has to blush. The facts in the lesson have sources, and they stand on my page."))
 
     def _on_who(self, text):
         return self._here(_text(f"I am {self.teacher['name']}, a teacher made of software. The name comes from {self.teacher['play']['title']} by {self.teacher['play']['author']}. A person has approved my lesson, and I say the same to everybody."))
@@ -535,7 +550,7 @@ class Talk:
         known, asked = self.ears.asked(self.teacher["id"], text), self.teacher["asked"]
         best, second = (known + [(0, 0), (0, 0)])[:2]
         others = self.ears.others(self.teacher["id"], text)
-        better = others[0][1] - best[1] if others and others[0][1] >= SURE else 0
+        better = others[0][1] - best[1] if others and others[0][1] >= AWAY else 0
         if better < 0.2 and (best[1] >= SURE or best[1] >= SURE - 0.1 and best[1] - second[1] >= 0.08):
             return [_text(self.ears.reply(self.teacher["id"], best[0], text))]
         if better > 0.05:
@@ -545,7 +560,7 @@ class Talk:
         if out["from"] == "model":
             return [_text(out["answer"])]
         near = [asked[n]["q"] for n, mark in known[:3] if mark >= NEAR]
-        found = [name for name in self.all.academy.find(text)[:1] if name != self.teacher["id"]] if best[1] < NEAR + 0.08 else []
+        found = [name for name, mark in self.ears.find(text, 1) if mark >= AWAY and name != self.teacher["id"]]
         if found:
             other = self.all.company.teachers[found[0]]
             return [_text(f"That is not my subject. {other['name']} knows about {_or(other['knows'])}."), _see(other)]
