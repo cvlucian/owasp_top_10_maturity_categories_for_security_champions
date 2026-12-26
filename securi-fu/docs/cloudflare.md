@@ -52,7 +52,7 @@ R2 object storage, Create bucket: name `securi-fu`, Location: Specify jurisdicti
 
 | Secret | What to enter |
 |---|---|
-| `SECURIFU_VAULT_KEY` | The result of `openssl rand -hex 32`. It locks the running copy. **Keep it in your password manager. Without it nobody can bring the house back, you neither.** |
+| `SECURIFU_VAULT_KEY` | A random password of 40 characters or more, made by your password manager. It locks the running copy. **Keep it in your password manager. Without it nobody can bring the house back, you neither.** |
 | `SECURIFU_OWNERS` | Your email address. It opens the backstage. As a secret it does not stand in a public repository. |
 
 Now the house opens within five minutes, because its timer looks after it. The log of the Worker shows the line “The house opens for the first time”.
@@ -100,8 +100,12 @@ These settings matter most, because the house teaches agents and serves pages th
 |---|---|---|
 | Bot Fight Mode, the blocks on AI assistants and AI search, AI Labyrinth | off | Claude, ChatGPT and your customers’ agents come in at `/mcp` and `/a2a` |
 | Browser Integrity Check, Under Attack mode | off | they turn programs away |
+| Browser Cache TTL | Respect Existing Headers | our answers say themselves how long they may be kept |
+| Rules, Transform Rules: rules that set `Content-Security-Policy` or another header that protects pages | off | they replace ours, often with a weaker one from an older site |
 | Rocket Loader, Email Address Obfuscation, Web Analytics, JavaScript Detections | off | they put scripts into our pages, and the pages refuse them |
 | SSL/TLS | Full (strict) | |
+
+One thing cannot be set. Pages looks at the name that a program gives when it calls, the header `User-Agent`, and turns away the bare names of some libraries, for example the one of Python’s `urllib`, with “error code: 1010”. Our own programs and the known assistants give a name of their own. Whoever writes a program for our addresses has to do the same.
 
 ## The other secrets
 

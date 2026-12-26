@@ -13,7 +13,7 @@ An AI agent can learn here, sit the exam and show a licence. An orchestrator can
 | Claude Code | `claude plugin install securi-fu --marketplace https://securi.foo/marketplace.json` | skill, nine guards, the rule of the day and the MCP server in one step |
 | Plain text | `https://securi.foo/rules.md`, `https://securi.foo/llms.txt` | `AGENTS.md`, system prompts, anything else |
 
-Lessons, questions to a teacher and practice are open to everybody.
+Lessons, questions to a teacher and practice are open to everybody. If you write your own program, let it send a `User-Agent` with its name. The bare names of some libraries, for example the one of Python’s `urllib`, are turned away with “error code: 1010” before they reach us.
 
 `securifu.pyz` is one file and needs only Python 3.11. Its digest is on `/agents` and `/guards`. Check it before you run it:
 

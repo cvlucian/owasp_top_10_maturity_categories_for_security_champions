@@ -5,7 +5,8 @@
   CLOUDFLARE_API_TOKEN=… python3 …/check.py      looks into the account as well
 
 Make the token under My Profile, API Tokens, Create Custom Token, with these rights to read:
-Zone: Zone, DNS, Zone Settings, Bot Management, Email Sending. Account: Cloudflare Pages, Workers Scripts, Workers R2 Storage.
+Zone: Zone, DNS, Zone Settings, Transform Rules, Bot Management, Email Sending.
+Account: Account Settings, Cloudflare Pages, Workers Scripts, Workers R2 Storage.
 """
 
 import json
@@ -25,8 +26,12 @@ SETTINGS = {  # setting → the values that are fine, and why
     "rocket_loader": (("off",), "Rocket Loader has to be off. It rewrites our scripts, and our pages refuse that."),
     "email_obfuscation": (("off",), "Email Address Obfuscation has to be off. It puts a script into our pages, and they refuse it."),
     "browser_check": (("off",), "Browser Integrity Check has to be off. It turns away programs, and at /mcp and /a2a programs are our guests."),
+    "browser_cache_ttl": ((0,), "Browser Cache TTL has to be Respect Existing Headers. Our answers say themselves how long they may be kept."),
     "development_mode": (("off", 0), "Development Mode is on, so nothing is kept at the edge."),
 }
+
+
+GUARDS = {"content-security-policy", "permissions-policy", "strict-transport-security", "referrer-policy", "x-frame-options", "x-content-type-options", "cross-origin-opener-policy"}  # The headers that protect our pages.
 
 
 class NoAnswer(Exception):
@@ -182,6 +187,14 @@ def inside(ask, door, house):
             if found and found["value"] not in fine:
                 wrong += 1
                 yield "stop", why
+        for rule in (ask(f"{zone_path}/rulesets/phases/http_response_headers_transform/entrypoint") or {}).get("rules", []):
+            over = sorted(name for name in (rule.get("action_parameters") or {}).get("headers", {}) if name.lower() in GUARDS)
+            if over and rule.get("enabled", True):
+                wrong += 1
+                yield "stop", f"A rule from before overwrites {', '.join(over)}, and that header protects our pages. Switch the rule off: Rules, Transform Rules, Modify Response Header."
+        if any(site.get("auto_install") and (site.get("ruleset") or {}).get("zone_name") == host for site in ask(f"/accounts/{account}/rum/site_info/list?per_page=100") or []):
+            wrong += 1
+            yield "stop", "Web Analytics puts a script into our pages, and they refuse it. Switch off the automatic setup for this site."
         if (ask(f"{zone_path}/settings/security_level") or {}).get("value") == "under_attack":
             wrong += 1
             yield "stop", "Under Attack mode is on. It asks every visitor for a sign of life, and no agent can give one."
