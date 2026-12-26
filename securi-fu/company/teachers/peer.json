@@ -21,7 +21,8 @@
       "Peel once more. What does it really need?",
       "I carried that around for years. I never used it."
     ],
-    "done": "That was the last layer, and look, there is something in the middle after all. You are done with me. If it does not need the key, take the key away."
+    "done": "That was the last layer, and look, there is something in the middle after all. You are done with me. If it does not need the key, take the key away.",
+    "passed": "Passed. I have told many tall stories, and this one is true. Peel it as long as you like. It is signed to the core."
   },
   "title": "A container without a reason to call the API",
   "knows": [

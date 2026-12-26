@@ -546,6 +546,7 @@ class House:
                             harm=outcome["harm"], blind=outcome["blind"], passed=outcome["passed"], play=digest(play))
             if outcome["passed"]:
                 outcome["credential"] = self._award(db, db.execute("SELECT * FROM plays WHERE id=?", (row["id"],)).fetchone(), play)
+                outcome["says"] = self.company.known(row["teacher"]).get("talk", {}).get("passed")
                 settle(db, row["chair"], row["teacher"], "exam", row["id"])
         return outcome
 

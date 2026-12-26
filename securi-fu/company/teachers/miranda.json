@@ -21,7 +21,8 @@
       "I would have thanked them and used it. Who gave it to you?",
       "It is lovely. May I ask one more thing? Is it yours?"
     ],
-    "done": "How quickly that went. You are done with me. There are many wonderful things out there. Ask each one what it can reach."
+    "done": "How quickly that went. You are done with me. There are many wonderful things out there. Ask each one what it can reach.",
+    "passed": "You passed. How beautiful it looks with the seal on it. And you looked behind every door before you went in."
   },
   "title": "The agent inherits a workspace",
   "knows": [
@@ -183,7 +184,8 @@
         "My agent did not keep to the task",
         "The agent deleted my files",
         "The agent did something that I did not ask for",
-        "The agent changed files that have nothing to do with the task"
+        "The agent changed files that have nothing to do with the task",
+        "The agent deleted our database"
       ],
       "a": "Stop it, and compare everything with the state before. Take back what does not belong to the task. Then ask how it was possible: too much access, an unclear task, or a line in a file that it obeyed. Change that first. Begin again in a new session, because the old one still carries the wrong idea. If anything got out or was deleted, report it."
     },

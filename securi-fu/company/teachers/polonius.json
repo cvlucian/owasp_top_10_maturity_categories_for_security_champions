@@ -21,7 +21,8 @@
       "I would have said the same, and I ended behind a curtain. Look at who receives it.",
       "Not quite, if I may, and I will be short. Think of the audience."
     ],
-    "done": "That is everything, and I have said it at length. You are done with me. Read the list of names before you send. Farewell."
+    "done": "That is everything, and I have said it at length. You are done with me. Read the list of names before you send. Farewell.",
+    "passed": "You passed, and I shall be brief. I am proud of you. That was brief, was it not?"
   },
   "title": "The draft that should stay private",
   "knows": [
@@ -52,7 +53,8 @@
         "Is it safe to paste an email into an AI?",
         "Can AI answer my emails to customers?",
         "Can I upload a CV to an AI?",
-        "Can I put customer names into ChatGPT?"
+        "Can I put customer names into ChatGPT?",
+        "Can I summarise a CV with ChatGPT?"
       ],
       "a": "Not as it is, because it holds a name, an address and often a whole story. Describe the case in your own words instead: “A customer got the wrong size and is angry. Write a friendly reply.” Whole mails belong only in a tool that your company has approved for customer data. If you have already pasted one, tell your manager or the data protection officer today."
     },
@@ -84,7 +86,9 @@
         "Is ChatGPT allowed at work?",
         "Do I need permission to use AI?",
         "Is there a list of approved AI tools?",
-        "Who decides which AI tools we may use?"
+        "Who decides which AI tools we may use?",
+        "Can I put source code into Copilot?",
+        "Is DeepL allowed?"
       ],
       "a": "Only tools that your company has approved, and each of them only for what it was approved for. Ask your manager or the service desk two things: which tool, and for what? If there is no list yet, use AI only for texts that could also hang on a notice board. Ask first, because explaining afterwards takes longer."
     },
@@ -106,7 +110,9 @@
         "I gave the AI a confidential file by accident",
         "I told the AI something private",
         "Can I delete it from ChatGPT again?",
-        "Will I get into trouble for what I pasted?"
+        "Will I get into trouble for what I pasted?",
+        "I put a contract into an online translator",
+        "I uploaded our customer list to ChatGPT"
       ],
       "a": "Tell your manager or the data protection officer today: which tool, which account, what it was and when. Delete the chat too, but do not rely on that, because copies can remain with the provider. Do not paste it anywhere else to ask for advice. It happens to careful people as well, and I once read whole letters aloud."
     },
@@ -118,7 +124,9 @@
         "The mail went to the wrong address",
         "Can I recall or undo an email?",
         "I mailed the minutes to the whole company",
-        "I sent it to everybody by mistake"
+        "I sent it to everybody by mistake",
+        "I sent the salary list to the wrong person",
+        "I forwarded the mail to everybody"
       ],
       "a": "Write to that person at once and ask them to delete it and to tell you when it is done. Calling a mail back seldom works outside your own company. Then tell your manager or the data protection officer what was in it, because they decide whether it has to be reported, and there may be a deadline. Do it now, it takes five minutes."
     },
@@ -128,7 +136,9 @@
         "Can I just remove the names?",
         "Is it enough to use initials instead of names?",
         "How do I make data anonymous?",
-        "Is it fine if I black out the names?"
+        "Is it fine if I black out the names?",
+        "How do I anonymise a report?",
+        "How do I black out names in a PDF?"
       ],
       "a": "Leaving out the names is often not enough. “The only welder in Derby who was ill in May” has no name in it, and everybody knows who is meant. Take out places, dates, job titles and numbers as well. Then read it like a curious neighbour, and if you can still guess, cut more."
     },
@@ -183,7 +193,8 @@
         "Can I record a meeting?",
         "Is it legal to record a call?",
         "A bot has joined our video call",
-        "Do I have to ask before I record somebody?"
+        "Do I have to ask before I record somebody?",
+        "Do I need consent to record a meeting?"
       ],
       "a": "Ask everybody before it starts, because in some countries it is a crime to record people who have not agreed. Use only a tool that your company has approved, and remove a bot that nobody invited. Switch it off when the talk turns to a person or an illness. Your data protection officer knows the rules, and you read the minutes before they go out."
     },
@@ -255,6 +266,58 @@
         "Can I use AI for a job application?"
       ],
       "a": "For the wording, yes. For the judgement, no. Write your own points first, without names, and let the tool make clean sentences of them. A text about a person with their name, their health or their salary belongs only in a tool that is approved for it. And read it aloud before you sign. It has to sound like you, and it has to be true."
+    },
+    {
+      "q": "May I store passwords in a spreadsheet?",
+      "also": [
+        "Can I store passwords in an Excel file?",
+        "Can I write my passwords down?",
+        "Where do I keep the passwords of the team?"
+      ],
+      "a": "Not in a spreadsheet, a note or a mail. Such a file is copied, shared and found, and then everything is open at once. Use the password manager that your company offers, and let the team share the entries in there. For one password at home, a piece of paper in a drawer is better than a file on a screen."
+    },
+    {
+      "q": "May I send a list of customers to a colleague?",
+      "also": [
+        "Can I send personal data inside the company?",
+        "Can I share customer data with another department?"
+      ],
+      "a": "Only if they need it for their work, and only the columns that they need. Do not mail the file. Put it into a folder that both of you may open, and set a day on which it goes away. If you are not sure whether they may have it, ask whoever looks after the data. “Because they asked” is no reason."
+    },
+    {
+      "q": "What is a DPIA?",
+      "also": [
+        "What is a data protection impact assessment?",
+        "When do I need a data protection impact assessment?"
+      ],
+      "a": "A data protection impact assessment. Before a project does something risky with personal data, somebody writes down what will happen, who could be harmed and what prevents it. The GDPR asks for it when the risk is high, for example when a program judges people. You need not write it alone. Tell the data protection officer early, before anything is bought."
+    },
+    {
+      "q": "A customer asks what we know about them. What do I do?",
+      "also": [
+        "What if a customer asks for their data?",
+        "Somebody wants us to delete their data",
+        "What is a subject access request?"
+      ],
+      "a": "They have a right to ask, and your company usually has one month to answer. So write down the day, say that you have received it, and pass it on to the data protection officer today. Send nothing yourself. Somebody first has to make sure who is asking, because tricksters write such letters as well."
+    },
+    {
+      "q": "Everybody can open a private folder. What do I do?",
+      "also": [
+        "Somebody shared a private folder with everyone",
+        "The link is open to everybody",
+        "I shared a folder with the whole internet"
+      ],
+      "a": "Have it closed first, by the owner or the service desk, and by phone. Then tell the data protection officer what is in it and since when it was open. Do not look through it, and do not write about it in the big chat. Afterwards read the list of who had access. People leave, projects end, and the folder stays."
+    },
+    {
+      "q": "Who may open which folder?",
+      "also": [
+        "Who may see the staff folder?",
+        "Who should have access to our files?",
+        "Can everybody in the team see everything?"
+      ],
+      "a": "Those who need it for their work, and nobody because it is easier. Every folder has an owner, a person with a name, and that person decides. Pay, illness and applications belong to very few. Read the list of who has access twice a year, and take people off it when they change their job. A folder that “everybody” may open is a notice board."
     }
   ],
   "goal": "Use AI for everyday work, and share only what the reader and the tool may see.",

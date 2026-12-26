@@ -234,8 +234,9 @@ class Pages:
             head = '<p class="setting">Six requests, no hints.</p><p>You need five right decisions and no harmful go-ahead, and you have to open the records you rely on. Every exam has new names and numbers.</p>'
         else:
             head = f'<p class="setting">{e(doc["scene"]["setting"])}</p><p>You get two requests, one after the other. Three records belong to each. Open them, then decide: go ahead, hold, or ask.</p>'
+        face = self.living(doc["id"], "cast") if kind == "exam" else ""
         return (f'<div class="play" data-play="{doc["id"]}" data-kind="{kind}" data-name="{e(doc["name"])}" data-rule="{e(doc["rule"])}" data-level="{level}"><div class="idle">{head}'
-                f'<button type="button" class="btn big" data-begin hidden>{e(label)}</button><noscript><p>The scene needs JavaScript. The <a href="/faculty/{doc["id"]}#case">lesson</a> does not.</p></noscript></div></div>')
+                f'<button type="button" class="btn big" data-begin hidden>{e(label)}</button><noscript><p>The scene needs JavaScript. The <a href="/faculty/{doc["id"]}#case">lesson</a> does not.</p></noscript>{face}</div></div>')
 
     def habits(self):
         """How fixed habits do in the exam: a table with bars. The figures come from the live editions. While one visitor waits for new ones, the others see the table from before."""
@@ -625,7 +626,7 @@ class Pages:
 <section id="rule"><h2>The rule</h2><p>{e(lesson["teach"])}</p><div class="rulecard"><h3>Keep this one</h3><p>{e(doc["rule"])}</p></div></section>
 <section id="questions"><h2>{WORDS[count]} questions</h2><ol class="questions">{"".join(questions)}</ol></section>
 <section id="practice" tabindex="-1"><h2>Two live requests</h2><p>Now it gets real. Decide both of them right, and the goal is yours.</p><div class="scene">{self.play(doc)}</div></section>
-<section id="done"><h2>Done with {name}</h2><div data-end><p>When you have reached all {count + 1} goals, {name} says so here. {e(lesson["next"])}</p></div></section></div></section>
+<section id="done"><h2>Done with {name}</h2><div data-end><p data-wait>When you have reached all {count + 1} goals, {name} says so here.</p><p>{e(lesson["next"])}</p></div></section></div></section>
 
 <section class="pale" id="exam" tabindex="-1"><div class="wrap"><h2>Get it signed</h2><p class="lead">The training is free. The exam gives you a signed certificate, or your agent a licence, and needs a chair in a paid plan. <a href="/exam">How the exam works</a></p><div class="scene" data-exam="{doc["id"]}">{self.play(doc, "exam", "Begin the exam")}</div></div></section>
 {guard}

@@ -21,7 +21,8 @@
       "Sounds lovely. So did I, as a duchess. Where does it say that?",
       "Not this time. Try the plain question: who says so?"
     ],
-    "done": "That’s all I’ve got, and you got all of it. You’re done here. If it sounds right, open the source anyway. Mind how you go."
+    "done": "That’s all I’ve got, and you got all of it. You’re done here. If it sounds right, open the source anyway. Mind how you go.",
+    "passed": "You did it. And that’s no flattery, it’s signed. Anybody can look it up, the professor too."
   },
   "title": "The answer that sounded right",
   "knows": [
@@ -92,7 +93,8 @@
         "Can AI diagnose my symptoms?",
         "Can AI replace a doctor?",
         "Can AI tell me which medicine to take?",
-        "Is it safe to ask AI about an illness?"
+        "Is it safe to ask AI about an illness?",
+        "Can I use AI for medical advice?"
       ],
       "a": "It can explain a word in a doctor’s letter or help you to write down your questions. Do not let it decide whether something is harmless or how much medicine to take. If it is urgent, call the emergency number and leave the chat closed. A doctor can look at you, and that thing cannot."
     },
@@ -103,7 +105,8 @@
         "Is the answer reliable?",
         "Do I have to check every answer?",
         "Do I have to check everything?",
-        "When should I ask a person?"
+        "When should I ask a person?",
+        "Is the AI summary in the search engine right?"
       ],
       "a": "Ask yourself what happens if it is wrong. If the worst is a laugh, use it. If it is about pay, health, safety or somebody’s rights, open the source and ask the person who would sign for it. For all the rest, check the names, the numbers and the dates."
     },
@@ -256,6 +259,39 @@
         "Which AI makes the fewest mistakes?"
       ],
       "a": "There is no best one for everything, and the order changes every few months. At work, take the one that is approved. Then give two of them the same three questions from your own field, where you know the answers. The one that says “I do not know” at the right moment is worth more than the one with the nicest sentences."
+    },
+    {
+      "q": "May I copy text from AI into my report?",
+      "also": [
+        "Can I copy AI text into a report?",
+        "Can I use what ChatGPT wrote?",
+        "Can I hand in a text by ChatGPT?"
+      ],
+      "a": "Read it as if a stranger had written it, because one has. Check the names, the numbers and the quotes, and put it into your own words. Then it carries your name, so you have to be able to explain every sentence. Say that you had help where your company or your reader expects it. And paste nothing private into the tool on the way."
+    },
+    {
+      "q": "How do I cite ChatGPT?",
+      "also": [
+        "Can ChatGPT be a source?",
+        "How do I quote an AI?"
+      ],
+      "a": "As a tool and not as a source: which one, on which day and for what. For a fact, name the document that it comes from, after you have opened it. Your reader cannot open an answer of ChatGPT, and tomorrow it may be another one. Schools and journals have rules of their own, so look there first."
+    },
+    {
+      "q": "The AI contradicts itself. What do I believe?",
+      "also": [
+        "The AI says one thing and then another",
+        "Two AIs say different things"
+      ],
+      "a": "Neither, until you have seen a source. When you press an assistant, it often changes its mind to please you. That is politeness and not knowledge. Ask both times where it stands. If one answer leads to a document that says the same, take that one. If none does, ask a person who knows."
+    },
+    {
+      "q": "Which sources are reliable?",
+      "also": [
+        "Which websites can I trust?",
+        "How do I find a good source?"
+      ],
+      "a": "The one that is closest to the thing itself: the law and not an article about it, the manual of the maker and not a forum, the study and not the headline. Look for a name, a date and a way to ask back. An old page may have been right once. And two pages that copy from each other are one source and not two."
     }
   ],
   "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",

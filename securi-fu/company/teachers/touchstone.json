@@ -21,7 +21,8 @@
       "Brass. Good brass, but brass.",
       "You showed me the good runs. Where are the others?"
     ],
-    "done": "The joke is over, and you are done with me. I counted. Show every run, above all the ones that you would rather not."
+    "done": "The joke is over, and you are done with me. I counted. Show every run, above all the ones that you would rather not.",
+    "passed": "Passed. A fool may say so, because he has counted. This is the mark that you left on the stone."
   },
   "title": "Can the AI reviewer earn its place?",
   "knows": [

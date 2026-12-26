@@ -21,7 +21,8 @@
       "That is a nicer number. Is it the right one?",
       "No. Say what was not tested."
     ],
-    "done": "You are done with me. I have nothing to add. That is also a number."
+    "done": "You are done with me. I have nothing to add. That is also a number.",
+    "passed": "You passed. I am proud of you. I say it once."
   },
   "title": "Does the dashboard tell the truth?",
   "knows": [

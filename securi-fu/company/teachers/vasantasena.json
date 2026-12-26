@@ -21,7 +21,8 @@
       "I climbed into that one. The cushions were very comfortable.",
       "It is the right address. Is it the right cart?"
     ],
-    "done": "We have arrived, in the right cart this time. You are done with me. Look at what it is, and not only at where it stands."
+    "done": "We have arrived, in the right cart this time. You are done with me. Look at what it is, and not only at where it stands.",
+    "passed": "You passed. The right door, the right hour and the right cart. I looked at the wheels of this paper too."
   },
   "title": "The wrong cart at the right door",
   "knows": [

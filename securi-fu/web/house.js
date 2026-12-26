@@ -269,10 +269,33 @@
       });
     }
 
-    function finish(result) {
+    const trail = (result) => h("ol", { class: "trail" }, result.decisions.map((item) => h("li", {}, h("b", { class: item.right ? "good" : "bad" }, item.right ? "Right" : `Better: ${SAID[item.best]}`), h("span", {}, item.why))));
+
+    /** The best moment of the house: the teacher, a farewell and the certificate, all at once. */
+    async function applause(result) {
+      const path = new URL(result.credential.url).pathname, page = await part(path, "main").catch(() => null), award = page && $(".award", page);
+      if (!award) return false;
+      const linked = $('a[href^="https://www.linkedin.com/"]', page), title = $("h1", award), figure = $(".figure", award);
+      const words = h(head, { class: "won" }, h("span", {}, "You"), ...[...title.childNodes].slice(1));  // The public page keeps the name to itself. Here it is you.
+      title.replaceWith(words);
+      if (result.says) figure.before(h("p", { class: "word says" }, result.says));
+      award.append(h("span", { class: "stamp", "aria-hidden": "true" }, icon("check"), "Passed"));
+      if (linked) linked.className = "btn quiet";
+      show(h("div", { class: "applause" }, award, h("p", { class: "acts" }, h("a", { class: "btn", href: path }, "Open your certificate"), linked, h("a", { class: "btn quiet", href: "/app" }, "What is next")),
+        h("details", {}, h("summary", {}, `Your six decisions, ${result.right} of them right`), trail(result), h("p", {}, h("button", { type: "button", class: "btn quiet", onclick: () => guarded(begin) }, "Sit it again")))));
+      box.scrollIntoView({ block: box.offsetHeight > innerHeight - 100 ? "start" : "center", behavior: calm.matches ? "auto" : "smooth" });
+      enliven(box);
+      feel(figure, "glad");
+      window.House.flowers?.($(".applause", box));
+      return true;
+    }
+
+    async function finish(result) {
       const good = exam ? result.passed : result.right === result.of, name = box.dataset.name, links = [];
-      if (!exam || good) remember(teacher, good ? 2 : 1);
+      if (!exam || good) remember(teacher, exam ? 3 : good ? 2 : 1);
+      if (exam && good && result.credential && await applause(result)) return options.finished?.(result, run.play);
       if (exam && result.credential) links.push(h("a", { class: "btn", href: new URL(result.credential.url).pathname }, "Open your certificate"));
+      if (exam && !good && $(`[data-talk-to="${teacher}"]`)) links.push(h("a", { class: "btn", href: "#talk", onclick: (event) => { event.preventDefault(); $(`[data-talk-to="${teacher}"]`).click(); } }, `Talk to ${name} again`));
       links.push(h("button", { type: "button", class: `btn${links.length ? " quiet" : ""}`, onclick: () => guarded(begin) }, exam ? "Sit it again" : "Play another one"));
       if (!location.pathname.startsWith("/faculty/")) links.push(h("a", { class: "btn quiet", href: `/faculty/${teacher}` }, `Meet ${name}`));
       const reasons = [];
@@ -283,7 +306,7 @@
       }
       const title = exam ? (good ? "Passed" : "Not this time") : good ? "Well played" : "Now you know this one";
       show(h(head, { class: "ask" }, `${title}: ${result.right} of ${result.of}`), reasons.length ? h("p", {}, reasons.join(" ")) : null,
-        exam ? h("ol", { class: "trail" }, result.decisions.map((item) => h("li", {}, h("b", { class: item.right ? "good" : "bad" }, item.right ? "Right" : `Better: ${SAID[item.best]}`), h("span", {}, item.why)))) : null,
+        exam ? trail(result) : null,
         h("div", { class: "outcome" }, h("p", { class: "rule-line paper" }, box.dataset.rule), h("p", { class: "acts" }, links)));
       options.finished?.(result, run.play);
     }

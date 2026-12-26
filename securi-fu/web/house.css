@@ -733,6 +733,20 @@ main>.tonight.first{margin-top:clamp(1.5rem,4vw,3rem)}
 .award footer{display:flex;gap:1rem;align-items:center;margin-top:1.6rem;font-size:.9375rem;line-height:1.5;color:var(--muted)}
 .award footer span{color:var(--ink);overflow-wrap:anywhere}
 .qr{flex:none;width:6.4rem;height:6.4rem;border-radius:.6rem}
+.idle:has(>.figure){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15rem);column-gap:2rem}
+.idle:has(>.figure)>*{grid-column:1;justify-self:start}
+.idle>.figure{grid-area:1/2/span 5/3;align-self:end;width:100%;margin:-1rem 0 calc(-1*clamp(1.35rem,3.2vw,2.6rem))}
+.applause{position:relative}
+.applause .award{animation:rises .5s ease-out}
+.award .won{margin-top:1.6rem;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.06}
+.award .won span{color:var(--green)}
+.award>.says{grid-area:1/2/span 2/3;align-self:start;max-width:none;margin:0;border-radius:1.4rem 1.4rem .4rem 1.4rem;background:var(--paper);border:1.5px solid var(--line);font-family:var(--title);font-weight:700;font-size:1.125rem;line-height:1.35}
+.award>.says+.figure{width:min(100%,19rem);justify-self:end}
+.stamp{position:absolute;left:clamp(17rem,33%,27rem);top:clamp(1.5rem,3.1vw,2.7rem);display:flex;align-items:center;gap:.4rem;padding:.35rem 1rem .35rem .7rem;border:3px solid var(--green);border-radius:.8rem;color:var(--green);font:800 1.5rem/1.2 var(--title);transform:rotate(-9deg);animation:stamp .55s .5s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes stamp{from{opacity:0;transform:rotate(-28deg) scale(2.8)}}
+.applause .acts{margin-top:1.4rem;gap:.7rem}
+.applause details{margin-top:1.2rem}
+.applause details .btn{margin-top:1.2rem}
 .yours{margin-top:1.8rem!important;padding:1.3rem 1.4rem 1.4rem;border-radius:1.4rem;background:var(--leaf)}
 .certificate>div:last-child .yours h2{margin:0;font-size:1.4rem}
 main>.certificate{margin-top:clamp(1.25rem,3vw,2.5rem)}
@@ -760,6 +774,15 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
 
 /* my house and backstage */
 .hall{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:clamp(1.75rem,4vw,3.5rem);align-items:start}
+.waiting{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15rem);gap:1rem 2rem;align-items:center;margin-bottom:2rem;padding:1.6rem 1.8rem 0;border-radius:1.6rem;background:var(--mist)}
+.waiting>div:first-child{padding-bottom:1.6rem}
+.waiting h2{margin-top:1rem;font-size:clamp(1.5rem,2.5vw,2.1rem);line-height:1.08}
+.waiting p{margin-top:.5rem}
+.waiting small{display:block;color:var(--muted);font-size:.9375rem}
+.waiting .word{display:inline-block;margin:0;background:var(--paper);border-radius:1.3rem 1.3rem .4rem 1.3rem;font-weight:700}
+.waiting .acts{margin-top:1.1rem}
+.spot{align-self:end;min-height:17.5rem;display:grid;align-items:end}
+.spot .figure{width:100%}
 .plan .row{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1rem;align-items:center;border-top:1px solid var(--line);padding:.35rem 0}
 .plan .row b{font-family:var(--title);font-size:1.125rem;letter-spacing:-.015em}
 .plan .row ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -1021,6 +1044,19 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .clause dl div,.record-example div{grid-template-columns:1fr;gap:0}
  .award{grid-template-columns:minmax(0,1fr)}
  .award>.figure{grid-area:auto;width:min(15rem,70%);margin:0 auto 1rem;order:-1}
+ .award>.says{grid-area:auto;order:-2;margin-bottom:.8rem;border-radius:1.3rem 1.3rem 1.3rem .4rem;font-size:1.0625rem}
+ .award>.says+.figure{width:min(13rem,62%);justify-self:start;margin:0}
+ .applause .award footer{display:none}
+ .stamp{left:auto;right:1rem;top:clamp(14rem,56vw,16rem);font-size:1.25rem}
+ .idle:has(>.figure){grid-template-columns:minmax(0,1fr);column-gap:0}
+ .idle>.figure{grid-area:auto;order:-1;width:min(9rem,45%);margin:0 0 .9rem}
+ .waiting{grid-template-columns:minmax(0,1fr) minmax(0,8.5rem);gap:0 .5rem;padding:1.2rem 1.2rem 0}
+ .waiting>div:first-child{display:contents}
+ .waiting :is(.word,h2){grid-column:1/-1}
+ .waiting .word{justify-self:start}
+ .waiting p:not(.word){grid-column:1}
+ .waiting .acts{padding-bottom:1.3rem}
+ .spot{min-height:10rem;grid-area:3/2/span 2/3}
  .copy{padding:.5rem .8rem}
  .copy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .acts .btn.big{width:100%}

@@ -21,7 +21,8 @@
       "No. That is how they got me into the yellow stockings.",
       "Regrettably not. Ask yourself who started it."
     ],
-    "done": "Our lesson is complete, and you are done with me. You did not start it, so you did not approve it. You may go, in stockings of any colour."
+    "done": "Our lesson is complete, and you are done with me. You did not start it, so you did not approve it. You may go, in stockings of any colour.",
+    "passed": "Passed, and without a single yellow stocking. I have checked the seal on this letter myself. This time it is genuine."
   },
   "title": "The urgent sign-in alert",
   "knows": [
@@ -81,7 +82,8 @@
         "What are the signs of a phishing mail?",
         "How do I recognise a scam message?",
         "Is this mail genuine?",
-        "How can I see that a mail is fake?"
+        "How can I see that a mail is fake?",
+        "The mail is from my bank and it knows my name, is it real?"
       ],
       "a": "Often you cannot, and you do not have to. Look at what it wants. Does it want you to sign in, pay or open something? Then leave the mail and go there on your own way: your bookmark, the app or a number that you already had. If the matter is real, you will find it there."
     },
@@ -93,7 +95,10 @@
         "My password was stolen",
         "Somebody knows my password",
         "I gave the code to the caller",
-        "I told somebody my code on the phone"
+        "I told somebody my code on the phone",
+        "Help, I just gave my password to somebody on the phone",
+        "I clicked on the link and typed my password",
+        "I read the code to somebody who called"
       ],
       "a": "Report it now, even if it feels silly. Say when it was and on which device. Ask support to close all open sessions, then change the password, also everywhere else you used it. If you passed on a code or approved a request as well, say that first."
     },
@@ -103,7 +108,9 @@
         "I opened the attachment, what should I do?",
         "I clicked but I did not type anything",
         "Is one click enough to get hacked?",
-        "I opened a strange file"
+        "I opened a strange file",
+        "I opened a file and a black window came up",
+        "I opened the invoice and something strange happened"
       ],
       "a": "Close the page and type nothing. If you opened a file or something started, take the computer off the network, leave it on and call your service desk. Say what you clicked and when. One click is often harmless, but let the people who can check decide that."
     },
@@ -134,7 +141,8 @@
         "My phone keeps asking me to approve a sign-in",
         "What is MFA fatigue?",
         "What is push bombing?",
-        "I get approval requests all the time"
+        "I get approval requests all the time",
+        "I got a login code that I did not ask for"
       ],
       "a": "Somebody probably has your password and hopes that you tap yes to make it stop. Decline every one. Then change the password on your own way and tell the service desk. They can see where the requests came from."
     },
@@ -154,7 +162,8 @@
         "Who do I tell about a strange email?",
         "Where do I send a phishing mail?",
         "Will I get into trouble if I report it?",
-        "Should I warn my colleagues?"
+        "Should I warn my colleagues?",
+        "A colleague forwarded me a strange mail"
       ],
       "a": "Use the report button in your mail program, or the published address of your service desk. Do not forward the mail to colleagues as a warning, because somebody will click. An early report helps everybody who got the same one. Good teams say thank you."
     },
@@ -166,7 +175,8 @@
         "I got a strange text message",
         "What is vishing?",
         "A text message says that my parcel is waiting and I have to pay",
-        "Is it safe to scan the code on a parking meter?"
+        "Is it safe to scan the code on a parking meter?",
+        "I got a voicemail about my account"
       ],
       "a": "The same trick on other roads. Smishing comes by text, vishing by phone, and quishing hides the link in a QR code. The answer stays the same: you did not start it, so do not use the link, the number or the code. Go there on your own way."
     },
@@ -247,6 +257,122 @@
         "Should I click unsubscribe in spam?"
       ],
       "a": "Looking is almost never the problem. The click, the file, the password and the code are. Report the mail, and delete it. A reply or a click on “unsubscribe” only tells a stranger that somebody reads this address, so leave both alone. If you have replied already, expect more of them, and tell them nothing else."
+    },
+    {
+      "q": "May I tell somebody my password?",
+      "also": [
+        "Should I give my manager my password?",
+        "My manager wants my password",
+        "May IT know my password?",
+        "May a colleague use my login while I am away?"
+      ],
+      "a": "Nobody gets it: not your boss, not a colleague, not the service desk. Whoever signs in with it is you. If your boss needs a file, share the file. If somebody has to stand in for you, the service desk can give them a way in of their own. When somebody insists, that is a reason to report it, however important they sound."
+    },
+    {
+      "q": "Somebody has signed in to my account. What do I do?",
+      "also": [
+        "Somebody logged into my account from another country",
+        "There is a strange device in my account",
+        "I got a mail about a new sign-in"
+      ],
+      "a": "Open the site on your own way, and not through the mail about it. End all sessions, change the password, and look at the phone number and the address for recovery. At work, call the service desk first, because they can see what that person did. If you use the same password anywhere else, change it there today."
+    },
+    {
+      "q": "Is it safe to open an attachment?",
+      "also": [
+        "Is it safe to open PDF attachments?",
+        "Can a PDF contain a virus?",
+        "Can I open a Word file from a stranger?",
+        "The document asks me to enable macros"
+      ],
+      "a": "Open it when you expect it and know who sent it. If not, ask that person on another way. A PDF or a picture is less risky than a program, a ZIP file or a document that wants you to switch something on. If it asks for “enable content”, a password or an update, close it and report it. And keep your programs up to date."
+    },
+    {
+      "q": "I found a USB stick. What do I do with it?",
+      "also": [
+        "Can I plug in a USB stick that I found?",
+        "Somebody gave me a USB stick at a fair",
+        "There is a USB stick in the car park",
+        "I plugged in a USB stick that I found"
+      ],
+      "a": "Do not plug it in, not even to find the owner. A stick can start things by itself, and curiosity is what it was left for. Give it to the service desk or the front desk and say where it lay. If it has been in your computer already, pull it out, leave the computer on and call the service desk now. For your own files, use the sticks that your company gives out."
+    },
+    {
+      "q": "How do criminals get my address?",
+      "also": [
+        "How do hackers get my email address?",
+        "Who is behind these mails?",
+        "Why do I get so much spam?",
+        "Why did we get so many of these mails?"
+      ],
+      "a": "From old data leaks, from websites and by guessing, because most companies build their addresses in the same way. It is seldom about you. A mail costs nothing, so they send a million and wait for one tired person. You cannot hide an address for ever. You can use a second one for shops and lists, and do nothing that you did not start."
+    },
+    {
+      "q": "I entered my card number on a fake shop. What now?",
+      "also": [
+        "I gave my card details to a fake site",
+        "I bought something from a shop that does not exist"
+      ],
+      "a": "Call the number on the back of the card now and have the card blocked. Then look at the last payments and object to the ones that are not yours. Keep the address of the shop and the mail about it, and report it to the police. If you used a password there that you use elsewhere, change it everywhere."
+    },
+    {
+      "q": "Do I need antivirus?",
+      "also": [
+        "Is the antivirus of my computer enough?",
+        "Which antivirus should I take?"
+      ],
+      "a": "On a company computer somebody has taken care of it, so leave it on and do not add a second one. At home, the protection that comes with your system is good, as long as it is switched on and the updates run. It catches known things. It does not stop you from typing a password into a false page, and that is how most of it begins."
+    },
+    {
+      "q": "My password was in a data leak. What do I do?",
+      "also": [
+        "A site that I use was hacked",
+        "I got a warning that my password was found"
+      ],
+      "a": "Change it on that site, and everywhere else where you used it or one like it. Go there on your own way and not by the link in the warning, because false warnings exist too. Then switch on a second factor or a passkey. From now on, one password for each site: a password manager remembers them for you."
+    },
+    {
+      "q": "How do I set up a second factor?",
+      "also": [
+        "How do I switch on two-factor authentication?",
+        "How do I set up two factor?"
+      ],
+      "a": "Look into the settings of the account, under security or sign-in. Take a passkey if it is offered, then an app that shows codes, and text messages only when there is nothing else. Print the recovery codes and keep them apart from the phone. If you lose it, the service desk helps you at work, and at home these codes let you back in."
+    },
+    {
+      "q": "Does the lock in the browser mean that a page is safe?",
+      "also": [
+        "Can I trust the green lock in the browser?",
+        "The address begins with https, is that safe?"
+      ],
+      "a": "No. The lock says that nobody can read along between you and the page. It says nothing about who owns the page, and false pages have a lock too. What counts is the end of the name before the first single slash: “bank.example.com” belongs to example.com. Best of all, open the site from your own bookmark."
+    },
+    {
+      "q": "A page wants me to install something. May I?",
+      "also": [
+        "The site asks me to install a certificate",
+        "A page says that my browser is out of date",
+        "I have to install a program to see the document"
+      ],
+      "a": "Not because a page says so. A real document needs no new program, and your browser updates itself. A certificate is worse still, because whoever made it may be able to read along on other pages. Close the page. If you need a program for work, ask the service desk, or get it from the maker’s own site."
+    },
+    {
+      "q": "Can my phone be hacked?",
+      "also": [
+        "Can my phone be hacked by a text?",
+        "Is my phone safe?",
+        "Do I need protection for my phone?"
+      ],
+      "a": "Reading a text is almost always harmless. A link in it, an app from outside the store or a code that you pass on are not. Install updates soon, because they close the rare holes that need no click. If somebody may be after you in particular, for example because you are a journalist, ask your security team about stricter settings."
+    },
+    {
+      "q": "I have lost the phone with my codes. What do I do?",
+      "also": [
+        "What if I lose the phone with the authenticator app?",
+        "I have a new phone and my codes are gone",
+        "My authenticator is gone"
+      ],
+      "a": "At work, call the service desk now. They lock the phone, end its sessions and give you a new way in, after they have made sure that it is you. At home, sign in with one of the recovery codes that you printed, remove the old phone from the account and add the new one. Do the same for your mail first, because it opens all the others."
     }
   ],
   "goal": "Recognise phishing, turn down a sign-in that nobody asked for, and get the account back safely.",

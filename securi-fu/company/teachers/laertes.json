@@ -21,7 +21,8 @@
       "Halt. That is outside the lines.",
       "I agreed to that once without asking. Who has signed for it?"
     ],
-    "done": "Salute. The bout is over, and nobody was hurt. You are done with me. No signature, no match."
+    "done": "Salute. The bout is over, and nobody was hurt. You are done with me. No signature, no match.",
+    "passed": "Salute. You passed, and nobody was hurt. And look, there is a signature. Now the match counts."
   },
   "title": "The friendly bout",
   "knows": [

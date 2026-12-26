@@ -39,7 +39,7 @@
       "basis": "text",
       "says": "Deployers give the oversight of a high-risk AI system to people with the necessary competence, training and authority. The system lets these people stay aware of the tendency to rely too much on its output.",
       "who": "People who oversee high-risk AI systems",
-      "helps": "Dated records of training for these people. Call it compares how far a person trusts an agent with what the agent really did.",
+      "helps": "Dated records of training for these people. Before they see the exam of an agent, they say what they expect of it, and the record shows how often they were right.",
       "caveat": "For high-risk systems only. The duties start in December 2027 or August 2028, depending on the system.",
       "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng#art_14",
       "teachers": [

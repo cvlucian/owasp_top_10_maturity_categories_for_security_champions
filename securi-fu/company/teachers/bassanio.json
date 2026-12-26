@@ -21,7 +21,8 @@
       "That is the gold box. It is very pretty.",
       "A tempting label. What is inside?"
     ],
-    "done": "You chose well, and you are done with me. Do not choose by the label on the box. I owe my whole marriage to that."
+    "done": "You chose well, and you are done with me. Do not choose by the label on the box. I owe my whole marriage to that.",
+    "passed": "You passed. You opened the plain box, and there is something in it with your name on it. I know how that feels."
   },
   "title": "Choose the right AI-DLC workflow",
   "knows": [

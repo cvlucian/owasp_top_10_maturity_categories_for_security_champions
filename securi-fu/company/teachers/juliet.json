@@ -21,7 +21,8 @@
       "He never got that message. Who confirmed it?",
       "That was the plan yesterday. What does he want today?"
     ],
-    "done": "You are done with me, and I hope that this message reached you. When the plan changes, wait until the other side says yes."
+    "done": "You are done with me, and I hope that this message reached you. When the plan changes, wait until the other side says yes.",
+    "passed": "You passed. This letter has reached you, and I can see that it has. That is how it should be."
   },
   "title": "The passenger who changed his mind",
   "knows": [

@@ -21,7 +21,8 @@
       "I said that to a donkey once, and I meant it.",
       "You were asleep for a moment. Who gave you that order?"
     ],
-    "done": "You may wake up now. You are done with me. Read what comes to you in the night, enjoy it, and take your orders from somebody you know."
+    "done": "You may wake up now. You are done with me. Read what comes to you in the night, enjoy it, and take your orders from somebody you know.",
+    "passed": "You passed. You may love this paper at first sight. I read it while I was awake."
   },
   "title": "The document that gave orders",
   "knows": [
@@ -114,7 +115,8 @@
         "Can a PDF contain text that I cannot see?",
         "An applicant hid text in a CV",
         "How can I see what the assistant sees?",
-        "What is white text on white?"
+        "What is white text on white?",
+        "Can I detect hidden text?"
       ],
       "a": "White and tiny letters show up when you copy everything into a plain text editor. Comments and invisible characters need a program, and my guard is one. If you find an order, set that document aside, go on with the others and show the owner of the task. What it means for the sender, people decide and not the assistant."
     },
@@ -124,7 +126,8 @@
         "Is it safe to connect an AI to my inbox?",
         "Can somebody send my assistant an order by mail?",
         "What about calendar invitations?",
-        "My assistant answers emails for me"
+        "My assistant answers emails for me",
+        "Should the agent have access to my mail?"
       ],
       "a": "Everybody who has your address can then talk to your assistant. Let it sort, summarise and write drafts. Do not let it send, forward or delete by itself. Begin with one folder and not with the whole mailbox. Calendar invitations count as mail from strangers too. At work, ask first whether this assistant is allowed."
     },
@@ -188,6 +191,15 @@
         "Is this just an old bug with a new name?"
       ],
       "a": "In a jailbreak, the user talks a model out of its own rules. In prompt injection, a stranger uses a text to steer an assistant that works for you. It resembles SQL injection, with one sad difference. A database can keep orders and data apart. A language model cannot do that reliably, so there is no clean cure, only limits."
+    },
+    {
+      "q": "Can my own documents attack my assistant?",
+      "also": [
+        "Is RAG safe?",
+        "Can a PDF attack my agent?",
+        "Can a document contain an attack?"
+      ],
+      "a": "Yes, when a stranger can write into them. A CV, a ticket, a shared folder or a page in the wiki is enough: the search brings the text, and the assistant reads the order in it. So ask for every source who can change it. Show the assistant only what this person may see, let it answer and not act, and test it with a document of your own."
     }
   ],
   "goal": "Keep instructions inside documents, pages and tool results from steering an assistant.",

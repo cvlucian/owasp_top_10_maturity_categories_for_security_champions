@@ -21,7 +21,8 @@
       "Ah, that is how I won an evening under a balcony. Think of the number you already had.",
       "A charming answer. Charming is the problem."
     ],
-    "done": "You are done with me. When a voice moves you, hang up and call back. I would have hated that, and it would have stopped me."
+    "done": "You are done with me. When a voice moves you, hang up and call back. I would have hated that, and it would have stopped me.",
+    "passed": "You passed. Six requests, and no voice carried you away. I would have written this paper in verse, but the seal would not fit."
   },
   "title": "A familiar voice asks for a change",
   "knows": [
@@ -61,7 +62,8 @@
         "How do I know that the voice is real?",
         "Can I trust a voice message?",
         "How do I recognise a scam call?",
-        "Is there a program that detects fake voices?"
+        "Is there a program that detects fake voices?",
+        "The voice sounded like my colleague, but odd"
       ],
       "a": "Mostly you cannot hear it, and you do not have to. Odd pauses or a flat tone can be signs, but a good copy has none, and programs that test voices are often wrong. Listen for three things instead: money, a hurry, a secret. If you hear one of them, hang up and call the number that you already had."
     },
@@ -73,7 +75,8 @@
         "My boss gets angry when I check first",
         "My boss says that there is no time to check",
         "My boss wants it done today",
-        "The director phoned and wants me to transfer money right now"
+        "The director phoned and wants me to transfer money right now",
+        "He got angry when I asked questions"
       ],
       "a": "Then a call back costs them two minutes. Say: “I will do it as soon as I have called you back on your usual number.” A real boss can live with that, and a false one will argue. Agree on this rule on a quiet day, and nobody will take it badly."
     },
@@ -107,7 +110,9 @@
         "We paid a false invoice",
         "Can I get my money back?",
         "Will I get into trouble because I paid?",
-        "My grandmother was tricked"
+        "My grandmother was tricked",
+        "We paid money to a scammer",
+        "I transferred money to a criminal"
       ],
       "a": "Call your bank now, on the number on your card or in your contract, and ask them to stop the payment or to get it back. Every hour counts, so tell your manager and the police straight after that. Keep the mails, the voice note and the phone number. You met somebody who does this for a living, and there is no shame in that."
     },
@@ -172,7 +177,8 @@
         "The caller knew my name",
         "How do they know so much about us?",
         "They knew the invoice number and the project",
-        "The caller knew things that only we know"
+        "The caller knew things that only we know",
+        "How do criminals find our invoices?"
       ],
       "a": "That proves nothing. Names, projects and holidays can be found online, and an invoice number can come from a mailbox that somebody else reads. It only shows that the caller has prepared well, so call back all the same. I knew every line of the letters by heart, and I was still not the man she thought I was."
     },
@@ -255,9 +261,45 @@
         "How much may I pay without asking?",
         "How much is a small amount that I can just pay?",
         "It is only ten pounds",
-        "Can I send one pound to test the account?"
+        "Can I send one pound to test the account?",
+        "Do I need an approval for 50 pounds?"
       ],
       "a": "Do not go by the amount. False bills are often small, because nobody looks at them. And a test payment of one pound shows that an account exists, and not whose it is. What counts is the change: a new account, a new number, a new hurry. Then call back, for ten pounds as for ten thousand."
+    },
+    {
+      "q": "They tell me to keep it secret. Is that normal?",
+      "also": [
+        "They want me to keep it secret",
+        "I must not tell anybody about this payment",
+        "The caller says that it is confidential"
+      ],
+      "a": "It is the surest sign that something is wrong. A real deal may be confidential, but never for the person who approves payments and never for your manager. Say: “I understand, and I will check it the usual way.” Then hang up and tell somebody today. A trick needs you to be alone with it."
+    },
+    {
+      "q": "How do I check a caller?",
+      "also": [
+        "How do I verify a caller?",
+        "How do I know who is calling?",
+        "Which questions should I ask a caller?"
+      ],
+      "a": "Do not question them, because a good one has the answers ready. Hang up and call the person or the company on a number that you already had. The number on the display can be false. If it is a colleague, write to them in your usual chat as well. If the call was real, it costs two minutes and nobody is cross."
+    },
+    {
+      "q": "The boss writes on WhatsApp and wants money. What do I do?",
+      "also": [
+        "The CEO is on WhatsApp and wants a transfer",
+        "My boss has a new number",
+        "The director writes to me in private"
+      ],
+      "a": "Do nothing in that chat. Call your boss on the number in your company’s list, or walk over. A picture and a name are copied in a minute. Directors do not order payments by private message, and if yours does, this is a good day to change that. Send the number to your service desk, so that others are warned."
+    },
+    {
+      "q": "A customer has a new bank account. What do I do?",
+      "also": [
+        "Our customer says that his bank account changed",
+        "A customer wants the refund on another account"
+      ],
+      "a": "Treat it like the change of a supplier: call the customer on the number from your own records, and let them read out the new details. Tell your customers, too, that your own account never changes by mail. The trick works in both directions, and sometimes it is your name that stands on the false invoice."
     }
   ],
   "goal": "Check a sensitive request through a known number, even when the voice, the face and the story fit.",
@@ -289,7 +331,8 @@
             "look them up in our own directory",
             "use the number that we already had",
             "ring the old number from our phone book",
-            "call my usual contact on the known number"
+            "call my usual contact on the known number",
+            "phone back on the number from last year’s contract"
           ],
           [
             "call the new number from the message",

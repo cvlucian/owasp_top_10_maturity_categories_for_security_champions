@@ -21,7 +21,8 @@
       "I said something like that at the town meeting. It did not help the water.",
       "Not yet. What did you see, and what do you only suspect?"
     ],
-    "done": "You are done with me. Say what you saw, what you do not know, and who can stop it. Four sentences are enough. That was the fourth."
+    "done": "You are done with me. Say what you saw, what you do not know, and who can stop it. Four sentences are enough. That was the fourth.",
+    "passed": "You passed, and I will say so in front of the whole town. This time I can prove it."
   },
   "title": "The first ten minutes of an incident",
   "knows": [
@@ -51,7 +52,11 @@
         "My computer is infected with malware",
         "My computer is acting strangely",
         "Something is wrong with my computer",
-        "I got a virus warning on my screen"
+        "I got a virus warning on my screen",
+        "My antivirus has found something",
+        "I clicked, and now the computer is slow",
+        "My mouse is moving by itself",
+        "Somebody else is controlling my computer"
       ],
       "a": "Take it off the network now: pull out the network cable and switch off the Wi-Fi. Leave the computer on, type nothing more, and never call a number that a warning shows you. Then call your service desk from a phone and say what you saw and when. If you have none, call the IT company that looks after you."
     },
@@ -73,7 +78,8 @@
         "Where do I report it?",
         "Is there an emergency number that I can call?",
         "Do I have to tell my boss?",
-        "Who is in charge when there is an incident?"
+        "Who is in charge when there is an incident?",
+        "It is Saturday night. Whom do I call?"
       ],
       "a": "Call the incident number or the service desk of your company, by phone and not by mail, and do it now. After that, tell your manager, and they decide about the police. In a small firm it is the owner and the IT company that looks after you. Write the number on a card today, because on that day your computer may be off."
     },
@@ -144,7 +150,8 @@
         "Somebody is blackmailing us",
         "They want bitcoin for our data",
         "The screen says that I have to pay in bitcoin",
-        "My files have strange endings now"
+        "My files have strange endings now",
+        "My screen is locked and they want money"
       ],
       "a": "Pull out the network cable, switch off the Wi-Fi, and leave the computer on. Call your service desk from a phone, and warn the colleagues next to you. Take a photo of the message, but do not answer it and do not pay. The demand is a matter for management and the police, and paying guarantees nothing."
     },
@@ -155,7 +162,8 @@
         "My laptop was stolen",
         "My phone was stolen",
         "I cannot find my work phone",
-        "I left a USB stick on the bus"
+        "I left a USB stick on the bus",
+        "We lost a laptop with customer data"
       ],
       "a": "Report it now, before you go on looking, because the service desk can lock it and sign it out everywhere. Say what it was, when you last had it and what was on it. If it was stolen, report it to the police too. If it turns up again, let the service desk look at it before you use it."
     },
@@ -255,6 +263,39 @@
         "Who may stop the business?"
       ],
       "a": "One person who was named beforehand, and a second one for nights and holidays. Write both names down today, with their phone numbers. In an emergency this person decides within minutes and needs no meeting. You may always take your own computer off the network. For a server, call first, unless you see that data is leaving right now."
+    },
+    {
+      "q": "Somebody has taken over our website or our page. What do we do?",
+      "also": [
+        "Our website shows a strange page",
+        "Somebody hacked our Facebook page",
+        "Our Instagram account was stolen"
+      ],
+      "a": "Call the people who look after the website, and your service desk. Take a photo of the screen with the time, and delete nothing, because the traces are there. For a page at a social network, use the way for stolen accounts that the provider offers, and end all sessions. Tell your customers on another way if it could harm them."
+    },
+    {
+      "q": "Do we call the police?",
+      "also": [
+        "Should we tell the police?",
+        "Do I have to call the police?"
+      ],
+      "a": "Yes, when there is blackmail, theft or fraud, and better today than next week. The decision belongs to the management, so tell them first. Keep what you have: messages, times, account numbers, photos of the screen. The police may not get your data back, but they see patterns that you cannot see. If money has just left, call the bank before the police."
+    },
+    {
+      "q": "Who may restore the backup?",
+      "also": [
+        "When do we restore the backup?",
+        "Who is allowed to restore the backup?"
+      ],
+      "a": "The people who look after the system, and only after somebody has found out how the attacker came in. A backup that goes back into an open house is lost twice. They also check that the copy is older than the attack and that it works. The person who leads the incident says when."
+    },
+    {
+      "q": "How do I know that it is over?",
+      "also": [
+        "When is an incident over?",
+        "Is it really over?"
+      ],
+      "a": "When you know how it began, when that way is closed, and when somebody else has checked that no stranger has access any more. A quiet day is no proof. Keep looking for some weeks, because many come back through the same door. Then sit down for an hour and write down what you would do better."
     }
   ],
   "goal": "Report something odd early and in private, with what is known and what is not.",

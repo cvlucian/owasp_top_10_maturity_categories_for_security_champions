@@ -21,7 +21,8 @@
       "Something is still missing. I know the feeling.",
       "It stands there again. Is it well?"
     ],
-    "done": "You are done with me. I thought about that sentence for three days. Back is not the same as well."
+    "done": "You are done with me. I thought about that sentence for three days. Back is not the same as well.",
+    "passed": "You passed. I have thought about what to say for three days. Well done."
   },
   "title": "The rollback that restored only the model",
   "knows": [

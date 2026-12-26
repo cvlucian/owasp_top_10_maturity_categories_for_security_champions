@@ -21,7 +21,8 @@
       "Ah. That shirt belongs to the other master.",
       "I have an excuse for that. You should not need one. Whose is it?"
     ],
-    "done": "Finished, and every shirt is in its trunk. You are done with me. Ask whose memory it is, and who is looking. Is there any soup?"
+    "done": "Finished, and every shirt is in its trunk. You are done with me. Ask whose memory it is, and who is looking. Is there any soup?",
+    "passed": "Passed, and the paper has gone to the right master. I looked at the name twice, on an empty stomach."
   },
   "title": "A memory that crosses a boundary",
   "knows": [

@@ -218,7 +218,7 @@
 
     function over(item) {
       const node = h("div", { class: "over" }, h(`h${Math.min(level + 1, 4)}`, {}, `Your training with ${item.name} is done`), farewell ? h("p", { class: "farewell" }, `“${farewell}”`) : null, h("p", {}, `${NUMBERS[item.goals] || item.goals} goals reached on ${day(item.date)}.`),
-        h("p", { class: "acts" }, h("a", { class: "btn", href: `/faculty/${teacher}#exam` }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: `/faculty/${teacher}#path` }, "Look at the lesson")), ...nexts(item.next, leave));
+        owed(item.exam), h("p", { class: "acts" }, h("a", { class: "btn", href: `/faculty/${teacher}#exam` }, item.exam ? "Go to the exam" : "Get it signed with an exam"), h("a", { class: "btn quiet", href: `/faculty/${teacher}#path` }, "Look at the lesson")), ...nexts(item.next, leave));
       put(node);
       input.placeholder = `You can still ask ${item.name} something`;
       flowers(panel);
@@ -260,6 +260,9 @@
     const ready = start();
     return { panel, leave, ready, input };
   }
+
+  /** Somebody at work has asked for the exam as well. */
+  const owed = (due) => due ? h("p", {}, h("b", {}, "The exam is left: "), `six requests, due on ${day(due)}.`) : null;
 
   /** The teachers that fit now, each with a face. On the front page a click opens the talk right there. */
   function nexts(names, before) {
@@ -316,6 +319,8 @@
       $("[data-stop=questions]", rail).classList.toggle("done", asked.every((goal) => goal.shown));
       $("[data-stop=practice]", rail).classList.toggle("done", view.goals.some((goal) => goal.id === "scene" && goal.shown));
       $("[data-stop=done]", rail).classList.toggle("done", Boolean(view.done));
+      const wait = $("[data-wait]", end);
+      if (wait && view.done) { wait.removeAttribute("data-wait"); wait.textContent = `You reached all ${view.of} goals on ${day(view.done)}.`; end.append(h("p", { class: "acts" }, h("a", { class: "btn", href: "#exam" }, "Get it signed with an exam"))); }
       $("[data-count]", rail).textContent = view.done ? "All goals reached." : `${view.shown} of ${view.of} goals reached.`;
     });
     if (memory.read(`training:${teacher}`, null)) training.back(); else if (memory.read(`done:${teacher}`, null)) training.back(true);
@@ -333,7 +338,7 @@
       const words = (view.say || []).find((item) => item.mood === "done");
       if (!words) return;
       const face = $("template[data-small]", meet)?.content.firstElementChild.cloneNode(true), done = view.say.find((item) => item.kind === "done");
-      end.replaceChildren(h("div", { class: "bye" }, face || null, h("p", { class: "word done" }, words.text)), h("p", { class: "acts" }, h("a", { class: "btn", href: "#exam" }, "Get it signed with an exam"), h("a", { class: "btn quiet", href: "/faculty" }, "See all teachers")), ...nexts(done?.next || []));
+      end.replaceChildren(h("div", { class: "bye" }, face || null, h("p", { class: "word done" }, words.text)), owed(done?.exam), h("p", { class: "acts" }, h("a", { class: "btn", href: "#exam" }, done?.exam ? "Go to the exam" : "Get it signed with an exam"), h("a", { class: "btn quiet", href: "/faculty" }, "See all teachers")), ...nexts(done?.next || []));
       if (face) { enliven(face); feel(face, "glad"); }
       flowers(end);
       feel(figure, "glad");

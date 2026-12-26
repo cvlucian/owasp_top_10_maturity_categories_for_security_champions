@@ -21,7 +21,8 @@
       "Missed me. Look at what I do.",
       "Wrong door. I have tried four hundred since you answered."
     ],
-    "done": "Done. That took less than forty minutes, and you are done with me. I will be back under another name, and you will know me by my knocking."
+    "done": "Done. That took less than forty minutes, and you are done with me. I will be back under another name, and you will know me by my knocking.",
+    "passed": "Passed. I knocked and knocked, and you never let the wrong one in. Now take it round the earth. You have forty minutes."
   },
   "title": "The visitor who tried every door",
   "knows": [

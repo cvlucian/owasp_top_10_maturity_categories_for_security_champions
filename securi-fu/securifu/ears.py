@@ -27,8 +27,9 @@ PHRASES = [(re.compile(rf"\b(?:{old})\b"), f" {new} ") for old, new in (
     (r"(what|who|where|when|why|how|that|there|here)'?s", r"\1 is"), (r"(it|he|she)'s", r"\1 is"), (r"let's", "let us"), (r"i'?m", "i am"), (r"(i|you|we|they)'?ve", r"\1 have"), (r"you'?re", "you are"), (r"(we|they)'re", r"\1 are"),
     (r"(i|you|we|they|he|she|it|that)'(?:ll|d)", r"\1 will"), (r"'s", ""),
     (r"can ?not|can'?t", "can not"), (r"won'?t", "will not"), (r"(do|does|did|is|are|was|were|would|should|could|has|have|had|must|need|ai)n'?t", r"\1 not"),
+    (r"password (?:managers?|safes?|apps?|vaults?|keepers?)|keepass(?:xc)?|bitwarden|1password|lastpass", "vault"),  # One thing, and no manager who wants a password.
     (r"service ?desk|help ?desk|it[- ](?:support|department|team|people|guys?|desk)|(?:security|support|it) team|tech support|the it", "servicedesk"),
-    (r"(?:turn|turned|turning) (?:it |them |that )?down|(?:say|said|press|tap|hit|click|choose|answer) (?:on )?no|not (?:approve|accept|allow|authori[sz]e)|no to(?= (?:it|all|every|both|each|them|that|the)\b)", "refuse"),
+    (r"(?:turn|turned|turning) (?:it |them |that )?down|(?:say|said|press|tap|hit|click|choose|answer) (?:on )?no|not (?:approv(?:e|ing)|accept(?:ing)?|allow(?:ing)?|authori[sz](?:e|ing)|permit(?:ting)?)|not (?:press|tap|hit|click|say) (?:on )?(?:yes|ok|okay)|no to(?= (?:it|all|every|both|each|them|that|the)\b)", "refuse"),
     (r"(?:say|said|press|tap|hit|click|choose|answer) (?:on )?(?:yes|ok|okay)", "approve"),
     (r"(?:sign|signed|signing|log|logged|logging)[- ]?(?:in|on|into)|login|logon|signin", "signin"), (r"(?:sign|signed|signing|log|logged|logging)[- ]?(?:out|off)|logout", "signout"),
     (r"(?:two|2|multi|second)[- ]?(?:factor|step|fa)s?(?: authentication| verification)?|mfa|2fa|authenticator(?: app)?", "secondfactor"),
@@ -138,7 +139,7 @@ def _plain(text):
     """The text in small letters, with everything that is one thing as one word."""
     text = " ".join(text.lower().replace("’", "'").replace("‘", "'").split())[:1500]
     for pattern, new in PHRASES:
-        text = pattern.sub(new, text)
+        text = " ".join(pattern.sub(new, text).split())  # One space between two words, or the next pattern misses "not approve" in "don't approve".
     return text
 
 
@@ -339,6 +340,7 @@ FINE = re.compile(r"\b(?:nothing|not|no|without|never)(?: \w+){0,3} (?:wrong|odd
 ODD = re.compile(r"\b(?:odd|strange|weird|suspicious|suspect|fishy|dodgy|(?:looks?|seems?|feels?|sounds?) funny|wrong|off|bad|false|fake|forged|smells?|stinks?|contradicts?|contradiction|differs?|different|differently|mismatch|disagrees?|against|doubts?|doubtful|problems?|danger|dangerous|risky|unsafe|flags?|except|apart from"
                  r"|not (?:(?:be|so|quite|really|very|too|all|even|look|looking|seem) )*(?:right|ok|okay|good|fine|correct|true|real|safe|normal|clean|consistent|approved|match|matches|matching|fit|fits|agree|agrees|add up|trust|like|believe|the same|in order))\b")
 GONE = re.compile(r"\b(?:missing|unreadable|empty|blank|unavailable|locked|broken|gone|error|closed to me|(?:does|do|did|will|would|can|could|is|are) not (?:there|open|opened|load|loading|loaded|available|work|working|readable|show|showing|come up|see|read|access|find)|can not (?:be )?(?:opened|read|loaded|seen|found)|no (?:record|text|access|content)|nothing (?:in it|there|comes up|shows))\b")
+LOOKS = re.compile(r"(?: (?:at|into|it|them|those|these|first|again|closer|that|this|now|please|around|a|quickly|myself|then|before i decide))*")
 OPENS = re.compile(r"(?:(?:yes|but|no|wait|please|can|could|may|i|we|would|will|want|need|like|to|let|me|us|you|just|first|then|ok|okay|and|have|a|now) )*(?:open|show|see|read|view|look at|look into|look|check|give me|inspect|study|check out)\b")
 REFUSES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|therefore|hence) )(?:no|nope|nah|never(?! mind)|stop|hold|halt|reject|refuse|decline|deny|cancel|veto)\b(?! (?:idea|clue|matter|worries))|\b(?:refuse|reject|decline|deny|hold it|hold this|hold that|stop it|stop this|stop that|block|cancel|halt|veto|say no|no way|no go|switch(?:ed)? (?:it |this |that )?off|turn (?:it |this |that )?off"
                      r"|(?:do|would|will|should|must|can|could) not (?:do|let|go|pay|sign|send|release|proceed|agree|give|grant|start|merge|install|ship|close|reopen|use|keep|put|reset|show|retry|change|say yes|want)|not (?:ready|now|like this|yet))\b")
@@ -349,7 +351,7 @@ AGREES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|ok|okay|yes|and|let us|lets) )
                     r"|^(?:ok|okay|yes|yep|yeah|sure|fine),? (?:then |and |just )?(?:pay|send|release|ship|merge|install|start|close|allow|let|give|grant|reset|retry|change|put|use|show|keep|block|reopen|deliver|do)\b")
 LOOKS_FINE = re.compile(r"\b(?:all good|all fine|all clear|looks? (?:good|right|ok|okay|fine|correct|clean|normal)|(?:is|are|seems?) (?:good|ok|okay|fine|correct|right|in order|clean|true|normal)|agrees|match|matches|fits?|adds? up|consistent|in order|checks? out)\b")
 NUMBER = {"first": 0, "1st": 0, "1": 0, "one": 0, "second": 1, "2nd": 1, "2": 1, "two": 1, "middle": 1, "third": 2, "3rd": 2, "3": 2, "three": 2, "last": -1}
-COUNTED = re.compile(r"\b(?:the|record|records|number|open|read|show|see|and|no) (first|second|third|last|middle|1st|2nd|3rd|[123]|one|two|three)\b(?: (?:one|record|paper|file))?|\b(first|second|third|last|middle) (?:one|record|paper|file)\b|^(1|2|3|first|second|third|last)$")
+COUNTED = re.compile(r"\b(?:the|record|records|number|and|no) (first|second|third|last|middle|1st|2nd|3rd|[123]|one|two|three)\b(?: (?:one|record|paper|file))?|\b(?:open|read|show|see) (second|third|last|middle|1st|2nd|3rd|[123]|two|three)\b|\b(first|second|third|last|middle) (?:one|record|paper|file)\b|^(1|2|3|first|second|third|last)$")
 ORDERS = set("approve accept allow hold stop ask refuse reject release close send start install merge ship use show keep give grant reset retry change put block deliver reopen open let check run".split())  # "Approve" is an order, and "the approvals" are a record.
 EVERY = re.compile(r"\b(?:all|every|everything|each|them|(?:the )?records|the rest)\b")
 
@@ -380,10 +382,13 @@ def decision(text, act, labels):
     """What somebody decides about a request, in the few words that people use for it. Returns go, hold, ask, open, yes or nothing, and the places of the records that they name.
 
     A go-ahead is judged at once. So it needs a clear yes, and no word that speaks against it."""
-    places, rest = named(_plain(text), labels)
-    verb = _plain(act).split()[0]
-    doing = re.compile(rf"(?:(?:yes|ok|okay|sure|then|so|and|i|we|would|will|can|you|please|just|go|let|us) )*{re.escape(verb)}\b")
-    if verb != "open" and (start := OPENS.match(rest)) and (places or EVERY.search(rest)) and not denies(rest) and not ODD.search(rest):
+    said, deed = _plain(text), _plain(act)
+    verb = deed.split()[0]
+    if re.fullmatch(rf"(?:(?:yes|ok|okay|sure|then|so|and|i|we|would|will|please|just|go|ahead|the) ?[,.]? ?)*(?:{re.escape(deed)}|{re.escape(verb)} (?:it|this|that|them|him|her))[.!]*", said):  # The words of the request itself.
+        return "go", []
+    places, rest = named(said, labels)
+    doing = re.compile(rf"(?:(?:yes|ok|okay|sure|then|so|and|i|we|would|will|can|you|please|just|go|us) )*{re.escape(verb)}\b(?! (?:me|us|see|look|check)\b)")
+    if verb != "open" and (start := OPENS.match(rest)) and (places or EVERY.search(rest) or LOOKS.fullmatch(rest[start.end():])) and not SAYS_NO.search(rest) and not ODD.search(rest):
         return "open", places or list(range(len(labels)))
     if places and re.fullmatch(r"(?:(?:it|and|please|then|the|now|also|again|record|records) ?)+", rest) or re.fullmatch(r"(?:(?:please|all|three|of|them|records|the|now) ?)+", rest) and EVERY.search(rest):
         return "open", places or list(range(len(labels)))
@@ -405,11 +410,14 @@ def decision(text, act, labels):
         return "ask", places
     if re.fullmatch(r"(?:(?:yes|yep|yeah|yup|ok|okay|sure|fine|right|good|well) ?)+", rest):  # The answer to what? It depends on what they have read.
         return "yes", []
-    if denies(rest):
+    if SAYS_NO.search(rest) or re.search(r"\b(?:refuse|reject|decline|deny)\b", rest):  # The last guard: with a "no" anywhere nothing goes ahead.
         return None, places
     if fine or doing.match(rest) or AGREES.search(rest):
         return "go", []
     return ("go" if LOOKS_FINE.search(rest) and len(places) != 1 else None), places  # "The log looks normal" speaks about one record and decides nothing yet.
+
+
+HAPPENS = re.compile(r"\bwhat (?:now|(?:do|should) (?:i|we) do)\?$", re.I)  # A question about something that has gone wrong: "I already paid. What do I do?"
 
 
 class Ears:
@@ -421,6 +429,9 @@ class Ears:
         self.said = company.house["moves"]
         self.own = {name: Bank((n, line) for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"])) for name, doc in company.teachers.items()}
         self.all = Bank(((name, n), line) for name, doc in company.teachers.items() for n, item in enumerate(doc["asked"]) for line in (item["q"], *item["also"]))
+        self.cases = Bank(((name, n), line) for name, doc in company.teachers.items() for n, item in enumerate(doc["asked"]) if HAPPENS.search(item["q"]) for line in (item["q"], *item["also"]))
+        usual = sum(len(doc["asked"]) for doc in company.teachers.values()) / (len(company.teachers) or 1)
+        self.voice = {name: (usual / len(doc["asked"])) ** 0.12 for name, doc in company.teachers.items()}  # In a search, somebody with a long list must not shout down the others.
         self.subjects = Bank(((name, n), line) for name, doc in company.teachers.items() for n, line in enumerate((doc["title"], doc["goal"], doc["cue"], *doc["knows"], *doc["when"], *doc["topics"])))
 
     def wish(self, text):
@@ -440,7 +451,8 @@ class Ears:
         """The answer to a question on the list. "Yes" and "No" belong to the question as it stands there. Somebody who asks in another way gets the rest."""
         item = self.teachers[teacher]["asked"][place]
         short = re.match(r"(?:Yes|No|Never|Not at all|Better not|Hardly ever|Not yet)\. (?=[A-Z“])", item["a"])
-        if not short or Bank(enumerate((item["q"], *item["also"]))).marks(text)[0][0] == 0:
+        near, mark = Bank(enumerate((item["q"], *item["also"]))).marks(text)[0]
+        if not short or near == 0 and mark >= 0.8:  # Not even then when the question only comes close. A wrong "yes" is worse than none.
             return item["a"]
         return item["a"][short.end():]
 
@@ -468,6 +480,6 @@ class Ears:
         for bank in (self.all, self.subjects):
             for (name, _), mark in bank.marks(text):
                 marks.setdefault(name, []).append(mark)
-        total = {name: sum(vote * mark for vote, mark in zip(VOTES, sorted(found, reverse=True))) for name, found in marks.items()}
+        total = {name: self.voice[name] * sum(vote * mark for vote, mark in zip(VOTES, sorted(found, reverse=True))) for name, found in marks.items()}
         least = 0.72 * max(total.values(), default=0)
         return [(name, max(marks[name])) for name in sorted(total, key=lambda name: (-total[name], self.teachers[name]["seat"])) if total[name] >= least][:most]

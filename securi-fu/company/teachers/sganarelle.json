@@ -21,7 +21,8 @@
       "I prescribed exactly that once. The patient changed doctors.",
       "We changed all that, too. It was not better."
     ],
-    "done": "You are cured, and this time it is true. You are done with me. Fix the bug, leave the heart alone, and never ask me for medicine."
+    "done": "You are cured, and this time it is true. You are done with me. Fix the bug, leave the heart alone, and never ask me for medicine.",
+    "passed": "Passed. Now you hold a real diploma, which is more than I ever had. Mine was painted."
   },
   "title": "Fix the bug and protect the rest",
   "knows": [

@@ -21,7 +21,8 @@
       "Careful. One comma there, and the greeting turns into an insult.",
       "That board is cut too short. Where does the data go in?"
     ],
-    "done": "That is the whole play, and nobody was insulted. You are done with me. Keep the data in its own box. I will sweep the stage."
+    "done": "That is the whole play, and nobody was insulted. You are done with me. Keep the data in its own box. I will sweep the stage.",
+    "passed": "You passed. I have read this paper three times, and every stop is in its place. Hang it up straight."
   },
   "title": "A report filter becomes an instruction",
   "knows": [

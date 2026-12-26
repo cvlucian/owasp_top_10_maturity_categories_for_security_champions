@@ -212,7 +212,7 @@ class Tools:
             text.append(f"The play is over: {result['right']} of {result['of']} right.")
             if "seed" in result:
                 text += [f"Request {d['number']}: {'right' if d['right'] else 'better: ' + d['best']}. {d['why']}" for d in result["decisions"]]
-                text.append(f"Passed. Licence: {result['credential']['url']}, valid until {result['credential']['until'][:10]}, for this build only." if result["passed"] else "Not passed. Read the lesson and practise.")
+                text.append(f"Passed. Licence: {result['credential']['url']}, valid until {result['credential']['until'][:10]}, for this build only.{chr(10) + result['says'] if result.get('says') else ''}" if result["passed"] else "Not passed. Read the lesson and practise.")
         return "\n".join(text), out
 
     def my_lessons(self, caller):

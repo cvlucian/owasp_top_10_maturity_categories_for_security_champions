@@ -21,7 +21,8 @@
       "I would have sworn to that. That should worry you.",
       "A splendid story. Who checked it, apart from the teller?"
     ],
-    "done": "You are done with me, my friend, and that is the first true report I have made all week. Let somebody else write the test. Somebody sober."
+    "done": "You are done with me, my friend, and that is the first true report I have made all week. Let somebody else write the test. Somebody sober.",
+    "passed": "Passed. It was six requests, and when I tell it there will be sixty. The paper holds the true number, so for once I need no witness."
   },
   "title": "A generated patch with perfect tests",
   "knows": [

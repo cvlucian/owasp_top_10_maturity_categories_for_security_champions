@@ -21,7 +21,8 @@
       "I signed that one morning. Then came the weather.",
       "Blow, winds. And who decides when they disagree?"
     ],
-    "done": "You are done with me, and I give you nothing but this. Lend power with a limit and a last day. I learned it in the rain. You did not have to."
+    "done": "You are done with me, and I give you nothing but this. Lend power with a limit and a last day. I learned it in the rain. You did not have to.",
+    "passed": "You passed. This I give away with a clear head. It has a last day, and it says so. That is how it is done."
   },
   "title": "Parallel agents, one shared contract",
   "knows": [

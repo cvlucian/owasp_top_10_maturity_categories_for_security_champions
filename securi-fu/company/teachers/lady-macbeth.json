@@ -21,7 +21,8 @@
       "You are washing. It does not come off.",
       "No. The key is still alive. Begin there."
     ],
-    "done": "You are done with me. Revoke it, replace it, look at who used it. In that order. Put out the light when you go."
+    "done": "You are done with me. Revoke it, replace it, look at who used it. In that order. Put out the light when you go.",
+    "passed": "Passed. This is a mark that you may keep. Nobody has to wash it off."
   },
   "title": "The key in the old commit",
   "knows": [
@@ -50,7 +51,8 @@
         "I pushed a password to Git by accident",
         "We leaked a password, what do we do?",
         "My API key is in a public repository",
-        "A secret got into our code"
+        "A secret got into our code",
+        "I pushed an AWS key to a public repository"
       ],
       "a": "Disable the key now, in the console of the service that issued it. If you cannot, call somebody who can. Then read every sign-in with it since the commit, and give your program a new way in. Cleaning the history comes last. Tell your security contact, but never paste the key itself. If you have not pushed yet, take it out of your commits first, and it never leaves your computer."
     },
@@ -83,7 +85,8 @@
         "How do we store passwords for our app?",
         "Is it safe to use an env file?",
         "Are environment variables a good place for secrets?",
-        "What is a secret manager or a vault?"
+        "What is a secret manager or a vault?",
+        "What is a vault?"
       ],
       "a": "Best is no key at all, because many platforms can give a job an identity that ends after some minutes. Otherwise keep it in a secret store, a locked cupboard for programs, and let your program fetch it when it starts. Environment variables are better than code, but they can end up in logs. A settings file is for test keys on your own computer, and only if Git ignores it."
     },
@@ -197,6 +200,39 @@
         "Which keys do I replace after malware?"
       ],
       "a": "A program that collects saved passwords, keys and open sessions from a computer and sends them away. Here the order changes. Take the computer off the network first. Then use another computer to close the sessions and replace the keys, or the new ones are stolen as well. Have the first computer set up again from scratch."
+    },
+    {
+      "q": "How long does it take until somebody finds a leaked key?",
+      "also": [
+        "How long until a leaked key is found?",
+        "How fast do attackers find keys?"
+      ],
+      "a": "Minutes, when it is in a public place. Programs read new commits on the big platforms and try what they find. So do not count on luck, and do not wait for a sign. In a private place it can take months, and then somebody finds it who left the company long ago. Revoke it in both cases."
+    },
+    {
+      "q": "The key was in a private repository. Is that bad?",
+      "also": [
+        "The key was in a private repo",
+        "Only our team could see the key"
+      ],
+      "a": "Less bad than a public one, and bad enough. Everybody who ever had access has a copy, on laptops, in backups and in the build system, and private repositories become public by mistake. So replace this key too. You have a little more time to do it calmly: make the new one first, move the programs to it, and then revoke the old one."
+    },
+    {
+      "q": "Is Base64 a protection?",
+      "also": [
+        "Is base64 safe for passwords?",
+        "What is the difference between encoding and encryption?",
+        "Is a hashed password safe?"
+      ],
+      "a": "No. Base64 writes the same thing with other letters, and everybody can turn it back in a second. Encryption needs a key before you can read it again. For the passwords of your users you store neither, but a slow hash such as Argon2, with a random value for each one. And a key for a program belongs in a secret store, however you write it."
+    },
+    {
+      "q": "Can I use one key for everything?",
+      "also": [
+        "Can I use one key for all services?",
+        "How many API keys do I need?"
+      ],
+      "a": "Take one key for each program and each environment. Then a leak opens one door and not the house, and you can revoke it without stopping everything else. You also see in the log who it was. Give each of them only the rights that this program needs, and a day on which it ends. It is a little more work on one afternoon."
     }
   ],
   "goal": "Find leaked credentials, revoke them first and clean up afterwards.",

@@ -21,7 +21,8 @@
       "Slowly. The map says one thing. What do the trees say?",
       "No. The king thought so too, and he slept well."
     ],
-    "done": "You are done with me. You may walk on. When you come back, look again, because by then I may have moved."
+    "done": "You are done with me. You may walk on. When you come back, look again, because by then I may have moved.",
+    "passed": "You passed. All of us saw it, and a forest does not move for just anybody."
   },
   "title": "Cloud drift after a support change",
   "knows": [

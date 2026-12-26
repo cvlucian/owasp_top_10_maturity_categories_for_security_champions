@@ -21,7 +21,8 @@
       "Stop. That pays twice. Twice.",
       "My poor money. Look at the ledger before you touch it."
     ],
-    "done": "The books are closed and they balance. You are done with me. No answer is not no payment. I have to check the garden now."
+    "done": "The books are closed and they balance. You are done with me. No answer is not no payment. I have to check the garden now.",
+    "passed": "Passed. This is the only paper that I ever gave away gladly. Do not bury it in the garden. Show it."
   },
   "title": "Retry a payment without paying twice",
   "knows": [

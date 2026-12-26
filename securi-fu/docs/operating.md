@@ -194,6 +194,8 @@ Card data never touch the house. What a customer has paid for is read from Strip
 
 Without it, teachers follow the news, notice misses and answer questions with the words of their lessons. With it, they also draft changes to a lesson and answer freely. A second reading by a separate request looks for mistakes, and a person still has the last word on lessons and rules.
 
+Do you need it? Not for the lessons, the exams and the news. Its best use are open questions. People ask far more than a list can hold, and without the model a teacher then offers the questions that it knows. We would switch it on for a public website. When somebody is in trouble, the answer comes from the house in any case and not from the model.
+
 Set `WITH_AUTHOR=yes` and `SECURIFU_AUTHOR=on` in `.env`, add an `ANTHROPIC_API_KEY`, and build. On your own machine:
 
 ```

@@ -21,7 +21,8 @@
       "No, no, that was for my brother. Whose is it?",
       "Wrong door. Same number, other customer. Look again."
     ],
-    "done": "Done, done. You are done with both of us, my brother and me. Before you hand it over, ask whose it is. Now I have to run."
+    "done": "Done, done. You are done with both of us, my brother and me. Before you hand it over, ask whose it is. Now I have to run.",
+    "passed": "Passed, passed. One of us has run here with the paper, and we both asked whose it is. It is yours."
   },
   "title": "One statement, two tenants",
   "knows": [

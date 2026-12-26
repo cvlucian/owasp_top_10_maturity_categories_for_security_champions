@@ -21,7 +21,8 @@
       "Oh, I can do that as well. That is exactly the trouble.",
       "Not so fast. Since when can I do that?"
     ],
-    "done": "That is my whole part, and I played it only once. You are done with me. When an old friend can suddenly do more, review the friend. Even me."
+    "done": "That is my whole part, and I played it only once. You are done with me. When an old friend can suddenly do more, review the friend. Even me.",
+    "passed": "You passed. I would gladly have sat the exam for you, and taken the applause too. But this one is yours alone."
   },
   "title": "New permissions in a familiar skill",
   "knows": [
@@ -197,6 +198,22 @@
         "There is a tool that was not there yesterday"
       ],
       "a": "Do not use a new tool just because it is there. Compare today’s list with the reviewed one: name, description, powers and server. My guard is a small program that does this. Tell the person who gave you the task what is new, and go on with the tools that are unchanged. If the one that you need has changed, stop and wait for the review. I know how hard it is to say no to a new part."
+    },
+    {
+      "q": "Which permissions should a skill have?",
+      "also": [
+        "What permissions should a skill have?",
+        "How much may a skill do?"
+      ],
+      "a": "The fewest with which it can still do its one job. Reading is a smaller right than writing, one folder smaller than the disk, and a draft smaller than a mail that goes out. Write down for each right what it is for. If nobody can say it, leave it away. And keep the ones that send, pay or delete for a person who presses the button."
+    },
+    {
+      "q": "Who reviews a skill?",
+      "also": [
+        "Who reviews agent skills?",
+        "Who should check an MCP server?"
+      ],
+      "a": "Somebody who can read what it does, and who did not write it or ask for it. In a small team that is one named person. They look at the text, the small programs, the tools and the server, and write the version next to their name. An agent may help to read, and it may not say yes."
     }
   ],
   "goal": "Decide whether a skill or a tool of an agent may stay switched on after it has changed.",

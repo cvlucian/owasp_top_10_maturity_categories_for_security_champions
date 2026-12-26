@@ -1,7 +1,7 @@
 "use strict";
 /* Securi Fu · the signed-in area: seats, agents, team, findings, evidence and settings. */
 {
-  const { $, $$, h, api, memory, list, day, SAID } = window.House, { old, form, press, sure, field, section, code, plural } = window.Desk;
+  const { $, $$, h, api, memory, list, day, SAID, card, enliven } = window.House, { old, form, press, sure, field, section, code, plural } = window.Desk;
   const LIGHTS = ["not met yet", "met more than 30 days ago", "met in the last 30 days", "certified"];
 
   // ---- signing in
@@ -100,20 +100,38 @@
       const mine = house.me;
       if (!mine) return section("No chair yet", h("p", {}, "You belong to this organisation, but all its chairs are taken. Ask an owner for one."));
       const chair = chairOf(mine.chair), place = memory.read("place", null), exams = house.limits.exams, lit = Object.values(mine.lights).filter((level) => level > 1).length;
-      const rows = Object.entries(data.rows).map(([letter, name]) => h("li", { class: "row" }, h("p", {}, h("b", {}, name)), h("ul", {},
+      const row = ([letter, name]) => h("li", { class: "row" }, h("p", {}, h("b", {}, name)), h("ul", {},
         data.teachers.filter((item) => item.seat[0] === letter).map((item) => h("li", {}, h("a", { class: "seat", href: `/faculty/${item.id}`, "data-light": mine.lights[item.id] ? String(mine.lights[item.id]) : null }, prop(item.id, 72), h("span", {}, item.name, h("i", { class: "hide" }, `, ${LIGHTS[mine.lights[item.id] || 0]}`))))),
-        letter === "F" && vacant ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "face", src: data.seat, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null)));
+        letter === "F" && vacant ? h("li", {}, h("a", { class: "seat last", href: "/empty-chair" }, h("img", { class: "face", src: data.seat, alt: "", width: "72", height: "72" }), h("span", {}, "Your seat"))) : null));
+      const all = Object.entries(data.rows), light = Boolean(chair?.staff && exams), rows = (light ? all.slice(0, 1) : all).map(row);  // A staff chair shows first what it covers.
+      const rest = light ? h("details", { class: "manage" }, h("summary", {}, `Talk to ${data.teachers.filter((item) => item.seat[0] !== all[0][0]).length} more teachers. Their training is free, without an exam`), h("ol", {}, all.slice(1).map(row))) : null;
       const route = data.routes[0].teachers.concat(data.teachers.map((item) => item.id)), next = route.find((id) => (mine.lights[id] || 0) < 2);
-      const tasks = mine.tasks.map((task) => line(task.teacher, `/faculty/${task.teacher}#${task.needs === "training" ? "talk" : "exam"}`, `${task.late ? "Late since" : "Due on"} ${day(task.due)}${task.reason ? ` · ${task.reason}` : ""}`, task.late));
+      const month = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      const ready = (task) => task.needs !== "training" && Boolean(task.trained) && (task.trained.slice(0, 10) >= task.opens || task.trained.slice(0, 10) >= month);  // First the talk, then the exam. A talk from last year does not count for this one.
+      const tasks = mine.tasks.map((task) => {
+        const talked = ready(task), exam = task.needs !== "training";
+        return line(task.teacher, `/faculty/${task.teacher}#${exam && talked ? "exam" : "talk"}`, `${exam ? (talked ? "Talk done, the exam is left" : "A talk, then the exam") : "A talk"} · ${task.late ? "late since" : "due on"} ${day(task.due)}${task.reason ? ` · ${task.reason}` : ""}`, task.late);
+      });
       const changed = mine.changed.map((item) => line(item.teacher, `/faculty/${item.teacher}#exam`, `New edition since your exam: ${item.notes.at(-1)}`));
+      const first = mine.tasks[0], greeter = first ? first.teacher : next;
       return [h("div", { class: "hall" },
-        h("div", {}, h("nav", { class: "plan", "aria-label": "Your seats" }, h("ol", {}, rows)),
+        h("div", {}, greeter ? greeting(who(greeter), first && ready(first), first ? `${first.late ? "Late since" : "Due on"} ${day(first.due)}` : "", lit) : null, h("nav", { class: "plan", "aria-label": "Your seats" }, h("ol", {}, rows), rest),
           h("ul", { class: "legend" }, h("li", { class: "l1" }, "Trained more than 30 days ago"), h("li", { class: "l2" }, "Trained in the last 30 days"), exams ? h("li", { class: "l3" }, "Certified") : null)),
         h("aside", { class: "next" }, h("h2", {}, tasks.length ? "To do" : "What is next"), h("ul", { class: "lines" }, tasks.slice(0, 6), changed.slice(0, 3),
           !tasks.length && next ? line(next, `/faculty/${next}#talk`, lit ? "The next one to talk to" : "A good place to begin") : null,
           line(me.today.teacher, "/bell#tonight", `Today, one minute: ${me.today.cue}`),
           h("li", {}, h("a", { href: "/your-place" }, h("img", { class: "face", src: data.seat, alt: "", width: "44", height: "44" }), h("span", {}, h("b", {}, data.parts[place] ? `Your part: ${data.parts[place].toLowerCase()}` : "Your place next to AI"), h("small", {}, data.parts[place] ? "See how it grows until 2030" : "Five minutes that show where you contribute most"))))), tasks.length > 6 ? h("details", { class: "manage" }, h("summary", {}, `${tasks.length - 6} more to do`), h("ul", { class: "lines" }, tasks.slice(6))) : null, exams ? null : h("p", { class: "meta" }, "Talks and practice are free and fill your seats. Exams with certificates are part of a paid plan. ", h("a", { href: "#plan" }, "See your plan")))),
       exams ? section("Your certificates", chair?.credentials.length ? h("ul", { class: "papers" }, chair.credentials.map(paper)) : h("p", {}, "None yet. Pass an exam, and its certificate appears here.")) : null];
+    }
+
+    /** The teacher who comes next, in person. */
+    function greeting(teacher, exam, due, lit) {
+      const words = h("div", {}, h("h2", {}, exam ? `One thing is left with ${teacher.name}: the exam` : due ? `${teacher.name} is waiting for you` : lit ? `${teacher.name} could be next` : `Begin with ${teacher.name}`),
+        h("p", {}, exam ? "Six requests without hints. Then your certificate is ready." : `${teacher.title}. About ${teacher.mins} minutes.`, due ? h("small", {}, due) : null),
+        h("p", { class: "acts" }, h("a", { class: "btn big", href: `/faculty/${teacher.id}#${exam ? "exam" : "talk"}` }, exam ? "Go to the exam" : `Talk to ${teacher.name}`)));
+      const spot = h("div", { class: "spot" }), box = h("section", { class: "waiting" }, words, spot);
+      card(teacher.id).then((node) => { const figure = $(".figure", node), cue = $(".cue", node); if (figure) spot.replaceChildren(figure); if (cue) words.prepend(h("p", { class: "word" }, cue.textContent)); enliven(box); }).catch(() => null);
+      return box;
     }
 
     const line = (teacher, href, text, late) => h("li", {}, h("a", { href }, prop(teacher), h("span", {}, h("b", {}, who(teacher).name), h("small", { class: late ? "bad" : null }, text))));

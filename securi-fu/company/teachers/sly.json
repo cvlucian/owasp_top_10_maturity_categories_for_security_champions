@@ -21,7 +21,8 @@
       "That is how I woke up in silk. It was lovely, and it was not mine.",
       "No. Whose name is on the door of that account?"
     ],
-    "done": "Well, that is my lot. You are done with me, and I am back to mending pots. Give a job its own name, and never a lord’s."
+    "done": "Well, that is my lot. You are done with me, and I am back to mending pots. Give a job its own name, and never a lord’s.",
+    "passed": "Passed, and in your own name. No lord did that for you. I would drink to it, but I have stopped."
   },
   "title": "When a workload inherits a human role",
   "knows": [

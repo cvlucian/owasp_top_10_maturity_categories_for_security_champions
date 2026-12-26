@@ -21,7 +21,8 @@
       "Speak up, please. I think you forgot the cache.",
       "They said that too, and locked the door. Look once more."
     ],
-    "done": "That is everything, I think. You are done with me. But look behind the stove before you lock the door. Somebody may still be there."
+    "done": "That is everything, I think. You are done with me. But look behind the stove before you lock the door. Somebody may still be there.",
+    "passed": "You passed. I shall remember it when all the others have driven away. Put the paper where somebody will find it."
   },
   "title": "The build cache kept a withdrawn package",
   "knows": [

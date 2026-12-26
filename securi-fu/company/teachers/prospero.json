@@ -21,7 +21,8 @@
       "That is a wish. Give me a limit.",
       "My spirits heard that sentence often. They flew off anyway."
     ],
-    "done": "Your task is complete, and I release you. You are done with me. Put the rule into the tool, and check the work. Now I will drown my book."
+    "done": "Your task is complete, and I release you. You are done with me. Put the rule into the tool, and check the work. Now I will drown my book.",
+    "passed": "You passed. I set the tasks, and no charm helped you. The work was yours, and so is the paper."
   },
   "title": "Build a reliable harness for coding agents",
   "knows": [

@@ -135,7 +135,7 @@
       const who = await seat(teachers[0]);
       if (!who) return;
       feel(who.figure, "glad");
-      status.replaceChildren(...[h("b", {}, who.name), ` knows about this: ${inside(who.title)}.`, teachers.length > 1 ? ` ${teachers.length - 1} more ${teachers.length === 2 ? "teacher fits" : "teachers fit"}. ` : " ", teachers.length > 1 ? h("a", { href: `/faculty?q=${encodeURIComponent(text)}` }, "See all") : null].filter(Boolean));
+      status.replaceChildren(...[h("b", {}, who.name), ` knows about this: ${inside(who.title)}${/[?.]$/.test(who.title) ? "" : "."}`, teachers.length > 1 ? ` ${teachers.length - 1} more ${teachers.length === 2 ? "teacher fits" : "teachers fit"}. ` : " ", teachers.length > 1 ? h("a", { href: `/faculty?q=${encodeURIComponent(text)}` }, "See all") : null].filter(Boolean));
       bubble(who);
     } catch (problem) { status.textContent = problem.message; }
   });

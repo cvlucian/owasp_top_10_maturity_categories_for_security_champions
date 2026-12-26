@@ -21,7 +21,8 @@
       "Oh, thank you. That is how I got the house.",
       "So kind of you. Kindness is not a check."
     ],
-    "done": "You are done with me, and I could not fool you today. Stay friendly. Verify first. I mean that, and you may check it."
+    "done": "You are done with me, and I could not fool you today. Stay friendly. Verify first. I mean that, and you may check it.",
+    "passed": "Passed. I sent you my best stories, and you asked for proof. Here is yours. It can be checked, unlike me."
   },
   "title": "The colleague who never existed",
   "knows": [
@@ -177,7 +178,9 @@
         "I was tricked",
         "I let a stranger into the office",
         "I let somebody in without checking",
-        "We already sent the laptop, and now we cannot reach them"
+        "We already sent the laptop, and now we cannot reach them",
+        "I let a stranger into the building",
+        "I gave a stranger a new password"
       ],
       "a": "Tell the service desk or your manager now, and say exactly what you gave: a door, a password, a device or a file. Then they can take it back, and every minute helps. Write down the name they used, the time and what they asked for. My host took four acts to admit it, and by then I had his house."
     },
@@ -254,9 +257,63 @@
         "A colleague asks me for my password",
         "Can I lend my badge?",
         "Can a colleague work with my login?",
-        "May I share my account?"
+        "May I share my account?",
+        "Can I share my login with a temp?",
+        "My manager wants my password"
       ],
       "a": "Never, not even for five minutes, and not to a friend. Whatever they do then carries your name. Offer something better: “I will come down and open the door”, or “I will ask IT for a sign-in of your own”. Somebody who is honest takes that gladly. I always asked for the small exception first."
+    },
+    {
+      "q": "Somebody calls and wants data about staff. What do I do?",
+      "also": [
+        "Someone called from HR and asked for staff data",
+        "A caller wants the private number of a colleague",
+        "The bank asks about an employee"
+      ],
+      "a": "Give nothing on that call, not even a yes or a no. Ask for the name, and call HR on the number in the staff list. The real HR has the data already. A landlord or a bank may have a good reason, and they get the same answer: “I will pass it on, and somebody will call you.” I collected half my knowledge in calls like that."
+    },
+    {
+      "q": "Who should have a key?",
+      "also": [
+        "Who gets a key to the office?",
+        "Who may go into the server room?",
+        "The courier wants to go to the server room"
+      ],
+      "a": "As few people as possible, each with a name and a reason on a list. Read the list twice a year and on everybody’s last day. Nobody goes into the server room alone who does not work there, no courier and no cleaner. A key that everybody has is a door that stands open. I never asked for a key. I asked who had one."
+    },
+    {
+      "q": "A visitor has lost their badge. What do I do?",
+      "also": [
+        "I have lost my badge",
+        "Somebody forgot their badge",
+        "A visitor has no badge"
+      ],
+      "a": "Have it blocked at once, because the next person who finds it is a visitor too. Then check who it is, as on the first visit, and give out a new one for this day only. Whoever forgot a badge waits at the front desk until a colleague who knows them comes down. It is dull for five minutes. That is the idea."
+    },
+    {
+      "q": "A former colleague wants to come in. May they?",
+      "also": [
+        "An old colleague is at the door",
+        "My friend used to work here, can I let them in?"
+      ],
+      "a": "As a visitor, yes: at the front desk, with a name, a badge for the day and somebody at their side. Not by the side door, and not “just quickly to my old desk”. Everybody still likes them, and that is exactly why it works. I was everybody’s friend."
+    },
+    {
+      "q": "Somebody else works at my computer. Is that a problem?",
+      "also": [
+        "The cleaner uses my computer",
+        "My child plays on my work laptop",
+        "I left my screen open"
+      ],
+      "a": "Yes, because whatever happens there carries your name. Lock the screen every time you get up: the Windows key and L, or Control, Command and Q on a Mac. If somebody was at it while you were away, tell the service desk what was open. The work laptop is not for the family either, however quiet it keeps the children."
+    },
+    {
+      "q": "May a guest use our Wi-Fi?",
+      "also": [
+        "A stranger asks for the Wi-Fi password",
+        "Can I give a visitor the Wi-Fi password?"
+      ],
+      "a": "Only the one for guests, which has no way into your own network. If there is none, their phone has a connection of its own. Do not write the password for staff on the wall of the meeting room, because it appears in the next photo. The Wi-Fi was always my first wish, because nobody refuses it."
     }
   ],
   "goal": "Give access only after a check and at the level that the person needs, and notice when trust arrives faster than proof.",

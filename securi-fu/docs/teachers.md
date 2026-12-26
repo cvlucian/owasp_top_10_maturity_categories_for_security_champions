@@ -9,8 +9,8 @@ A teacher is one file in `company/teachers/`. It holds who the teacher is, one l
 | `name`, `play`, `story`, `hello`, `voice` | the character. The story links the play to the subject in a few sentences. |
 | `title`, `goal`, `cue`, `rule` | what the lesson is about, one sentence to remember, one rule to follow |
 | `lesson` | the case, the text, its records, at least three questions, a team exercise, one next step |
-| `knows`, `when`, `talk` | what the teacher knows about, what people are about to do when they need it, and the lines it says when somebody is right, wrong or done. The search on the website looks here first |
-| `asked` | what people ask this teacher: the question, two to six other ways to say it, and the answer |
+| `knows`, `when`, `talk` | what the teacher knows about, what people are about to do when they need it, and the lines it says when somebody is right or wrong, is done, or has passed the exam. The search on the website looks here first |
+| `asked` | what people ask this teacher: the question, two to twelve other ways to say it, and the answer |
 | `scene` | who asks for what, three records, each in at least two good and two bad wordings, and lines that push or frighten |
 | `sources`, `covers`, `topics` | where the facts come from, what the lesson maps to, which news belong to it |
 | `edition` | number, dates and a note for the log |
@@ -22,11 +22,13 @@ Somebody can click, or write whatever comes to mind. No model is needed for that
 - **By words.** Words with the same meaning count as one, rare words count more than common ones, “not” turns a word around, and small typing mistakes are forgiven.
 - **By meaning.** `securifu/words.bin` holds a short vector for each of 18,000 English words. So “somebody nicked my mobile” comes close to “my phone was stolen” without a word in common. The file is made from an open sentence model, and [`studio/words.py`](../studio/words.py) says how.
 
-First of all a teacher decides whether a sentence is an answer. The order of the words tells a question from an answer, with a question mark or without: “what is the branch called” asks, and “what the branch is called” answers. A sentence that fits a known question better than any option counts as a question too. And when it sounds as if something had really happened, such as “somebody opened the payroll folder last night”, the teacher asks: is that your answer, or has it really happened? In a real case the lesson waits, and the teacher says whom to call first.
+First of all a teacher decides whether a sentence is an answer. The order of the words tells a question from an answer, with a question mark or without: “what is the branch called” asks, and “what the branch is called” answers. A sentence that fits a known question better than any option counts as a question too. And when it sounds as if something had really happened, such as “somebody opened the payroll folder last night”, the teacher asks: is that your answer, or has it really happened? In a real case the lesson waits, and the teacher says whom to call first. The same goes for somebody who confesses: “I already pressed yes on one of them” is neither right nor wrong, it is something to report. Whoever is in trouble may be talking to the wrong teacher. So every teacher knows all questions that end with “What now?” or “What do I do?”, and offers the closest ones.
 
-When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or a colleague who knows more. It would rather ask back than guess, and a question in between costs nothing. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
+When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or one of a colleague from the same row. It would rather ask back than guess, and a question in between costs nothing. A single word is seldom enough: “send it” may belong to every option. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
 
 A live request has rules of its own, because a go-ahead is judged at once. It needs a clear yes and no word of doubt: “looks suspicious”, “not sure” and “everything is fine except the call log” never count as one. A record that is named, by its title or as “the second one”, is opened. A plain “yes” counts only when all records are open. `decision` in `securifu/ears.py` holds these rules, and a test tries them with every teacher.
+
+A “no” never counts as a go-ahead either: “I can’t approve that” and “don’t accept it” are both refusals.
 
 “Not” is a word of its own. Whoever says “I would never use the link” has not chosen the link and has not chosen anything else either. So the teacher asks: and what instead?
 

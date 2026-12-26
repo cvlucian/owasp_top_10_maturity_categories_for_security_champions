@@ -187,6 +187,41 @@ class Talk(Talking):
         self.assertEqual(self.last(out, "see")["teacher"], "stockmann")
         self.assertFalse(any(goal["tries"] for goal in out["goals"]))
 
+    def test_somebody_in_trouble(self):
+        """Whoever tells what has gone wrong gets help from every teacher, whatever the words. A confession is not an answer either."""
+        for teacher, said, wanted in (("malvolio", "we just paid 20000 pounds to a scammer", "I already paid. What do I do?"), ("portia", "I just pushed an AWS key to a public repo", "I committed an API key, what now?"),
+                                      ("birnam", "my screen is locked and they want bitcoin", "My files are locked and somebody wants money. What do I do?")):
+            self.begin(teacher)
+            out = self.say({"say": said})
+            words, offered = out["say"][0]["text"], [item["say"] for item in out["say"][1]["items"]]
+            self.assertIn("tell your service desk first", words, (teacher, said))
+            self.assertIn(wanted, offered)
+            self.assertEqual(offered[-1], "It has really happened")
+            self.assertIn("The answer there:", self.say({"say": wanted})["say"][0]["text"])
+        self.begin("malvolio")
+        self.assertTrue(self.say({"say": "should I give my manager my password"})["say"][0]["text"].startswith("Nobody gets it"))
+        self.say({"say": "Test me first"})
+        out = self.say({"say": "Repeat the question"})
+        for _ in range(6):  # Every question of his is about something that he would not do. Who has done it hears neither praise nor blame.
+            tries = sum(goal["tries"] for goal in out["goals"])
+            for said in ("I already pressed yes on one of them", "I used the link and logged in"):
+                out = self.say({"say": said})
+                self.assertEqual(sum(goal["tries"] for goal in out["goals"]), tries, (said, out["say"][0]))
+            ask = self.last(out, "ask") or self.last(self.say({"say": "Repeat the question"}), "ask")
+            if not ask:
+                break
+            out = self.say({"choose": [0]})
+
+    def test_words_that_nobody_knows(self):
+        """Whatever somebody types, the teacher says something and nothing breaks."""
+        for said in ("zorbing", "xqzt", "???", "42", "...", "语言", "a b c", "the", "🙂"):
+            self.begin("malvolio")
+            out = self.say({"say": said})
+            self.assertTrue(out["say"] and out["say"][0]["text"], said)
+            self.say({"say": "Test me first"})
+            out = self.say({"say": said})
+            self.assertFalse(any(goal["tries"] for goal in out["goals"]), said)
+
     def test_the_lesson_can_be_wrong(self):
         self.begin()
         self.say({"say": "Test me first"})
@@ -203,6 +238,28 @@ class Talk(Talking):
         self.assertFalse(any(goal["tries"] for goal in out["goals"]))
         out = self.say({"say": "not the link, I open my own bookmark"})
         self.assertEqual(sum(goal["shown"] for goal in out["goals"]), 1)
+
+    def test_a_plain_yes_or_no(self):
+        """After "Do you mean this?" a yes counts and a no does not cost anything."""
+        self.begin("cyrano")
+        self.say({"say": "Test me first"})
+        out = self.say({"say": "the directory"})
+        self.assertEqual((out["say"][0]["text"], out["say"][1]["items"][-1]["text"]), ("Do you mean this?", "No"))
+        self.assertEqual(self.say({"say": "no"})["say"][0]["text"], "Then say it in other words, or choose one.")
+        self.say({"say": "the directory"})
+        out = self.say({"say": "yes, exactly"})
+        self.assertEqual(sum(goal["shown"] for goal in out["goals"]), 1)
+        out = self.say({"say": "ok"})  # Nothing was asked, so the question comes again and nothing is judged.
+        self.assertEqual((out["say"][0]["kind"], sum(goal["tries"] for goal in out["goals"])), ("ask", 1))
+
+    def test_one_of_the_offered_questions(self):
+        self.begin("cyrano")
+        out = self.say({"say": "they want money from me again"})
+        offered = [item["say"] for item in self.last(out, "choices")["items"]]
+        if len(offered) > 1 and out["say"][0]["text"].startswith("I am not sure"):
+            self.assertEqual(self.say({"say": "yes"})["say"][0]["text"], "Which one?")
+            answer = next(item["a"] for item in self.company.teachers["cyrano"]["asked"] if item["q"] == offered[1])
+            self.assertIn(self.say({"say": "the second one"})["say"][0]["text"], answer)
 
     def test_a_colleague_answers_only_when_that_is_sure(self):
         """The rows stand for subjects. Somebody from another row answers only when nearly every word fits. Otherwise the question is offered."""
@@ -378,9 +435,9 @@ class Records(Talking):
         org, person, chair = self.team()
         self.house.assign(org, person, [chair], ["puck"], 7, needs="training", repeat_days=365)
         self.house.assign(org, person, [chair], ["hamlet"], 7)
-        for name in ("puck", "hamlet"):
+        for name, owed in (("puck", None), ("hamlet", self.house.assignments(org, chair)[1]["due"])):
             self.begin(name, chair)
-            self.finish(self.say("test me"))
+            self.assertEqual(self.finish(self.say("test me"))["say"][-1]["exam"], owed)  # The farewell names an exam that is still due.
         rows = {row["teacher"]: row for row in self.house.assignments(org)}
         self.assertTrue(rows["puck"]["done"])
         self.assertIsNone(rows["hamlet"]["done"])  # This one asks for the exam. The list shows the training.

@@ -484,6 +484,7 @@ class TheHouse(Academy):
         org, _, chair = self.team()
         _, result = self.sit("puck", chair)
         self.assertTrue(result["passed"])
+        self.assertEqual(result["says"], self.company.teachers["puck"]["talk"]["passed"])
         row = self.house.credential(result["credential"]["id"])
         doc, did = json.loads(row["doc"]), self.keys.did_document(SITE)
         self.assertEqual(credentials.verify(doc, did), [])

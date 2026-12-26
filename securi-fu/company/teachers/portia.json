@@ -21,7 +21,8 @@
       "Read it once more, slowly. What does it not say?",
       "It sounds reasonable. Show me how you would test it."
     ],
-    "done": "The case is closed, and you have won it. You are done with me. When a sentence cannot be tested, write it again. Take your time."
+    "done": "The case is closed, and you have won it. You are done with me. When a sentence cannot be tested, write it again. Take your time.",
+    "passed": "You passed. I have read every line of this paper, and it holds. You decided, and nobody was harmed."
   },
   "title": "Make the specification testable",
   "knows": [
