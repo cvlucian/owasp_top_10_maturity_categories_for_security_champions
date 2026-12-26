@@ -16,7 +16,7 @@ visitors, assistants, agents
 
 A container loses its disk when it stops. So the house sends everything that is new to R2 every few seconds: the database and its signing keys, in blocks, encrypted before they leave the container. When the container starts again, it brings the house back from there. Until then, visitors read the last copy of each page.
 
-What was tried: all of this with a real account, on 26 December 2026. Both builds came from GitHub, the store and the container stood in the EU, and during a change of version a visitor called every second and noticed nothing. A container that was killed in the middle of a talk was tried with Cloudflare’s own simulator (wrangler 4.177.0 with Docker). Look at everything under the address of step 5 before you connect the domain.
+What was tried: all of this with a real account, on 26 December 2026. Both builds came from GitHub, the store and the container stood in the EU, and during a change of version a visitor called every second: all pages came as ever, one answer of the server took ten seconds, and nothing failed. A container that was killed in the middle of a talk was tried with Cloudflare’s own simulator (wrangler 4.177.0 with Docker). Look at everything under the address of step 5 before you connect the domain.
 
 ## What it costs
 
@@ -121,7 +121,7 @@ The house notices a new secret by itself within five minutes, closes and opens a
 
 ## Day by day
 
-- **A new version** goes out with a push. The house finishes its work, sends its last copy, closes, and the new one opens with it. In the trial this took four seconds. Pages stay readable.
+- **A new version** goes out with a push. After the build, the house finishes its work, sends its last copy, closes, and the new one opens with it. That takes about ten seconds, and until then whoever needs the house itself waits. Pages stay readable. A new page or a changed text is there within a few minutes after the push.
 - **When a copy is late** by more than 15 minutes, the owners get a mail.
 - **A copy of one day** from the last week: `securifu vault days`, `securifu vault get FILE --day 2027-01-31` and then `securifu restore FILE`, which keeps what was withdrawn since. Open a shell in the container with `npx wrangler containers ssh`. For a container in the EU that needs your public SSH key in `house/wrangler.jsonc`: see https://developers.cloudflare.com/containers/guides/ssh/
 - **Move somewhere else** at any time: `deploy/compose.yaml` runs the same image on one server. Bring database and keys along with `securifu vault get` and the file `keys/keys.json` from the container.

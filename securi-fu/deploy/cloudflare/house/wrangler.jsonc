@@ -16,7 +16,10 @@
       "images": { "house": { "dockerfile": "../../Dockerfile", "build_context": "../../..", "jurisdictions": ["eu"] } }
     }
   ],
-  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }] },
+  "durable_objects": {
+    "bindings": [{ "name": "HOUSE", "class_name": "House" }],
+    "code_update_strategy": { "mode": "deferred", "max_delay": 20 } // Seconds. Without this, the old version stays up to five minutes longer.
+  },
   "exports": { "House": { "type": "durable-object", "storage": "sqlite" } },
   "r2_buckets": [{ "binding": "STORE", "bucket_name": "securi-fu", "jurisdiction": "eu" }],
   "send_email": [{ "name": "MAIL", "allowed_sender_addresses": ["house@securi.foo"] }],
