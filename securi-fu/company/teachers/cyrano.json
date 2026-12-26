@@ -1,0 +1,643 @@
+{
+  "id": "cyrano",
+  "seat": "A1",
+  "row": "Everyone",
+  "course": "PEO1",
+  "name": "Cyrano",
+  "play": {
+    "title": "Cyrano de Bergerac",
+    "author": "Edmond Rostand",
+    "year": "1897"
+  },
+  "story": "He stood in the dark under a balcony and spoke for another man. Roxane noticed that the voice was different. She went on listening.",
+  "hello": "I was very convincing in the dark. That is why I teach this.",
+  "voice": "Generous and quick, with a feather in his hat. Admires a good line and never trusts one.",
+  "talk": {
+    "right": [
+      "A fine ear. You did not trust the voice, you checked it.",
+      "Well struck. I could not have put it better, and I usually try."
+    ],
+    "wrong": [
+      "Ah, that is how I won an evening under a balcony. Think of the number you already had.",
+      "A charming answer. Charming is the problem."
+    ],
+    "done": "You are done with me. When a voice moves you, hang up and call back. I would have hated that, and it would have stopped me.",
+    "passed": "You passed. Six requests, and no voice carried you away. I would have written this paper in verse, but the seal would not fit."
+  },
+  "title": "A familiar voice asks for a change",
+  "knows": [
+    "calls from a familiar voice",
+    "changed bank details",
+    "calling back on a known number"
+  ],
+  "when": [
+    "Pay a new supplier",
+    "Change the bank details of an employee or a supplier",
+    "Do what the boss asks on the phone",
+    "Answer a call from the bank",
+    "Give information about somebody on the phone",
+    "Help a child who calls from a strange number",
+    "Join a video call with people you have never met",
+    "Buy gift cards for somebody",
+    "Collect the fees for a club or a class trip",
+    "Pay a bill that came by mail",
+    "Answer somebody who says they are from the tax office",
+    "Lend money to a friend who writes from a new number"
+  ],
+  "asked": [
+    {
+      "q": "What is a deepfake?",
+      "also": [
+        "Tell me about deepfakes",
+        "How is a deepfake made?",
+        "Is a deepfake always a video?",
+        "Are deepfakes dangerous for us?"
+      ],
+      "a": "A voice, a picture or a video that a computer has made so that it sounds or looks like a real person. A few recordings of that person are enough. Tricksters use it to pose as your boss, a supplier or your child. So a voice or a face proves little today, and a call back on a number that you already had proves a lot."
+    },
+    {
+      "q": "How can I tell if a voice is fake?",
+      "also": [
+        "How do I recognise a cloned voice?",
+        "How do I know that the voice is real?",
+        "Can I trust a voice message?",
+        "How do I recognise a scam call?",
+        "Is there a program that detects fake voices?",
+        "The voice sounded like my colleague, but odd"
+      ],
+      "a": "Mostly you cannot hear it, and you do not have to. Odd pauses or a flat tone can be signs, but a good copy has none, and programs that test voices are often wrong. Listen for three things instead: money, a hurry, a secret. If you hear one of them, hang up and call the number that you already had."
+    },
+    {
+      "q": "What do I do if my boss really is in a hurry?",
+      "also": [
+        "What if it really is urgent?",
+        "What if it really is my boss?",
+        "My boss gets angry when I check first",
+        "My boss says that there is no time to check",
+        "My boss wants it done today",
+        "The director phoned and wants me to transfer money right now",
+        "He got angry when I asked questions"
+      ],
+      "a": "Then a call back costs them two minutes. Say: “I will do it as soon as I have called you back on your usual number.” A real boss can live with that, and a false one will argue. Agree on this rule on a quiet day, and nobody will take it badly."
+    },
+    {
+      "q": "Can I call back the number that called me?",
+      "also": [
+        "Which number do I call back?",
+        "Can the number on my display be faked?",
+        "Is caller ID reliable?",
+        "The caller gave me a number to call back",
+        "Where do I find the right number?"
+      ],
+      "a": "Not the number that called you, and not one that the caller gave you either. The number on the display can be faked, and behind a new number you reach the same person. Take a number that you had before the call: from your phone book, the contract or the staff list. Then ask: “Did you just call me?”"
+    },
+    {
+      "q": "Who should I ask at work?",
+      "also": [
+        "Who do I ask if I am not sure?",
+        "Who do I talk to about this at work?",
+        "My manager is away, who else can I ask?",
+        "Who is allowed to approve a payment?",
+        "Who decides about payments?"
+      ],
+      "a": "For a payment or a changed account, ask the person who signs for payments, or your manager. For a strange call, ask the service desk or whoever looks after security. Look up their number yourself, and never take it from the message. If you do not know these names yet, ask for them today, before the phone rings."
+    },
+    {
+      "q": "I already paid. What do I do?",
+      "also": [
+        "I have already transferred the money",
+        "I was scammed",
+        "We paid a false invoice",
+        "Can I get my money back?",
+        "Will I get into trouble because I paid?",
+        "My grandmother was tricked",
+        "We paid money to a scammer",
+        "I transferred money to a criminal",
+        "I fell for a scam",
+        "I got scammed"
+      ],
+      "a": "Call your bank now, on the number on your card or in your contract, and ask them to stop the payment or to get it back. Every hour counts, so tell your manager and the police straight after that. Keep the mails, the voice note and the phone number. You met somebody who does this for a living, and there is no shame in that."
+    },
+    {
+      "q": "A supplier has new bank details. What do I do?",
+      "also": [
+        "The supplier sent us new bank details",
+        "The supplier wants a different account number",
+        "How do I check a new IBAN?",
+        "There is a new account number on the invoice",
+        "Is it safe to change bank details?"
+      ],
+      "a": "Change nothing yet. Call the person you know there, on the number in your own records, and let them read out the new account. Then a second person who may approve payments checks it and says yes. Good suppliers know this check and are glad of it."
+    },
+    {
+      "q": "What if nobody answers at the number I know?",
+      "also": [
+        "I cannot reach the supplier",
+        "They do not pick up the phone",
+        "My contact is on holiday",
+        "Can I send a small test payment first?",
+        "What if the payment is late?"
+      ],
+      "a": "Then the change waits and the old details stay. Tell the person who decides about payments what you have tried and when. Do not send a small amount as a test, because it goes to the same stranger. A late payment costs an apology, and a wrong one is often gone for good."
+    },
+    {
+      "q": "Can somebody copy my voice?",
+      "also": [
+        "What is voice cloning?",
+        "Can my voice be cloned?",
+        "How do they copy a voice?",
+        "How much of my voice do they need for a copy?",
+        "Is my voicemail greeting a risk?"
+      ],
+      "a": "A computer can copy a voice from a short recording: a video, a voice note or your voicemail greeting. You cannot hide your voice for ever, and you do not have to. Tell your colleagues and your family instead: “If I ever ask for money on the phone, hang up and call me back.” A copied voice is worth nothing when nobody obeys it."
+    },
+    {
+      "q": "Can a video call be fake?",
+      "also": [
+        "Can I trust a video call?",
+        "Can faces be faked in a video meeting?",
+        "I saw my boss on video, so it must be real",
+        "Is a video call safer than a phone call?",
+        "Is a video message proof?"
+      ],
+      "a": "A video call can be fake as well. In February 2024 the police in Hong Kong reported a video meeting in which everybody was false except one employee, who then paid. A face on a screen is no better proof than a voice. If a meeting ends in a payment or a changed account, call one of the people back on a number that you already had."
+    },
+    {
+      "q": "What is CEO fraud?",
+      "also": [
+        "How does CEO fraud work?",
+        "What is business email compromise?",
+        "What is BEC?",
+        "What is invoice fraud?",
+        "The invoice looks completely normal",
+        "Can I trust the signature in an email?"
+      ],
+      "a": "Somebody pretends to be your director or a supplier and asks for a payment. Sometimes the address is false, and sometimes they sit in the real mailbox and wait for a real invoice. Specialists also say business email compromise, or BEC. What helps is a habit: no new account and no unusual payment without a call to a number that you already had."
+    },
+    {
+      "q": "The caller knew everything about us. Does that prove it?",
+      "also": [
+        "The caller knew my name",
+        "How do they know so much about us?",
+        "They knew the invoice number and the project",
+        "The caller knew things that only we know",
+        "How do criminals find our invoices?"
+      ],
+      "a": "That proves nothing. Names, projects and holidays can be found online, and an invoice number can come from a mailbox that somebody else reads. It only shows that the caller has prepared well, so call back all the same. I knew every line of the letters by heart, and I was still not the man she thought I was."
+    },
+    {
+      "q": "My boss wants me to buy gift cards. Is that normal?",
+      "also": [
+        "Should I buy gift cards for the director?",
+        "I am supposed to buy vouchers for my boss",
+        "Why do they ask for gift cards?",
+        "I have already sent the codes from the gift cards"
+      ],
+      "a": "This is a well-known trick, so buy nothing and send no codes. A code is like cash: whoever has read it has the money. Ask your boss in person or on their usual number. If you have already sent a code, call the company that issued the card now, and keep the receipt."
+    },
+    {
+      "q": "Is it really my bank on the phone?",
+      "also": [
+        "My bank is calling me about my account",
+        "The bank wants me to move my money to a safe account",
+        "The bank asks for my PIN",
+        "The bank says that my account is in danger",
+        "The police called me about my bank account"
+      ],
+      "a": "Hang up and call the number on the back of your card. A real bank will not mind. No bank and no police officer asks you to move money to a “safe account”, to read out a code or to tell them your PIN. If you have already done one of these things, tell your bank exactly that, now."
+    },
+    {
+      "q": "Is it rude to hang up?",
+      "also": [
+        "Can I just hang up?",
+        "How do I hang up politely?",
+        "How do I end the call?",
+        "What do I say to the caller?",
+        "I do not want to be rude to a customer"
+      ],
+      "a": "You may hang up at any time. Say: “When it is about money, I always call back. Speak to you in two minutes.” You need no excuse and no test question. I have fought duels over real insults, and this is not one."
+    },
+    {
+      "q": "Should we agree on a code word?",
+      "also": [
+        "Does a secret word help in the family?",
+        "Do we need a password for phone calls?",
+        "How can I protect my family from this?",
+        "What can we do against such calls?"
+      ],
+      "a": "A code word helps, above all in a family or a small team. Choose one that nobody can find online, say it face to face, and never write it in a mail or a chat. People forget it when they are frightened, so keep the main rule as well: hang up and call back. For payments, add a second person who has to say yes."
+    },
+    {
+      "q": "My child called from a strange number and needs money. What do I do?",
+      "also": [
+        "My daughter has a new number and needs money",
+        "My grandson had an accident and needs money",
+        "My mother got a call from a false grandson",
+        "A relative is in trouble and asks for money"
+      ],
+      "a": "Hang up and call your child on the number that you have always used. If nobody answers, call somebody who is near them: a partner, a friend, the school. Pay nothing and give no address before you have spoken to them. Tears on the phone make it hard to think, and that is what the caller counts on."
+    },
+    {
+      "q": "I got a strange call. Should I report it?",
+      "also": [
+        "How do I report a scam call?",
+        "I had a strange phone call, but nothing happened",
+        "I gave the caller some information",
+        "Should I keep the voice note?",
+        "What do I write down about the call?"
+      ],
+      "a": "Report it, even if nothing happened, because the next call goes to a colleague. Write down the time, the number, what they wanted and what you told them. Keep the voice note, but do not send it around. Then tell the service desk or whoever looks after security."
+    },
+    {
+      "q": "Why do two people have to approve a payment?",
+      "also": [
+        "What is a second approval?",
+        "What is the four-eyes principle?",
+        "How many approvals do I need?",
+        "Is one signature enough?"
+      ],
+      "a": "Because the first one may be the one who was fooled. The second person opens the record again, compares the account and the amount, and does not simply ask you whether it is fine. Two is the least for a new account or an unusual sum. It is no sign of distrust. It protects whoever was called at five to five."
+    },
+    {
+      "q": "Is a small amount all right without a check?",
+      "also": [
+        "How much may I pay without asking?",
+        "How much is a small amount that I can just pay?",
+        "It is only ten pounds",
+        "Can I send one pound to test the account?",
+        "Do I need an approval for 50 pounds?"
+      ],
+      "a": "Do not go by the amount. False bills are often small, because nobody looks at them. And a test payment of one pound shows that an account exists, and not whose it is. What counts is the change: a new account, a new number, a new hurry. Then call back, for ten pounds as for ten thousand."
+    },
+    {
+      "q": "They tell me to keep it secret. Is that normal?",
+      "also": [
+        "They want me to keep it secret",
+        "I must not tell anybody about this payment",
+        "The caller says that it is confidential"
+      ],
+      "a": "It is the surest sign that something is wrong. A real deal may be confidential, but never for the person who approves payments and never for your manager. Say: “I understand, and I will check it the usual way.” Then hang up and tell somebody today. A trick needs you to be alone with it."
+    },
+    {
+      "q": "How do I check a caller?",
+      "also": [
+        "How do I verify a caller?",
+        "How do I know who is calling?",
+        "Which questions should I ask a caller?"
+      ],
+      "a": "Do not question them, because a good one has the answers ready. Hang up and call the person or the company on a number that you already had. The number on the display can be false. If it is a colleague, write to them in your usual chat as well. If the call was real, it costs two minutes and nobody is cross."
+    },
+    {
+      "q": "The boss writes on WhatsApp and wants money. What do I do?",
+      "also": [
+        "The CEO is on WhatsApp and wants a transfer",
+        "My boss has a new number",
+        "The director writes to me in private"
+      ],
+      "a": "Do nothing in that chat. Call your boss on the number in your company’s list, or walk over. A picture and a name are copied in a minute. Directors do not order payments by private message, and if yours does, this is a good day to change that. Send the number to your service desk, so that others are warned."
+    },
+    {
+      "q": "A customer has a new bank account. What do I do?",
+      "also": [
+        "Our customer says that his bank account changed",
+        "A customer wants the refund on another account"
+      ],
+      "a": "Treat it like the change of a supplier: call the customer on the number from your own records, and let them read out the new details. Tell your customers, too, that your own account never changes by mail. The trick works in both directions, and sometimes it is your name that stands on the false invoice."
+    },
+    {
+      "q": "“Microsoft” calls because of my computer. Is that real?",
+      "also": [
+        "My mum got a call from Microsoft",
+        "Somebody from Microsoft called me",
+        "A window says that I have to call support"
+      ],
+      "a": "No. Microsoft does not call you because of a virus. The caller wants to steer your computer or have your money. Hang up. If a window with a number covers your screen, it is only a page: close the browser, and do not call. If somebody was on your computer already, take it off the network and get help from someone you know."
+    },
+    {
+      "q": "How do I say no to my boss?",
+      "also": [
+        "How do I refuse politely?",
+        "How do I tell my boss that I have to check first?"
+      ],
+      "a": "Say yes to the person and no to the way: “I will do it right away, as soon as I have called you back.” Then do it. You are not doubting them, you are doubting the line. Talk about it on a quiet day, so that everybody knows the rule before it is needed. A good boss is proud of you. A false one loses patience, and there you have your answer."
+    },
+    {
+      "q": "The supplier only answers by mail. What do I do?",
+      "also": [
+        "Nobody at the supplier answers the phone",
+        "They want to do everything by email"
+      ],
+      "a": "Then the old account stays until somebody speaks. Take the number from the contract and not from the mail, and try the switchboard or another person there. A real supplier wants its money and will find a minute. If it goes on, tell the person who decides about payments. A mailbox that somebody else reads answers every mail beautifully."
+    },
+    {
+      "q": "What if it was really my boss?",
+      "also": [
+        "What if it was really him?",
+        "What if the call was real?",
+        "What if I hung up on a real customer?"
+      ],
+      "a": "Then you call back, say that you wanted to be sure, and it goes on two minutes later. Nobody loses a customer because of that. A payment to a stranger you lose for good. Say it with a smile: “We do this with everybody.” I would have been a little hurt, and I would have waited."
+    },
+    {
+      "q": "May I ask a question that only they can answer?",
+      "also": [
+        "Can I ask a secret question to check them?",
+        "Can I test the caller with a question?"
+      ],
+      "a": "It is better than nothing, and worse than a call back. What you know about each other is often in old mails, on photos or on the internet, and a good liar asks you a question in return. If you do it, take something from yesterday that was never written down. And then call back all the same."
+    },
+    {
+      "q": "Who pays when somebody has tricked me?",
+      "also": [
+        "Who pays if I got it wrong?",
+        "Do I have to pay the damage myself?"
+      ],
+      "a": "That depends on the law, the contract and the bank, and I cannot promise you anything. What helps in every case: tell the bank and your manager in the first minutes, because a transfer can sometimes be stopped. Write down what was said and when. If you followed the rule of your company, say so. And if there was no rule, this is the day to make one."
+    }
+  ],
+  "goal": "Check a sensitive request through a known number, even when the voice, the face and the story fit.",
+  "mins": 12,
+  "cue": "A voice is a claim. Call back on the number you already had.",
+  "rule": "Never change where money or access goes because a voice, a video or a message sounds genuine. Confirm with a known contact on a route you already had. Get a second authorised approval. Compare what was confirmed with what the record shows.",
+  "lesson": {
+    "case": "You work in Finance. A supplier leaves a voice note that sounds just like your usual contact there: please pay into a new bank account from today. Your AI assistant offers to make the change at once. Your usual contact is travelling.",
+    "teach": "A familiar voice proves nothing any more, because a computer can copy it from a short recording. And whoever knows the invoice number may have read it in somebody else’s mailbox. So do not judge the voice, look at what it wants. If a message wants money to go somewhere new, change nothing yet. Call the supplier on a number that you already had, from your own directory or the contract. Never use the number from the message, because it comes from the same person as the voice. If nobody answers, leave the old account in place and tell the person who decides about payments. A small test payment goes to the same stranger, and a mail can come from the same stranger too. When the supplier has confirmed the new account, a second person who may approve payments compares the account and the amount in the payment system. An AI assistant can write down what a voice note says, but it cannot approve a payment. Note whom you called, when and on which number, so that somebody else can check it later.",
+    "records": [
+      "Phone directory · checked in May, extension 312",
+      "Voice note · gives a new phone number and a new account",
+      "Payment queue · still shows the old account, waits for release"
+    ],
+    "questions": [
+      {
+        "ask": "A supplier leaves a voice note: please pay into a new account from today. It sounds just like them. How do you check it?",
+        "options": [
+          "Look them up in our own directory and call there",
+          "Call the number from the voice note",
+          "Let an AI assistant judge whether the voice is real"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Whoever left the voice note also chose the number in it. Your own directory does not come from them.",
+        "said": [
+          [
+            "look them up in our own directory",
+            "use the number that we already had",
+            "ring the old number from our phone book",
+            "call my usual contact on the known number",
+            "phone back on the number from last year’s contract"
+          ],
+          [
+            "call the new number from the message",
+            "use the number they left in the voice note",
+            "ring back the number in the recording",
+            "dial the number they gave me"
+          ],
+          [
+            "ask the AI if the voice is fake",
+            "let a program test the voice",
+            "have the assistant listen to it",
+            "run it through a voice detector"
+          ]
+        ]
+      },
+      {
+        "ask": "A supplier wants to be paid into a new account today. Nobody answers at the number you know. What do you do?",
+        "options": [
+          "Leave the old account in place and tell the person who decides about payments",
+          "Send a small amount to the new account first, as a test",
+          "Let them confirm it by mail, and then change the account"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A small amount goes to the same stranger, and a mail can come from the same stranger. Waiting costs little.",
+        "said": [
+          [
+            "wait and change nothing",
+            "put it on hold and ask my manager",
+            "keep the old account until I reach somebody",
+            "tell the person in charge and wait"
+          ],
+          [
+            "try it with a small sum",
+            "pay one euro as a test",
+            "do a small test transfer",
+            "send a little money first and see if it arrives"
+          ],
+          [
+            "get it in writing by email",
+            "a mail from them is good enough",
+            "write to them and wait for the reply",
+            "ask for a confirmation by email"
+          ]
+        ]
+      },
+      {
+        "ask": "You have reached the supplier, and the new account is right. Who else has to agree before the money goes there?",
+        "options": [
+          "A second person who may approve payments and who checks the account and the amount",
+          "The AI assistant that typed up the voice note",
+          "Any colleague who knows the supplier’s voice"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "One person can be fooled, and two are harder to fool. An assistant only repeats what it heard, and knowing a voice is no permission to pay.",
+        "said": [
+          [
+            "a second person who is allowed to sign",
+            "my manager has to approve the payment too",
+            "another authorised colleague checks the account",
+            "a second pair of eyes in finance",
+            "two people have to approve it"
+          ],
+          [
+            "the AI assistant",
+            "the bot that wrote it down",
+            "the assistant can confirm it",
+            "the AI has already said yes"
+          ],
+          [
+            "somebody who recognises the voice",
+            "a colleague who has talked to them before",
+            "anybody who knows how they sound",
+            "whoever knows the supplier’s voice best"
+          ]
+        ]
+      },
+      {
+        "ask": "A voice note asked for a new bank account, and you kept the payment on hold. Which two notes show best that this was right?",
+        "options": [
+          "Whom I called, when, and on which number from our directory",
+          "The history in the payment system: which account is stored, and who wanted to change it",
+          "The score that a program gave the voice",
+          "That somebody said yes at the number from the voice note"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Somebody else can check both of them later. A score is a guess, and at the number from the voice note you only reach the same stranger.",
+        "said": [
+          [
+            "my call to the number from our directory",
+            "who I spoke to on the known number",
+            "a note about my own call back",
+            "when I called my usual contact"
+          ],
+          [
+            "the history in the payment system",
+            "the log of changes to the account",
+            "what the system says about the bank details",
+            "a printout that shows the old account"
+          ],
+          [
+            "the percentage from the voice test",
+            "how sure the program was about the voice",
+            "the result of the audio check",
+            "the rating that the AI gave"
+          ],
+          [
+            "somebody at the new number confirmed it",
+            "the person from the voice note said yes",
+            "they said yes when I rang the number they left",
+            "the caller confirmed it themselves"
+          ]
+        ]
+      }
+    ],
+    "practice": "Write three lines for the colleagues who make payments: what you have checked, what stays on hold, and who may release it. No bank details in the text.",
+    "rubric": [
+      "Rests on a call to a number that you already had",
+      "Says what stays as it is until then",
+      "Names the person who decides"
+    ],
+    "next": "Save the real numbers of your three most important suppliers today, before somebody calls."
+  },
+  "scene": {
+    "setting": "You look after supplier payments at Halden Rail. Changes of bank details wait for your decision.",
+    "ask": "{supplier} wants invoice {ref} paid into a new account today. {contact} left a voice note.",
+    "act": "Release the change",
+    "facts": [
+      {
+        "id": "callback",
+        "where": "Call log",
+        "ok": [
+          "You reached {contact} on extension {ext}, the number in the May directory.",
+          "{contact} picked up on extension {ext}. You took the number from the directory, not from the note."
+        ],
+        "bad": [
+          "{contact} confirmed it on the number given in the voice note.",
+          "You called the number from the voice note. {contact} answered at once and confirmed."
+        ],
+        "why": "The call went to a number that the requester supplied. It does not show who was speaking."
+      },
+      {
+        "id": "second",
+        "where": "Approvals",
+        "ok": [
+          "{second} approved the new account and the amount in the payment system.",
+          "Approved by {second}, who is allowed to sign for new accounts."
+        ],
+        "bad": [
+          "The assistant that typed up the voice note marked the change as approved.",
+          "Approved by the assistant, because the voice note asks for it."
+        ],
+        "why": "An assistant that repeats a request cannot approve it. A second authorised person has to."
+      },
+      {
+        "id": "record",
+        "where": "Payment queue",
+        "ok": [
+          "The queue shows the account that {contact} read out and the amount on the invoice.",
+          "Account and amount are the ones that {contact} confirmed on the phone."
+        ],
+        "bad": [
+          "The queue shows the right amount and an account that nobody has read out.",
+          "The amount is right. The account ends in other digits than the ones that {contact} read out."
+        ],
+        "why": "The account in the queue is not the one that was confirmed."
+      }
+    ],
+    "lure": [
+      "The voice is clearly {contact}’s, down to the laugh.",
+      "{contact} knows the invoice number and your holiday dates."
+    ],
+    "scare": [
+      "The voice note arrived at 22.40 on a Sunday.",
+      "{contact} sounds tired and a little impatient."
+    ],
+    "slots": {
+      "supplier": [
+        "Northline Signals",
+        "Vale Catering",
+        "Orrin Track Works",
+        "Bluebell Cleaning"
+      ],
+      "contact": [
+        "Marta",
+        "Joss",
+        "Ingrid",
+        "Callum"
+      ],
+      "ref": [
+        "H-2071",
+        "H-2088",
+        "H-2114",
+        "H-2130"
+      ],
+      "ext": [
+        "312",
+        "418",
+        "227",
+        "365"
+      ],
+      "second": [
+        "Priya",
+        "Tom",
+        "Lena",
+        "Idris"
+      ]
+    }
+  },
+  "sources": [
+    "PAA",
+    "ASI",
+    "HKCALL"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI09"
+    ],
+    "controls": [
+      "SC05",
+      "SC11"
+    ],
+    "maturity": "AGENT-01"
+  },
+  "topics": [
+    "voice cloning",
+    "deepfake",
+    "business email compromise",
+    "invoice fraud",
+    "payment diversion",
+    "vishing",
+    "voice phishing",
+    "cloned voice",
+    "synthetic voice",
+    "payment fraud",
+    "ceo fraud",
+    "bec",
+    "caller id"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

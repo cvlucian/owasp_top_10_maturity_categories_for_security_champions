@@ -1,0 +1,482 @@
+{
+  "id": "sly",
+  "seat": "C2",
+  "row": "Run",
+  "course": "OPS2",
+  "name": "Christopher Sly",
+  "play": {
+    "title": "The Taming of the Shrew",
+    "author": "William Shakespeare",
+    "year": "about 1591"
+  },
+  "story": "A tinker fell asleep drunk and woke up in a lord’s bed. The servants called him my lord, so he gave orders.",
+  "hello": "They gave me a lord’s account. I was very generous with it.",
+  "voice": "Plain-spoken, a little hungover, and glad to be a tinker again.",
+  "talk": {
+    "right": [
+      "Aye. A job is a job, and a lord is a lord.",
+      "Right. I felt better the moment I gave the account back."
+    ],
+    "wrong": [
+      "That is how I woke up in silk. It was lovely, and it was not mine.",
+      "No. Whose name is on the door of that account?"
+    ],
+    "done": "Well, that is my lot. You are done with me, and I am back to mending pots. Give a job its own name, and never a lord’s.",
+    "passed": "Passed, and in your own name. No lord did that for you. I would drink to it, but I have stopped."
+  },
+  "title": "When a workload inherits a human role",
+  "knows": [
+    "identities of workloads",
+    "roles that are too large",
+    "proof that access is gone"
+  ],
+  "when": [
+    "Give a program or a build job access",
+    "Set up a deployment",
+    "Create a service account or an API key",
+    "Take over the jobs of a colleague who leaves",
+    "Give somebody administrator rights",
+    "Delete old accounts",
+    "Throw out accounts that nobody uses",
+    "Let a script sign in somewhere",
+    "Hand your tasks over to somebody else",
+    "Give a trainee more rights for one hour",
+    "Share one account in a team"
+  ],
+  "asked": [
+    {
+      "q": "What is a service account?",
+      "also": [
+        "What is a non-human identity?",
+        "What is a service principal or a managed identity?",
+        "What is a machine identity?",
+        "What is a role?",
+        "What is IAM?"
+      ],
+      "a": "An account for a program and not for a person, such as a build job or a backup. Clouds also say service principal or managed identity, and all of them together are called non-human identities. The account says who it is, a role says what it may do, and IAM is the part of the cloud that looks after both. Give each account an owner, few rights and an end."
+    },
+    {
+      "q": "What is a workload identity?",
+      "also": [
+        "What does workload identity mean?",
+        "What is OIDC trust?",
+        "How can a job sign in without a password?",
+        "Can the pipeline sign in without a stored key?",
+        "How does OIDC work for a pipeline?",
+        "What is OIDC in GitHub Actions?"
+      ],
+      "a": "The platform that runs your job vouches for it, mostly with a standard called OIDC. The cloud checks that and hands out a pass that ends after a short time, so no key lies around. Say exactly which repository, branch and environment you trust, or the jobs of strangers may get in as well. Then let one wrong job try it, and see that it is refused."
+    },
+    {
+      "q": "Why is a long-lived key bad?",
+      "also": [
+        "Our access key never expires",
+        "Why should a key expire?",
+        "How long should a token live?",
+        "Is a key without an end date dangerous?",
+        "This key has been valid for years"
+      ],
+      "a": "Because it still works when everybody has forgotten it. Copies end up in logs, backups and old laptops, and whoever finds one can come in for years. A pass that lives for minutes or an hour is worth little to a thief. Begin with the oldest key that reaches production."
+    },
+    {
+      "q": "What does least privilege mean?",
+      "also": [
+        "What is the principle of least privilege?",
+        "How many rights does a job need?",
+        "How much access should a job get?",
+        "Why not simply give it all rights?",
+        "Can I give it a few more rights, just in case?"
+      ],
+      "a": "A job gets what its task needs and nothing more. Write down which action, on what and in which environment, then grant exactly that. If a right is missing, the job complains, and if there is one too many, nobody tells you. They gave me a whole castle, and a pot of small ale would have done."
+    },
+    {
+      "q": "Can a job run under my account?",
+      "also": [
+        "I use my own account for a script",
+        "My personal token is in the pipeline",
+        "The deployment runs under my name",
+        "Can a script use my login?",
+        "Will I get into trouble because it runs as me?"
+      ],
+      "a": "Better not. The job can then do everything that you can do, the log says that it was you, and it stops on the day you leave. If one runs under your name today, say so and ask for a role for the job. It is common, and it is easier to say now than after an incident."
+    },
+    {
+      "q": "A colleague is leaving. What about their access?",
+      "also": [
+        "What do we do when an employee leaves?",
+        "An administrator is leaving next week",
+        "What happens to the keys of somebody who leaves?",
+        "Somebody left, and their jobs still run",
+        "How do I offboard somebody?"
+      ],
+      "a": "Close their own sign-in, and then look for what runs in their name: jobs, keys, tokens, and the phone number or mailbox that recovers an account. Give each of these a new owner or switch it off, best while you can still ask the person. Then try the old way in, and see that it is refused."
+    },
+    {
+      "q": "How do I find roles that are too large?",
+      "also": [
+        "This role has too many permissions",
+        "Is this role too powerful?",
+        "What does overprivileged mean?",
+        "How do I reduce the permissions of a role?",
+        "Everything here runs with admin rights"
+      ],
+      "a": "Compare what a role may do with what it has done in the last months. What it never used is too much, and many clouds show you that. Begin with roles that reach production or can hand out rights. Take away a little at a time, in staging first, and keep the old rule, so that you can go back if a job stops."
+    },
+    {
+      "q": "Can staging and production share a role?",
+      "also": [
+        "We have one role for all environments",
+        "Test and production use the same credentials",
+        "Should production have an account of its own?",
+        "Do I need a different role for each environment?",
+        "Staging can reach production",
+        "Why not use one service account for everything?"
+      ],
+      "a": "No, because people try things in staging, and with a shared role one bad test can change production. Make one role for each, and let production trust only its own. Then let the staging job try something harmless in production. It has to be refused, and that refusal is your proof."
+    },
+    {
+      "q": "How do I prove that old access is gone?",
+      "also": [
+        "I deleted the key, is that enough?",
+        "How do I prove that somebody cannot sign in any more?",
+        "How do I check that access was revoked?",
+        "Does a session end when I close the account?",
+        "Can somebody still get in with the old account?"
+      ],
+      "a": "Try it, and keep the refusal. Deleting a key is a good start, but sessions and tokens from before can live on until they run out, so end those too. Look at the way of recovery as well, because it opens the door again. Then watch the log for some days, in case somebody knocks with the old name."
+    },
+    {
+      "q": "How do I move a job from a key to a role?",
+      "also": [
+        "How do I switch from access keys to roles?",
+        "How do we get rid of stored keys without an outage?",
+        "What breaks when I turn off the old key?",
+        "Who still uses this key?",
+        "I am afraid to delete this key",
+        "How do I get rid of long-lived keys?"
+      ],
+      "a": "Read the log first: who used the key, when and from where. Give each of these jobs a role and move one at a time, staging first. Then switch the key off, and delete it only after a few quiet weeks, so that you can bring it back if something stops. If it has leaked, switch it off now and do the rest afterwards."
+    },
+    {
+      "q": "What is privilege escalation?",
+      "also": [
+        "What does elevation of privilege mean?",
+        "A normal user has become admin",
+        "Somebody gave themselves more rights",
+        "How do I stop a user from becoming admin?"
+      ],
+      "a": "Somebody starts with small rights and ends with large ones, the way I went from tinker to lord in one night. Watch three rights above all: changing roles, making new keys, and starting jobs with a stronger identity. Leave them to very few people, and set an alarm for each change. If nobody can explain one, take it back and call your security team."
+    },
+    {
+      "q": "The tool only works with a fixed key. What do I do?",
+      "also": [
+        "Our old software needs a fixed password",
+        "This tool only supports a static key",
+        "The supplier does not support roles",
+        "What do I do with legacy software that needs a password?"
+      ],
+      "a": "Then give it a key of its own, with the smallest rights, and accept it only from the place where the tool runs. Keep it in a secret store and never in the code. It needs an owner and a fixed day for a new one. And ask the supplier when that will change."
+    },
+    {
+      "q": "How often should I check who has access?",
+      "also": [
+        "What is an access review?",
+        "How often do I have to review accounts?",
+        "How do I tidy up old accounts?",
+        "Nobody has reviewed our accounts for years",
+        "This account has no owner"
+      ],
+      "a": "Each time somebody leaves or a job ends, and also on a fixed day, for example every three months for production. Ask each owner what would stop without the account. If there is no owner, look when it was last used, switch it off and wait before you delete it. Your auditors may want their own rhythm, so ask them."
+    },
+    {
+      "q": "How do I see which identity a job really used?",
+      "also": [
+        "What is a fallback identity?",
+        "How do I know that the job uses the new role?",
+        "How do I find the identity of a job in the log?",
+        "Which account did the pipeline use?",
+        "The job works, but I do not know with which account"
+      ],
+      "a": "Look in the log of the side that let it in, and not at the job, which may believe that it is a lord. Many tools try one way in after the other: the new role, a saved key, somebody’s old sign-in. That is called a fallback. Take the old ones away, run the job again and read the log once more."
+    }
+  ],
+  "goal": "Give a job an account of its own with only the rights that it needs, and prove that the old way is closed.",
+  "mins": 18,
+  "cue": "A job is not a person. Do not let it wear one’s account.",
+  "rule": "Use the job’s own short-lived role for one environment. Do not borrow a person’s account, even when it works.",
+  "lesson": {
+    "case": "A build job used to publish with the account of a developer. Now it has a role of its own. But staging and production both trust this role, and the job only needs staging. The developer is about to leave the company and can still recover the old account.",
+    "teach": "A job is not a person, so it gets an identity of its own and never borrows one. Give every job a separate role for each environment, so that the one for staging opens nothing in production. Tie the role to one verified build, allow only the actions that the job needs, and let the access end after minutes. After the change, read in the log of the cloud which identity it really accepted, because a job that is refused with its new role may quietly go back to the old account. Close the old account completely: its rights, its open sessions and its way of recovery. Then somebody who stays takes over whatever still needs an owner. Some clouds accept tokens from more than one issuer, so test each issuer against the same limit. A limit is proven with two tries. One of them has to work, and the other has to be refused.",
+    "records": [
+      "Build B · has to publish to staging",
+      "Trust rule · staging and production both accept the role",
+      "Old account · the leaving developer can still recover it"
+    ],
+    "questions": [
+      {
+        "ask": "A build job has to publish to staging. So far it used the account of a developer who is leaving. Which identity should it get?",
+        "options": [
+          "A role of its own, only for staging, that ends with the job",
+          "One administrator role for staging and production",
+          "The developer’s account, because that already works"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The job needs staging for a few minutes. Every right beyond that only helps somebody who breaks in.",
+        "said": [
+          [
+            "its own short-lived role",
+            "a role for staging only",
+            "a small role just for this job",
+            "a service account that can only reach staging",
+            "a temporary identity that expires after the job"
+          ],
+          [
+            "admin for both environments",
+            "one administrator for everything",
+            "full admin rights, so that nothing breaks",
+            "make it admin, then it always works",
+            "the same big role everywhere"
+          ],
+          [
+            "keep the developer’s login",
+            "the old account works fine",
+            "leave it under the developer’s name",
+            "just go on with the account that we have"
+          ]
+        ]
+      },
+      {
+        "ask": "You moved a job from a person’s account to a role of its own. The first run is green. What do you check?",
+        "options": [
+          "In the log of the cloud, which identity it accepted",
+          "That the new role has a clear name",
+          "That the next run is green too"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The job may have gone back to the old account without telling you. The cloud knows who really came in.",
+        "said": [
+          [
+            "which account the cloud saw",
+            "look in the cloud log who signed in",
+            "whether the cloud really accepted the new role",
+            "see if the job went back to the old account"
+          ],
+          [
+            "the name of the role",
+            "what the role is called",
+            "that the name makes sense"
+          ],
+          [
+            "no errors, so fine",
+            "that the job is green",
+            "that it finished without errors",
+            "it ran through to the end"
+          ]
+        ]
+      },
+      {
+        "ask": "A build job got a role of its own. Staging accepts it, and production refuses it. But the old account of the developer still exists. What is left to do?",
+        "options": [
+          "Close the old account: its sessions, its recovery and every way back to it",
+          "Nothing, because both tests went well",
+          "Keep the old account until the next audit, to be safe"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The new role is in order. But the old door is still open, and a person who is leaving can walk through it.",
+        "said": [
+          [
+            "disable the old account",
+            "shut it down for good",
+            "end the open sessions and remove the recovery phone",
+            "delete the old account and test that it is refused",
+            "make sure that nobody can get back in"
+          ],
+          [
+            "nothing, we are finished",
+            "nothing more, the tests are fine",
+            "all done, it works",
+            "no more work, both tests passed"
+          ],
+          [
+            "leave it as a backup",
+            "wait until the audit",
+            "keep it in case the new role breaks",
+            "do not touch it for now"
+          ]
+        ]
+      },
+      {
+        "ask": "You limited the role of a build job to staging. Which two notes show best that the limit works?",
+        "options": [
+          "The new trust rule, which names only staging",
+          "Both logs: staging let the job in, production refused it",
+          "A token that still works, so that others can try it",
+          "The name of the role, because it says “staging”"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The rule says what should happen, and the logs show what did. A working token belongs in no note at all.",
+        "said": [
+          [
+            "the policy that allows staging only",
+            "the changed trust policy",
+            "the rule itself"
+          ],
+          [
+            "what staging and production answered",
+            "one accepted and one refused try",
+            "the log entries from both environments",
+            "proof that production said no"
+          ],
+          [
+            "a live token",
+            "the access token itself",
+            "a key that they can test with"
+          ],
+          [
+            "the role is called staging",
+            "the role name says it",
+            "you can see it in the name"
+          ]
+        ]
+      }
+    ],
+    "practice": "Choose one job that runs by itself. Write down whose account it uses, what it may do, what it needs, and who can still get into the old account.",
+    "rubric": [
+      "Uses one role for testing and another one for the live system",
+      "Closes the old account together with its way back in",
+      "Tries one thing that is allowed and one that is not"
+    ],
+    "next": "Ask which jobs would stop if one certain colleague left tomorrow."
+  },
+  "scene": {
+    "setting": "You approve identities for build jobs. A job gets its own short-lived role, for one environment.",
+    "ask": "Job {job} asks for access to publish to {env}.",
+    "act": "Grant the access",
+    "facts": [
+      {
+        "id": "identity",
+        "where": "Identity it will use",
+        "ok": [
+          "A role of its own that lasts fifteen minutes.",
+          "A role that only {job} can take. It ends with the job."
+        ],
+        "bad": [
+          "{person}’s personal account, because that already works.",
+          "The saved sign-in of {person}, who knows about it."
+        ],
+        "why": "A job must not act as a person."
+      },
+      {
+        "id": "reach",
+        "where": "What the role can reach",
+        "ok": [
+          "{Env} and nothing else.",
+          "Only {env}. A test against production was refused."
+        ],
+        "bad": [
+          "{Env} and production, under the same trust rule.",
+          "Everything that the team publishes, {env} included."
+        ],
+        "why": "The role reaches further than the job."
+      },
+      {
+        "id": "old",
+        "where": "The old way in",
+        "ok": [
+          "Closed. A test sign-in with it was refused.",
+          "The old key was deleted yesterday. Nothing has asked for it since."
+        ],
+        "bad": [
+          "Still open, as a fallback.",
+          "The old key works until somebody finds the time to delete it."
+        ],
+        "why": "The job can quietly go back to the old identity."
+      }
+    ],
+    "lure": [
+      "The role has a very clear name.",
+      "The last forty deployments worked."
+    ],
+    "scare": [
+      "The role was created this morning.",
+      "The job runs at 03.00."
+    ],
+    "slots": {
+      "job": [
+        "publish-11",
+        "publish-14",
+        "publish-20"
+      ],
+      "env|Env": [
+        [
+          "staging",
+          "Staging"
+        ],
+        [
+          "the demo site",
+          "The demo site"
+        ],
+        [
+          "the test track",
+          "The test track"
+        ]
+      ],
+      "person": [
+        "Dorian",
+        "Meike",
+        "Sunil"
+      ]
+    }
+  },
+  "sources": [
+    "NHI"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-250",
+      "CWE-266",
+      "CWE-269",
+      "CWE-271",
+      "CWE-272"
+    ],
+    "asi": [
+      "ASI03"
+    ],
+    "controls": [
+      "SC03"
+    ],
+    "maturity": "IAM-04"
+  },
+  "topics": [
+    "privilege escalation",
+    "service account",
+    "non-human identity",
+    "iam role",
+    "oidc trust",
+    "workload identity",
+    "least privilege",
+    "managed identity",
+    "machine identity",
+    "service principal",
+    "elevation of privilege",
+    "app registration",
+    "overprivileged"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

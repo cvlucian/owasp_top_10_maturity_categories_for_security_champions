@@ -1,0 +1,28 @@
+// The house: one container inside the EU, its running copy in R2, and mail through Cloudflare. See docs/cloudflare.md.
+// Secrets do not belong into this file. Put them in with: npx wrangler secret put NAME
+{
+  "name": "securi-fu-house",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false, // Nobody reaches the house past the door.
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "containers": [
+    {
+      "class_name": "House",
+      "scheduling_policy": "durable_object",
+      "images": { "house": { "dockerfile": "../../Dockerfile", "build_context": "../../..", "jurisdictions": ["eu"] } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }] },
+  "exports": { "House": { "type": "durable-object", "storage": "sqlite" } },
+  "r2_buckets": [{ "binding": "STORE", "bucket_name": "securi-fu", "jurisdiction": "eu" }],
+  "send_email": [{ "name": "MAIL", "allowed_sender_addresses": ["house@securi.foo"] }],
+  "vars": {
+    "JURISDICTION": "eu",
+    "SIZE": "basic",
+    "SECURIFU_SITE": "https://securi.foo",
+    "SECURIFU_MAIL_FROM": "Securi Fu <house@securi.foo>"
+  }
+}

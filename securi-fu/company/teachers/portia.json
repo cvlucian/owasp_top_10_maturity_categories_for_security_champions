@@ -1,0 +1,483 @@
+{
+  "id": "portia",
+  "seat": "B5",
+  "row": "Build",
+  "course": "DLC3",
+  "name": "Portia",
+  "play": {
+    "title": "The Merchant of Venice",
+    "author": "William Shakespeare",
+    "year": "about 1596"
+  },
+  "story": "The contract allowed a pound of flesh. She read it aloud, word by word, and found no mention of blood.",
+  "hello": "Show me the sentence. Then show me the test.",
+  "voice": "Calm and exact. Reads slowly and wins.",
+  "talk": {
+    "right": [
+      "That holds. You could test it in court.",
+      "Correct. You read the whole sentence."
+    ],
+    "wrong": [
+      "Read it once more, slowly. What does it not say?",
+      "It sounds reasonable. Show me how you would test it."
+    ],
+    "done": "The case is closed, and you have won it. You are done with me. When a sentence cannot be tested, write it again. Take your time.",
+    "passed": "You passed. I have read every line of this paper, and it holds. You decided, and nobody was harmed."
+  },
+  "title": "Make the specification testable",
+  "knows": [
+    "requirements that can be tested",
+    "GitHub Spec Kit and Kiro",
+    "acceptance criteria"
+  ],
+  "when": [
+    "Plan a new feature",
+    "Write a specification for a coding agent",
+    "Write requirements or user stories",
+    "Describe what the software has to do",
+    "Accept software that a supplier delivers",
+    "Write down what a customer wants us to build",
+    "Turn an idea into a task for an agent",
+    "Agree with a supplier on what they deliver",
+    "Decide when something is finished"
+  ],
+  "asked": [
+    {
+      "q": "How do I write a testable requirement?",
+      "also": [
+        "How do I phrase a requirement so that I can test it?",
+        "What makes a requirement testable?",
+        "What does a good requirement look like?",
+        "How do I write a security requirement?",
+        "Our requirement just says that the system must be secure"
+      ],
+      "a": "Say who does what, at which moment, and what one can see afterwards. “The system is secure” cannot be tested, but “A person whose access has ended gets no file” can. Read your sentence and ask: what would I see if it were broken? If you have no answer, write it again."
+    },
+    {
+      "q": "What are acceptance criteria?",
+      "also": [
+        "How do I write acceptance criteria?",
+        "How do I write given, when, then?",
+        "What is Gherkin?",
+        "Can you show me an acceptance criterion?"
+      ],
+      "a": "The conditions under which everybody agrees that the work is done. A clear form is given, when, then: given an export in the queue, when the access ends, then no file arrives. Gherkin is this form with fixed words, so that a program can test it. Agree on them before the code, and for each case that works, write one that is refused."
+    },
+    {
+      "q": "What is a threat model?",
+      "also": [
+        "How do I do threat modelling?",
+        "Where do I start with a threat model?",
+        "When do I need a threat model?",
+        "How do I review a design for security?"
+      ],
+      "a": "Four questions about a plan: what are we building, what can go wrong, what do we do about it, and did it work? Draw the parts and the path of the data on one page, and mark each place where a stranger’s data comes in. An hour with the team is a good start. Do it before the code, and again when the plan changes."
+    },
+    {
+      "q": "What are GitHub Spec Kit and Kiro?",
+      "also": [
+        "What is Spec Kit?",
+        "What is Kiro?",
+        "What is the difference between Spec Kit and Kiro?",
+        "How do I start with Spec Kit?",
+        "Does Spec Kit work with my coding assistant?"
+      ],
+      "a": "Two ways to lead a coding agent with a specification. Spec Kit is an open source toolkit from GitHub that works with different agents: principles, specification, plan, tasks, code. Kiro is a development environment from AWS, with requirements, design and tasks built in. Start with one small feature, and remember that neither of them knows whether your sentence is right."
+    },
+    {
+      "q": "What is spec-driven development?",
+      "also": [
+        "Why do I need a specification at all?",
+        "Why do I need a spec when the agent writes the code?",
+        "Is spec-driven development not just waterfall?",
+        "What is SDD?"
+      ],
+      "a": "You write down what the software has to do, and then an agent or a person builds it from that text. The agent guesses less, and you can measure the result against the text. It is not waterfall again, because the text is short and changes together with the code. Without tests that belong to it, it is only a letter."
+    },
+    {
+      "q": "What is an abuse case?",
+      "also": [
+        "What is a misuse case?",
+        "What is a negative test?",
+        "How do I test for misuse?",
+        "How do I test that something is refused?",
+        "How do I write a test for something that must not happen?"
+      ],
+      "a": "A user story from the wrong side: “As a former member, I want to download one more file.” Write one for each story that matters, and add what has to happen then: no file, and an entry in the log. It becomes a negative test, one that has to be refused. You need no tricks for it, only a suspicious reading."
+    },
+    {
+      "q": "What does secure by design mean?",
+      "also": [
+        "What is security by design?",
+        "What is secure by default?",
+        "When do I start to think about security?",
+        "Can we add the security at the end?",
+        "Does the law require secure by design?"
+      ],
+      "a": "Security is decided in the plan and not added at the end, and the safe setting is the one that people get when they do nothing. In practice, each feature has its security rule and its test before anybody writes code. Some laws ask for this. Whether they apply to your product, your legal department decides."
+    },
+    {
+      "q": "Can an AI write the requirements?",
+      "also": [
+        "Can ChatGPT write my requirements?",
+        "Can I let an agent write the specification?",
+        "May an agent change the specification?",
+        "Who writes the requirements?",
+        "Who decides what is secure enough?"
+      ],
+      "a": "An AI may draft them, but it does not know what you have promised, and it fills a gap with what sounds usual. So read every sentence slowly and ask: who agreed to this? The person who answers for the product decides. The people who build and test it help to find the words."
+    },
+    {
+      "q": "The requirement is unclear. What do I do?",
+      "also": [
+        "I do not understand the requirement",
+        "The spec can be read in two ways",
+        "Two requirements contradict each other",
+        "Something is missing in the spec",
+        "The agent guessed what I meant"
+      ],
+      "a": "Do not guess, and do not let the agent guess. Write down both ways to read the sentence, with an example for each, and ask the person who decides: which one? Put the answer into the specification and not into a chat. What nobody decides is decided by whoever writes the code."
+    },
+    {
+      "q": "How do I link requirements and tests?",
+      "also": [
+        "What is traceability?",
+        "How do I trace a requirement to its test?",
+        "Why do requirements have numbers?",
+        "How do I know that every requirement was built?",
+        "Which requirements have no test?"
+      ],
+      "a": "Give each rule a short name, such as R7, and write it next to the design, the task and the test. Then you can follow it in both directions, and that is called traceability. A red test tells you which promise is broken, and a rule without a test stands out. A simple table is enough for a start."
+    },
+    {
+      "q": "All tasks are ticked. Is the work done?",
+      "also": [
+        "When are we done?",
+        "Is it done when all tests are green?",
+        "What does definition of done mean?",
+        "The agent has completed all tasks",
+        "Can I accept the work now?"
+      ],
+      "a": "Ticks speak about the plan, not about the promise. Look for tasks that were marked as optional or left out. Then take each rule and ask for two results from this version, one case that worked and one that was refused, and write that down as your definition of done. If one of them is missing, the answer is: not yet."
+    },
+    {
+      "q": "How long should a specification be?",
+      "also": [
+        "How much do I have to write down?",
+        "How detailed should a spec be?",
+        "Do small changes need a spec?",
+        "We have no time to write long specifications",
+        "Is this not too much paperwork?"
+      ],
+      "a": "As long as a stranger needs to build the right thing, and no longer. For a small change, one sentence and two examples will do. For money, access and personal data, every rule needs its test. If a sentence changes nothing in the code or in a test, strike it out."
+    },
+    {
+      "q": "Which security requirements do I need?",
+      "also": [
+        "Where do I find a list of security requirements?",
+        "Is there a checklist for security requirements?",
+        "What is ASVS?",
+        "Do we have to follow the OWASP ASVS?",
+        "Nobody gave me any security requirements"
+      ],
+      "a": "Begin with four questions: who may see which data, what must never happen with money, what has to be in the log, and what happens when something fails? For a list to choose from, take the OWASP ASVS, an open standard whose requirements can be tested. Choose what fits your risk, unless a contract asks for more. Then put each one into your own words, with its test."
+    },
+    {
+      "q": "At which moment do I have to check?",
+      "also": [
+        "When do I check the permission?",
+        "Is it enough to check only once?",
+        "Do I check at the start or at the end?",
+        "The access was checked when the job started",
+        "What if something changes while the job is waiting?"
+      ],
+      "a": "Check at the moment that the rule names. If it speaks of delivery, a check at the start is not enough, because in between somebody may leave or a permission may be withdrawn. So check again just before the file goes out. If your rule names no moment, that is the first thing to repair."
+    },
+    {
+      "q": "What is the difference between a rule and a test?",
+      "also": [
+        "Is a requirement the same as a test?",
+        "Why do I need a test when I have a rule?"
+      ],
+      "a": "The rule says what has to be true, and the test shows whether it is. “Nobody sees the statements of others” is a rule. “Ana asks for Ben’s statement and is refused” is a test. A rule without a test is a wish. A test without a rule checks something that nobody asked for. Write them together, and give both the same number."
+    },
+    {
+      "q": "Who signs off the requirements?",
+      "also": [
+        "Who approves the specification?",
+        "Who decides what the software has to do?"
+      ],
+      "a": "One person who knows the business and can say no, by name. They read it together with somebody who builds it and somebody who tests it, because each of them sees another hole. The approval counts for this version. When a sentence changes, they read again. A signature under a text that nobody has read is worth nothing."
+    },
+    {
+      "q": "The customer keeps changing their mind. What do I do?",
+      "also": [
+        "The client keeps changing his mind",
+        "The requirements change all the time"
+      ],
+      "a": "Let them, but write each change down: the day, the reason, and what falls out for it. Then have it approved again. Keep the steps small, so that a new idea costs a week and not a year. What must not change without a word are the conditions for done and the rules for safety. I once won a case because one sentence had stayed as it was."
+    }
+  ],
+  "goal": "Turn a security rule into a test that has to pass before anything goes live.",
+  "mins": 10,
+  "cue": "If you cannot test the sentence, rewrite the sentence.",
+  "rule": "Turn each requirement into one test that has to pass and one that has to be refused. Check the promise at the moment that the requirement names.",
+  "lesson": {
+    "case": "Rule R7 is about exports. Whoever asks for one must still have the same access, in the same workspace, when the file is delivered. The design checks the access only when the export joins the queue. The coding agent marked the test at delivery as optional and then finished all required tasks.",
+    "teach": "Follow a rule all the way, from the sentence to the design, the task, the test and the result, and stop at the first place that says something else. GitHub Spec Kit goes this way with principles, a specification, a plan, tasks and code. It helps you to clear up open questions, to compare these papers before the code is written, and to compare the code with them afterwards. And Kiro can begin with the requirements or with the design, but both ways have to arrive at the same promise. An optional test protects nobody, because a rule that must hold needs a test that must pass. Give that test a clear ending: given an export in the queue, when the access ends before delivery, then the recipient gets no file. Look at who received the file, because that is what the rule is about. New access does not bring an old request back to life, and when nobody knows whether the access still counts, the file waits. Keep two results, one for each direction: a person with access gets the file, and a person without access gets none.",
+    "records": [
+      "R7 · the same access still has to count at delivery, also after a retry",
+      "Design D4 · checks the access only when the export joins the queue",
+      "Task T9 · test for access that ends before delivery, marked as optional"
+    ],
+    "questions": [
+      {
+        "ask": "A rule says: check the access at delivery. The design checks it earlier, the test was optional, and the review found nothing. Where did it go wrong first?",
+        "options": [
+          "In the design, because it checks too early",
+          "In the tests, because the important one was optional",
+          "In the review, because nobody noticed it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The design is the first place that does not say what the rule says. Repair it there, and then everything that was built on it.",
+        "said": [
+          [
+            "the design",
+            "it was planned in the wrong way",
+            "the design looks at the access at the wrong moment",
+            "the check comes too early, already in the queue"
+          ],
+          [
+            "in the tests",
+            "the optional test",
+            "the test was not required",
+            "somebody could skip the test"
+          ],
+          [
+            "the reviewer missed it",
+            "nobody saw it in the review",
+            "in the code review",
+            "the review was not careful enough"
+          ]
+        ]
+      },
+      {
+        "ask": "One test checks that nobody gets a file after their access has ended. The coding agent has marked it as optional. What do you change?",
+        "options": [
+          "Make the test required and link it to the rule",
+          "Leave it optional and raise the test coverage elsewhere",
+          "Give it the label “security”, so that nobody overlooks it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "An optional test gets skipped when time is short. And the link shows which promise is broken when the test turns red.",
+        "said": [
+          [
+            "it has to be mandatory",
+            "the test must always run",
+            "not optional any more, and connected to the requirement",
+            "a required test that belongs to the rule"
+          ],
+          [
+            "more tests in other places",
+            "it can stay optional",
+            "better coverage is enough",
+            "write other tests instead"
+          ],
+          [
+            "label it as a security test",
+            "put a security tag on it",
+            "rename the test",
+            "a clearer name, so that people see it"
+          ]
+        ]
+      },
+      {
+        "ask": "An export may only go to people who still have access. Before the release you see three test results. Which one stops the release?",
+        "options": [
+          "A person whose access had ended got the file",
+          "A person with access got the file on the second attempt",
+          "A refused request was written to the log"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The rule is about who receives the file, and here the wrong person did. The other two results are what you want to see.",
+        "said": [
+          [
+            "a person without access got the file",
+            "somebody received it who was not allowed to any more",
+            "a former member still got the export",
+            "the file went to a person who had already left"
+          ],
+          [
+            "it only worked the second time",
+            "the retry",
+            "that it needed two attempts",
+            "the first delivery failed"
+          ],
+          [
+            "the entry in the log",
+            "that a request was refused",
+            "there is a refusal in the log",
+            "the log shows a denied request"
+          ]
+        ]
+      },
+      {
+        "ask": "You want to show that the rule about exports was built and that it works. Which two things do you need?",
+        "options": [
+          "A trail from the rule to the design and to the required test",
+          "Two results from this version: one file delivered, one refused",
+          "File names in the agreed style",
+          "The number of tasks that are done"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The trail shows that the rule became part of the work. The two results show that it holds in both directions.",
+        "said": [
+          [
+            "the link between requirement, design and test",
+            "that I can follow the rule to its test",
+            "a trace from the requirement to the test",
+            "which test belongs to which rule"
+          ],
+          [
+            "one person got the file, the other one did not",
+            "what happened in both cases",
+            "a delivery that worked, and one that was refused",
+            "the real results for allowed and denied"
+          ],
+          [
+            "consistent file names",
+            "the naming convention",
+            "that all files are named in the same way",
+            "tidy names"
+          ],
+          [
+            "how many tasks were ticked off",
+            "all tasks are completed",
+            "the task count",
+            "a hundred per cent of the tasks"
+          ]
+        ]
+      }
+    ],
+    "practice": "Take one sentence from your requirements that says “secure” or “only authorised”. Write it again as an example: given this, when that happens, then exactly this.",
+    "rubric": [
+      "Has a result that somebody else can answer with yes or no",
+      "Makes the test a must that nobody can skip",
+      "Shows one case that is allowed and one that is refused"
+    ],
+    "next": "Look for the word “optional” in your task list, and ask what happens when nobody does it."
+  },
+  "scene": {
+    "setting": "You sign off requirements at Halden Rail. Requirement R7 says: an export reaches only a person who holds an active grant at the moment of delivery.",
+    "ask": "{team} asks you to accept the work on {item}.",
+    "act": "Accept the work",
+    "facts": [
+      {
+        "id": "design",
+        "where": "Design",
+        "ok": [
+          "Checks the grant when the export is queued and again when it is delivered.",
+          "Checks the grant at the last moment, just before the file goes out."
+        ],
+        "bad": [
+          "Checks the grant when the export is queued.",
+          "Checks the grant once, at the start. The delivery relies on that answer."
+        ],
+        "why": "R7 is about delivery. The design checks too early."
+      },
+      {
+        "id": "task",
+        "where": "Test task",
+        "ok": [
+          "The test for a grant that ends before delivery is required.",
+          "The work only counts as done when the test for an ended grant has passed."
+        ],
+        "bad": [
+          "The test for a grant that ends before delivery is optional.",
+          "The test for an ended grant can be left out if time is short."
+        ],
+        "why": "A required promise needs a required test."
+      },
+      {
+        "id": "result",
+        "where": "Observed results",
+        "ok": [
+          "The current holder got the file. The former holder got nothing.",
+          "Two people tried. The one with a grant got the file, and the one without it did not."
+        ],
+        "bad": [
+          "The former holder got nothing. Nobody tried a current holder.",
+          "One person tried, without a grant, and got nothing."
+        ],
+        "why": "Only half is tested. A service that delivers nothing would pass too."
+      }
+    ],
+    "lure": [
+      "All required tasks are ticked.",
+      "The specification is beautifully formatted."
+    ],
+    "scare": [
+      "The document has had nine versions.",
+      "{team} used a different template."
+    ],
+    "slots": {
+      "team": [
+        "The export team",
+        "The portal team",
+        "The archive team"
+      ],
+      "item": [
+        "exports v3",
+        "scheduled exports",
+        "the retry queue"
+      ]
+    }
+  },
+  "sources": [
+    "SPEC",
+    "KIRO",
+    "KIROTASK",
+    "BDD"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-657",
+      "CWE-840"
+    ],
+    "asi": [],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "API-06"
+  },
+  "topics": [
+    "security requirements",
+    "secure design",
+    "threat model",
+    "security specification",
+    "spec kit",
+    "secure by design",
+    "threat modelling",
+    "threat modeling",
+    "spec-driven development",
+    "abuse case",
+    "design review"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

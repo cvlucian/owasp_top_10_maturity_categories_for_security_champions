@@ -1,0 +1,485 @@
+{
+  "id": "birnam",
+  "seat": "C3",
+  "row": "Run",
+  "course": "OPS3",
+  "name": "Birnam Wood",
+  "play": {
+    "title": "Macbeth",
+    "author": "William Shakespeare",
+    "year": "about 1606"
+  },
+  "story": "A king was told that he was safe until the forest came to his castle. He looked at the map and slept well. The forest came.",
+  "hello": "I am a forest. I moved, and nobody updated the map.",
+  "voice": "Slow, leafy and unhurried. The only teacher here who is a forest.",
+  "talk": {
+    "right": [
+      "Yes. You looked at the ground and not at the map.",
+      "The leaves agree."
+    ],
+    "wrong": [
+      "Slowly. The map says one thing. What do the trees say?",
+      "No. The king thought so too, and he slept well."
+    ],
+    "done": "You are done with me. You may walk on. When you come back, look again, because by then I may have moved.",
+    "passed": "You passed. All of us saw it, and a forest does not move for just anybody."
+  },
+  "title": "Cloud drift after a support change",
+  "knows": [
+    "infrastructure as code",
+    "drift",
+    "emergency changes"
+  ],
+  "when": [
+    "Set up a server or a cloud store",
+    "Open a port in the firewall",
+    "Change a cloud setting by hand",
+    "Clean up the cloud",
+    "Write Terraform",
+    "Check what is open to the internet",
+    "Change something quickly in the Azure or AWS portal",
+    "Open a cloud folder for a short time",
+    "Give somebody access to a server",
+    "Set up backups in the cloud",
+    "Move to the cloud"
+  ],
+  "asked": [
+    {
+      "q": "What is drift?",
+      "also": [
+        "What does configuration drift mean?",
+        "Why does the cloud not match the template?",
+        "The template is correct, so why is it open?",
+        "The live setting is different from the template",
+        "Our code says private, but it is public",
+        "What is Terraform drift?",
+        "What is configuration drift?"
+      ],
+      "a": "The gap between what your template says and what is really there. It grows quietly, when somebody changes a setting by hand or a clean-up job stands still. I moved, and the map stayed the same. When the two differ, believe the live setting, and if it lets strangers in, close it first and ask afterwards who changed it."
+    },
+    {
+      "q": "How do I notice drift?",
+      "also": [
+        "How can I detect drift?",
+        "How often should I check for drift?",
+        "Can I compare the code with the cloud?",
+        "How do I find out who changed a setting?",
+        "Can I get a warning when the infrastructure changes?"
+      ],
+      "a": "Let a job compare code and cloud every night, and not only when you roll something out. Most tools for infrastructure as code can show what they would change, without doing it. What nobody ever wrote into the code is missing there. So read the activity log of the cloud as well, and set an alarm for changes by hand."
+    },
+    {
+      "q": "What is infrastructure as code?",
+      "also": [
+        "What does IaC mean?",
+        "Why should I describe servers in code?",
+        "What is Terraform for?",
+        "Is it bad to click everything together in the console?",
+        "How do I get what we built by hand into code?"
+      ],
+      "a": "You describe servers, networks and rights in files, and a tool builds them from that. So a second person can read a change before it happens, and you can build the same thing twice. Begin with one thing that you set up often, and take over the old things piece by piece. A tree keeps its history in rings, and you keep yours in files."
+    },
+    {
+      "q": "Our storage is open to the internet. What do I do?",
+      "also": [
+        "I found a public bucket",
+        "Our files are exposed online",
+        "I made a folder public by mistake",
+        "Anybody can download our files",
+        "Who do I tell about a public bucket?",
+        "How do I make a bucket private?"
+      ],
+      "a": "Note the time and the setting, close the access and delete nothing. Tell your security team now, even if you opened it yourself. If somebody switched logging on, the log shows who read what. If data about people was in there, your data protection officer has to know today, because deadlines can be short."
+    },
+    {
+      "q": "What can strangers see of us on the internet?",
+      "also": [
+        "What do we have on the internet?",
+        "How do I find everything that we expose to the internet?",
+        "What is an external attack surface?",
+        "Should I scan our own public addresses?",
+        "Which of our servers can be reached from outside?"
+      ],
+      "a": "Usually more than the map shows, and all of it together is called your attack surface. List the public addresses, names and stores in all your cloud accounts, then look at them from outside. Find an owner for each one, and close what does not have to be open. Look again on a fixed day, because forests grow."
+    },
+    {
+      "q": "May I change something by hand in an emergency?",
+      "also": [
+        "I changed a setting by hand in the console",
+        "Can I do a hotfix directly in production?",
+        "What is an emergency change?",
+        "Production is down, can I skip the pipeline?",
+        "I opened a port during the outage",
+        "Can I click things in the console?"
+      ],
+      "a": "Yes, if waiting does more harm and your emergency rules allow it. Save the old setting first, and tell somebody what you change and until when. On the next working day it goes into the code, or you take it back. Otherwise the next rollout decides for you, and it does not ask."
+    },
+    {
+      "q": "How do I make sure that an exception ends?",
+      "also": [
+        "Temporary access never gets removed",
+        "The exception has expired, so is it closed?",
+        "How do I clean up old exceptions?",
+        "Who removes an exception when it ends?",
+        "The end date has passed",
+        "The exception ran out last week, so it is closed now, right?"
+      ],
+      "a": "An end date removes nothing by itself. Write down who owns the exception, when it ends and who checks. On that day, read the live setting and try to get in. Look at the clean-up job too, because one that is paused is as quiet as one that has nothing to do."
+    },
+    {
+      "q": "Should drift be repaired automatically?",
+      "also": [
+        "Will the next rollout overwrite my change?",
+        "Can a tool repair drift by itself?",
+        "What is reconciliation?",
+        "What is automatic remediation?",
+        "Something has changed my setting back"
+      ],
+      "a": "For clear cases, yes: a store that must never be public may close by itself. For the rest, let the tool report and a person decide, because it could undo last night’s emergency fix. This putting back is called reconciliation, and the next rollout often does it without asking. If you pause it for maintenance, write down who starts it again and when."
+    },
+    {
+      "q": "How do I test who gets in?",
+      "also": [
+        "How do I check who has access?",
+        "How can I be sure that strangers cannot get in?",
+        "What is an effective permission?",
+        "How do I test a permission?",
+        "My colleagues cannot open it any more"
+      ],
+      "a": "With two tries: one account that should get in, and one from outside that should not. Rules from the group, the store and the whole account come together, and most clouds can show you the result, the effective permission. If your own people are locked out, that is a fault too, so give back exactly what they need."
+    },
+    {
+      "q": "What is the state file?",
+      "also": [
+        "What is a Terraform state?",
+        "Can I put the state file into Git?",
+        "Does the state file contain passwords?",
+        "Where do I store the state?",
+        "Our state file is lost"
+      ],
+      "a": "The memory of the tool: what it has built, and under which name. Passwords can stand in it in plain text, so it does not belong in Git. Keep it in a protected store with few readers, old versions and a lock, so that two people do not write at the same time. If it is lost, get the last version back before you change anything."
+    },
+    {
+      "q": "Does the cloud provider not take care of that?",
+      "also": [
+        "Who is responsible for security in the cloud?",
+        "What is shared responsibility?",
+        "Is our data safe with a big provider?",
+        "Is the provider responsible when our data is open?",
+        "Is the cloud secure by default?"
+      ],
+      "a": "Only of its own half: the buildings, the machines and the service. Your data, your accounts and your settings are your half, and an open store is nearly always on your side. Where the border runs depends on the service. Every large provider describes it, so read that once for each service."
+    },
+    {
+      "q": "What should I check first in a cloud account?",
+      "also": [
+        "What are the most common mistakes in the cloud?",
+        "What is a misconfiguration?",
+        "What are typical misconfigurations?",
+        "How do I secure a new cloud account?",
+        "Which settings should I check first?"
+      ],
+      "a": "Look at five things: what is public, who is an administrator, which keys never end, whether the activity log is on, and which ports the whole internet can reach. Give every administrator a second factor. Then forbid public storage for the whole account, and allow exceptions by name. A misconfiguration is only a setting that is more open than you meant."
+    },
+    {
+      "q": "The cloud scanner shows hundreds of findings. Where do I begin?",
+      "also": [
+        "What is CSPM?",
+        "What is cloud security posture management?",
+        "We cannot fix all these findings",
+        "Which finding do I fix first?",
+        "Our cloud security tool shows too many alerts"
+      ],
+      "a": "With what is open to the internet, holds real data or can hand out rights. Then repair the cause in the template, and many findings fall at once. A posture tool, often called CSPM, only counts the crooked trees, so it helps if somebody has the time to straighten them. What you accept gets an owner and an end date."
+    },
+    {
+      "q": "Nobody knows who owns this server. What do I do?",
+      "also": [
+        "We found an old server that nobody uses",
+        "Who owns this machine?",
+        "Can I delete a server that nobody uses?",
+        "We pay for a machine that nobody knows",
+        "This resource has no owner"
+      ],
+      "a": "Do not delete it yet. Look at its labels, the bill, the activity log and who still talks to it, and ask around with a date. If nobody answers, close it to the outside, make a backup, switch it off and wait some weeks. From now on, nothing new grows here without an owner on its label."
+    },
+    {
+      "q": "A port is open to the whole internet. What do I do?",
+      "also": [
+        "Somebody opened port 22 to the world",
+        "SSH can be reached from everywhere",
+        "Remote desktop is open to the internet"
+      ],
+      "a": "Close it for everybody who does not need it. Do it in the cloud first and then in the files that describe it, or the next run opens it again. Read in the log who came through while it was open. To work on a server, use the way in that your cloud offers, with a sign-in and without an open port. I may stand where I like. Your ports should not."
+    }
+  ],
+  "goal": "Compare what the template says with what is really open in the cloud, and close the gap without locking out the people who need it.",
+  "mins": 20,
+  "cue": "The map is not the forest. Look at the live setting.",
+  "rule": "Read the live permission, not the template. An end date removes nothing by itself. Test with someone who should get in and with someone who should not.",
+  "lesson": {
+    "case": "During a support case, somebody opened a cloud store with preview files to people outside the company. It was an emergency exception, made by hand. The template still says that only staff may get in. The exception ended yesterday. But the clean-up job that removes such things is paused, so nothing has removed it.",
+    "teach": "The template says how the cloud should be, and the live setting says how it is. These two can differ, and then we call it drift. To see who gets in today, read the live permission and try the door from outside. An end date removes nothing by itself, because somebody or something has to take the access away. Write down for every exception who owns it, when it ends and who checks on that day. Close an open door first, then repair it in the usual way. So the template, the cloud and the clean-up job agree again. After every change, test with two people: one who should get in and one who should not. If nobody gets in any more, you have locked out the people who need it, and that is a mistake too.",
+    "records": [
+      "Template · staff only",
+      "Exception · access for outsiders, ended yesterday",
+      "Clean-up job · paused after maintenance"
+    ],
+    "questions": [
+      {
+        "ask": "An emergency change opened a cloud store to outsiders. The ticket says that this ended yesterday. How do you find out whether the store is still open?",
+        "options": [
+          "Read the live permission in the cloud, and try to get in from outside",
+          "Read the template, which says staff only",
+          "Look at the end date on the ticket"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The template and the ticket say what should be. Only the live setting and a try show what is.",
+        "said": [
+          [
+            "check what the cloud says right now",
+            "try to open it as a stranger",
+            "look at the live setting and test it",
+            "open the link in a private window",
+            "open it without signing in"
+          ],
+          [
+            "it is closed in the template",
+            "read the template again",
+            "look in the Terraform code",
+            "the approved plan says staff only"
+          ],
+          [
+            "the end date is over, so it is closed",
+            "the ticket says that it has expired",
+            "it ended yesterday, that is enough"
+          ]
+        ]
+      },
+      {
+        "ask": "A cloud store is still open to outsiders, although the exception for that has ended. What do you do first?",
+        "options": [
+          "Take the outside access away, and get the clean-up job running again",
+          "Change the template, so that it allows the access",
+          "Close the ticket, because the end date has passed"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "First the open door, then the reason why it stayed open. Otherwise the next exception stays open too.",
+        "said": [
+          [
+            "revoke the external access now",
+            "lock the strangers out and fix the cause",
+            "remove the access and start the job again",
+            "close the store now, then repair the clean-up job",
+            "shut the door first"
+          ],
+          [
+            "make the exception official in the template",
+            "write the access into the template",
+            "update the code so that both match"
+          ],
+          [
+            "tick off the ticket",
+            "the ticket is done, it has expired",
+            "nothing more to do, the date has passed"
+          ]
+        ]
+      },
+      {
+        "ask": "You closed a cloud store and tested it: a stranger is refused. But a colleague who needs the store cannot get in either. What do you do?",
+        "options": [
+          "Give the colleague access again, then test it as the colleague and as a stranger",
+          "Leave it closed, because that is safer",
+          "Open it for everybody until there is more time"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The store is there for the people who need it. A lock that keeps them out is a fault too.",
+        "said": [
+          [
+            "let this one person in and test again",
+            "restore the access just for them",
+            "add the colleague and test with a stranger too",
+            "fix the colleague’s permission"
+          ],
+          [
+            "better too strict than too open",
+            "closed is safe",
+            "they have to do without it",
+            "leave it, nobody gets in now"
+          ],
+          [
+            "make it public again for now",
+            "open it again, people have to work",
+            "open it for all until tomorrow"
+          ]
+        ]
+      },
+      {
+        "ask": "You closed the outside access to a cloud store. Which two notes show best that this worked?",
+        "options": [
+          "The live permissions, read after the repair",
+          "Two tries: a colleague got in, a visitor was refused",
+          "The number of access rules that you have",
+          "The template, which says staff only"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The first note shows who may get in now. The second shows that it is true, for both sides.",
+        "said": [
+          [
+            "what the cloud shows now",
+            "the live setting, freshly read",
+            "the permissions after the repair"
+          ],
+          [
+            "one got in and one did not",
+            "a test from inside and one from outside",
+            "the colleague could open it and the stranger could not"
+          ],
+          [
+            "how many rules there are",
+            "we have forty rules",
+            "the count of rules"
+          ],
+          [
+            "the template",
+            "the Terraform file",
+            "what the code says"
+          ]
+        ]
+      }
+    ],
+    "practice": "Pick one exception that somebody made by hand. Write down who needs it, when it ends, and how you would close it and open it again.",
+    "rubric": [
+      "Looks at the live setting, and not only at the template",
+      "Names an owner and a day on which it ends",
+      "Tests with somebody who may get in and with somebody who may not"
+    ],
+    "next": "Ask for the list of all exceptions in your cloud, and count the ones without an end date."
+  },
+  "scene": {
+    "setting": "You look after shared storage at Halden Rail. The template says who should have access. The cloud says who has it.",
+    "ask": "{person} asks you to close the ticket about outside access to {store}.",
+    "act": "Close the ticket",
+    "facts": [
+      {
+        "id": "live",
+        "where": "Live permissions",
+        "ok": [
+          "Read from the cloud just now. Staff only.",
+          "You read the list from the cloud a minute ago. Nobody from outside is on it."
+        ],
+        "bad": [
+          "Read from the cloud just now. Staff and one outside address.",
+          "The plan says staff only. The list in the cloud still has an address from outside."
+        ],
+        "why": "The live setting still lets an outsider in."
+      },
+      {
+        "id": "exception",
+        "where": "The exception",
+        "ok": [
+          "Removed at {time}. The grant is gone.",
+          "It ended yesterday, and the clean-up job took it away at {time}."
+        ],
+        "bad": [
+          "Expired yesterday. The clean-up job is paused.",
+          "It ended yesterday. The clean-up job failed at {time} and has not run again."
+        ],
+        "why": "The end date has passed and nothing has removed the grant."
+      },
+      {
+        "id": "trial",
+        "where": "Access test",
+        "ok": [
+          "A colleague got in. A test visitor was refused.",
+          "Two tries. {person} could open it, and a visitor could not."
+        ],
+        "bad": [
+          "A colleague was refused. A test visitor was refused.",
+          "Two tries. {person} could not open it, and neither could a visitor."
+        ],
+        "why": "Now nobody gets in. The people who need it are locked out."
+      }
+    ],
+    "lure": [
+      "The template is correct and approved.",
+      "The ticket is three weeks overdue."
+    ],
+    "scare": [
+      "The store has a strange name.",
+      "Someone opened the template during the night."
+    ],
+    "slots": {
+      "person": [
+        "Signe",
+        "Marek",
+        "Ayo",
+        "Lucia"
+      ],
+      "store": [
+        "preview-7",
+        "press-photos",
+        "tender-docs"
+      ],
+      "time": [
+        "09.15",
+        "10.40",
+        "13.05"
+      ]
+    }
+  },
+  "sources": [
+    "CCM"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-16",
+      "CWE-276",
+      "CWE-489",
+      "CWE-548",
+      "CWE-552",
+      "CWE-668",
+      "CWE-732",
+      "CWE-942",
+      "CWE-1188",
+      "CWE-1327"
+    ],
+    "asi": [],
+    "controls": [
+      "SC01"
+    ],
+    "maturity": "CLOUD-03"
+  },
+  "topics": [
+    "cloud misconfiguration",
+    "public bucket",
+    "exposed storage",
+    "configuration drift",
+    "terraform",
+    "infrastructure as code",
+    "misconfiguration",
+    "misconfigured",
+    "cloud configuration",
+    "storage bucket",
+    "external attack surface",
+    "attack surface management",
+    "cloud security posture"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

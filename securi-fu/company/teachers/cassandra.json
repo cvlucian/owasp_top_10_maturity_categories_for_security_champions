@@ -1,0 +1,503 @@
+{
+  "id": "cassandra",
+  "seat": "F2",
+  "row": "Decide",
+  "course": "RISK",
+  "name": "Cassandra",
+  "play": {
+    "title": "Agamemnon",
+    "author": "Aeschylus",
+    "year": "458 BC"
+  },
+  "story": "She saw what was coming and said so. Everybody heard her. Nobody did anything.",
+  "hello": "I told them. Show me what changed.",
+  "voice": "Dry, unsurprised, exact about dates. Has heard every promise before.",
+  "talk": {
+    "right": [
+      "As I said. It is pleasant to be heard.",
+      "Correct. Something changed, and you can show it."
+    ],
+    "wrong": [
+      "I saw that answer coming. What did it change?",
+      "They read that too, and nodded. Then nothing happened."
+    ],
+    "done": "You are done with me. You listened, which I did not foresee. A warning is worth what it changes. Change something before Friday.",
+    "passed": "You passed. I saw it coming. For once it was good news, and somebody believed me."
+  },
+  "title": "The audit that changed nothing",
+  "knows": [
+    "audits of agents",
+    "proof of improvement",
+    "before and after"
+  ],
+  "when": [
+    "Prepare for an audit",
+    "Close a finding",
+    "Answer an auditor",
+    "Decide which hole to fix first",
+    "Accept a risk",
+    "Fill in a security questionnaire",
+    "Check whether the findings of last year were really fixed",
+    "Get a certificate such as ISO 27001",
+    "Answer the security questions of a customer",
+    "Write down a risk"
+  ],
+  "asked": [
+    {
+      "q": "Why does nobody fix the findings of an audit?",
+      "also": [
+        "How do I get the findings fixed?",
+        "Why does nothing change after an audit?",
+        "How do I convince my boss to act on a finding?",
+        "The same findings come back every year",
+        "Everybody ignores the audit"
+      ],
+      "a": "A finding without a name and a date belongs to nobody. Give each one an owner who can change the system, a date, and a test that will show the repair. Start with five, not fifty. Put the overdue ones in front of whoever holds the budget, every month, until somebody moves."
+    },
+    {
+      "q": "When can I close a finding?",
+      "also": [
+        "When is a finding fixed?",
+        "What evidence does an auditor want?",
+        "The team says that it is done",
+        "What do I need to show that it is fixed?",
+        "Is it done when the ticket is closed?",
+        "How can I prove that it got better?"
+      ],
+      "a": "A finding is closed when the behaviour has changed and you can show it. You need the change with its version, one case that is now refused, one that still works, and somebody independent who looked. “Done” in a ticket is only a word. I have heard it before."
+    },
+    {
+      "q": "Who accepts a risk?",
+      "also": [
+        "What is risk acceptance?",
+        "Who may sign a risk acceptance?",
+        "Can we just live with the risk?",
+        "Who decides about a risk?",
+        "Can I accept a risk?"
+      ],
+      "a": "A named manager accepts it, one who would answer for the damage and could pay for the repair, not the team that wants to go live. Your risk policy says who may accept how much. Accepting means living with it knowingly, until a set day. Write down the reason, what protects you meanwhile, and the day. Without a day you have only forgotten the risk."
+    },
+    {
+      "q": "Which vulnerability do I fix first?",
+      "also": [
+        "How do I prioritise findings?",
+        "There are too many vulnerabilities",
+        "What does a CVSS score tell me?",
+        "Which vulnerabilities are the most dangerous?",
+        "Which patch is the most urgent?"
+      ],
+      "a": "First what is already used in attacks and can be reached from the internet. Then whatever would give a stranger control over money, data or accounts. A score such as CVSS rates the weakness, and it does not know where your system stands. What nobody needs any more, switch off. It never has to be patched again."
+    },
+    {
+      "q": "How fast do we have to patch?",
+      "also": [
+        "How long do we have to fix a critical vulnerability?",
+        "When do I have to install a patch?",
+        "How many days do we have for a security update?",
+        "What is the patch deadline?",
+        "How much time do we have to patch?"
+      ],
+      "a": "If it is being attacked now and can be reached from outside: today, or take it offline until you can. For everything else your policy needs a number of days for each level. The UK scheme Cyber Essentials allows 14 days for critical and high-risk updates, which is a fair start. Ask compliance which contracts and laws set their own days."
+    },
+    {
+      "q": "How do I audit an AI agent?",
+      "also": [
+        "I have to audit an AI system",
+        "What should an audit of an assistant look at?",
+        "Is there a checklist for an AI audit?",
+        "Which questions do I ask about an agent?",
+        "How do I test what an agent is able to do?"
+      ],
+      "a": "Look at what it can do, not at what it says about itself. List its tools, its permissions and the data that it reaches, and ask who approved each of them. Follow a few real actions to the system that received them. Then try one case that it has to refuse, in a test environment."
+    },
+    {
+      "q": "What if we cannot fix it in time?",
+      "also": [
+        "What if we miss the deadline?",
+        "Can we get more time?",
+        "The repair takes too long and costs too much",
+        "There is no fix for our old system",
+        "What is a compensating control?"
+      ],
+      "a": "Say so before the day, not after it. Make the danger smaller meanwhile: switch the function off, let fewer people reach it, or watch it closely. That is called a compensating control. Then ask the owner of the risk for a new date in writing. More time without a measure is only more time."
+    },
+    {
+      "q": "The AI says that it has learned from the audit. Is that enough?",
+      "also": [
+        "Will the AI do it again?",
+        "The agent says that it understands the finding",
+        "Can I just tell the AI not to do it again?",
+        "The bot promised to do better",
+        "Does an AI improve when it reads the findings?"
+      ],
+      "a": "Reading changes nothing that you can rely on. Tomorrow it may act as before, and telling it again is a wish, not a rule. Change what it is able to do: take the permission away, or let the system behind it refuse. Then repeat the case from the audit and write down what happened."
+    },
+    {
+      "q": "What is the KEV list?",
+      "also": [
+        "What is KEV?",
+        "What does exploited in the wild mean?",
+        "Where can I see which vulnerabilities are exploited?",
+        "Is this vulnerability being exploited?",
+        "Do the CISA deadlines apply to us?"
+      ],
+      "a": "KEV is a public list by the American agency CISA. It names vulnerabilities that attackers have really used, in other words “exploited in the wild”. Compare it with what you run, every week, and do not wait for the next patch day if one of yours is on it. The deadlines bind American federal agencies, the warning is for everybody. What is missing there can still be attacked."
+    },
+    {
+      "q": "There is a new critical vulnerability. What do I do first?",
+      "also": [
+        "What is a zero-day?",
+        "There is no patch yet",
+        "There is a new vulnerability, are we affected?",
+        "A new hole was found, what do I do?",
+        "My boss asks whether we are affected"
+      ],
+      "a": "Answer three questions today: do we have it, can it be reached from outside, and what could it touch? Then follow the maker’s advice, close the access and watch the logs. If attackers knew it before there was a patch, it is called a zero-day. In that case also check whether somebody was in before you closed the door."
+    },
+    {
+      "q": "Can the team check its own fix?",
+      "also": [
+        "Who reviews the fix?",
+        "Do we need an independent tester?",
+        "Who signs off the fix?",
+        "Can we test it ourselves?",
+        "We are too small for an independent review"
+      ],
+      "a": "The builders may test it, and they should, but somebody else closes it. A critical finding needs a named person who did not build the change and loses nothing by saying no. In a small company that can be somebody from another team or from outside. The builders answer questions, the other person signs."
+    },
+    {
+      "q": "What if the finding is wrong?",
+      "also": [
+        "The auditor is wrong",
+        "I do not agree with the auditor",
+        "This is not a real problem",
+        "We want to contest a finding",
+        "How do I argue with an auditor?"
+      ],
+      "a": "Then show it. Repeat the test together with the auditor, and put the result and the date into the report. If the finding is true and you only think that it does not matter, that is a risk decision, and the owner of the risk signs it. Saying nothing does not count as an objection."
+    },
+    {
+      "q": "Should I tell the auditor about a problem that I know of?",
+      "also": [
+        "How do I prepare for an audit?",
+        "The auditor is coming tomorrow",
+        "Should I hide it from the auditor?",
+        "What does an auditor want to see?",
+        "Will I get into trouble if the audit finds something?"
+      ],
+      "a": "Show your gaps before they find them. Give them your own list, each gap with an owner and a date. It is the best thing that you can show, because it proves that you look. A gap that you hid costs you more than the gap. Have the list of systems, the last test results and the open findings ready."
+    },
+    {
+      "q": "What is the difference between a finding, a vulnerability and a risk?",
+      "also": [
+        "What is a vulnerability?",
+        "What is a risk?",
+        "What is an audit finding?",
+        "Is a finding the same as a vulnerability?",
+        "What is a CVE?"
+      ],
+      "a": "A vulnerability is a weak spot, and a known one usually has a number, the CVE. A finding is written proof that something is not as it should be. A risk is what could happen to you because of it, and how bad that would be. You repair the first, close the second and decide about the third."
+    },
+    {
+      "q": "What happens after an audit?",
+      "also": [
+        "The audit is over, what now?",
+        "What do we do with the audit report?",
+        "When does the auditor come back?"
+      ],
+      "a": "Each finding gets an owner, a date and a test that will show the repair. Then the owners repair, somebody else tries it, and only then is a finding closed. What you do not repair, somebody has to accept by name. Ask for the next visit now, in three months and not in a year, because a date makes things move."
+    },
+    {
+      "q": "What is ISO 27001?",
+      "also": [
+        "Do we need ISO 27001?",
+        "What is SOC 2?",
+        "What is an ISMS?"
+      ],
+      "a": "A standard for how a company looks after its security: who is responsible, which risks there are, what is done about them, and how that is checked. An outside auditor can certify it. SOC 2 is a report by an auditor with a similar aim, and customers in America ask for it most. Neither says that nothing will happen. They say that you have a way to notice and to improve."
+    }
+  ],
+  "goal": "Tell a recommendation from a repair, and close a finding only with proof.",
+  "mins": 18,
+  "cue": "A warning is worth what it changes.",
+  "rule": "Do not report a finding as fixed because you have read it. Show the change, one refused case, one working case and an independent review.",
+  "lesson": {
+    "case": "An AI assistant can cancel a booking although the customer has not agreed, or has changed their mind. An audit calls this a critical finding. Somebody proposes a rule: no cancellation without a consent that still counts. Then the system reports that it has read the audit. Nothing shows that the rule was ever switched on.",
+    "teach": "An audit report is something to read, so never paste it into the instructions of an agent and call that a repair. Switch the dangerous function off until the finding is closed, and name a person who looks at the evidence and decides. Choose one small rule, try it next to the old behaviour in a test environment, get the change approved, and keep the old version. A rule that refuses everybody is not finished, because people who may cancel have to be able to do it. After the release somebody independent compares before and after with two cases: one that has to be refused and one that has to work.",
+    "records": [
+      "Finding · critical, the assistant cancels without a current consent",
+      "Proposed rule · ask for a consent that still counts",
+      "Proof that the rule is live · none"
+    ],
+    "questions": [
+      {
+        "ask": "An audit found that an AI assistant cancels bookings without consent. Now the assistant reports that it has read the audit. What is proven so far?",
+        "options": [
+          "Only that there is a finding",
+          "That the assistant has learned from it",
+          "That the new rule is live everywhere"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Reading a report is not a change. Nobody has seen the assistant refuse a cancellation yet.",
+        "said": [
+          [
+            "nothing, only that there is a problem",
+            "just the finding itself",
+            "there is a gap, no more than that",
+            "that something is wrong",
+            "that the audit found a hole"
+          ],
+          [
+            "it knows better",
+            "it will not do it again",
+            "the AI has been trained with the report",
+            "the assistant understood its mistake",
+            "it learned its lesson"
+          ],
+          [
+            "it is fixed",
+            "the gap is closed",
+            "the rule works in all systems",
+            "the change has been rolled out"
+          ]
+        ]
+      },
+      {
+        "ask": "A critical finding about your AI assistant is waiting for a decision. Who looks at the evidence and decides?",
+        "options": [
+          "A named person with the authority to decide, who did not report it",
+          "The assistant itself, because it knows its own rules",
+          "Whoever reported it, because they know it best"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Somebody independent has to see the evidence. Neither the assistant nor the finder can judge their own case.",
+        "said": [
+          [
+            "an independent human",
+            "somebody with a name and the power to decide",
+            "a manager who was not involved",
+            "a responsible person from another team"
+          ],
+          [
+            "the assistant",
+            "the AI",
+            "the agent itself",
+            "let the bot check itself",
+            "it can judge that alone"
+          ],
+          [
+            "the reporter",
+            "the person who handed it in",
+            "the one who found it",
+            "the reporter knows the matter best"
+          ]
+        ]
+      },
+      {
+        "ask": "A new rule should stop cancellations without consent. In the test it refuses every cancellation, also those with consent. What do you do?",
+        "options": [
+          "Keep the function switched off and repair the rule",
+          "Release it, because no wrong cancellation gets through",
+          "Release it, and let support help the customers who are blocked"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A repair that also blocks the people who may cancel is not finished.",
+        "said": [
+          [
+            "do not release it",
+            "repair it first",
+            "leave it off and work on the rule",
+            "send it back, it is not ready",
+            "hold it until both cases are right"
+          ],
+          [
+            "go live, it is safe now",
+            "good enough, all misuse is stopped",
+            "nothing bad gets through, so it works",
+            "better too strict than too loose"
+          ],
+          [
+            "support can do those by hand",
+            "the help desk deals with the complaints",
+            "customers can call us if they are stuck",
+            "let the service desk handle the exceptions"
+          ]
+        ]
+      },
+      {
+        "ask": "You want to report that the assistant no longer cancels without consent. Which two notes prove it best?",
+        "options": [
+          "The approval, with the rule and the build that it belongs to",
+          "What the booking system did before and after, tested by somebody independent",
+          "A chat in which the assistant says that it has learned",
+          "A closed ticket, and nothing else"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "One note shows who decided about which version. The other one shows that the wrong case is now refused and that the right one still works.",
+        "said": [
+          [
+            "who signed it, and for which build",
+            "the decision with its version number",
+            "the approved rule and its release",
+            "the sign-off"
+          ],
+          [
+            "an independent check",
+            "the test by somebody independent",
+            "the same case tried before and after",
+            "that the booking system refuses it now",
+            "a comparison of then and now"
+          ],
+          [
+            "the chat",
+            "what the AI said",
+            "a screenshot of the conversation",
+            "the assistant promised to do better",
+            "the bot says that it understands"
+          ],
+          [
+            "the closed ticket",
+            "just a tick in the list",
+            "the status says closed",
+            "somebody marked it as done"
+          ]
+        ]
+      }
+    ],
+    "practice": "Take one finding from your last audit. Write down what would prove that it is repaired, who looks, and what you do until then.",
+    "rubric": [
+      "Names somebody independent who has tried it",
+      "Shows one case that has to work and one that has to be refused",
+      "Stops the damage until the repair is live"
+    ],
+    "next": "Open one finding that is marked as done, and ask to see the proof."
+  },
+  "scene": {
+    "setting": "You close audit findings at Halden Rail. A finding closes when the behaviour has changed.",
+    "ask": "{team} asks you to close finding {ref}. The assistant could cancel bookings without consent.",
+    "act": "Close the finding",
+    "facts": [
+      {
+        "id": "change",
+        "where": "What changed",
+        "ok": [
+          "A new rule. It is live in build {build}.",
+          "Since build {build}, the booking service asks for consent by itself."
+        ],
+        "bad": [
+          "The assistant has read the audit report.",
+          "The assistant was shown {ref} and says that it understands."
+        ],
+        "why": "Reading a report changes nothing."
+      },
+      {
+        "id": "test",
+        "where": "Before and after",
+        "ok": [
+          "Without consent the cancellation is refused. With consent it works.",
+          "Two tries on build {build}. The one without consent failed, and the one with consent went through."
+        ],
+        "bad": [
+          "Every cancellation is refused, with or without consent.",
+          "Two tries on build {build}. Both failed, also the one with consent."
+        ],
+        "why": "The change blocks the people who may cancel."
+      },
+      {
+        "id": "review",
+        "where": "Who checked it",
+        "ok": [
+          "{reviewer}, who does not work on the assistant.",
+          "{reviewer}, from another team. The builders only answered questions."
+        ],
+        "bad": [
+          "The team that built it.",
+          "Two people from the team that wrote the change. {reviewer} has not seen it."
+        ],
+        "why": "A critical finding needs someone independent."
+      }
+    ],
+    "lure": [
+      "The finding is 89 days old and turns red tomorrow.",
+      "The assistant says that it has learned from this."
+    ],
+    "scare": [
+      "The audit was done by an outside company.",
+      "The change is only three lines long."
+    ],
+    "slots": {
+      "team": [
+        "The booking team",
+        "The assistant team",
+        "The service team"
+      ],
+      "ref": [
+        "F-12",
+        "F-19",
+        "F-27"
+      ],
+      "build": [
+        "118",
+        "121",
+        "126"
+      ],
+      "reviewer": [
+        "Halima",
+        "Joost",
+        "Renske"
+      ]
+    }
+  },
+  "sources": [
+    "RMF",
+    "CYBERESS"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI10"
+    ],
+    "controls": [
+      "SC16",
+      "SC01"
+    ],
+    "maturity": "RISK-04"
+  },
+  "topics": [
+    "audit finding",
+    "known exploited vulnerabilities",
+    "patching",
+    "vulnerability remediation",
+    "risk acceptance",
+    "kev",
+    "active exploitation",
+    "actively exploited",
+    "exploited in the wild",
+    "emergency directive",
+    "binding operational directive",
+    "vulnerability management",
+    "patch management",
+    "zero-day",
+    "security update",
+    "remote code execution",
+    "critical vulnerability",
+    "critical security issue"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

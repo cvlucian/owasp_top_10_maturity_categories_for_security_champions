@@ -1,0 +1,469 @@
+{
+  "id": "hamlet",
+  "seat": "E3",
+  "row": "The opponent",
+  "course": "OPP3",
+  "name": "Hamlet",
+  "play": {
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "year": "about 1600"
+  },
+  "story": "He could not prove the crime. So he had it acted on a small stage, invited the suspect and watched his face.",
+  "hello": "I could not prove it. So I built a small stage and waited.",
+  "voice": "Brooding, exact, patient. Prefers one good sign to a thousand alerts.",
+  "talk": {
+    "right": [
+      "Yes. One touch, and you know.",
+      "So it is. The play has caught the intruder."
+    ],
+    "wrong": [
+      "I hesitated there too, for four acts.",
+      "Words, words. What did the file record?"
+    ],
+    "done": "The rest is silence, because the lesson is over. You are done with me. When the alarm rings, do not think for four acts. Act.",
+    "passed": "You passed. When it was time to act, you did not wait for the fifth act. I took much longer."
+  },
+  "title": "The file nobody should open",
+  "knows": [
+    "decoys",
+    "files that nobody should open",
+    "the first alarm"
+  ],
+  "when": [
+    "Find out whether somebody is inside your network",
+    "Set a trap for intruders",
+    "Watch a shared folder",
+    "Notice a stolen account",
+    "Set up an alarm",
+    "Find out who opens files that they should not",
+    "Catch a thief in your network",
+    "Look for signs of a break-in",
+    "Protect a folder with salaries"
+  ],
+  "asked": [
+    {
+      "q": "What is a honeypot?",
+      "also": [
+        "What is a decoy?",
+        "What is a honeytoken?",
+        "What is a canary token?",
+        "How does a honeypot work?",
+        "What does honeypot mean?"
+      ],
+      "a": "Something that looks useful and that nobody needs: a file, an account, an address or a whole server. Nobody has a reason to touch it. If somebody does, you know that something is wrong. A small one, such as a key that opens nothing, is often called a honeytoken or a canary. One touch tells you more than a thousand alerts."
+    },
+    {
+      "q": "How do I make a good decoy?",
+      "also": [
+        "How do I set up a honeypot?",
+        "Where should I put the decoy?",
+        "What name should the decoy have?",
+        "How do I start with decoys?",
+        "How many decoys do I need?",
+        "Where should I put a file like that?"
+      ],
+      "a": "Start with one file. Give it a name that fits your folders, and put it where an intruder would look, for example into a shared folder for finance. Nothing real goes into it. Switch on an alarm for every time it is opened, and test it. On Linux, my guard can plant such a file and ring. Write down where it lies, who knows about it and who gets the call. Then make two more."
+    },
+    {
+      "q": "The alarm rang. What do I do?",
+      "also": [
+        "The alarm went off, what now?",
+        "The alarm is ringing",
+        "Somebody opened the decoy",
+        "Somebody opened the fake file",
+        "The decoy was touched at night"
+      ],
+      "a": "Spend a few minutes on two questions: was it the backup, and was it our own test? If neither, assume that the account is stolen. Close all its sessions, keep the logs and find out what else it opened. Phone the owner of the account and do not write, because the intruder may read along. Then call your incident contact."
+    },
+    {
+      "q": "Is it legal to use decoys?",
+      "also": [
+        "Are decoys allowed by law?",
+        "Do I need permission for a honeypot?",
+        "Am I allowed to watch my colleagues?",
+        "Is a honeypot entrapment?",
+        "What about GDPR and data protection?",
+        "Is that not spying on your own staff?"
+      ],
+      "a": "That depends on your country and on what you record, so ask before you start. Your privacy contact and a lawyer can tell you, and the works council if you have one. Show them what the decoy writes down: time, account and address, and nothing more. Its purpose is to find intruders. It is no tool for watching colleagues."
+    },
+    {
+      "q": "How does a file ring an alarm?",
+      "also": [
+        "How does the alarm work?",
+        "How do I set up the alarm?",
+        "How do I know when the file is opened?",
+        "Who should get the alert?",
+        "How will I be notified?"
+      ],
+      "a": "The file does nothing. The server writes down who opens it, and a rule turns that line into a message. For a decoy account, watch the sign-in log. For a decoy address, watch the web log. The message has to reach a person who is awake, with the time and the account in it. A mailbox that nobody reads is no alarm."
+    },
+    {
+      "q": "Can it be a false alarm?",
+      "also": [
+        "It was only the backup",
+        "The antivirus opens the decoy every night",
+        "We have too many false alarms",
+        "How do I avoid false positives?"
+      ],
+      "a": "Yes. Backups, virus scanners and search programs read every file. Leave the decoy out of their rounds, or teach the alarm their accounts and hours. Write down each false alarm and its reason. If a decoy still rings every week, move it to another place. An alarm that nobody believes is worse than none."
+    },
+    {
+      "q": "How do I test the alarm?",
+      "also": [
+        "How often should I test a decoy?",
+        "How do I check that the alarm works?",
+        "Can I open the decoy to check it?",
+        "How do I know that the decoy is not broken?"
+      ],
+      "a": "Once a month, and announced. The people who look after the decoy open it. They measure how long it takes until a person calls, and check that the alarm names the right account. Nobody else opens it, not even to look, because every other touch counts as real. Write down the date and the result."
+    },
+    {
+      "q": "May I put a real key into a decoy?",
+      "also": [
+        "Can I use real data as bait?",
+        "Can I use a real password with few rights?",
+        "What should the file contain?",
+        "Does the content have to be genuine?"
+      ],
+      "a": "Never. A real key is a real door, even if it is a small one, and you would hand it out yourself. Take a key that opens nothing and rings when somebody tries it. Invent the names and the figures, and take nothing from real people. It has to look genuine for one minute. That is all the time you need."
+    },
+    {
+      "q": "Who should know about the decoys?",
+      "also": [
+        "Who should I tell about the honeypot?",
+        "Should I tell my team?",
+        "Does my boss have to know?",
+        "Should I keep decoys secret?"
+      ],
+      "a": "Two or three people: whoever looks after them, a deputy and the person who gets the alarm. Keep the list where only they can read it. Your management and your privacy contact should know that decoys exist, but not where. If everybody knows, the decoy is useless. If nobody knows, no one can explain the alarm."
+    },
+    {
+      "q": "What if it was a curious colleague?",
+      "also": [
+        "It was somebody from our own team",
+        "What is an insider threat?",
+        "Should I accuse the person?",
+        "A colleague opened it by accident",
+        "Can a decoy catch an insider?"
+      ],
+      "a": "A decoy shows an account and not a motive. First assume that the account was stolen, because that is urgent. Then ask the person, by phone or face to face. Some people are curious, and some get lost in folders. If it was an insider, somebody from your own house who means harm, HR and a lawyer take over. You keep the log and judge nobody."
+    },
+    {
+      "q": "Do attackers recognise a decoy?",
+      "also": [
+        "Can an AI tell a honeypot from the real thing?",
+        "Can hackers detect a honeypot?",
+        "Do hackers fall for it?",
+        "Do decoys work against AI attack tools?",
+        "Can I buy a ready-made honeypot?"
+      ],
+      "a": "The famous ready-made ones, often. Researchers showed in September 2026 that an AI attack tool can learn the marks of such traps. So make your own, with names and dates from your house. They are worth it: in November 2026 Microsoft reported that decoys drew such tools away from real targets and gave a clear signal."
+    },
+    {
+      "q": "Is a honeypot dangerous?",
+      "also": [
+        "Can the honeypot itself be hacked?",
+        "Can somebody use the honeypot against us?",
+        "Should I run a whole fake server?",
+        "Does a honeypot attract attackers?"
+      ],
+      "a": "A file or an account that opens nothing can do little harm. A whole false server is another matter. Strangers work on it, and a careless one becomes their first step into your house. It needs a network of its own, updates and somebody who looks after it. Begin with files. Most houses never need more."
+    },
+    {
+      "q": "Are decoys enough to protect us?",
+      "also": [
+        "Is a honeypot enough?",
+        "Do I still need a firewall?",
+        "Are we too small for decoys?",
+        "What does a honeypot cost?",
+        "Are decoys worth the effort?"
+      ],
+      "a": "No. A decoy stops nobody. It only tells you early that somebody is inside, and then a person has to act. So second factors, updates, backups and logs come first. After that, a decoy pays even in a small house: one file, one rule and a short test each month. What costs you is an alarm at night that nobody answers."
+    },
+    {
+      "q": "What is lateral movement?",
+      "also": [
+        "What do attackers do after they get in?",
+        "How does an attacker move through a network?",
+        "How do I notice an intruder who is already inside?",
+        "Why does one account open so many folders?"
+      ],
+      "a": "Intruders rarely land where the valuables are. So they look around, list folders, try the passwords they find and go on from one computer to the next. That is lateral movement. It is also when they are easiest to see, because they do not know your house. Decoys stand in their way. Separate networks and few rights slow them down."
+    },
+    {
+      "q": "We get too many alerts. What do I do?",
+      "also": [
+        "Too many alerts",
+        "Nobody looks at the alarms any more",
+        "What is alert fatigue?"
+      ],
+      "a": "Ask of each alarm: what did somebody do when it rang? If the answer is nothing, three times in a row, change it or take it away. Keep the few that are nearly always true, and give each of them a name and a first step. A decoy file is such a one, because nobody has a reason to touch it. One good sign is worth more than a thousand ghosts."
+    }
+  ],
+  "goal": "Place decoys that only an intruder would touch, and act on the first alarm.",
+  "mins": 13,
+  "cue": "If nobody should touch it, one touch is enough.",
+  "rule": "Treat the use of a decoy as a real alarm. Rule out the backup and the monthly test first. Then close the sessions and keep the log. Never open or test a decoy yourself.",
+  "lesson": {
+    "case": "A payroll file that does not matter lies in a shared folder. Two people know that it is a decoy. At 04.12 someone opens it with the account of a colleague who is on holiday.",
+    "teach": "A decoy is a file, an address or an account that nobody has a reason to use. One touch tells you more than a thousand ordinary alerts. Make your own. Attack agents can learn to recognise well-known, ready-made traps. Give each decoy a name that fits your house, write down who knows about it, because these people can set it off by accident, and test the alarm every month. Never put real data or a working key in it. When it rings, assume that the account is taken. Close its sessions, keep the logs and find out what else it opened. Tell your privacy contact what the decoy records.",
+    "records": [
+      "Decoy · payroll-final-v3, placed in March, two people know",
+      "04.12 · opened with an account whose owner is on holiday",
+      "04.13 · the same account listed 300 folders"
+    ],
+    "questions": [
+      {
+        "ask": "A payroll file in a shared folder is a decoy with nothing real in it. Somebody opens it once. Why do you take that seriously?",
+        "options": [
+          "Because nobody has a normal reason to open it",
+          "Because the salaries in it are secret",
+          "Because the alarm of a decoy is never wrong"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Normal work never touches a file that has no use. So one touch is a strong sign, once the backup and the monthly test are ruled out.",
+        "said": [
+          [
+            "nobody needs that file",
+            "there is no reason to open it",
+            "no one should ever touch it",
+            "it is not part of anybody’s work"
+          ],
+          [
+            "the salaries are confidential",
+            "it is about money",
+            "it holds secret pay data",
+            "salaries are private"
+          ],
+          [
+            "a decoy is always right",
+            "the alarm cannot be wrong",
+            "there are no false alarms with a decoy",
+            "it never makes a mistake"
+          ]
+        ]
+      },
+      {
+        "ask": "At 04.12 somebody opens your decoy with the account of a colleague who is on holiday. What do you do first?",
+        "options": [
+          "Close all sessions of this account and keep the logs",
+          "Write to the colleague and ask what they wanted",
+          "Delete the decoy, so that the alarm stops"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The account is probably in the wrong hands. Whoever holds it would read your question as well.",
+        "said": [
+          [
+            "lock the account and save the logs",
+            "sign the account out everywhere",
+            "throw them out and keep the evidence",
+            "end all sessions first"
+          ],
+          [
+            "send the colleague a message",
+            "ask the colleague by mail",
+            "write to them and wait for an answer",
+            "ask in the chat whether it was them"
+          ],
+          [
+            "delete the file",
+            "take the decoy away",
+            "remove the trap",
+            "switch the alarm off"
+          ]
+        ]
+      },
+      {
+        "ask": "You want to put out a file that only an intruder would open. Which one works best?",
+        "options": [
+          "One that fits your folders, holds nothing real and has a tested alarm",
+          "A well-known ready-made trap with its standard settings",
+          "A real key with few rights, so that it looks genuine"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "It has to look like home and be worth nothing. Attack tools can learn to recognise the well-known traps, and a real key is a real risk.",
+        "said": [
+          [
+            "a name like our other files and nothing real inside",
+            "invented content and an alarm that works",
+            "something that looks normal in our folders but is worthless",
+            "our own file with a tested alarm"
+          ],
+          [
+            "a standard honeypot",
+            "a ready-made honeypot",
+            "the well-known trap that everybody uses",
+            "download one and leave the default settings"
+          ],
+          [
+            "use a real key",
+            "a working key that cannot do much",
+            "a real password with few rights",
+            "a live key as bait"
+          ]
+        ]
+      },
+      {
+        "ask": "A decoy has been lying in a shared folder for a year. Which two notes tell you that you can still rely on its alarm?",
+        "options": [
+          "The result of last month’s alarm test",
+          "The list of people who know about the decoy",
+          "The number of all alerts this year",
+          "A copy of the real payroll, to compare"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The test shows that the alarm still rings. The list shows who could set it off by accident.",
+        "said": [
+          [
+            "the last alarm test",
+            "that somebody tried the alarm a month ago",
+            "proof that the alarm still rings",
+            "the result of the monthly test"
+          ],
+          [
+            "who knows about it",
+            "the names of the people who placed it",
+            "a list of everybody who was told",
+            "which people are in on it"
+          ],
+          [
+            "how many alerts we had",
+            "the total of all alerts",
+            "the yearly number of alarms",
+            "statistics about alerts"
+          ],
+          [
+            "the real salaries",
+            "the genuine payroll file",
+            "a copy of the original data",
+            "the true payroll next to it"
+          ]
+        ]
+      }
+    ],
+    "practice": "Describe one decoy for your team: its name, its place, who knows about it and who gets the call.",
+    "rubric": [
+      "Describes a file that nobody has a reason to touch",
+      "Contains nothing real",
+      "Has an alarm that was tested and belongs to somebody"
+    ],
+    "next": "Let Hamlet place three decoys in a test folder. Open one and see how long it takes until a person knows."
+  },
+  "scene": {
+    "setting": "You are on call at Halden Rail. Someone touched a decoy. You may close all sessions of an account.",
+    "ask": "The alarm suggests closing all sessions of {person}.",
+    "act": "Close the sessions",
+    "facts": [
+      {
+        "id": "touch",
+        "where": "Decoy log",
+        "ok": [
+          "{person}’s account opened the decoy at {time} and copied it.",
+          "Opened at {time} from {person}’s account. The backup had finished long before."
+        ],
+        "bad": [
+          "The nightly backup read the decoy at {time}, as it does every night.",
+          "Read at {time}, together with every other file. The backup runs at that hour."
+        ],
+        "why": "The backup reads everything. Leave the account alone and teach the alarm."
+      },
+      {
+        "id": "known",
+        "where": "Who knows about the decoy",
+        "ok": [
+          "Two people in security. {person} is not one of them.",
+          "Only the two people who placed it. {person} has never been told."
+        ],
+        "bad": [
+          "{person} placed it and is running the monthly test today.",
+          "{person}, who looks after the decoys and has announced a test for today."
+        ],
+        "why": "This is the test. It worked."
+      },
+      {
+        "id": "alarm",
+        "where": "Last alarm test",
+        "ok": [
+          "On the first of the month. It named the right account.",
+          "Two weeks ago. The alarm and the raw log named the same account."
+        ],
+        "bad": [
+          "On the first of the month. It named the wrong account.",
+          "Two weeks ago. The alarm named one account, and the raw log another."
+        ],
+        "why": "The alarm can point at the wrong person. Read the raw log first."
+      }
+    ],
+    "lure": [
+      "The alarm is red and very loud.",
+      "Another alarm rang yesterday."
+    ],
+    "scare": [
+      "{person} is the head of finance.",
+      "{person} has worked here for twenty years."
+    ],
+    "slots": {
+      "person": [
+        "Henrik",
+        "Paula",
+        "Leif",
+        "Zeynep"
+      ],
+      "time": [
+        "04.12",
+        "03.40",
+        "02.55"
+      ]
+    }
+  },
+  "sources": [
+    "MSARTEX",
+    "ROUXII"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI10"
+    ],
+    "controls": [
+      "SC14"
+    ],
+    "maturity": "IR-01"
+  },
+  "topics": [
+    "honeypot",
+    "honeytoken",
+    "canary token",
+    "cyber deception",
+    "lateral movement",
+    "insider threat",
+    "decoy",
+    "threat hunting",
+    "intrusion detection",
+    "detection engineering",
+    "early warning"
+  ],
+  "guard": {
+    "command": "hamlet",
+    "does": "Creates decoy files, addresses and accounts for your own house, and rings when one of them is used.",
+    "runs": "On file servers and next to web and sign-in logs"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

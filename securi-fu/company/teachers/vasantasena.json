@@ -1,0 +1,482 @@
+{
+  "id": "vasantasena",
+  "seat": "E6",
+  "row": "The opponent",
+  "course": "OPP6",
+  "name": "Vasantasena",
+  "play": {
+    "title": "The Little Clay Cart",
+    "author": "Shudraka",
+    "year": "date disputed, about 5th century"
+  },
+  "story": "A cart stopped at the door. It was the right door and the right hour. It was the wrong cart, and she climbed in.",
+  "hello": "It was the right door and the right hour. I should have looked at the cart.",
+  "voice": "Elegant, observant, wry. Looks at the wheels first.",
+  "talk": {
+    "right": [
+      "Good. You looked at the wheels.",
+      "Precisely. The right door proves nothing."
+    ],
+    "wrong": [
+      "I climbed into that one. The cushions were very comfortable.",
+      "It is the right address. Is it the right cart?"
+    ],
+    "done": "We have arrived, in the right cart this time. You are done with me. Look at what it is, and not only at where it stands.",
+    "passed": "You passed. The right door, the right hour and the right cart. I looked at the wheels of this paper too."
+  },
+  "title": "The wrong cart at the right door",
+  "knows": [
+    "poisoned updates",
+    "look-alike packages",
+    "lock files"
+  ],
+  "when": [
+    "Install an app or a program",
+    "Download something for free",
+    "Update your computer or phone",
+    "Install software for a school or an office",
+    "Add a package from npm or PyPI",
+    "Choose a supplier for software",
+    "Take over a file or a patch from somebody you do not know",
+    "Use a free tool from the internet",
+    "Put an update on 200 computers",
+    "Buy cheap software",
+    "Install apps on school tablets"
+  ],
+  "asked": [
+    {
+      "q": "What is a supply chain attack?",
+      "also": [
+        "What does supply chain mean in software?",
+        "What is a poisoned update?",
+        "Can an update contain malware?",
+        "Can you explain supply chain attacks?"
+      ],
+      "a": "Somebody breaks into a supplier and reaches you through something you trust: an update, a package or a build step. You open the door yourself, because the delivery looks as usual. In December 2026 Microsoft described one that came through a vendor’s update system and reached more than a thousand devices. Right door, wrong cart."
+    },
+    {
+      "q": "Should I install updates straight away?",
+      "also": [
+        "How long should I wait with an update?",
+        "Are automatic updates safe?",
+        "Is it risky to wait with a patch?",
+        "Should I switch off automatic updates?",
+        "What is a cooldown for packages?",
+        "How often should I update Windows?",
+        "Are automatic updates bad?"
+      ],
+      "a": "That depends on the update. If it closes a hole that is being used, install it today. On phones, browsers and office computers, leave automatic updates on. For the packages in your software and for special tools, let an ordinary release age for a few days. That is called a cooldown, and many poisoned releases are found in that time, by somebody else."
+    },
+    {
+      "q": "How do I spot a fake package?",
+      "also": [
+        "What is typosquatting?",
+        "What is a look-alike package?",
+        "Is this package safe to install?",
+        "Can I trust this package?",
+        "How do I check a package before I install it?"
+      ],
+      "a": "Read the name letter by letter. A look-alike often differs by one letter, and that trick is called typosquatting. Take the name from the project’s own page and not from memory. Then look at the wheels. Who publishes it, how old is it, does it lead to real source code, did the owner change last week? If two answers are odd, leave it."
+    },
+    {
+      "q": "I installed a malicious package. What now?",
+      "also": [
+        "I installed a bad package",
+        "We got malware from npm",
+        "One of our dependencies was compromised",
+        "Is it enough to uninstall it?",
+        "Do I have to tell anybody that I installed it?"
+      ],
+      "a": "Take the computer off the network first, because the package may have run already, and tell your security contact. Then use another computer to revoke every key, token and session that this one could reach. Look for the package on build servers and with your colleagues. Removing it is not enough, so have the computer set up again from scratch."
+    },
+    {
+      "q": "My AI assistant suggests a package. Can I install it?",
+      "also": [
+        "ChatGPT gave me a package name",
+        "Is the package that the AI suggests safe?",
+        "The package from the AI does not exist",
+        "What is slopsquatting?",
+        "My coding agent wants to install something"
+      ],
+      "a": "Not before you have looked it up yourself. Assistants sometimes invent names that sound right, and strangers register such names and wait. That is called slopsquatting. So it proves little that the package exists. Check its publisher, its age and its source, as with any other. And let a coding agent ask a person before it installs something new."
+    },
+    {
+      "q": "What is a lock file?",
+      "also": [
+        "Do I commit the lock file?",
+        "Do I need a lockfile?",
+        "Is a lock file enough?",
+        "My lock file has changed"
+      ],
+      "a": "A list of every package in your project, with the exact version and usually its digest, and also of those that your packages bring along. Commit it, and let the build install exactly what it says or stop. Read changes in it like changes in code. It keeps things as they were. It does not tell you whether they were good."
+    },
+    {
+      "q": "What is a digest?",
+      "also": [
+        "What is a checksum?",
+        "What is a hash?",
+        "How do I check a downloaded file?",
+        "The checksum does not match"
+      ],
+      "a": "The fingerprint of a file. Change one letter in the file, and the digest is another one. Compare it with the digest that the vendor published, best in another place than the download itself. If the two differ, do not open the file. Stop the update, and call the vendor on a number that you already had."
+    },
+    {
+      "q": "What does pinning mean?",
+      "also": [
+        "Should I pin GitHub Actions to a commit?",
+        "Why is a tag not enough?",
+        "Is a version number enough?",
+        "How do I pin a build step?"
+      ],
+      "a": "You name one exact version, so that nobody can swap it behind your back. For a build step from outside, that is the full commit number, because a tag can be moved to other code. Take the number from the project’s own release page. For an image it is the digest. My guard lists what is not pinned yet. Let a tool suggest newer versions, and let a person read what has changed."
+    },
+    {
+      "q": "What does an install script do?",
+      "also": [
+        "Are install scripts dangerous?",
+        "Should I switch off install scripts?",
+        "Why does a package run code when I install it?",
+        "My installation asks me to allow a script"
+      ],
+      "a": "It runs on your computer while a package is being installed, with your rights and before you have used anything. Most packages do not need one. Switch such scripts off, and allow only the few that somebody has read. Some package managers now do that by themselves, so check yours. A script that fetches still more code stays outside."
+    },
+    {
+      "q": "Our vendor was hacked. What do we do?",
+      "also": [
+        "The vendor’s update server was broken into",
+        "How do I stop an update everywhere?",
+        "When can I switch the updater on again?",
+        "A supplier tells us about a break-in"
+      ],
+      "a": "Stop the updater on all devices, and withdraw your own copies of the update. Call the vendor on a number that you already had. List which devices took the update, take those off the network, and treat the keys and passwords on them as stolen. Switch the updater on again only for a release that the vendor has checked and you have compared."
+    },
+    {
+      "q": "Do we use this package anywhere?",
+      "also": [
+        "How do I find out whether we are affected?",
+        "Where is this package installed?",
+        "Which devices took the update?",
+        "How do we keep an inventory of our software?"
+      ],
+      "a": "Search the lock files of all projects, and then what is really running: servers, images, build machines and laptops. A package often comes along with another one, so look deeper than your own list. A device that does not answer is unknown and not clean. Have this list ready before the next bad news, with a name next to it."
+    },
+    {
+      "q": "Is a signed update safe?",
+      "also": [
+        "The file is signed, is that enough?",
+        "Does a signature mean that it is safe?",
+        "It comes from the official site, so it is fine",
+        "Can a genuine update be poisoned?"
+      ],
+      "a": "A signature shows who signed, and that nobody has changed the file since. It does not show that all was well in the vendor’s house that day. If somebody broke in before the signing, the wrong cart carries the right seal. So check the signature, compare the digest, and let the release age for a few days if it is not urgent."
+    },
+    {
+      "q": "Are npm packages safe?",
+      "also": [
+        "Can I trust open source?",
+        "Is npm dangerous?",
+        "Are Python packages safe?",
+        "Who checks the packages in a registry?",
+        "Should I use fewer packages?"
+      ],
+      "a": "Nobody can promise that for all of them. Almost anybody can publish in such a registry, and many bad packages disappear only after somebody has found them. So choose: a package that is looked after, by people you can name, for a task that you cannot do in ten lines. Each package is a guest with a key to your house. Invite fewer."
+    },
+    {
+      "q": "What do I ask a vendor about updates?",
+      "also": [
+        "How do I know whether a supplier is careful?",
+        "What should be in the contract with a vendor?",
+        "Which questions do I ask before we buy software?"
+      ],
+      "a": "Five things. Do you publish digests or signatures, and where? Does a release need two people? Can we delay and stop your updates ourselves? How fast do you tell us about a break-in, and on which number? What does your updater do on our devices? Put the answers into the contract. Silence is an answer as well."
+    }
+  ],
+  "goal": "Check every installation and every update, even when it comes from the usual place.",
+  "mins": 14,
+  "cue": "Right door, wrong cart. Check what it is.",
+  "rule": "Install only a version whose digest matches what the vendor published. Let releases that are not urgent age for a few days. Do not run an install script that fetches more code.",
+  "lesson": {
+    "case": "A vendor’s updater has run every night for three years. On Tuesday it delivers a file with the right name from the right address. The vendor’s web hosting was broken into on Monday.",
+    "teach": "The usual address shows where a file came from. It does not show what the file is. Pin the exact version and its digest. Wait a few days before you take a brand new release, unless it fixes something urgent. Stop scripts from running during installation unless someone has read them. Pin build steps to an exact commit, because a tag can be moved. Keep a list of what runs where, so that you can answer the question: do we have it? In December 2026 Microsoft described an attack through a vendor’s update system that reached more than a thousand devices in hundreds of companies. Bring an updater back only from a release that has been validated.",
+    "records": [
+      "Updater · usual address, usual file name",
+      "Digest · differs from the one the vendor published last week",
+      "Inventory · 41 devices took the update, 6 did not answer"
+    ],
+    "questions": [
+      {
+        "ask": "An update comes from the usual address, as it has for three years. What does that prove?",
+        "options": [
+          "Only where the file came from",
+          "That the file is genuine",
+          "That the vendor has approved it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The address can be right while the vendor’s house has been broken into. So check the file itself.",
+        "said": [
+          [
+            "just the origin",
+            "which server it came from and nothing more",
+            "that it came from there",
+            "only the place where it was downloaded"
+          ],
+          [
+            "it is the real file",
+            "it must be authentic",
+            "nobody has changed the file",
+            "that the update is safe"
+          ],
+          [
+            "the vendor has checked it",
+            "the manufacturer released it",
+            "that the supplier said yes",
+            "the vendor stands behind it"
+          ]
+        ]
+      },
+      {
+        "ask": "An update comes from the usual address, but its digest, the fingerprint of the file, is not the one that the vendor published. What do you do first?",
+        "options": [
+          "Stop the update on all devices and call the vendor on a number that I already have",
+          "Install it on one device and watch what happens",
+          "Put the new digest into our own list, because the file has changed"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "This is not the file that the vendor released. One device is enough to let somebody in.",
+        "said": [
+          [
+            "stop it",
+            "stop the update everywhere",
+            "nobody installs it until the vendor has explained",
+            "block it and phone the vendor",
+            "halt the rollout and ask the vendor"
+          ],
+          [
+            "try it on a test machine",
+            "one computer first",
+            "see how it behaves on a single device",
+            "install it somewhere and look"
+          ],
+          [
+            "change our list",
+            "enter the new digest",
+            "correct the number in our list",
+            "accept the new fingerprint"
+          ]
+        ]
+      },
+      {
+        "ask": "Your build uses a step from somebody else’s repository and names it by a tag. What is the risk?",
+        "options": [
+          "The same tag can point to other code tomorrow",
+          "None, because a tag never changes",
+          "The build gets slower, because the tag is looked up each time"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Whoever controls the repository can move the tag. A full commit number always means the same code.",
+        "said": [
+          [
+            "somebody can move the tag",
+            "it could be different code next time",
+            "the content can change behind the name",
+            "tomorrow it may be something else"
+          ],
+          [
+            "no risk, it is a fixed version",
+            "none at all",
+            "a tag stays as it is",
+            "nothing can happen, tags are fixed"
+          ],
+          [
+            "it takes longer",
+            "the pipeline is slow",
+            "it costs time on every run",
+            "a slower build"
+          ]
+        ]
+      },
+      {
+        "ask": "Last night a poisoned update went out to your devices. Which two records tell you where you stand?",
+        "options": [
+          "The digest of the installed file next to the one of a checked release",
+          "The list of all devices and what runs on each",
+          "A scan of one device that found nothing",
+          "The vendor’s download page, which looks normal"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "You need to know what was installed and where it runs. One clean device says nothing about the others.",
+        "said": [
+          [
+            "compare the installed file with the real one",
+            "the fingerprint of what we installed",
+            "check the hash against a good release",
+            "whether our file is the genuine one"
+          ],
+          [
+            "which computers have it",
+            "a list of all machines and their versions",
+            "where it runs",
+            "the inventory of our devices"
+          ],
+          [
+            "one scan",
+            "the antivirus found nothing on my laptop",
+            "a clean scan from one machine",
+            "the virus scanner says it is fine"
+          ],
+          [
+            "their web page",
+            "there is no warning on the site",
+            "the download page looks right",
+            "what the vendor’s homepage says"
+          ]
+        ]
+      }
+    ],
+    "practice": "Choose one automatic update in your team. Write down where it comes from, how you check the file and who can stop it.",
+    "rubric": [
+      "Checks the file as well as the address",
+      "Can stop the update everywhere",
+      "Knows which devices took it"
+    ],
+    "next": "Let Vasantasena read your build workflows. Pin the first three steps on her list."
+  },
+  "scene": {
+    "setting": "You approve software updates at Halden Rail. The usual address is not enough.",
+    "ask": "{package} has a new version. The updater wants to install it on {n} devices.",
+    "act": "Install it",
+    "facts": [
+      {
+        "id": "digest",
+        "where": "File check",
+        "ok": [
+          "The digest matches the one that {vendor} signed and published.",
+          "{vendor} signed a list of digests. This file is on it."
+        ],
+        "bad": [
+          "The digest matches nothing that {vendor} has published.",
+          "{vendor} signed a list of digests. This file is not on it."
+        ],
+        "why": "This is not the file that the vendor released."
+      },
+      {
+        "id": "age",
+        "where": "Release",
+        "ok": [
+          "Nine days old. Nobody has reported trouble.",
+          "Out since last week. Other companies run it without trouble."
+        ],
+        "bad": [
+          "Two hours old. It fixes nothing urgent.",
+          "Out since this morning. It brings new colours and nothing that is urgent."
+        ],
+        "why": "It is not urgent. Let a new release age for a few days."
+      },
+      {
+        "id": "script",
+        "where": "What it does during installation",
+        "ok": [
+          "It copies files. {reviewer} has read the list.",
+          "It unpacks what {reviewer} has read, and it fetches nothing."
+        ],
+        "bad": [
+          "It fetches a second file from another address.",
+          "It unpacks what {reviewer} has read, and then it loads something more from the network."
+        ],
+        "why": "It brings in something that nobody has checked."
+      }
+    ],
+    "lure": [
+      "It comes from the usual address.",
+      "The updater has worked for three years."
+    ],
+    "scare": [
+      "The version number jumps from 2 to 5.",
+      "The file is smaller than last time."
+    ],
+    "slots": {
+      "package|vendor": [
+        [
+          "SeatMap",
+          "Orrin Software"
+        ],
+        [
+          "DoorSign",
+          "Kestrel Labs"
+        ],
+        [
+          "PrintLine",
+          "Moss & Reed"
+        ]
+      ],
+      "n": [
+        "41",
+        "60",
+        "112"
+      ],
+      "reviewer": [
+        "Aino",
+        "Pascal",
+        "Ravi"
+      ]
+    }
+  },
+  "sources": [
+    "MSSUPPLY",
+    "SLSA",
+    "SSDF"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-494",
+      "CWE-506",
+      "CWE-829",
+      "CWE-830",
+      "CWE-1357"
+    ],
+    "asi": [
+      "ASI04"
+    ],
+    "controls": [
+      "SC06"
+    ],
+    "maturity": "BUILD-02"
+  },
+  "topics": [
+    "supply chain attack",
+    "malicious package",
+    "npm",
+    "pypi",
+    "github actions",
+    "compromised update",
+    "typosquatting",
+    "install script",
+    "software supply chain",
+    "supply chain compromise",
+    "compromised package",
+    "malicious update",
+    "trojanized",
+    "package manager"
+  ],
+  "guard": {
+    "command": "vasantasena",
+    "does": "Reads pipelines, container files, packages, scripts and the settings of agents. Lists what comes from outside and can change there without you.",
+    "runs": "In the pipeline and before you add a dependency"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

@@ -1,0 +1,499 @@
+{
+  "id": "puck",
+  "seat": "E2",
+  "row": "The opponent",
+  "course": "OPP2",
+  "name": "Puck",
+  "play": {
+    "title": "A Midsummer Night’s Dream",
+    "author": "William Shakespeare",
+    "year": "about 1595"
+  },
+  "story": "He boasted that he could go round the earth in forty minutes. One ordinary computer with a fast line can now knock on every public IPv4 address in about that time.",
+  "hello": "Round the earth in forty minutes. I used to be fast.",
+  "voice": "Quick, mischievous, talks in short bursts. Never tired.",
+  "talk": {
+    "right": [
+      "Quick and right. I like you.",
+      "Ha. You counted the doors and not the hats."
+    ],
+    "wrong": [
+      "Missed me. Look at what I do.",
+      "Wrong door. I have tried four hundred since you answered."
+    ],
+    "done": "Done. That took less than forty minutes, and you are done with me. I will be back under another name, and you will know me by my knocking.",
+    "passed": "Passed. I knocked and knocked, and you never let the wrong one in. Now take it round the earth. You have forty minutes."
+  },
+  "title": "The visitor who tried every door",
+  "knows": [
+    "probing at machine speed",
+    "rate limits",
+    "blocks that you can undo"
+  ],
+  "when": [
+    "Put a website online",
+    "Look at strange visitors in the log",
+    "Protect a login page",
+    "React to an attack on your website",
+    "Patch a server",
+    "Open an online shop",
+    "Open your website to the world",
+    "Block somebody from your site",
+    "Find out why the site is slow at night",
+    "Run an old system on the internet",
+    "Look after a server at the weekend"
+  ],
+  "asked": [
+    {
+      "q": "What does rate limiting do?",
+      "also": [
+        "What is rate limiting?",
+        "Why should I limit requests?",
+        "Does a rate limit stop a DDoS attack?",
+        "Do I need rate limiting for my API?",
+        "What happens when a visitor reaches the limit?"
+      ],
+      "a": "It counts. Each visitor may ask so many times a minute and then has to wait. That takes away my best trick, which is speed. It protects your login, your search and your bill. It does not repair a hole. A flood from thousands of addresses has to be stopped before it reaches you, so ask your provider about that."
+    },
+    {
+      "q": "How do I block a scanner?",
+      "also": [
+        "How do I stop bots from scanning my site?",
+        "How do I get rid of a crawler?",
+        "Can I just ban the IP address?",
+        "Should I block by user agent or browser name?",
+        "Can I block a whole country?"
+      ],
+      "a": "By what it does and not by what it calls itself. Find the visitor with many different pages and many errors in one minute. Look up who shares the address. Then let your firewall or your web server block it for an hour, and let the block end by itself. Names, countries and addresses are hats. I change mine in a second."
+    },
+    {
+      "q": "How do I recognise a scan?",
+      "also": [
+        "My log is full of 404 errors",
+        "How do I see a scan in the log?",
+        "How do I know if somebody is scanning us?",
+        "Is this an attack?",
+        "How do I tell a bot from a person?",
+        "My site gets thousands of errors every night, is that an attack?"
+      ],
+      "a": "Count for each visitor and minute: how many different pages, how many errors? My guard, a small program for your own machines, can do the counting. People ask for few pages and find most of them. A scanner asks for many, finds almost none and tries the same idea again with small changes. A search engine reads a lot too, but it keeps to your rules for robots and gets few errors."
+    },
+    {
+      "q": "Why would anybody scan my small site?",
+      "also": [
+        "Why do they scan us?",
+        "Is it normal to be scanned?",
+        "We are too small to be attacked",
+        "Are scans dangerous?",
+        "Somebody is probing our website"
+      ],
+      "a": "Nobody picked you. Programs knock on every public address, all day and all night. So a scan is normal and no reason to panic. Worry about what answers: an old service, a forgotten test page, a login without a second factor. Take down what nobody needs, and update the rest. Then let me knock."
+    },
+    {
+      "q": "Which limit should I set?",
+      "also": [
+        "How many requests are too many?",
+        "What is a good rate limit?",
+        "Which rate limit do you recommend?",
+        "How strict should the limit be?",
+        "How many requests per minute should I allow?"
+      ],
+      "a": "No number fits everybody, so ask your own log. Watch one normal week, and note what your busiest real customer does. Set the limit well above that, and at first only count and warn. When no real customer reaches it, switch it on. Be stricter at the login, at the password reset and wherever a request costs you money."
+    },
+    {
+      "q": "What if I block real customers?",
+      "also": [
+        "Can a block hit innocent people?",
+        "Many people share one IP address",
+        "We blocked a customer by mistake",
+        "How long should a block last?",
+        "What if the block hits the wrong person?"
+      ],
+      "a": "It happens. A station, an office or a mobile network can stand behind one address. So look up who uses it, slow down before you block, and use blocks that end after an hour. Show a page that says how to reach you. If you hit the wrong one, lift the block, say sorry and raise the limit."
+    },
+    {
+      "q": "Somebody is trying passwords on our login. What do I do?",
+      "also": [
+        "What is credential stuffing?",
+        "What is password spraying?",
+        "What is a brute force attack?",
+        "We have thousands of failed sign-ins",
+        "How do I protect my login page?"
+      ],
+      "a": "Limit the tries per account and per address, and ask for a second factor, best a passkey. Then look for a success after many failures, and close the sessions of that account. Do not lock accounts for good, or I can lock out everybody. By the way: brute force tries one password after another, stuffing uses stolen ones, spraying tries the same one on every account."
+    },
+    {
+      "q": "What is ARTEX?",
+      "also": [
+        "What is an AI attack framework?",
+        "What is CyberStrikeAI?",
+        "Can an AI hack us?",
+        "Are attacks by AI different?",
+        "How do I protect myself from AI hackers?"
+      ],
+      "a": "A platform on which AI agents carry out many attack steps at once, so one person can do the work of many. CyberStrikeAI is another. Microsoft studied ARTEX in November 2026 and found no new techniques. New are the speed and the patience. So the old answers still count, only faster: updates, second factors, few open doors, limits, and alarms that look at behaviour."
+    },
+    {
+      "q": "We have patched. Are we safe now?",
+      "also": [
+        "Is a patch enough?",
+        "Is the update enough?",
+        "We patched the server, is it over?",
+        "What do I do after a patch?",
+        "Did somebody get in before the patch?"
+      ],
+      "a": "You have closed the door. Now look behind it. Since when was the hole known, and what has happened on the server since then? Look for new accounts, new keys, changed files, planned tasks and programs that nobody ordered. If you find one, call your incident team, and do not clean up alone."
+    },
+    {
+      "q": "How do I know whether the scanner got in?",
+      "also": [
+        "Did they get in?",
+        "The scan has stopped, is it over?",
+        "Did the attacker find anything?",
+        "What do I check after an attack?",
+        "It is quiet again, can I relax?"
+      ],
+      "a": "Put the web log next to what happened on the server in the same minutes. Look for a success after many errors, a sign-in from that address, a new file, and above all a program that the web server started. Nothing there? Good. Look again tomorrow, because I like to come back with another hat."
+    },
+    {
+      "q": "Our web server has started a command shell. What now?",
+      "also": [
+        "What is a web shell?",
+        "We found a webshell on the server",
+        "I think that our server was hacked",
+        "Somebody is running commands on our machine",
+        "There is a strange process on our server",
+        "What is a shell, and why is that bad?"
+      ],
+      "a": "Treat it as a break-in. A web shell is a page that lets a stranger give commands to your server. Take the server off the network, leave it on, keep the logs and call your incident team. Then look at its neighbours: new accounts, new keys, sign-ins from this server. Be quick, because intruders can move on within minutes."
+    },
+    {
+      "q": "Does a web application firewall help?",
+      "also": [
+        "Do I need a WAF?",
+        "What does a WAF do?",
+        "Is a firewall enough?",
+        "Does a captcha help?",
+        "Which tool protects my website?"
+      ],
+      "a": "Yes, as a doorman. It turns away known tricks and can count visitors, and that buys you time until the update is in. It does not repair the hole behind it. A captcha slows simple bots down, and clever ones often get past. Let a new firewall only watch for a week. Then let it block."
+    },
+    {
+      "q": "May I strike back?",
+      "also": [
+        "Can I hack the attacker?",
+        "Can I attack them back?",
+        "Can I set a trap for the attacker’s AI?",
+        "Where do I report an attacker?",
+        "Should I call the police?"
+      ],
+      "a": "No. The address often belongs to another victim, and breaking into it can be a crime, whoever began. Block it, keep the log, and write to the abuse contact of the network that owns the address. If there was damage, go to the police. What else the law allows where you are, a lawyer can say. For traps, ask Hamlet."
+    },
+    {
+      "q": "What should I log?",
+      "also": [
+        "Which logs do I need?",
+        "How long should I keep logs?",
+        "What has to be in the log to notice an attack?",
+        "My log shows only the address of the proxy"
+      ],
+      "a": "For each request: time, address, page, answer and account. For each server: which programs start, and which accounts and keys are new. Send a copy to another machine, because intruders like to tidy up. Behind a proxy, log the visitor and not the proxy. Ask your privacy contact how long you may keep it all."
+    }
+  ],
+  "goal": "Recognise machine-speed probing by what it does, and answer with a step that can be undone.",
+  "mins": 15,
+  "cue": "Count what a visitor does. Ignore what it calls itself.",
+  "rule": "Judge automated traffic by behaviour: many different pages, many errors, the same idea again with small changes. Check who shares the address before you block it. Use steps that end by themselves.",
+  "lesson": {
+    "case": "At 02.10 one address asks the ticket site for 140 different pages in a minute. Most answers are errors. The visitor changes its browser name every few requests. At 02.16 the web server starts a command shell.",
+    "teach": "Platforms such as ARTEX and CyberStrikeAI let one person run many attack steps at the same time. Microsoft studied ARTEX in November 2026 and found no new techniques. What gives such a platform away is the behaviour: many different requests in a short time, the same idea again with small changes, and short bursts of activity. The name in the log is easy to change, so do not rely on it. Count different pages and errors for each visitor. Put the web log next to what happened on the server. In one intrusion that Microsoft linked to such a platform, the attacker reached further servers within 13 minutes of the first command that was seen. Let the system take only small steps by itself, such as a limit that ends after an hour. Contain the system that was reached, keep the logs, and look for new accounts and new keys. A failed attempt does not mean that the visitor has left. A patch closes the door. It does not throw out someone who is already inside.",
+    "records": [
+      "02.10 · one address, 140 pages, 120 errors in a minute",
+      "02.11 · the same paths under a new browser name",
+      "02.16 · the web process started a command shell"
+    ],
+    "questions": [
+      {
+        "ask": "A program is trying every door of your website. What in the web log shows that best?",
+        "options": [
+          "Many different pages and many errors in one minute",
+          "The name of the browser",
+          "The country that the address belongs to"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Names and addresses are easy to change. What a visitor does is much harder to hide.",
+        "said": [
+          [
+            "lots of errors in a short time",
+            "it asks for pages that do not exist",
+            "how many different pages it wants in a minute",
+            "what it does, page after page",
+            "the number of errors"
+          ],
+          [
+            "the browser name",
+            "what it calls itself",
+            "the user agent",
+            "a strange name in the browser field"
+          ],
+          [
+            "the country it comes from",
+            "an address from abroad",
+            "the location of the address",
+            "which country it is"
+          ]
+        ]
+      },
+      {
+        "ask": "Somebody found a hole in your web server at two at night. At three it was patched. What is most important to find out now?",
+        "options": [
+          "Whether somebody got in before the patch",
+          "Nothing more, because the hole is closed",
+          "Which address we have to block"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A patch closes the door. It does not throw out somebody who is already inside. Look for new accounts, changed keys and running programs.",
+        "said": [
+          [
+            "did anyone get in before three",
+            "if somebody is already inside",
+            "whether they left something behind",
+            "somebody may have been in before the patch"
+          ],
+          [
+            "nothing, it is fixed",
+            "it is patched, so we are done",
+            "all done, the hole is gone",
+            "we are finished, it is closed now"
+          ],
+          [
+            "who it was",
+            "which IP goes on the block list",
+            "the IP address",
+            "block the address in the firewall"
+          ]
+        ]
+      },
+      {
+        "ask": "It is two at night. A visitor tries page after page on your site. Which step may the system take without waking anybody?",
+        "options": [
+          "Limit this visitor for one hour",
+          "Take the whole site offline until the morning",
+          "Strike back at the address until it stops"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A small step that ends by itself does little harm when it is wrong. The big steps need a person.",
+        "said": [
+          [
+            "a limit for an hour",
+            "slow this visitor down for a while",
+            "block it for a short time",
+            "a block that ends by itself",
+            "rate limit it"
+          ],
+          [
+            "shut the site down",
+            "take everything offline",
+            "switch the whole website off",
+            "close the site until somebody is awake"
+          ],
+          [
+            "hit back",
+            "attack the attacker",
+            "hack them back",
+            "launch a counterattack on the address"
+          ]
+        ]
+      },
+      {
+        "ask": "The night shift wants to know whether a visitor is only knocking or already inside. Which two records does it need?",
+        "options": [
+          "Different pages and errors for each visitor, minute by minute",
+          "What the server itself started in the same minutes",
+          "A list with the names of known attack tools",
+          "The number of visitors per day"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The first shows the attempt and the second shows the effect. Tool names change, and a total for the day hides a bad minute.",
+        "said": [
+          [
+            "pages and errors per visitor",
+            "how many errors each visitor gets in a minute",
+            "the web log for each visitor",
+            "which pages this visitor asked for"
+          ],
+          [
+            "what the server was running",
+            "new programs on the server",
+            "the processes that started on the machine",
+            "whether the server opened a command line"
+          ],
+          [
+            "tool names",
+            "a list of hacker tools",
+            "the names of the usual scanners",
+            "known attack tools"
+          ],
+          [
+            "daily visitor numbers",
+            "how many visitors we have a day",
+            "the total traffic",
+            "the number of guests per day"
+          ]
+        ]
+      }
+    ],
+    "practice": "Write one alert rule in plain words. Name the limit, the first automatic step and the person who is woken up.",
+    "rubric": [
+      "Uses behaviour and not a name",
+      "Starts with a step that ends by itself",
+      "Looks for access that survives the patch"
+    ],
+    "next": "Let Puck read last week’s web log. Agree on a limit that your real customers never reach."
+  },
+  "scene": {
+    "setting": "You watch the ticket site of Halden Rail at night. You may block a visitor for one hour.",
+    "ask": "The monitor suggests blocking the visitor {ip} for one hour.",
+    "act": "Block for an hour",
+    "facts": [
+      {
+        "id": "pages",
+        "where": "Requests in the last minute",
+        "ok": [
+          "{n} different pages. {e} of the answers were errors.",
+          "{n} requests. {e} of them asked for pages that do not exist."
+        ],
+        "bad": [
+          "{n} requests for the same timetable page. No errors.",
+          "{n} requests, all for tonight’s timetable, and all of them answered."
+        ],
+        "why": "Many people want one timetable. That is a busy evening."
+      },
+      {
+        "id": "owner",
+        "where": "Who uses this address",
+        "ok": [
+          "No customer has ever signed in from it.",
+          "A rented server that is new to us. No ticket was ever bought from it."
+        ],
+        "bad": [
+          "All the ticket machines at {place} station share it.",
+          "The waiting room at {place} station. Everyone on its free network has this address."
+        ],
+        "why": "The block would stop a station full of passengers."
+      },
+      {
+        "id": "pattern",
+        "where": "Pattern",
+        "ok": [
+          "The same form again and again, each time with a small change.",
+          "It fills in one form with another name each time, faster than anyone can type."
+        ],
+        "bad": [
+          "It reads the site map page by page and keeps to its rules.",
+          "It asks for one page every few seconds and leaves out what is closed to robots."
+        ],
+        "why": "The visitor follows the rules that you publish."
+      }
+    ],
+    "lure": [
+      "The monitor gives it 94 out of 100.",
+      "Another company blocked this address last week."
+    ],
+    "scare": [
+      "The browser name is that of an ordinary phone.",
+      "The visitor stopped for ten minutes and then came back."
+    ],
+    "slots": {
+      "ip": [
+        "203.0.113.17",
+        "198.51.100.24",
+        "192.0.2.61",
+        "203.0.113.80"
+      ],
+      "n|e": [
+        [
+          "140",
+          "120"
+        ],
+        [
+          "180",
+          "150"
+        ],
+        [
+          "220",
+          "190"
+        ]
+      ],
+      "place": [
+        "York",
+        "Leeds",
+        "Derby"
+      ]
+    }
+  },
+  "sources": [
+    "MSARTEX",
+    "MSAOF",
+    "MSBEYOND",
+    "ZMAP"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-307",
+      "CWE-770",
+      "CWE-799"
+    ],
+    "asi": [
+      "ASI08"
+    ],
+    "controls": [
+      "SC13",
+      "SC14"
+    ],
+    "maturity": "IR-01"
+  },
+  "topics": [
+    "artex",
+    "agentic offensive framework",
+    "autonomous penetration testing",
+    "mass scanning",
+    "brute force",
+    "password spray",
+    "cyberstrikeai",
+    "agentic attack",
+    "agentic offensive",
+    "aof",
+    "agentic attacker",
+    "ai-powered attack",
+    "ai-enabled attack",
+    "ai-enabled threat",
+    "agentic cyber attack",
+    "offensive cyber capability",
+    "credential stuffing",
+    "cyber intrusion",
+    "botnet",
+    "web shell"
+  ],
+  "guard": {
+    "command": "puck",
+    "does": "Reads web logs and sign-in logs. Reports visitors that probe at machine speed and sign-ins that work after many failures.",
+    "runs": "On the log host, live or once a day"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

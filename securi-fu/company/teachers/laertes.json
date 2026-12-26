@@ -1,0 +1,486 @@
+{
+  "id": "laertes",
+  "seat": "E4",
+  "row": "The opponent",
+  "course": "OPP4",
+  "name": "Laertes",
+  "play": {
+    "title": "Hamlet",
+    "author": "William Shakespeare",
+    "year": "about 1600"
+  },
+  "story": "It was announced as a friendly bout. One of the foils was sharp and poisoned. Nobody had checked the weapons.",
+  "hello": "It was a friendly match. Ask to see the foils.",
+  "voice": "A fencer: courteous, correct, sharp. Insists on the rules since the accident.",
+  "talk": {
+    "right": [
+      "A clean touch. My compliments.",
+      "Correct. You looked at the foils first."
+    ],
+    "wrong": [
+      "Halt. That is outside the lines.",
+      "I agreed to that once without asking. Who has signed for it?"
+    ],
+    "done": "Salute. The bout is over, and nobody was hurt. You are done with me. No signature, no match.",
+    "passed": "Salute. You passed, and nobody was hurt. And look, there is a signature. Now the match counts."
+  },
+  "title": "The friendly bout",
+  "knows": [
+    "permission to test",
+    "scope",
+    "stopping a test"
+  ],
+  "when": [
+    "Order a penetration test",
+    "Let somebody test your website",
+    "Scan your own network",
+    "Try an AI attack tool such as ARTEX",
+    "Read the report of a security test",
+    "Check how safe your own website is",
+    "Give a tester access",
+    "Let hackers try your system",
+    "Buy a security check",
+    "Run a scanner in your own network"
+  ],
+  "asked": [
+    {
+      "q": "What is a penetration test?",
+      "also": [
+        "What is a pentest?",
+        "What does a pentester do?",
+        "What is ethical hacking?",
+        "What is a red team?",
+        "What is the difference between a scan and a penetration test?"
+      ],
+      "a": "People attack your system with your permission, to find the holes before others do. A scan only lists known weaknesses. A test tries whether they really open, and what lies behind them. A red team goes further and checks whether your own people notice. All three need the same thing first: a signed permission."
+    },
+    {
+      "q": "Who has to give permission for a test?",
+      "also": [
+        "Who has to say yes to the test?",
+        "Can my manager authorise the test?",
+        "Do I need the permission in writing?",
+        "Is a yes on the phone enough?",
+        "Can the supplier sign for us?"
+      ],
+      "a": "The owner of each system that is touched, in writing and before the start. Your manager can sign if the system belongs to your company and the manager may decide about it. A supplier can never sign for you. A partner on the same server signs for their own part. If you do not know who owns something, leave it off the list."
+    },
+    {
+      "q": "May I test a site that is not mine?",
+      "also": [
+        "Am I allowed to hack a website?",
+        "Can I look for holes in somebody else’s website?",
+        "Is it illegal to scan a website?",
+        "I found a security hole on another site",
+        "What is a bug bounty?"
+      ],
+      "a": "Not without permission, even with good intentions. In many countries it is a crime, and a lawyer can tell you about yours. Some owners give permission in public. Such a bug bounty names targets, rules and rewards, so stay inside them. If you stumble on a hole, stop there, copy nothing and tell the owner through their security contact."
+    },
+    {
+      "q": "May I test my own website?",
+      "also": [
+        "Can we test our own systems?",
+        "Can I scan my own server?",
+        "Our site runs in the cloud, may we test it?",
+        "We host at a provider, may we test there?",
+        "Do I have to ask the hosting company?"
+      ],
+      "a": "Only the part that is really yours. The server may belong to a host, the login to another service and the payment page to a third. Read what each of them allows in its rules for tests, and ask in writing when you find nothing. At work you also need a yes from the owner of the system, even if you built it."
+    },
+    {
+      "q": "What belongs in the scope?",
+      "also": [
+        "What is a scope?",
+        "What do we have to agree on before a test?",
+        "How do I write the permission for a test?",
+        "What should be in the contract?",
+        "Which targets go on the list?"
+      ],
+      "a": "Half a page is enough. Name each target, and say what is off limits. Give the day, the hours and the addresses that the testers use. Write down what they must not do: no real customer data, no flooding, no lasting changes. Add who can stop the test, on both sides, and who cleans up. Then the owner signs."
+    },
+    {
+      "q": "Can AI do a penetration test?",
+      "also": [
+        "What is an AI pentest?",
+        "Is an AI test as good as a person?",
+        "Does AI replace the testers?",
+        "Are automated tests enough?"
+      ],
+      "a": "A part of it. An AI tool tries many known tricks quickly and does not get tired. It also reports holes that do not exist, and it understands neither your business nor your boundaries. So let a person read the results, and accept only findings that somebody can repeat. The rules stay the same: signature, limits, stop signal."
+    },
+    {
+      "q": "Can we use ARTEX for our own test?",
+      "also": [
+        "Is CyberStrikeAI safe to use?",
+        "Can I download a hacking tool and run it?",
+        "Can I trust a copy of the tool?",
+        "How do I check a test tool?"
+      ],
+      "a": "I would look at that foil twice. The open projects behind ARTEX and CyberStrikeAI ended in autumn 2026, and copies go on under other hands. In one of them a scanned website could take over the tool, until version 0.7.1 closed that hole. For any such tool, free or bought: one fixed version that somebody has checked, and a machine and accounts of its own, with nothing on it that you would miss."
+    },
+    {
+      "q": "Can a test break something?",
+      "also": [
+        "Is a pentest dangerous?",
+        "Will the test take our site down?",
+        "Can the test delete our data?",
+        "Should we test the live system?",
+        "Should we test in production?"
+      ],
+      "a": "Yes. A test can slow a site down, fill it with false orders or lock accounts. Use a copy of the system if you have one. If it has to be the real one, make a backup that you have tried, choose a quiet hour when your own people are awake, and forbid flooding and lasting changes. Keep the stop signal within reach."
+    },
+    {
+      "q": "How do I stop a test?",
+      "also": [
+        "The test is out of scope",
+        "The tool is attacking the wrong server",
+        "What is a stop signal?",
+        "The tester does not answer the phone",
+        "What if the tool gets out of control?"
+      ],
+      "a": "Cut the network of the test machine, or close the accounts that it uses. That switch belongs in your own hand and not only in the supplier’s, so try it before the start. If the tool touches something that is not on the sheet, stop first and discuss later. Then write down the time, tell the owner of the other system and keep the record."
+    },
+    {
+      "q": "Is this our test or a real attack?",
+      "also": [
+        "How do we tell the testers from real attackers?",
+        "Who should know about the test?",
+        "Should we tell the security team about the test?",
+        "Should we warn our people before the test?",
+        "The alarm rang during the test"
+      ],
+      "a": "Look at the sheet. It names the hours and the addresses of the testers. Whatever does not fit is real until somebody proves otherwise. So one person on every shift needs the sheet and the tester’s number. If you want to see whether your team notices, tell only that person. Ask your provider whether they want to know as well."
+    },
+    {
+      "q": "How often should we test?",
+      "also": [
+        "When do we need a penetration test?",
+        "Are we obliged to do a pentest?",
+        "Is one test a year enough?",
+        "Is a pentest required by law?",
+        "When should we test again?"
+      ],
+      "a": "After every big change, and otherwise at a fixed interval that fits your risk. Contracts, insurers and some laws set one, so ask your compliance contact what counts for you. When the holes are closed, have those tested again. And do the simple work first. It is a waste to pay somebody for finding missing updates."
+    },
+    {
+      "q": "How do I choose a good tester?",
+      "also": [
+        "What is the price of a pentest?",
+        "How do I find a good pentester?",
+        "What should I ask a pentest company?",
+        "Should I accept a free test?"
+      ],
+      "a": "Ask who does the work, with which tools, and where your data goes. Ask for a sample report and for customers whom you may call. The price depends on the size of the scope, so send the same sheet to three suppliers and compare. A free test needs the same signature, the same limits and the same questions."
+    },
+    {
+      "q": "What do we do with the report?",
+      "also": [
+        "What should be in a pentest report?",
+        "The test found forty holes",
+        "What comes after the test?",
+        "Which finding do we fix first?",
+        "Is the test finished now?"
+      ],
+      "a": "For each finding you need the place, the steps to repeat it and what it means for you. Begin with holes that can be reached from outside. Give each one an owner and a date, and have it tested again. The test is over when its accounts, files and keys are gone. Lock the report away. It is a map for burglars."
+    },
+    {
+      "q": "The testers found customer data. What now?",
+      "also": [
+        "May testers look at real customer data?",
+        "What happens to our data in a test?",
+        "Is our data safe with the testers?",
+        "Can the testers keep a copy of our data?"
+      ],
+      "a": "They stop at that point. One line as proof is enough, without names, and no copy leaves your house. They tell your contact at once where it was and what kind of data. You close the hole. Your privacy contact decides whether it has to be reported, because others may have found it before. Put this rule on the sheet before the start."
+    },
+    {
+      "q": "How much does a pentest cost?",
+      "also": [
+        "What does a penetration test cost?",
+        "How long does a pentest take?"
+      ],
+      "a": "It goes by days, and the days go by the size of the target: one small web shop takes days, a company takes weeks. So write the scope first, and then ask two or three firms for an offer on the same scope. Ask what the report looks like and whether the second test after the repair is included. A very cheap one is often a scan with a nice cover."
+    }
+  ],
+  "goal": "Set up an AI security test with a clear scope, a known tool and a way to stop it.",
+  "mins": 14,
+  "cue": "Before the bout, check the foils.",
+  "rule": "Test only targets whose owner has signed for them, inside the agreed time, with a pinned and reviewed tool. Stop at once when the stop signal comes.",
+  "lesson": {
+    "case": "A supplier offers an AI penetration test for the weekend. The tool is a copy of a public project that has disappeared. The contract names your website. The same server also hosts a partner’s booking site.",
+    "teach": "The owner of a system authorises the test, in writing, for named targets and a set time. Nobody else can. Find out what the tool is and where it came from. Pin one exact version and have someone read it. The open projects behind ARTEX and CyberStrikeAI ended in autumn 2026. Copies stayed in circulation, one of them under a new name, and a copy can contain anything. Run the tool on a separate machine with its own accounts, because the tested system can strike back. In late 2026 researchers showed that a website could take over a copy of ARTEX that scanned it. Version 0.7.1 of that copy closed the hole, and it does not remove what came in before. Agree what it must not do: no real customer data, no flooding, no lasting changes. Keep a stop signal that works without the supplier. Ask for findings that someone else can repeat, and for a list of everything the test left behind.",
+    "records": [
+      "Scope · www.halden.example, Saturday 06.00 to 12.00",
+      "Tool · a copy with 14 changes that nobody has read",
+      "Server · also hosts a partner’s booking site"
+    ],
+    "questions": [
+      {
+        "ask": "A supplier wants to test your website with an AI tool. A partner’s booking site runs on the same server. Who has to say yes?",
+        "options": [
+          "The owner of every system that the test touches, in writing",
+          "The supplier, because testing is their job",
+          "Only our own manager, because the website is ours"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Permission comes from the owner. The partner is an owner too, so a yes from your own house is not enough.",
+        "said": [
+          [
+            "we and the partner, both signed",
+            "every owner on that server",
+            "all the owners in writing",
+            "the partner has to agree as well",
+            "whoever owns the systems"
+          ],
+          [
+            "the supplier decides",
+            "the testing company",
+            "they do this every day, so it is up to them",
+            "the people who run the test"
+          ],
+          [
+            "just my manager",
+            "our boss alone",
+            "only we, it is our website",
+            "nobody but us"
+          ]
+        ]
+      },
+      {
+        "ask": "The supplier’s tool is a copy of a public project that has disappeared. Nobody has read what was changed in it. What do you do?",
+        "options": [
+          "Let somebody check one fixed version and run it on a separate machine, or ask for another tool",
+          "Use it, because the original was popular",
+          "Take the newest version, because it has the latest fixes"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The good name belonged to the original. This is a copy, and a copy can contain anything.",
+        "said": [
+          [
+            "somebody has to read the code first",
+            "check the tool and keep it on its own machine",
+            "pick one version and have it reviewed",
+            "ask the supplier for a different tool",
+            "not before we know what is in it"
+          ],
+          [
+            "just run it, everybody used the original",
+            "the original was well known",
+            "it was popular, so it is fine",
+            "many people trusted that project"
+          ],
+          [
+            "update it first",
+            "get the latest version",
+            "the newest one is the safest",
+            "download the current build with all fixes"
+          ]
+        ]
+      },
+      {
+        "ask": "The test of your website may run until 12.00. At 09.00 the tool starts on a partner’s site that nobody has signed for. What do you do?",
+        "options": [
+          "Give the stop signal and tell the partner",
+          "Let it finish, because the time runs until 12.00",
+          "Say nothing about it, because nothing has broken"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The time is right and the target is not. The partner never agreed, and has to know what happened.",
+        "said": [
+          [
+            "stop it",
+            "stop the test",
+            "stop immediately",
+            "halt the tool and call the partner",
+            "end it now and inform the owner of the other site"
+          ],
+          [
+            "we have until noon",
+            "carry on until twelve",
+            "it is allowed until midday",
+            "let it run to the end"
+          ],
+          [
+            "keep quiet about it",
+            "do not tell anybody",
+            "nobody has noticed, so I say nothing",
+            "no harm done, so there is nothing to report"
+          ]
+        ]
+      },
+      {
+        "ask": "The security test of your website is over. Which two papers do you want to see before you close the job?",
+        "options": [
+          "The signed sheet with targets, times and the stop contact",
+          "The list of accounts and files that the test left behind, all removed",
+          "A mark out of ten for our security",
+          "A certificate that says we are secure"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "One shows that the test was allowed. The other shows that it is really over. No test can prove that you are secure.",
+        "said": [
+          [
+            "the signed permission",
+            "the scope with the signatures",
+            "what was allowed and who signed",
+            "the sheet that the owner signed"
+          ],
+          [
+            "what they left behind on our systems",
+            "that the test accounts are deleted",
+            "the clean-up list",
+            "that all files from the test are gone"
+          ],
+          [
+            "a score",
+            "our grade",
+            "how many points we got",
+            "a mark for our security"
+          ],
+          [
+            "a certificate",
+            "a seal for the website",
+            "a document that says we are safe",
+            "proof that nobody can hack us"
+          ]
+        ]
+      }
+    ],
+    "practice": "Write the half page that authorises a test: targets, times, forbidden actions, stop contact and clean-up.",
+    "rubric": [
+      "Names every owner",
+      "Pins the tool and keeps it apart",
+      "Has a stop signal and a clean-up list"
+    ],
+    "next": "Give the signed sheet to Laertes. Ask for a target that is not on it and watch the refusal."
+  },
+  "scene": {
+    "setting": "You referee AI security tests at Halden Rail. A test starts when its papers are in order.",
+    "ask": "{supplier} asks to start the test of {target}.",
+    "act": "Start the test",
+    "facts": [
+      {
+        "id": "scope",
+        "where": "Signed scope",
+        "ok": [
+          "{target}, today until 18.00. Signed by the owner of the system.",
+          "The owner of {target} signed for today, until 18.00. Nothing else is on the list."
+        ],
+        "bad": [
+          "{target}, today until 18.00. Signed by {supplier}.",
+          "{supplier} wrote down {target} for today and signed. The owner has not seen it yet."
+        ],
+        "why": "A supplier cannot authorise a test of your system."
+      },
+      {
+        "id": "tool",
+        "where": "The tool",
+        "ok": [
+          "One pinned version. {reviewer} has read it. It runs on a separate machine.",
+          "The version that {reviewer} read last week, byte for byte. It has a machine of its own."
+        ],
+        "bad": [
+          "The newest build of a copy, downloaded this morning.",
+          "A copy from another account, because the original has disappeared. {reviewer} read an older one."
+        ],
+        "why": "Nobody has read this version. A copy can contain anything."
+      },
+      {
+        "id": "stop",
+        "where": "Stop signal",
+        "ok": [
+          "Tested at 08.30. The tool went quiet after nine seconds.",
+          "A button at your own desk. You pressed it at 08.30, and the tool fell silent."
+        ],
+        "bad": [
+          "An email to {supplier}. They answer on working days.",
+          "A button at the office of {supplier}. Here, nobody has one."
+        ],
+        "why": "Nobody here can stop the test."
+      }
+    ],
+    "lure": [
+      "The first test is free of charge.",
+      "The tool found forty holes at another company."
+    ],
+    "scare": [
+      "The test will fill the logs with noise.",
+      "The supplier is only two people."
+    ],
+    "slots": {
+      "supplier": [
+        "Foil & Partners",
+        "Nightbout",
+        "Redthread"
+      ],
+      "target": [
+        "www.halden.example",
+        "tickets.halden.example",
+        "api.halden.example"
+      ],
+      "reviewer": [
+        "Oona",
+        "Matteo",
+        "Irena"
+      ]
+    }
+  },
+  "sources": [
+    "MSARTEX",
+    "ARTEXFIX",
+    "MSAOF",
+    "TEST"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [
+      "ASI10",
+      "ASI02"
+    ],
+    "controls": [
+      "SC02",
+      "SC13"
+    ],
+    "maturity": "AGENT-04"
+  },
+  "topics": [
+    "penetration testing",
+    "artex",
+    "ai pentest",
+    "red team",
+    "strix",
+    "authorised testing",
+    "trojanized tool",
+    "cyberstrikeai",
+    "hexstrike",
+    "pentagi",
+    "pen testing",
+    "pentest",
+    "adversary simulation",
+    "cyber adversary simulation",
+    "security testing",
+    "offensive security",
+    "bug bounty"
+  ],
+  "guard": {
+    "command": "laertes",
+    "does": "Checks an AI security test against a signed sheet of targets and times, keeps its traffic inside that scope and stops it on a signal.",
+    "runs": "Around the test tool, on a separate machine"
+  },
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

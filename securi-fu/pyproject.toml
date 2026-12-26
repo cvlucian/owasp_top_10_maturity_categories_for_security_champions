@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "securifu"
+version = "4.0.0"
+description = "Securi Fu: security training you can talk to, for people and AI agents"
+requires-python = ">=3.12"
+dependencies = ["cryptography>=48"]
+
+[project.optional-dependencies]
+server = ["gunicorn>=27"]
+author = ["anthropic>=2.25"]
+
+[project.scripts]
+securifu = "securifu.cli:main"
+
+[tool.setuptools]
+packages = [
+    "securifu", "securifu.guards", "securifu._company", "securifu._company.legal", "securifu._company.teachers",
+    "securifu._web", "securifu._web.art", "securifu._web.art.cast", "securifu._web.art.chair", "securifu._web.art.face", "securifu._web.art.seat", "securifu._web.art.small", "securifu._web.brand"]
+
+# The lessons and the website live next to the code. In a wheel they move inside the package.
+[tool.setuptools.package-dir]
+securifu = "securifu"
+"securifu._company" = "company"
+"securifu._web" = "web"
+
+[tool.setuptools.package-data]
+"*" = ["*"]

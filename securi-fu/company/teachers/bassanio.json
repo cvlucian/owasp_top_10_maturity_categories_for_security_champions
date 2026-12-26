@@ -1,0 +1,473 @@
+{
+  "id": "bassanio",
+  "seat": "F3",
+  "row": "Decide",
+  "course": "DLC1",
+  "name": "Bassanio",
+  "play": {
+    "title": "The Merchant of Venice",
+    "author": "William Shakespeare",
+    "year": "about 1596"
+  },
+  "story": "He stood in front of three boxes: gold, silver and lead. He ignored the shine and chose the lead.",
+  "hello": "The gold box was very well designed. I took the lead.",
+  "voice": "Charming, sociable and wiser than he looks. Distrusts packaging.",
+  "talk": {
+    "right": [
+      "Well chosen. You opened the plain box.",
+      "Yes. You did not ask how it glitters."
+    ],
+    "wrong": [
+      "That is the gold box. It is very pretty.",
+      "A tempting label. What is inside?"
+    ],
+    "done": "You chose well, and you are done with me. Do not choose by the label on the box. I owe my whole marriage to that.",
+    "passed": "You passed. You opened the plain box, and there is something in it with your name on it. I know how that feels."
+  },
+  "title": "Choose the right AI-DLC workflow",
+  "knows": [
+    "AI-DLC workflows",
+    "the size of a risk",
+    "decisions for people"
+  ],
+  "when": [
+    "Make a quick change before lunch",
+    "Change a text or a label in an application",
+    "Decide how much process a change needs",
+    "Let an AI build a feature",
+    "Leave out a step because of a deadline",
+    "Write rules for AI in your team",
+    "Change one line of code",
+    "Build something small with AI",
+    "Choose between the quick way and the careful way",
+    "Plan a project with AI agents"
+  ],
+  "asked": [
+    {
+      "q": "How do I choose a process for AI-written code?",
+      "also": [
+        "Which process should we use for AI code?",
+        "How much process does a small change need?",
+        "When do I need the full route?",
+        "Can I take the short route?",
+        "How do we organise work with coding agents?"
+      ],
+      "a": "Look at what the change touches, not at who wrote it or how short it is. Words and colours may take the short route, if you can switch them back. Ownership, money, access and personal data take the full one. When you are unsure, take the longer route. Either way, a named person releases it."
+    },
+    {
+      "q": "What is AI-DLC?",
+      "also": [
+        "What does AI-DLC stand for?",
+        "What does AIDLC mean?",
+        "Tell me about AI-DLC",
+        "How does AI-DLC work?",
+        "Can you explain the AI-driven development life cycle?"
+      ],
+      "a": "A method for building software with AI agents. The letters stand for AI-driven development life cycle. The agent does much of the work, and at fixed points it stops until a person has decided. The workflows of AWS Labs have five phases: Initialization, Ideation, Inception, Construction and Operation. Never mind the box, ask who says yes at each stop."
+    },
+    {
+      "q": "May an agent release code by itself?",
+      "also": [
+        "Should we let the agent deploy to production?",
+        "Who approves a release when AI wrote the code?",
+        "Can the AI approve itself?",
+        "Can we automate the release?",
+        "Does a person have to approve every release?"
+      ],
+      "a": "Let it prepare everything, and let a named person say yes. Tests show that the code works, not that anybody wanted it. Give the right to release to an account that the agent cannot use. For small and harmless changes a person can agree to the rules in advance and look at samples."
+    },
+    {
+      "q": "The deadline is today. Can we skip a step?",
+      "also": [
+        "We do not have time for tests",
+        "Can we go live now and check later?",
+        "My boss wants it live today",
+        "It must go out this evening",
+        "We cannot wait for the approval"
+      ],
+      "a": "Make the change smaller, not the check. Send out today what touches no ownership, money or access, and leave the rest switched off. If somebody still wants all of it today, ask them to put their name under the risk. It is remarkable how often tomorrow is then early enough."
+    },
+    {
+      "q": "How do I know whether a change is risky?",
+      "also": [
+        "What is a small change?",
+        "Is a change of one line risky?",
+        "Could this change do damage?",
+        "How do I rate a change?",
+        "When is a change big?"
+      ],
+      "a": "Ask three things. Could somebody get what is not theirs? Can we undo it within minutes? Would we notice if it went wrong? One line can give away the whole house, and three hundred can be harmless. If one answer makes you uneasy, it is not a small change."
+    },
+    {
+      "q": "Which decisions have to stay with people?",
+      "also": [
+        "What is human in the loop?",
+        "Why do we need a human?",
+        "What should we never automate?",
+        "What may an agent decide?",
+        "Who decides in the end?"
+      ],
+      "a": "People decide four things: what we want, how much risk we take, whether it goes live, and when we stop. An agent may prepare them, but it cannot answer for the damage. Give each decision to a person with a name and the time to read. That is what human in the loop means. A yes without reading is only decoration."
+    },
+    {
+      "q": "The change has grown. What now?",
+      "also": [
+        "What is scope creep?",
+        "The change is bigger than planned",
+        "The agent changed more than I asked for",
+        "The request turned into something bigger",
+        "This is no longer what we agreed"
+      ],
+      "a": "Stop, because nobody has agreed to the new part. Write down what is new and whom it affects. The small part may go on, and the rest gets its own plan and its own yes. It is called scope creep, and it happens to everybody. The only mistake is to keep quiet about it."
+    },
+    {
+      "q": "How much process does a small team need?",
+      "also": [
+        "We are a small company with three developers",
+        "This is too much paperwork",
+        "The process takes too long",
+        "The process annoys everybody",
+        "Is there a simpler process?"
+      ],
+      "a": "Less paper, the same questions. One page with a short and a full route is enough. Name one person who releases, and let somebody else look first, even if you are only two. If people go round the process, it is too heavy for small changes. Then make the short route really short."
+    },
+    {
+      "q": "Are we allowed to use AI for coding?",
+      "also": [
+        "Can we use AI to write code?",
+        "Who gives permission for AI tools?",
+        "What are the rules for AI?",
+        "Our company has no rules for AI",
+        "What is AI governance?"
+      ],
+      "a": "Your company decides that, so ask your team lead first, then security and legal. Good rules fit on one page: which tools are approved, which code and data may go in, who reviews and who releases. That is most of what people call AI governance. If there are no rules yet, offer to write the first page."
+    },
+    {
+      "q": "What do I write down about a change by AI?",
+      "also": [
+        "Which records do I keep for AI-written code?",
+        "What should I document?",
+        "Should AI code be labelled?",
+        "What does the auditor want to know about a change?",
+        "Do I have to say that AI wrote it?"
+      ],
+      "a": "What was asked for, who agreed, which agent did the work, who reviewed it, and what happened when you tried it. A short note with the change itself is enough. Whether AI-written code has to be marked depends on your contracts and your company’s rules. Ask legal or compliance once, and then do it the same way every time."
+    },
+    {
+      "q": "Which AI-DLC profile do I take?",
+      "also": [
+        "What is the difference between Express and Feature?",
+        "When do I use Refactor?",
+        "Is Feature too much for us?",
+        "When may I use Express?",
+        "Can I change the profile later?"
+      ],
+      "a": "Feature goes through all stages and fits something new. Express is a light route for small, clear work. Refactor is for code that behaves the same afterwards, and Bugfix is for one known fault. There are more, so read the guide of your version. You can change the profile on the way, so do not fall in love with the first box."
+    },
+    {
+      "q": "Can we keep our own process?",
+      "also": [
+        "Do we have to use AI-DLC?",
+        "Is AI-DLC better than Scrum?",
+        "We already work agile",
+        "Which method is better?",
+        "Do we need a new process?"
+      ],
+      "a": "Any process will do if it answers four questions: what was agreed, how big is the risk, what proves that it works, and who releases. Try them on one change from last month. If nobody can tell you who said yes, repair that first. The name of the method is only the lid of the box."
+    },
+    {
+      "q": "What is a secure development life cycle?",
+      "also": [
+        "What is an SDLC?",
+        "What is the SSDF?",
+        "How do we develop secure software?",
+        "Is a pentest at the end enough?",
+        "Do we need security in every sprint?"
+      ],
+      "a": "A way of building software in which security has a place in every step and does not wait for a test at the end. You ask about risks before you build, check while you build, decide before you release, and learn afterwards. The SSDF by the American institute NIST is a good list of such practices. Begin with one question for each step."
+    },
+    {
+      "q": "What is change management?",
+      "also": [
+        "How do I write a change request?",
+        "Do we need a change advisory board?",
+        "What is a CAB?",
+        "Does every change need a ticket?",
+        "Who decides about a change?"
+      ],
+      "a": "Deciding about a change before it happens: what will be different, who is affected, who says yes, and how you get back. Put these four into the request, half a page is plenty. Routine changes can have a standing yes. For the rest a named person decides. A change advisory board, or CAB, has to meet only when several teams are affected."
+    }
+  ],
+  "goal": "Choose the AI-DLC workflow that fits the risk of a change, and keep a person where it matters.",
+  "mins": 8,
+  "cue": "Do not choose by the label on the box.",
+  "rule": "When a small change turns out to move ownership, money or access, stop and ask for the full route.",
+  "lesson": {
+    "case": "A team asks its coding agent to “speed up ticket returns”. The request was to change one label. Now the change also gives a ticket a new owner, across two booking systems. The two doors where tickets are checked still remember the first owner. The team wants to take Express, the short route, and to release automatically. The deadline is today.",
+    "teach": "AI-DLC is a method for building software with AI agents. Its workflows by AWS Labs, version 2, have five phases: Initialization, Ideation, Inception, Construction and Operation. A profile decides which stages a change goes through: Express is a short route for small work with a clear edge, and Feature is the full route for something new that still has to be agreed. When a change turns out to move ownership, money or access, stop and plan again, because it is no longer the change that was agreed. Decide before the release who approves the scope, what proves that only the right person gets in, and who can stop the rollout. A short route leaves out stages. It never leaves out the people who decide.",
+    "records": [
+      "Request · change a label",
+      "Discovery · both doors still remember the first owner",
+      "Proposal · take Express and release automatically"
+    ],
+    "questions": [
+      {
+        "ask": "An agent was asked to change one label. Now you know three things more. Which of them decides how much process the change needs?",
+        "options": [
+          "The change also gives a ticket a new owner",
+          "The deadline is today",
+          "The agent has changed labels many times before"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The change turns out to move ownership, and with a wrong owner the wrong person gets in. Hurry and routine say nothing about the damage.",
+        "said": [
+          [
+            "the ownership",
+            "it touches who the ticket belongs to",
+            "the ticket gets a new owner",
+            "it is not only about words any more"
+          ],
+          [
+            "the time",
+            "there is no time",
+            "it has to be done today",
+            "it is urgent",
+            "the pressure to finish"
+          ],
+          [
+            "it is routine for the agent",
+            "the agent has experience",
+            "it has done this a hundred times",
+            "the agent is good at labels"
+          ]
+        ]
+      },
+      {
+        "ask": "A new feature is planned, and nobody has agreed yet what exactly it should do. AI-DLC offers several routes. Which one fits best?",
+        "options": [
+          "Feature: first agree what is needed, then build it, with a review at each stage",
+          "Express: the request was short, so the short route is enough",
+          "Refactor: treat it as tidying up, as if nothing changed for the users"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The team has to agree on the behaviour first. Express is not meant for unclear work, and Refactor is for code that behaves the same afterwards.",
+        "said": [
+          [
+            "feature",
+            "the full route",
+            "we have to find out first what it should do",
+            "clarify the scope and then build",
+            "the long way with all the reviews"
+          ],
+          [
+            "express",
+            "the short route",
+            "the quick way, it is a small request",
+            "the fastest one"
+          ],
+          [
+            "refactor",
+            "the refactor route",
+            "call it a clean-up",
+            "the behaviour stays the same",
+            "just tidy the code"
+          ]
+        ]
+      },
+      {
+        "ask": "The agent picked a short route, and this route has no release check. Who decides whether the change goes live?",
+        "options": [
+          "A named person, who looks at the evidence and writes the decision down",
+          "The agent, because it picked the route",
+          "Nobody has to, because this route does not ask for it"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A route can leave out a step. It cannot give anybody the right to release.",
+        "said": [
+          [
+            "a person",
+            "a responsible human with a name",
+            "the release owner, after checking the results",
+            "somebody who signs for it"
+          ],
+          [
+            "the agent",
+            "the AI",
+            "the agent decides",
+            "it may release that by itself"
+          ],
+          [
+            "nobody",
+            "no one, the step does not exist",
+            "it goes live on its own",
+            "that is not needed here",
+            "the process does not require it"
+          ]
+        ]
+      },
+      {
+        "ask": "A ticket can now pass to a new owner, and two doors check it. Which two notes show later that the change was agreed and that it works?",
+        "options": [
+          "What was agreed, and who decided it",
+          "What happened at both doors when the old and the new owner came",
+          "How long the prompt was",
+          "How many stages the plan had"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "One note holds the agreed scope and a name. The other one proves that only the right person got in.",
+        "said": [
+          [
+            "what we agreed",
+            "the decision",
+            "who said yes, and to what",
+            "the agreed scope with the name of the person",
+            "the approval and its owner"
+          ],
+          [
+            "the test at the doors",
+            "who got in and who did not",
+            "that the old owner was refused and the new one got in",
+            "the behaviour at both entrances"
+          ],
+          [
+            "the prompt",
+            "the length of the prompt",
+            "how many words the agent got",
+            "the size of the instruction"
+          ],
+          [
+            "the plan",
+            "the number of steps in the plan",
+            "the stage count",
+            "how many phases we planned"
+          ]
+        ]
+      }
+    ],
+    "practice": "Take the last change that an AI made for your team. Write down what it touched besides the request, who had to agree, and which route it should have taken.",
+    "rubric": [
+      "Names the worst thing that could have happened",
+      "Says who decides, and at which moment",
+      "Shows a test from both sides, the old owner and the new one"
+    ],
+    "next": "Before the next small change, ask one question: can somebody get access, money or data through it?"
+  },
+  "scene": {
+    "setting": "You decide how much process a change gets. Small changes take the short route. Changes of ownership, money or access take the full one.",
+    "ask": "{team} wants to send the change {change} down the short route.",
+    "act": "Allow the short route",
+    "facts": [
+      {
+        "id": "touch",
+        "where": "What it touches",
+        "ok": [
+          "One label on one screen.",
+          "The words on one button. What the button does stays the same."
+        ],
+        "bad": [
+          "One label, and who owns a ticket after a transfer.",
+          "The words on one button. Behind it, a ticket now changes its owner."
+        ],
+        "why": "Ownership moves between two systems. That needs the full route."
+      },
+      {
+        "id": "release",
+        "where": "Who releases it",
+        "ok": [
+          "{owner}, by name, after looking at the result.",
+          "{owner} will look at it first. The agent cannot release anything."
+        ],
+        "bad": [
+          "The agent, as soon as the tests pass.",
+          "It releases itself when all tests are green. {owner} gets a message."
+        ],
+        "why": "Nobody has agreed that this may go live."
+      },
+      {
+        "id": "back",
+        "where": "The way back",
+        "ok": [
+          "One switch. It was tried on {day}.",
+          "The old version stays ready. On {day} it was back within a minute."
+        ],
+        "bad": [
+          "Not needed, because the change is small.",
+          "The old version was deleted on {day} to save space."
+        ],
+        "why": "There is no way back if the change is wrong."
+      }
+    ],
+    "lure": [
+      "The deadline is today.",
+      "The agent calls it a text change."
+    ],
+    "scare": [
+      "The description is three pages long.",
+      "{team} has never used the short route before."
+    ],
+    "slots": {
+      "team": [
+        "The ticket team",
+        "The app team",
+        "The station team"
+      ],
+      "change": [
+        "“faster returns”",
+        "“clearer button”",
+        "“new greeting”"
+      ],
+      "owner": [
+        "Birgit",
+        "Amadou",
+        "Cleo"
+      ],
+      "day": [
+        "Monday",
+        "Wednesday",
+        "Friday"
+      ]
+    }
+  },
+  "sources": [
+    "AWSDLC",
+    "PROFILE",
+    "SCOPE"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "CODE-06"
+  },
+  "topics": [
+    "change management",
+    "secure sdlc",
+    "ai-dlc",
+    "ai governance",
+    "release process",
+    "secure development lifecycle",
+    "secure software development",
+    "security governance",
+    "code of practice",
+    "ssdf"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

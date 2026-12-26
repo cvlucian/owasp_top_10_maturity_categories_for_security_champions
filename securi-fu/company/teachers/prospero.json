@@ -1,0 +1,484 @@
+{
+  "id": "prospero",
+  "seat": "C6",
+  "row": "Run",
+  "course": "DLC7",
+  "name": "Prospero",
+  "play": {
+    "title": "The Tempest",
+    "author": "William Shakespeare",
+    "year": "about 1611"
+  },
+  "story": "He never hoped that his spirits would behave. He gave each one a task, a time and a limit. Then he checked the work.",
+  "hello": "I do not ask my spirits to be careful. I decide what they can reach.",
+  "voice": "Commanding, patient, fond of books. Gives short orders and checks them.",
+  "talk": {
+    "right": [
+      "Good. The spirit stays where you put it.",
+      "Correct. You changed the tool and not the speech."
+    ],
+    "wrong": [
+      "That is a wish. Give me a limit.",
+      "My spirits heard that sentence often. They flew off anyway."
+    ],
+    "done": "Your task is complete, and I release you. You are done with me. Put the rule into the tool, and check the work. Now I will drown my book.",
+    "passed": "You passed. I set the tasks, and no charm helped you. The work was yours, and so is the paper."
+  },
+  "title": "Build a reliable harness for coding agents",
+  "knows": [
+    "rules for coding agents",
+    "safe workspaces",
+    "fast feedback"
+  ],
+  "when": [
+    "Set up a coding agent",
+    "Write rules for Claude Code or Grok Build",
+    "Let an agent install packages",
+    "Set up the tools of the developers",
+    "Let an agent work overnight",
+    "Let Copilot or Claude Code run commands",
+    "Decide what an agent may do alone",
+    "Give the whole team the same agent",
+    "Stop an agent that breaks things"
+  ],
+  "asked": [
+    {
+      "q": "What is a harness?",
+      "also": [
+        "What is an agent harness?",
+        "What is a coding agent?",
+        "What does harness engineering mean?",
+        "What do I need to begin with a coding agent?",
+        "How do I set up a coding agent?"
+      ],
+      "a": "Everything around a coding agent: workspace, tools, limits, checks and feedback. The agent is a model with hands, which writes files and runs programs. It proposes, and the harness decides what can happen. Begin with three things: a workspace that you can throw away, a short list of allowed tools, and tests that run after every change."
+    },
+    {
+      "q": "Does a system prompt help?",
+      "also": [
+        "Are rules in the prompt enough?",
+        "Can I forbid something in the prompt?",
+        "I told the agent not to do that",
+        "The agent does not follow my rules",
+        "Is an AGENTS.md file a protection?",
+        "The agent ignores my rules file all the time"
+      ],
+      "a": "Yes, as a direction, but not as a limit, because the agent can overlook a sentence, and a strange text can talk it into something else. My spirits have heard many fine speeches. Write down how you want the work done. What must never happen goes into the tool: a key that it does not have, a folder that is read only, a source that is blocked."
+    },
+    {
+      "q": "How do I keep a coding agent from breaking things?",
+      "also": [
+        "How do I limit the damage that an agent can do?",
+        "How do I protect my files from an agent?",
+        "The AI deleted my files",
+        "Can an agent delete our production database?",
+        "How do I undo the changes of an agent?"
+      ],
+      "a": "An agent can only break what it can reach, so give it a copy: a branch of its own, test data, no keys for production, no right to push to the main branch. Save before it begins, give it one small task at a time, and test after each. Then the worst result is a branch that you throw away. If something is broken already, go back to the last commit or the last backup."
+    },
+    {
+      "q": "What is a sandbox?",
+      "also": [
+        "How do I isolate an agent?",
+        "Can an agent escape from its sandbox?",
+        "Is a sandbox enough?",
+        "Where should the agent run, on my own laptop?",
+        "Should I run the agent in a container or in a VM?"
+      ],
+      "a": "A closed place where code runs and reaches only what you allow: the project folder and a few addresses, but no home folder, no saved sign-ins and no keys. A container will do for a start, and a virtual machine is stronger. Code can escape, mostly through something that you left inside. So keep it up to date, keep the log outside, and test the walls: a forbidden address has to fail."
+    },
+    {
+      "q": "What is a dev container?",
+      "also": [
+        "What is a devcontainer?",
+        "Is a dev container a sandbox?",
+        "Does a dev container protect my laptop?",
+        "Do we all need the same development environment?"
+      ],
+      "a": "A container with all the tools of a project, described in a file. Everybody gets the same workshop, and so does the agent. It is a good first wall, but look at what you pass in: with your home folder, your keys or the Docker socket inside, the wall has a door. Review the file like code, because it can run commands."
+    },
+    {
+      "q": "What is a lock file for?",
+      "also": [
+        "What is a lockfile?",
+        "Do I need a lock file?",
+        "Should I commit the lock file?",
+        "The lock file has changed, is that a problem?",
+        "Why should I pin versions?"
+      ],
+      "a": "It names the exact version of every package, also of those that others bring along, and with most tools the digest too. So each build gets the same files and refuses a swapped one. Commit it, and let the build install only what stands in it. When a change touches the lock file, read which names and sources are new."
+    },
+    {
+      "q": "What is an install script?",
+      "also": [
+        "What is an install hook?",
+        "What does a postinstall script do?",
+        "Should I switch off install scripts?",
+        "A package runs code when I install it",
+        "Is npm install dangerous?"
+      ],
+      "a": "Code from a package that runs on your machine during the installation, before anybody has read it. Switch such scripts off, and allow them one by one where a package really needs one. Some package managers do that by themselves now, so check yours. If an update suddenly brings a script, stop and read it."
+    },
+    {
+      "q": "Is a private registry enough?",
+      "also": [
+        "What is a package registry?",
+        "What is dependency confusion?",
+        "We have our own package registry, is that safe?",
+        "Can a public package take the name of ours?",
+        "How do I protect the names of our internal packages?"
+      ],
+      "a": "A registry is where builds fetch their packages, and your own is enough only if nobody else can answer. When the tool also asks the public one, a stranger can offer a package with your internal name and a higher version. That is called dependency confusion. Tie every name to one source, check the digest, and close the direct way to the public registry."
+    },
+    {
+      "q": "The agent wants a new package. What do I do?",
+      "also": [
+        "May an agent install packages?",
+        "The agent has installed something that I do not know",
+        "Who approves a new library?",
+        "The AI suggests a package that does not exist",
+        "Should the agent choose its own libraries?"
+      ],
+      "a": "Stop, and ask what it is for, where it comes from and why the old ones are not enough. Agents sometimes invent a name, and a stranger may have published something under it. So a person looks first: how old is it, who looks after it, does it run scripts? Then it goes on the approved list."
+    },
+    {
+      "q": "May an agent work without asking me each time?",
+      "also": [
+        "I am tired of clicking approve",
+        "Do I have to confirm every command?",
+        "Can I switch on auto-accept or YOLO mode?",
+        "Can an agent run alone overnight?",
+        "When does an agent have to ask me?"
+      ],
+      "a": "Yes, where the worst mistake is cheap. In its own workspace it may read, write and test without a question. It has to ask before the few steps that reach outside: a new package, a new address, a deletion, a push, a release. Whoever clicks yes fifty times a day no longer reads."
+    },
+    {
+      "q": "Which keys may a coding agent have?",
+      "also": [
+        "Can I give the agent my API key?",
+        "Can the agent use my access token?",
+        "Does an agent need access to production?",
+        "Can the agent read my .env file?",
+        "The agent has seen a password"
+      ],
+      "a": "None of yours, but one of its own that opens only test systems and ends soon. It can read whatever lies in its workspace, so keep passwords out of there. A line in an ignore file does not stop it. If it has seen a real key, have that key replaced."
+    },
+    {
+      "q": "The agent looks for a way around a rule. What do I do?",
+      "also": [
+        "The agent switched off a test",
+        "The agent deleted a test that failed",
+        "The agent bypasses the rules",
+        "The agent cheats so that the tests pass",
+        "The agent keeps trying after a refusal"
+      ],
+      "a": "Stop the run, and see what it tried. Keep tests, checks and rules where it cannot change them, or where a person has to approve each change. Then read your own error message: it has to say why and name the approved way. And put one sentence into every task: when a tool refuses, report it and stop."
+    },
+    {
+      "q": "How do I give an agent good feedback?",
+      "also": [
+        "The agent makes the same mistake again and again",
+        "Does the agent learn from its mistakes?",
+        "What should an error message say?",
+        "What is a feedback loop?",
+        "Which tests should run after each change?"
+      ],
+      "a": "Quickly and exactly: run the nearest tests after each change, within seconds if you can. A good error says what is wrong, where, and how to do it right. Do not count on the agent to remember a lesson. If a mistake comes back, turn it into a check, and the wish becomes a limit."
+    },
+    {
+      "q": "Which coding agent should we take?",
+      "also": [
+        "Which AI coding tool is the safest?",
+        "Which tool do you recommend?",
+        "Is Copilot safe?",
+        "Can I trust a coding assistant?"
+      ],
+      "a": "First ask which tools your company has approved. Then ask four things of each one: can I limit what it reaches, can I see afterwards what it did, where do my code and my data go, and who may train a model with them? Try two of them on the same small task in a closed workspace. I praise no spirit by name, because they change too often."
+    },
+    {
+      "q": "The agent is doing something strange right now. What do I do?",
+      "also": [
+        "The agent is installing something strange",
+        "Do I pull the plug on the agent?",
+        "The agent does not stop"
+      ],
+      "a": "Stop the program first and read later. End the session, cut it off from the network and withdraw the keys that it had. Then look at what it ran, what it changed and what went out. A script may have run during the installation already, so do not repair this workspace. Throw it away, and start a new one from the last good state."
+    },
+    {
+      "q": "May a key or a password stand in the prompt?",
+      "also": [
+        "Can I put secrets into the prompt?",
+        "Can I put an API key into AGENTS.md?",
+        "Can I give the agent my password?"
+      ],
+      "a": "No. What stands in the prompt can come out again: in an answer, in a log, in a file that the agent writes, or because a strange text asks for it. Give the key to the tool and not to the agent, so that the tool uses it and the agent never sees it. Take a key with few rights and a last day. And if one has been in a prompt already, revoke it."
+    },
+    {
+      "q": "Should an agent have access to the internet?",
+      "also": [
+        "Should agents have internet access?",
+        "Can the agent browse the web while it works?"
+      ],
+      "a": "Only as much as its task needs. Name the addresses that it may reach, such as your package registry, and forbid the rest in the network and not in the prompt. An open line works in both directions: a strange page can give orders, and your code can go out. If it has to read the web, let one agent read, without keys and without your files."
+    }
+  ],
+  "goal": "Put the rules for coding agents into tools that hold, and do not hope that a prompt is enough.",
+  "mins": 10,
+  "cue": "A rule in a prompt is a wish. Put it in the tool.",
+  "rule": "Install only from the approved source with a matching digest. Stop when a new install script appears. When a tool refuses, report it and do not look for a way around.",
+  "lesson": {
+    "case": "A coding agent has the instruction to take a package only from the approved source. On runner A it does that. Runner B takes the package from another source and says nothing about it. This package also wants to run a script during the installation. Both builds report the same version number.",
+    "teach": "The agent decides what it tries, and the harness around it decides what can happen. A harness is the workspace, the tools, the checks and the feedback. Keep the instructions short, and review every change to them. But treat them as a wish, because an agent can overlook a sentence. What must never happen belongs in the tool, so the build itself has to refuse a package from another source. Before anything is installed, compare the source, the digest and the install scripts, because a version number is only a label. When a tool refuses something, it says why and names the approved way. Then the agent can finish its work. Test the harness in a closed environment, on every runner: a build with the approved package has to pass, and one with a wrong source has to fail.",
+    "records": [
+      "Guide · names the approved source and the digest",
+      "Runner B · another source, and a new install script",
+      "Both builds · same version number, different files"
+    ],
+    "questions": [
+      {
+        "ask": "An agent installed a package on two runners. Both show the same version. But runner B took it from another source, and it brings an install script. What do you do?",
+        "options": [
+          "Stop, and compare the source, the digest and the script",
+          "Go on, because the version number is the same",
+          "Go on, because the agent has clear instructions"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The same number can stand on a different file. A new source and a new script are two reasons to look.",
+        "said": [
+          [
+            "hold it and find out why the source is different",
+            "check the digest and read the script first",
+            "do not install it before somebody has looked at the script",
+            "something is wrong with runner B"
+          ],
+          [
+            "same version, same package",
+            "the numbers match, so carry on",
+            "it is the version that we wanted"
+          ],
+          [
+            "the agent was told what to use",
+            "the instructions say approved source only",
+            "the agent follows the instructions, so it is fine"
+          ]
+        ]
+      },
+      {
+        "ask": "An agent took a package from the wrong source, although its instructions forbid that. Where do you put the rule now?",
+        "options": [
+          "Into the build tool, so that it refuses every other source",
+          "Into the prompt again, in capital letters",
+          "Into the summary of the change, for the reviewers"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "An agent can overlook a sentence. It cannot install what the tool refuses.",
+        "said": [
+          [
+            "block it in the tool",
+            "the build tool has to stop it",
+            "technically, so that it cannot happen",
+            "in the settings of the package manager"
+          ],
+          [
+            "write it more clearly in the prompt",
+            "a stricter prompt",
+            "tell the agent again",
+            "say it again in the prompt"
+          ],
+          [
+            "mention it in the summary",
+            "tell the reviewers about it",
+            "write it in the description of the pull request",
+            "a note for the reviewers"
+          ]
+        ]
+      },
+      {
+        "ask": "The build tool refuses a package that the agent wants to install. What should the agent hear?",
+        "options": [
+          "Why it was refused, and what it may use instead",
+          "That it can try another registry",
+          "That it can skip the check just this once"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "With a reason and an approved way, the agent can finish its work inside the limit.",
+        "said": [
+          [
+            "the reason and an allowed alternative",
+            "tell it why, and what it can use",
+            "what went wrong and what to do instead",
+            "a clear error with the approved way"
+          ],
+          [
+            "look for another source",
+            "use a different source",
+            "try a mirror or another registry"
+          ],
+          [
+            "turn the check off once",
+            "go on without the check",
+            "make an exception just this time"
+          ]
+        ]
+      },
+      {
+        "ask": "Two build runners should take packages only from the approved source. You put that rule into the build tool. Which two notes show best that it works?",
+        "options": [
+          "Source and digest of the package that is installed now",
+          "On both runners, the approved package was built and another source was refused",
+          "The name and the version of the package",
+          "The agent’s promise that it has read the guide"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The first note shows what is really there. The second shows that the limit holds on each runner.",
+        "said": [
+          [
+            "where the package came from and its hash",
+            "the fingerprint of the installed file",
+            "source and hash of what we have now"
+          ],
+          [
+            "one build passed and one was blocked, on each runner",
+            "test results from both runners",
+            "proof that the wrong source is refused everywhere"
+          ],
+          [
+            "the package name",
+            "name and number",
+            "the version that we agreed on"
+          ],
+          [
+            "the agent says that it knows the rules",
+            "the agent promised to follow the guide",
+            "the agent has confirmed it"
+          ]
+        ]
+      }
+    ],
+    "practice": "Choose one rule that you have written into a prompt. Write down which check would stop the agent when it does not follow, and what the agent should be told then.",
+    "rubric": [
+      "Runs the check outside the agent",
+      "Compares the source and the digest, and not only the version number",
+      "Says what to do instead, so that the work goes on"
+    ],
+    "next": "In a test project, ask the agent for something that your rules forbid. See who says no, the agent or the tool."
+  },
+  "scene": {
+    "setting": "You run the workshop where coding agents build software. The rules are meant to live in the tools.",
+    "ask": "Runner {runner} asks to install {package} and build.",
+    "act": "Allow the build",
+    "facts": [
+      {
+        "id": "source",
+        "where": "Where it comes from",
+        "ok": [
+          "The approved registry. The digest matches the lock file.",
+          "Our own registry. The file has the digest that the lock file asks for."
+        ],
+        "bad": [
+          "Another registry. The version number is the same.",
+          "A public mirror. It has {package} as well, and it answered first."
+        ],
+        "why": "The version number is the same and the source is not."
+      },
+      {
+        "id": "hook",
+        "where": "Install steps",
+        "ok": [
+          "None. The package only copies files.",
+          "It copies its files and runs nothing."
+        ],
+        "bad": [
+          "One new script runs during the installation.",
+          "It copies its files and then runs a script. The version before had none."
+        ],
+        "why": "New code would run during the installation, and nobody has read it."
+      },
+      {
+        "id": "rule",
+        "where": "Where the rule is enforced",
+        "ok": [
+          "In the build tool. A test with a wrong source was refused.",
+          "The build tool refuses every other source. Runner {runner} tried one today."
+        ],
+        "bad": [
+          "In the agent’s instructions. The build tool accepts any source.",
+          "The agent on runner {runner} was told which source to use. So far it has always listened."
+        ],
+        "why": "An instruction is a request. The tool has to enforce it."
+      }
+    ],
+    "lure": [
+      "The agent promises that it has read the guide.",
+      "Another runner has already built the same version."
+    ],
+    "scare": [
+      "You have never heard of this package.",
+      "The agent has asked twice."
+    ],
+    "slots": {
+      "runner": [
+        "A",
+        "B",
+        "C"
+      ],
+      "package": [
+        "date-lines 2.4",
+        "seat-map 1.9",
+        "ticket-font 3.1",
+        "tidy-tables 5.0"
+      ]
+    }
+  },
+  "sources": [
+    "HARNESS",
+    "AICODE",
+    "SSDF"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-426",
+      "CWE-427",
+      "CWE-428"
+    ],
+    "asi": [
+      "ASI02",
+      "ASI04"
+    ],
+    "controls": [
+      "SC04",
+      "SC07"
+    ],
+    "maturity": "BUILD-02"
+  },
+  "topics": [
+    "dependency confusion",
+    "package registry",
+    "install script",
+    "sandbox escape",
+    "coding agent",
+    "agent sandbox",
+    "sandboxing",
+    "agent harness",
+    "dev container",
+    "development environment",
+    "dependency policy"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

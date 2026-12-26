@@ -1,0 +1,26 @@
+name: Securi Fu gate
+description: Stops a pipeline when an AI agent has no valid licence for its current build.
+inputs:
+  teachers:
+    description: The teachers whose licence the agent needs, for example titania,juliet
+    required: true
+  key:
+    description: The key of the registered agent. Keep it in the secrets of the repository.
+    required: true
+  build:
+    description: A JSON file with model, instructions, tools and permissions. Use "@FILE" for the instructions, then only their digest leaves the runner.
+    default: ""
+  site:
+    description: The academy to ask
+    default: https://securi.foo
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SECURIFU_KEY: ${{ inputs.key }}
+        GATE_TEACHERS: ${{ inputs.teachers }}
+        GATE_BUILD: ${{ inputs.build }}
+        GATE_SITE: ${{ inputs.site }}
+        PYTHONPATH: ${{ github.action_path }}/..
+      run: python3 -P -m securifu gate --teachers "$GATE_TEACHERS" --site "$GATE_SITE" ${GATE_BUILD:+--build "$GATE_BUILD"}

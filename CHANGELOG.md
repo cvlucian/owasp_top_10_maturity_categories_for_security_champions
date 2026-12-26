@@ -1,5 +1,17 @@
 # Version history
 
+## Securi Fu · The Empty Chair 4.0 · 26 December 2026
+
+- Added [Securi Fu](securi-fu/README.md), a new academy for securi.foo. 35 courses are teachers with a name, a character from an old play and a signed agent card. Seat 36 stays empty for a case of your own.
+- You can [talk to every teacher](securi-fu/docs/teachers.md#how-a-teacher-understands-you) in your own words or follow the path on its page. Both ways fill the same list of goals, and the teacher says when you are done. No language model is at work for that.
+- A white and green website with a chair that turns and 35 faces that look back. Each teacher has a profile card. An interactive part shows people [their place next to AI](securi-fu/company/place.json), with forecasts from Gartner and MIT.
+- Teachers follow fixed feeds, notice what learners miss and propose their next edition. What may go live without a person depends on what really changed. Every edition is in a signed, append-only [prompt book](securi-fu/docs/teachers.md#how-a-teacher-changes) and can be withdrawn.
+- People and AI agents sit the same exam and get certificates in the Open Badges 3.0 format. A licence of an agent counts for one exact build.
+- Added [MCP, A2A, Agent Skills, a Claude Code plugin and a pipeline gate](securi-fu/docs/agents.md), and [nine guards](securi-fu/docs/guards.md) that work without an account. The lessons on AI driven attack tools such as ARTEX teach defence only.
+- Added an [offline edition](securi-fu/docs/operating.md#a-house-for-one-organisation) that takes new lessons over MCP, and everything for a [house at Cloudflare](securi-fu/docs/cloudflare.md).
+- Added houses for teams with people and agents, assignments, evidence that an auditor can check in the browser, sign-in with Google, LinkedIn or the company’s own service, SCIM and payment through Stripe. Prices and legal texts are proposals until the owner approves them: [before the opening night](securi-fu/docs/launch.md).
+- Version 3, its courses and its website are unchanged.
+
 ## Security Champions Academy · The Empty Chair 3.0 · 24 December 2026
 
 - Rebuilt the [website](https://cvlucian.github.io/owasp_top_10_maturity_categories_for_security_champions/) around the empty theatre seat. Four illustrated scenarios support solo decisions and team voting. Each of nine perspectives suggests three courses.

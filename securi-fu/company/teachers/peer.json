@@ -1,0 +1,512 @@
+{
+  "id": "peer",
+  "seat": "C4",
+  "row": "Run",
+  "course": "OPS4",
+  "name": "Peer Gynt",
+  "play": {
+    "title": "Peer Gynt",
+    "author": "Henrik Ibsen",
+    "year": "1867"
+  },
+  "story": "He peeled an onion to find its heart. There was a layer, and another layer, and then nothing.",
+  "hello": "I looked for the middle of an onion. You can learn from that.",
+  "voice": "A wanderer with tall stories. Peels every answer once more.",
+  "talk": {
+    "right": [
+      "Right. One layer less, and nothing is missing.",
+      "Yes. I walked round the world to learn that."
+    ],
+    "wrong": [
+      "Peel once more. What does it really need?",
+      "I carried that around for years. I never used it."
+    ],
+    "done": "That was the last layer, and look, there is something in the middle after all. You are done with me. If it does not need the key, take the key away.",
+    "passed": "Passed. I have told many tall stories, and this one is true. Peel it as long as you like. It is signed to the core."
+  },
+  "title": "A container without a reason to call the API",
+  "knows": [
+    "containers in Kubernetes",
+    "service account tokens",
+    "rights at runtime"
+  ],
+  "when": [
+    "Put a program into a container",
+    "Write a Dockerfile",
+    "Run something on Kubernetes",
+    "Give a container a password",
+    "Choose a base image",
+    "Move an application to a cluster",
+    "Add a log collector or a proxy next to an application",
+    "Start a script in a container",
+    "Run an open-source program on a server",
+    "Give a job in the cluster its rights"
+  ],
+  "asked": [
+    {
+      "q": "What is a container?",
+      "also": [
+        "What is Docker?",
+        "How does a container work?",
+        "Is a container the same as a virtual machine?",
+        "What is the difference between a container and a VM?",
+        "Is a virtual machine safer than a container?"
+      ],
+      "a": "A program in a box, with everything that it needs to run, and Docker made such boxes popular. A virtual machine brings a kernel of its own, the core of an operating system. A container borrows the one of its host, so the wall is thinner. For code that you do not trust, take a virtual machine or another strong sandbox."
+    },
+    {
+      "q": "What is Kubernetes?",
+      "also": [
+        "What is K8s?",
+        "Do I need Kubernetes?",
+        "What is a Kubernetes cluster?",
+        "What is a pod in Kubernetes?",
+        "What is a namespace in Kubernetes?"
+      ],
+      "a": "The captain of many containers, called K8s for short. It starts them on a group of machines, the cluster, and replaces those that fall over. A pod is one container or a few that belong together, and namespaces divide the cluster into rooms. It is a lot to look after, so for a handful of containers ask whether something simpler is enough."
+    },
+    {
+      "q": "Does a container need root?",
+      "also": [
+        "My container runs as root",
+        "How do I run a container without root?",
+        "What does rootless mean?",
+        "What is a user namespace?",
+        "Why is root in a container a problem?"
+      ],
+      "a": "Hardly ever, and if somebody breaks out, root inside can become root on the host. So set an ordinary user in the image, and let the cluster refuse root. Two more things help: a rootless engine, which needs no root itself, and user namespaces, where root inside is nobody special outside. Kubernetes gives a pod a user namespace of its own only if you ask for it."
+    },
+    {
+      "q": "What is a service account token?",
+      "also": [
+        "Does my pod need a service account token?",
+        "Should a pod talk to the Kubernetes API?",
+        "How do I stop Kubernetes from mounting a token?",
+        "There is a token in my pod",
+        "What can somebody do with the token of a pod?"
+      ],
+      "a": "A pass with which a pod talks to the cluster. Kubernetes puts one into every pod unless you say no, and most programs never use it. Whoever gets into the pod can. Switch the automatic mounting off, and give the few programs that need a pass an account of their own with few rights."
+    },
+    {
+      "q": "What is a sidecar?",
+      "also": [
+        "What is a helper container?",
+        "There is a second container in my pod",
+        "The service mesh has added a container",
+        "Who injected a container into my pod?",
+        "Do I have to check the helper containers too?"
+      ],
+      "a": "A helper that runs in the same pod, for logs, network or secrets. Often the cluster adds it on the way in, so your template does not show it. The trolls would not let me in without a tail either. Count the containers in the pod that really runs, and for each one that you did not order, ask who owns it, what it may do and which pass it carries."
+    },
+    {
+      "q": "Can somebody break out of a container?",
+      "also": [
+        "What is a container escape?",
+        "Can somebody get out of a container?",
+        "Can a container attack its host?",
+        "Is a container a real boundary?",
+        "How strong is the isolation of a container?"
+      ],
+      "a": "Yes, sometimes through a hole in the system, more often through a door that somebody left open: root, too many rights, a folder of the host. Take those three away and keep the hosts up to date. Put things that must never meet on different machines. I have climbed out of worse."
+    },
+    {
+      "q": "Are Kubernetes Secrets encrypted?",
+      "also": [
+        "How do I store a password in Kubernetes?",
+        "Is base64 encryption?",
+        "Can I put a password into an environment variable?",
+        "Where do I keep the secrets of a container?",
+        "There is a password in our image"
+      ],
+      "a": "Not by themselves: they are only written in other letters, and anybody can turn that back. Ask whoever runs your cluster to switch on encryption at rest, and let few people read them. Give a secret to the program as a file, because environment variables easily end up in logs. If one is built into an image, take it out and have it replaced."
+    },
+    {
+      "q": "Can all pods talk to each other?",
+      "also": [
+        "What is a network policy?",
+        "My network policy does nothing",
+        "How do I block traffic between pods?",
+        "How do I separate two applications in a cluster?",
+        "Should a container reach the internet?"
+      ],
+      "a": "Yes, until a network policy says who may talk to whom. Begin with one that forbids everything, then open what the program needs, also towards the internet. Not every network plug-in obeys such policies, and nobody warns you. So try one connection that has to fail."
+    },
+    {
+      "q": "What is admission control?",
+      "also": [
+        "What is an admission webhook?",
+        "How do I enforce rules for all pods?",
+        "How do I stop dangerous pods from starting?",
+        "What are the Pod Security Standards?",
+        "Who changes my pod when it starts?"
+      ],
+      "a": "The gate of the cluster: everything that wants to start passes it, and there it can be refused or changed. Begin with the Pod Security Standards, which Kubernetes brings along. Let them only warn at first, see what would break, and then let them refuse. And look at what the gate adds to your own pods."
+    },
+    {
+      "q": "May a container use a folder of the host?",
+      "also": [
+        "What is a privileged container?",
+        "Can I mount the Docker socket?",
+        "Is privileged mode a problem?",
+        "May I use a hostPath volume?",
+        "The container needs access to the host"
+      ],
+      "a": "Only if nothing else works, and then one folder, read only. A privileged container has almost no wall left, and whoever can talk to the Docker socket is master of the host. Peel once more: what does the program really need? Often it is one file, one port or a temporary folder."
+    },
+    {
+      "q": "Which image should I take?",
+      "also": [
+        "Is the tag “latest” a problem?",
+        "Can I trust a public image?",
+        "How do I choose a base image?",
+        "Are official images safe?",
+        "Should I pin an image to a digest?"
+      ],
+      "a": "A small one from a source that you can name and that still gets updates. The less is inside, the less there is to repair. Pin its digest, because a tag such as “latest” can point to another image tomorrow. Scan it, and let the cluster take images only from your own registry."
+    },
+    {
+      "q": "How do I update a container?",
+      "also": [
+        "The scanner reports vulnerabilities in our image",
+        "How often should I rebuild an image?",
+        "How do I patch a container?",
+        "There is a CVE in our container image",
+        "Can I install updates in a running container?"
+      ],
+      "a": "Do not repair it while it runs, because the repair is gone as soon as somebody replaces the container. Build a new image and put it in the place of the old one. Do that on a fixed day, for example every week, so that fixes in the base image arrive. And update the hosts as well, because all containers stand on them."
+    },
+    {
+      "q": "Which settings should every pod have?",
+      "also": [
+        "What is seccomp?",
+        "What is a security context?",
+        "Is there a checklist for a secure pod?",
+        "Which permissions does a container really need?",
+        "The pod does not start since I removed its rights"
+      ],
+      "a": "No root, no extra rights, no token, a limit for memory, a file system that is read only, and one folder to write in. Most of this stands in the security context of the pod. Add the standard seccomp profile, which forbids system calls that hardly anybody needs. Then start it, see what complains, and give back that one thing and nothing else."
+    },
+    {
+      "q": "I think that a container was hacked. What do I do?",
+      "also": [
+        "A container behaves strangely",
+        "There is suspicious traffic from a pod",
+        "There is a crypto miner in our cluster",
+        "Should I delete a hacked pod?",
+        "How do I deal with a compromised container?"
+      ],
+      "a": "Cut its network and call your security team, but do not delete it, because the traces go with it. Write down the time, the pod and the host. Every credential that it could read counts as stolen, so have them all replaced. A new one starts only from an image that you know, and after the hole is closed."
+    },
+    {
+      "q": "How do I switch the service account token off?",
+      "also": [
+        "How do I turn off the service account token?",
+        "How do I stop a pod from getting a token?",
+        "What is automountServiceAccountToken?"
+      ],
+      "a": "Set automountServiceAccountToken to false, in the pod or in the service account that it uses. If both say something, the pod wins. Then look into the running pod, because something that the cluster adds later can bring a credential of its own. If the folder with the token is not there, you are done. Give pods that do need one an account of their own."
+    },
+    {
+      "q": "Docker or Podman, which is better?",
+      "also": [
+        "Is Podman safer than Docker?",
+        "Should we use Docker?"
+      ],
+      "a": "Both run the same images, and both can be used carefully or carelessly. Podman works without a central service and is made for running without root. Docker can do that too, but you have to set it up. More important than the name: no root, few rights, a small image and regular updates. Take the one that your team keeps up to date."
+    },
+    {
+      "q": "How do I scan an image?",
+      "also": [
+        "How do I check a container for vulnerabilities?",
+        "What does an image scanner do?"
+      ],
+      "a": "A scanner peels the image and compares each layer with a list of known holes. Let it run in the build, and every day for what is already running, because the list grows while the image sleeps. Repair first what can be reached. A small base image has fewer layers to cry about. And a clean scan only says that nobody has found anything yet."
+    }
+  ],
+  "goal": "Check what a program in a container really gets when it runs, and take away what it does not need.",
+  "mins": 17,
+  "cue": "If it does not need the key, it should not carry the key.",
+  "rule": "Do not ask for a credential, a container or a folder that the task does not use. Check what was added when the job was admitted.",
+  "lesson": {
+    "case": "A job in a Kubernetes cluster turns text into PDFs. It needs one temporary folder, and it never talks to the cluster itself. So the template gives it no credential. But when the cluster admits the job, it adds a helper container, and this helper brings a credential of its own.",
+    "teach": "Look at the job as it runs and not at the template, because the cluster can add containers, folders and credentials when it admits a job. Everything that was added belongs to the job. So it belongs in your check too. Take away every credential that nobody uses, because it works for whoever finds it. Run the job without root and without extra rights, and let it write only to a folder of its own. Then see whether the PDF still comes out. If a helper really needs its credential, the owner of the helper has to say why. Credential files are renewed while a job runs, so try to read them as each process, before and after the renewal. A setting that names the owner of a file does not yet prove that nobody else can read it. Write down both halves of the result: the job does its work, and something that it should not do is refused.",
+    "records": [
+      "Template · no credential for the job",
+      "Admitted job · a helper with its own credential was added",
+      "Result · one test PDF",
+      "Renewal · check which process can read the new credential file"
+    ],
+    "questions": [
+      {
+        "ask": "A job runs in a cluster. You want to know which credentials and folders it really has. Where do you look?",
+        "options": [
+          "At the job as the cluster admitted it, with every container",
+          "At the template that the team wrote",
+          "At the log of the build"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The cluster can add containers, folders and credentials when it lets a job in. The template knows nothing about that.",
+        "said": [
+          [
+            "at the running job in the cluster",
+            "look at the live pod and all its containers",
+            "what is really running, not the file",
+            "check every container that started"
+          ],
+          [
+            "in our template",
+            "the YAML that we wrote",
+            "the template in Git"
+          ],
+          [
+            "in the build log",
+            "what the build printed",
+            "the log of the image build"
+          ]
+        ]
+      },
+      {
+        "ask": "A job turns text into a PDF. Which access does it need?",
+        "options": [
+          "One temporary folder in which it can write",
+          "The disk of the host, in case the folder is full",
+          "Administrator rights in the cluster, so that nothing fails"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "It reads text and writes a file. One folder is enough for that.",
+        "said": [
+          [
+            "only a temp folder",
+            "a place for its temporary files",
+            "one temp directory of its own",
+            "just write access to one folder"
+          ],
+          [
+            "the disk of the machine",
+            "write access to the host disk",
+            "access to the file system of the node",
+            "let it write to the host as well"
+          ],
+          [
+            "cluster admin",
+            "administrator rights",
+            "all permissions, so that it runs"
+          ]
+        ]
+      },
+      {
+        "ask": "The PDF job works. But a helper container beside it carries a credential that nobody needs. What do you do?",
+        "options": [
+          "Write it down as an open point, and ask the helper’s owner to remove it",
+          "Nothing, because the PDF came out fine",
+          "Close the matter, because the PDF container itself has no credential"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The helper is part of the job. Whoever gets into it has its credential.",
+        "said": [
+          [
+            "tell the team that runs the helper",
+            "report it, the credential has to go",
+            "take the token away from the helper",
+            "keep it open until the credential is gone",
+            "ask the owner of the helper to fix it"
+          ],
+          [
+            "nothing, it works",
+            "we got our PDF, so leave it",
+            "the output is fine, no problem"
+          ],
+          [
+            "our own container is clean",
+            "the main container has no credential, so close it",
+            "the helper is somebody else’s business"
+          ]
+        ]
+      },
+      {
+        "ask": "A new beta setting in Kubernetes says who owns a credential file. Only one of two containers should be able to read it. How do you check that it works?",
+        "options": [
+          "See whether the cluster knows the setting, then try to read the file from both containers, once more after it was renewed",
+          "Read the setting in the configuration",
+          "Look at the owner of the file once, right after the start"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A cluster that does not know the setting may ignore it. And the file is written again while the job runs.",
+        "said": [
+          [
+            "test it with both containers after the renewal",
+            "check the cluster version and then really try to read it",
+            "try to open the file as each process"
+          ],
+          [
+            "it is in the YAML, so it works",
+            "trust the configuration",
+            "the config says so",
+            "the manifest says it"
+          ],
+          [
+            "check the owner when the pod starts",
+            "one look at the beginning is enough",
+            "the owner was right at startup"
+          ]
+        ]
+      },
+      {
+        "ask": "You took a credential away from a job that makes PDFs. Which two notes show best that this was right?",
+        "options": [
+          "The job as it really runs now, and that credential is not in it",
+          "The PDF came out, and a call to the cluster was refused",
+          "A copy of the credential that you removed",
+          "The template from before the helper was added"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "The first note shows what the job really has. The second shows that it can do its work and nothing else.",
+        "said": [
+          [
+            "the running job, and the token is gone",
+            "what the cluster admitted, without that credential",
+            "the final specification of the running job"
+          ],
+          [
+            "it still makes PDFs and cannot reach the cluster",
+            "the PDF works and the rest is refused",
+            "one thing worked and one was denied"
+          ],
+          [
+            "the credential itself",
+            "a copy of the token",
+            "the content of the secret"
+          ],
+          [
+            "the original template",
+            "the template before the change",
+            "our first version of the YAML"
+          ]
+        ]
+      }
+    ],
+    "practice": "Choose one container that you run. Write down what it needs: folders, network, user and credentials. Then look at what the cluster has really given to it.",
+    "rubric": [
+      "Looks at the running container, and not only at the file",
+      "Tries to read every credential from every container",
+      "Keeps the useful work going"
+    ],
+    "next": "Switch off the token of one workload that never talks to the cluster, and see whether anything breaks."
+  },
+  "scene": {
+    "setting": "You admit workloads to a cluster. Each job gets what it needs and nothing else.",
+    "ask": "Job {job} asks to start. It turns text into a PDF.",
+    "act": "Let it start",
+    "facts": [
+      {
+        "id": "token",
+        "where": "Cluster credential",
+        "ok": [
+          "None. The job never talks to the cluster.",
+          "Switched off for {job}. The folder where it would be is empty."
+        ],
+        "bad": [
+          "Mounted by default. The job does not use it.",
+          "There is one, because every job gets one. {job} has never needed it."
+        ],
+        "why": "A credential that nobody uses still works for whoever finds it."
+      },
+      {
+        "id": "helper",
+        "where": "Added containers",
+        "ok": [
+          "None were added on admission.",
+          "The job runs alone. One container was asked for, and one is running."
+        ],
+        "bad": [
+          "One helper was added on admission, with its own credential.",
+          "One container was asked for, and two are running. The second one has a credential."
+        ],
+        "why": "The helper is part of the job. Its credential counts."
+      },
+      {
+        "id": "disk",
+        "where": "Where it can write",
+        "ok": [
+          "In a temporary folder of its own.",
+          "Only in its own folder. Everything else is read only."
+        ],
+        "bad": [
+          "In a temporary folder and on the disk of the host.",
+          "In its own folder, and in a folder of the host that is mounted next to it."
+        ],
+        "why": "The job can write to the host. It only needs a folder."
+      }
+    ],
+    "lure": [
+      "The template is clean.",
+      "The PDF comes out fine."
+    ],
+    "scare": [
+      "The image has fourteen layers.",
+      "The job is written in a language that you do not know."
+    ],
+    "slots": {
+      "job": [
+        "timetable-pdf",
+        "invoice-pdf",
+        "poster-pdf",
+        "label-pdf"
+      ]
+    }
+  },
+  "sources": [
+    "K8S",
+    "KVOL"
+  ],
+  "covers": {
+    "cwe": [
+      "CWE-653",
+      "CWE-923",
+      "CWE-1125"
+    ],
+    "asi": [
+      "ASI05"
+    ],
+    "controls": [
+      "SC07"
+    ],
+    "maturity": "K8S-02"
+  },
+  "topics": [
+    "container escape",
+    "kubernetes",
+    "service account token",
+    "sidecar",
+    "docker",
+    "container security",
+    "seccomp",
+    "pod security",
+    "user namespace",
+    "rootless",
+    "container image",
+    "container runtime",
+    "network policy",
+    "admission policy",
+    "kubernetes cve"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

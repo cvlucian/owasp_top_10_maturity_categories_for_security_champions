@@ -1,0 +1,64 @@
+{
+  "studies": {
+    "cio": {"by": "Gartner", "what": "Survey of more than 700 CIOs on work in IT until 2030", "date": "2025-11-10", "kind": "forecast", "opened": false, "url": "https://www.gartner.com/en/newsroom/press-releases/2025-11-10-gartner-survey-finds-artificial-intelligence-will-touch-all-information-technology-work-by-2030"},
+    "jobs": {"by": "Gartner", "what": "Forecast of jobs that AI creates and removes by 2030", "date": "2026-11-10", "kind": "forecast", "opened": false, "url": "https://www.gartner.com/en/newsroom/press-releases/2026-11-10-gartner-forecasts-artificial-intelligence-will-drive-a-net-increase-of-1-7-million-jobs-by-2030"},
+    "soc": {"by": "Gartner", "what": "Forecast for security operations until 2028", "date": "2026-06-01", "kind": "forecast", "opened": false, "url": "https://www.gartner.com/en/newsroom/press-releases/2026-06-01-gartner-identifies-strategic-focus-areas-for-cisos-to-seize-moments-of-opportunity-among-ai-chaos"},
+    "tide": {"by": "MIT FutureTech", "what": "Crashing waves or rising tides: more than 60,000 judgements of AI work by experienced workers", "date": "2026-07-23", "kind": "study with a forecast", "opened": true, "url": "https://arxiv.org/abs/2604.01363"},
+    "epoch": {"by": "MIT Sloan", "what": "The EPOCH of AI: which human strengths complement machines, over 19,000 tasks", "date": "2025-06-10", "kind": "study", "opened": true, "url": "https://mitsloan.mit.edu/ideas-made-to-matter/these-human-capabilities-complement-ais-shortcomings"},
+    "pairs": {"by": "MIT Center for Collective Intelligence", "what": "When people and AI work well together: 106 experiments", "date": "2024-10-28", "kind": "study", "opened": true, "url": "https://mitsloan.mit.edu/ideas-made-to-matter/when-humans-and-ai-work-best-together-and-when-each-better-alone"}
+  },
+  "shares": {
+    "alone": 0,
+    "both": 75,
+    "machine": 25,
+    "guess": {"alone": 35, "machine": 15},
+    "study": "cio",
+    "says": "Gartner asked more than 700 CIOs. They expect that by 2030 nobody in IT works without AI. People with AI do 75 of 100 pieces of work, and AI alone does 25."
+  },
+  "tide": {"study": "tide", "from": 2024.4, "start": 60, "half": 2.5, "to": 2030.9, "points": [[2024.4, "60 of 100", "spring 2024"], [2025.7, "more than 70 of 100", "summer 2025"], [2030, "88 to 97 of 100", "forecast for 2030"]], "says": "The change comes like a tide. It rises everywhere at once, and it gives you time. “Well enough” is not perfect, and close to perfect takes some years longer."},
+  "week": [
+    {"task": "Write the first draft of a security newsletter", "best": "both", "study": "pairs", "why": "In work that creates something, people with AI gained most. The voice and the last word stay yours."},
+    {"task": "Decide whether to pay a supplier with a new bank account", "best": "alone", "study": "pairs", "why": "In decisions, a mixed team did worse on average than the better of the two alone. AI can collect the records. Somebody has to answer for the money."},
+    {"task": "Sort 4,000 alerts by likely importance", "best": "machine", "study": "pairs", "why": "Where AI is clearly better than people, a person in the middle makes the result worse. Check samples, and check the rules."},
+    {"task": "Tell a customer that their data was lost", "best": "alone", "study": "epoch", "why": "This needs empathy and somebody who can be held to a promise. Let AI check the facts before you call."},
+    {"task": "Imagine how a caller would trick your help desk", "best": "both", "study": "pairs", "why": "New ideas are a strength of mixed teams. AI brings twenty tricks, and you know which one would work here."},
+    {"task": "Compare 900 invoices with their orders", "best": "machine", "study": "tide", "why": "Text, clear rules and an answer that can be checked: this is the kind of task that the tide reaches first."},
+    {"task": "Choose which risk the company accepts this year", "best": "alone", "study": "epoch", "why": "Judgement and ethics are among the strengths that AI lacks. It cannot carry responsibility."},
+    {"task": "Turn an incident into a lesson for the team", "best": "both", "study": "pairs", "why": "You were there and know what hurt. AI helps you to find the words and three more examples."}
+  ],
+  "strengths": {
+    "E": {"name": "Empathy", "part": "The confidant", "figure": "confidant", "line": "People come to you first when something went wrong.", "mine": "People come to me first when something went wrong.", "now": "AI sorts the reports. You talk with the person behind each one, so that they report again next time.", "teachers": ["stockmann", "cyrano", "malvolio"]},
+    "P": {"name": "Presence", "part": "The host", "figure": "host", "line": "You bring people together, and you know who is really in the room.", "mine": "I bring people together, and I know who is really in the room.", "now": "AI writes the invitation and the minutes. You notice who said nothing, and who does not belong here.", "teachers": ["tartuffe", "cyrano", "stockmann"]},
+    "O": {"name": "Judgement", "part": "The judge", "figure": "judge", "line": "You decide when the records do not agree.", "mine": "I decide when the records do not agree.", "now": "AI puts the facts on the table. You weigh them, decide, and answer for the decision.", "teachers": ["juliet", "cordelia", "alcestis"]},
+    "C": {"name": "Creativity", "part": "The inventor", "figure": "inventor", "line": "You imagine what nobody has tried yet, good and bad.", "mine": "I imagine what nobody has tried yet, good and bad.", "now": "AI brings ten variants in a minute. You have the eleventh idea and see which one matters.", "teachers": ["hamlet", "laertes", "titania"]},
+    "H": {"name": "Hope", "part": "The captain", "figure": "captain", "line": "You say where we are going, and people come along.", "mine": "I say where we are going, and people come along.", "now": "AI reports how far you are. You say why it is worth the way, and you begin.", "teachers": ["cassandra", "bassanio", "cordelia"]}
+  },
+  "moments": [
+    {
+      "ask": "A colleague clicked on the link and has gone pale. What do you do first?",
+      "options": {"E": "I say that it can happen to anyone, and I listen.", "P": "I go over and sit down next to them.", "O": "I decide which accounts we close first."}
+    },
+    {
+      "ask": "An AI agent asks for the right to pay invoices alone.",
+      "options": {"O": "I weigh who answers for a wrong payment.", "C": "I invent a test that tries to trick it.", "H": "I show the team what we can do once it is safe."}
+    },
+    {
+      "ask": "The audit went badly, and everybody is tired.",
+      "options": {"H": "I say where we will be in a year, and how we begin.", "E": "I ask everyone what was hardest for them.", "P": "I bring all of them together in one room."}
+    },
+    {
+      "ask": "The help desk gets strange calls.",
+      "options": {"C": "I imagine how the caller will try it next time.", "E": "I find out who is afraid to say no, and I help them.", "O": "I set the rule for what nobody does on the phone."}
+    },
+    {
+      "ask": "Nobody reads the security mail.",
+      "options": {"P": "I talk with people at the coffee machine.", "C": "I turn it into a story or a game.", "H": "I ask for one small win this week, and we celebrate it."}
+    }
+  ],
+  "years": [
+    {"year": "Today", "says": "You do the work and ask AI for help. You learn what it is good at, and where it only sounds good.", "study": ""},
+    {"year": "2028", "says": "You supervise. Gartner expects that AI in security operations cuts the incidents that a person has to touch by 30%, and that analysts turn from responders into supervisors.", "study": "soc"},
+    {"year": "2030", "says": "You lead. Hardly any work happens without AI, and people decide what it may do. Gartner expects 10.6 million new jobs and 8.9 million that disappear. About one in five people has to learn a new part.", "study": "jobs"}
+  ],
+  "note": "This is our reading of published studies and a short game, not a test of your personality and not advice for your career. Your answers stay in this browser."
+}

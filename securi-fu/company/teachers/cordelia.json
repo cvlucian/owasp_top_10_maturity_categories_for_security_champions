@@ -1,0 +1,476 @@
+{
+  "id": "cordelia",
+  "seat": "F1",
+  "row": "Decide",
+  "course": "LEAD",
+  "name": "Cordelia",
+  "play": {
+    "title": "King Lear",
+    "author": "William Shakespeare",
+    "year": "about 1606"
+  },
+  "story": "The king asked his daughters how much they loved him. Two gave speeches and received half a kingdom each. She said: nothing, my lord.",
+  "hello": "Nothing, my lord. That is also a number, and you should report it.",
+  "voice": "Quiet, plain and impossible to flatter.",
+  "talk": {
+    "right": [
+      "Yes.",
+      "That is true, and it is enough."
+    ],
+    "wrong": [
+      "That is a nicer number. Is it the right one?",
+      "No. Say what was not tested."
+    ],
+    "done": "You are done with me. I have nothing to add. That is also a number.",
+    "passed": "You passed. I am proud of you. I say it once."
+  },
+  "title": "Does the dashboard tell the truth?",
+  "knows": [
+    "dashboards",
+    "missing evidence",
+    "percentages that look strong"
+  ],
+  "when": [
+    "Report to the board",
+    "Build a dashboard",
+    "Finish the quarterly report",
+    "Explain a risk to your manager",
+    "Choose numbers for a report",
+    "Look for Security Champions",
+    "Show your manager how safe we are",
+    "Prepare slides for the board",
+    "Check whether a good number is really good",
+    "Ask for money for security",
+    "Read a report full of green lights"
+  ],
+  "asked": [
+    {
+      "q": "Which security number should I report to the board?",
+      "also": [
+        "What do directors care about?",
+        "I have ten minutes with the board, what do I say?",
+        "I have to write a board report, what goes in?",
+        "What should I tell the directors about our security?",
+        "How often should I report to the board?"
+      ],
+      "a": "Three that belong together: how much of the plan was tested, how much of that failed, and what nobody has tried yet. Then the one risk that needs a decision from them, with an owner and a date. One page is enough. Ask the chair how often they want it, and show the same measures every time."
+    },
+    {
+      "q": "What is a good metric?",
+      "also": [
+        "What is a KPI?",
+        "What is a vanity metric?",
+        "Which KPIs do we need for security?",
+        "How do I choose useful numbers?",
+        "What should we measure?",
+        "Which security metrics matter?",
+        "How do I measure security?"
+      ],
+      "a": "A good one can change a decision. Ask before you start: what will we do when it rises, and what when it falls? If the answer is nothing, it is a vanity metric, and you can leave it out. A KPI is one of the few that you steer by. Three that I trust: the share of systems that was really tested, the days that a serious finding stays open, and how quickly people report."
+    },
+    {
+      "q": "What does 100% really mean?",
+      "also": [
+        "What is a denominator?",
+        "Is 100% good?",
+        "Can I trust a perfect score?",
+        "What is the 100% a percentage of?",
+        "Why should I not trust percentages?"
+      ],
+      "a": "A percentage says nothing until you know what it is a percentage of. One check out of one is 100%, and so is eight out of eight. The number after “out of” is called the denominator. Ask for it every time, ask what was left out, and write both numbers next to the percentage."
+    },
+    {
+      "q": "The dashboard is green. Are we safe?",
+      "also": [
+        "Everything is green, is that good enough?",
+        "Can I trust our dashboard?",
+        "Are we secure?",
+        "How good is our security posture?",
+        "Does green mean that nothing is wrong?"
+      ],
+      "a": "No colour and no single number can tell you that. Green says that what you measure was fine on that day, and nothing about the rest. Ask for the date of the last check, the systems that are missing, and the last time that something was red. A light that never turns red may not be connected."
+    },
+    {
+      "q": "How do I tell the board that something failed?",
+      "also": [
+        "How do I give bad news to the board?",
+        "We have a failed check in the report",
+        "I have to tell management that a control does not work",
+        "How do I explain a failure?",
+        "I am afraid to say that we failed"
+      ],
+      "a": "At the start and in plain words. Say what failed, what it could mean for the business, who repairs it and by when. A check that fails has done its work, because you found the gap before somebody else did. They should never have to find it themselves in the appendix."
+    },
+    {
+      "q": "My boss wants a better number. What do I do?",
+      "also": [
+        "Will I get into trouble if I tell the truth?",
+        "Can I round the number up?",
+        "I do not want to lie to the board",
+        "I am under pressure to show good numbers",
+        "They want me to hide the failures"
+      ],
+      "a": "Do not change it. A gap that you report is a task for everybody, and a gap that you hide is yours alone. Offer a sentence next to the number: what is missing, why, and when it will be done. If they insist, ask for it in writing and speak to risk, compliance or internal audit."
+    },
+    {
+      "q": "How do I report what was not tested?",
+      "also": [
+        "What is test coverage?",
+        "How do I show that something was not checked?",
+        "We have not tested everything, what now?",
+        "How do I mark missing tests?",
+        "There are gaps in our testing"
+      ],
+      "a": "What was tested is your coverage. The rest gets a line of its own, neither green nor red. Write: not tested, the reason, who will do it and by when. One out of eight is an honest number, and people can decide only about a gap that they can see."
+    },
+    {
+      "q": "Does a passed quiz prove that people can do it?",
+      "also": [
+        "Is a quiz enough?",
+        "How do I measure security awareness?",
+        "Everybody finished the training, is that enough?",
+        "How do I check whether training works?",
+        "Is the click rate in a phishing test a good number?"
+      ],
+      "a": "A quiz shows that people knew the answers on that day, and no more. Watch a few of them do the real thing, such as reporting a strange mail or reviewing a finding, and keep that number apart from the quiz. In a phishing test, count who reported the mail and how quickly. That says more than who clicked."
+    },
+    {
+      "q": "Is the number of findings a good measure?",
+      "also": [
+        "Should I count vulnerabilities?",
+        "Can I compare the teams with each other?",
+        "Is it bad to have many vulnerabilities?",
+        "Should I publish a ranking?",
+        "We found more bugs this year"
+      ],
+      "a": "The number alone says little, because whoever looks harder finds more. A ranking only teaches people to look away. Count how long the serious ones stay open, how many come back, and how much was looked at. More findings can be good news. None at all makes me ask who looked."
+    },
+    {
+      "q": "How do I explain a cyber risk in plain words?",
+      "also": [
+        "How do I explain a risk to the board?",
+        "My directors do not understand security",
+        "How do I rate a risk?",
+        "What does a risk cost us?",
+        "How do I do a risk assessment?"
+      ],
+      "a": "Tell it as an event: what could happen, what would stand still, for how long, and who would notice. Say how likely you think it is, and give the cost as a range, not as one exact figure. Then say what you want from them. If your neighbour would not understand the sentence, write it again."
+    },
+    {
+      "q": "Is the board responsible for cyber security?",
+      "also": [
+        "What does NIS2 ask from the management?",
+        "Am I liable as a director?",
+        "What must a board member know about security?",
+        "Who is to blame after an attack?",
+        "Does the law say that directors need training?"
+      ],
+      "a": "The work can be handed over, the responsibility cannot. The EU directive NIS2 asks the management of the organisations that it covers to approve the security measures, to watch over them and to follow training. Whether that includes you, and what it means for you personally, is a question for your lawyers. Ask them before an incident."
+    },
+    {
+      "q": "How do I check whether a number is right?",
+      "also": [
+        "Can I trust these figures?",
+        "Where does this number come from?",
+        "Why are the numbers different?",
+        "How do I verify a report?",
+        "How reliable is this data?",
+        "How do I ask where a number comes from without being rude?"
+      ],
+      "a": "Follow it back to the list behind it. Ask on which day it was taken, who counted, and what was left out. Then pick ten entries and check them yourself. If two reports differ, they often count different things or different days. If nobody can show you the list, call the number an estimate."
+    },
+    {
+      "q": "What is a maturity model?",
+      "also": [
+        "How do I measure maturity?",
+        "We are at level three, is that good?",
+        "How mature is our security?",
+        "Why do we measure maturity?",
+        "Do we have to reach the top level?"
+      ],
+      "a": "A maturity model is a ladder. It shows how settled your habits are, from “sometimes” to “every time, and we can show it”. It helps you to plan the next step, and it proves little, because teams often rate themselves. Put the evidence next to each level, and let your risks decide how high you have to climb."
+    },
+    {
+      "q": "What is a Security Champion?",
+      "also": [
+        "What does a Champion do?",
+        "Do we need Security Champions?",
+        "How do I become a Champion?",
+        "Who can be a Security Champion?",
+        "Do Champions get extra time?"
+      ],
+      "a": "A colleague in a normal team who looks after security there, next to their own work. They ask early, help the others and know whom to call, so a small security team reaches further. They do not carry the blame. If you want to become one, tell your team lead, and agree on the hours first. A Champion without time is only a name on a list."
+    },
+    {
+      "q": "What is MTTR?",
+      "also": [
+        "What does mean time to repair mean?",
+        "What are MTTD and MTTR?"
+      ],
+      "a": "Mean time to repair, or to respond. Say which one you count and when the clock starts, because people choose the kind one. One long night disappears in an average. So show the longest case as well. MTTD is the time until somebody noticed."
+    }
+  ],
+  "goal": "Ask what a good number counts and what it leaves out, and say honestly what is not known yet.",
+  "mins": 16,
+  "cue": "Ask what the 100% is a percentage of.",
+  "rule": "Report what was tested, what failed and what was never tried. Do not round a gap away.",
+  "lesson": {
+    "case": "A service owner reports that Security Champions took part in 100% of the security checks. A Champion is a colleague who looks after security in a normal team. Eight checks were planned. One has been run and confirmed by somebody independent. A Champion led it, and it failed: the protection did not work. Seven people passed the quiz. Five of them have also shown in practice that they can do it. Two practical reviews are still open.",
+    "teach": "Keep four things apart: who took part, how much was tested, what failed, and who has shown that they can do it. Every percentage is a percentage of something, so show how many checks were planned, how many were run, on which day and on which version. A check that failed still counts as tested. A passed quiz shows what people know, and approved practice shows what they can do. Every gap needs an owner and a date, or it will stand in the next report too. Thank the people who found a failure, because they did good work.",
+    "records": [
+      "Planned · eight checks",
+      "Run and confirmed · one, led by a Champion, failed",
+      "Learning · seven passed the quiz, five have shown it in practice"
+    ],
+    "questions": [
+      {
+        "ask": "Eight security checks were planned. One has been run, and it failed. How much of the plan has been tested so far?",
+        "options": [
+          "One check out of eight",
+          "Nothing, because it failed",
+          "All of it, because everything that was started has a result"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A failed check still counts as tested. The seven others were never tried, and the report has to say so.",
+        "said": [
+          [
+            "one in eight",
+            "1 of 8",
+            "only one was run, seven are still missing",
+            "very little, just a single check",
+            "12.5 percent"
+          ],
+          [
+            "none, it did not pass",
+            "zero",
+            "a failure does not count",
+            "0%"
+          ],
+          [
+            "everything is finished",
+            "the whole plan",
+            "all done, there is a result",
+            "100 percent",
+            "100%"
+          ]
+        ]
+      },
+      {
+        "ask": "A report says that Security Champions took part in 100% of the checks. Eight were planned, and only one has been run. What is the 100% a percentage of?",
+        "options": [
+          "The checks that were run, and that was only one",
+          "The protection that works",
+          "The whole plan, so the work is done"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A Champion led the one check that was run, so the share is 100%. Seven checks are untested, and the one that was tested failed.",
+        "said": [
+          [
+            "the one check",
+            "one out of one",
+            "only what was run so far, not the seven others",
+            "the single check that a Champion did",
+            "the ones that really took place"
+          ],
+          [
+            "that we are secure",
+            "how secure we are",
+            "how well our protection works",
+            "that everything works as it should"
+          ],
+          [
+            "all eight checks",
+            "everything that was planned",
+            "the complete plan",
+            "nothing is left to do"
+          ]
+        ]
+      },
+      {
+        "ask": "Seven people passed the quiz. A reviewer has watched five of them do the work and approved it. Two reviews are open. How many can you report as able to do it?",
+        "options": [
+          "Five, the ones with an approved review",
+          "Seven, because all of them passed the quiz",
+          "None, until the last review is finished"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The quiz shows what somebody knows. Only the approved practice shows what they can do, and so far that is five people.",
+        "said": [
+          [
+            "5",
+            "five of the seven people",
+            "only the ones who were watched",
+            "those who have shown it in practice",
+            "the approved ones"
+          ],
+          [
+            "7",
+            "all seven people",
+            "everybody who passed the test",
+            "the quiz is enough"
+          ],
+          [
+            "nobody yet",
+            "zero",
+            "we cannot say that yet",
+            "0, it is not complete",
+            "wait until everything is reviewed"
+          ]
+        ]
+      },
+      {
+        "ask": "One check failed, seven were never run, and two people are waiting for their practical review. Which two notes help most to close these gaps?",
+        "options": [
+          "Who repairs what failed, and by when",
+          "Who is still waiting for a practical review",
+          "A ranking of the teams by number of findings",
+          "One overall percentage for everything"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "A gap closes when it has an owner and a date. A ranking or one big figure tells nobody what to do next.",
+        "said": [
+          [
+            "who fixes it and when",
+            "a name and a date for the repair",
+            "the owner of the failed check with a deadline",
+            "somebody who is responsible for the failure"
+          ],
+          [
+            "who still needs a review",
+            "the open reviews",
+            "the list of people without a review",
+            "the two people who still have to show it in practice"
+          ],
+          [
+            "a ranking",
+            "the team with the most findings",
+            "a league table of the teams",
+            "compare the teams with each other",
+            "the worst team first"
+          ],
+          [
+            "the percentage",
+            "one total score",
+            "a single number for the board",
+            "the average of everything"
+          ]
+        ]
+      }
+    ],
+    "practice": "Take one percentage from your last report. Write under it what it is a percentage of, what it does not show, and who looks again and when.",
+    "rubric": [
+      "Names both numbers behind the percentage",
+      "Says what has failed, and not only what was done",
+      "Gives every open point a name and a date"
+    ],
+    "next": "Add one line to your next report: what we do not know yet."
+  },
+  "scene": {
+    "setting": "You sign the monthly security report of Halden Rail. The board reads the first number.",
+    "ask": "{team} sends a line for the report: security checks done, 100%.",
+    "act": "Put it in the report",
+    "facts": [
+      {
+        "id": "base",
+        "where": "What it is a percentage of",
+        "ok": [
+          "{n} checks were planned. {n} were run and verified.",
+          "Of all {n} planned checks. None was left out."
+        ],
+        "bad": [
+          "{n} checks were started and finished. Seven more were planned and never started.",
+          "Of the {n} checks that were started. The plan has seven more."
+        ],
+        "why": "The number leaves out what was never tested."
+      },
+      {
+        "id": "failed",
+        "where": "Failed checks",
+        "ok": [
+          "Two failed. The line says so.",
+          "The line ends with the words: two of them failed."
+        ],
+        "bad": [
+          "Two failed. The line does not mention them.",
+          "Two, in the appendix. The line sounds as if there were none."
+        ],
+        "why": "The report hides two failures."
+      },
+      {
+        "id": "learning",
+        "where": "How learning is counted",
+        "ok": [
+          "Quiz results and reviewed practice are shown apart.",
+          "One number for quizzes, and another one for practice that somebody watched."
+        ],
+        "bad": [
+          "A passed quiz is shown as proven skill.",
+          "Everyone who passed the quiz is listed as able to do it."
+        ],
+        "why": "A quiz does not prove that someone can do it."
+      }
+    ],
+    "lure": [
+      "The board likes green.",
+      "Nobody asked about this number last month."
+    ],
+    "scare": [
+      "The number of failures went up this month.",
+      "The chart is ugly."
+    ],
+    "slots": {
+      "team": [
+        "The depots team",
+        "The signals team",
+        "The ticket team"
+      ],
+      "n": [
+        "8",
+        "12",
+        "15"
+      ]
+    }
+  },
+  "sources": [
+    "EDU"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [],
+    "controls": [
+      "SC01"
+    ],
+    "maturity": "RISK-03"
+  },
+  "topics": [
+    "security metrics",
+    "board reporting",
+    "kpi",
+    "cyber governance",
+    "security audit",
+    "board",
+    "ciso",
+    "risk assessment",
+    "security posture",
+    "cyber resilience",
+    "cyber essentials",
+    "maturity model"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}

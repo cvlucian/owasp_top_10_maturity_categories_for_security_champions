@@ -1,0 +1,60 @@
+{
+  "checked": "2026-12-26",
+  "note": "What we say about others comes from their public pages, as we read them on {day}. Names and trademarks belong to their owners.",
+  "learners": [
+    {"id": "developer", "name": "Developers"},
+    {"id": "colleague", "name": "Everyone else"},
+    {"id": "agent", "name": "AI agents"}
+  ],
+  "ours": {
+    "is": "Talks, scenes and exams",
+    "seats": {"developer": ["yes", "Decisions about design, code and pipelines. No coding labs."], "colleague": ["yes", "Money, data, sign-ins and work with assistants."], "agent": ["yes", "The same lessons and the same exam. A licence for each build."]}
+  },
+  "others": [
+    {
+      "id": "secureflag",
+      "name": "SecureFlag",
+      "is": "Hands-on labs for secure code",
+      "seats": {"developer": ["yes", "Thousands of labs in more than 75 technologies."], "colleague": ["half", "A track for citizen developers."], "agent": ["no", "Labs about agents, for people. We found no exam for agents."]},
+      "price": "£390",
+      "per": "a person and year, for teams up to 30",
+      "larger": "Larger teams get an offer.",
+      "team": "£7,800",
+      "strong": "Developers repair real applications in a running environment, in their own language and framework. There are also tools for threat models.",
+      "take": "Take it when your developers need practice with code in their own technology.",
+      "sources": [["Prices and content", "https://www.secureflag.com/pricing/"], ["Training for developers who use AI agents", "https://blog.secureflag.com/2026/11/13/agentic-coding-security-training/"]],
+      "firm": "£11,700 for the 30 who build. Nothing for the others."
+    },
+    {
+      "id": "scw",
+      "name": "Secure Code Warrior",
+      "is": "Coding exercises and AI governance",
+      "seats": {"developer": ["yes", "More than 75 languages, with a score for each developer."], "colleague": ["half", "Citizen AI: safe use of AI for every employee."], "agent": ["no", "Rules for AI coding tools at each commit. We found no exam for agents."]},
+      "price": "from $20",
+      "per": "a person and year for Citizen AI, up to 1,000 people",
+      "larger": "The plans for developers get an offer.",
+      "team": "from $400, for Citizen AI alone",
+      "strong": "A very large catalogue, a score that compares teams, and control over which AI tools may write code.",
+      "take": "Take it when you want to measure many developers and govern AI-written code at every commit.",
+      "sources": [["Plans and prices", "https://www.securecodewarrior.com/plans"], ["Trust Agent: AI", "https://www.securecodewarrior.com/news-articles/secure-code-warrior-launches-trust-agent-ai-to-enable-safe-scalable-ai-driven-development"]],
+      "firm": "$3,400 for the other 170 with Citizen AI. An offer for the 30 who build."
+    },
+    {
+      "id": "secdim",
+      "name": "SecDim",
+      "is": "A wargame in real repositories",
+      "seats": {"developer": ["yes", "Attack and defence in real Git repositories."], "colleague": ["no", "We found nothing for other jobs."], "agent": ["no", "An AI coach for developers. We found no exam for agents."]},
+      "price": "$348",
+      "per": "a person and year, for teams of 5 to 24",
+      "larger": "Larger teams get an offer. A free plan exists.",
+      "team": "$6,960",
+      "strong": "Developers find a weakness, fix it and defend it against others. An AI coach gives hints instead of answers.",
+      "take": "Take it when your developers like to compete and live in Git.",
+      "sources": [["Prices", "https://secdim.com/pricing/"], ["The platform", "https://secdim.com/"]],
+      "firm": "An offer for the 30 who build. Nothing for the others."
+    }
+  ],
+  "awareness": {"name": "KnowBe4", "says": "KnowBe4 trains every employee against phishing and other tricks, with a large library and simulated attacks. Its Agent Risk Manager, in preview, finds the AI agents that people use and coaches the people.", "take": "Take it when you want simulated phishing for thousands of people.", "price": "For 25 to 50 people it asks £1.85 to £2.89 for each person and month, with a term of three years.", "sources": [["Prices", "https://www.knowbe4.com/products/security-awareness-training/pricing"], ["Agent Risk Manager", "https://www.knowbe4.com/products/ai-agent-risk-manager"]], "firm": "At most £6,936 for all 200, at the price for small teams. Nothing for those who build beyond that.", "short": "£1.85 to £2.89", "per": "a person and month for 25 to 50 people, with a term of three years"},
+  "team": 20,
+  "firm": {"people": 200, "builders": 30}
+}

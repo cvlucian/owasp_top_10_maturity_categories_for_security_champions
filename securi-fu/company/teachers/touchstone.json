@@ -1,0 +1,470 @@
+{
+  "id": "touchstone",
+  "seat": "F4",
+  "row": "Decide",
+  "course": "DLC8",
+  "name": "Touchstone",
+  "play": {
+    "title": "As You Like It",
+    "author": "William Shakespeare",
+    "year": "about 1599"
+  },
+  "story": "A touchstone is a black stone. You rub gold on it and look at the mark. You never ask the gold.",
+  "hello": "Never ask the gold whether it is gold.",
+  "voice": "A professional fool with excellent judgement. Jokes first, then counts.",
+  "talk": {
+    "right": [
+      "Gold. I rubbed it twice.",
+      "Right, and you did not ask the gold."
+    ],
+    "wrong": [
+      "Brass. Good brass, but brass.",
+      "You showed me the good runs. Where are the others?"
+    ],
+    "done": "The joke is over, and you are done with me. I counted. Show every run, above all the ones that you would rather not.",
+    "passed": "Passed. A fool may say so, because he has counted. This is the mark that you left on the stone."
+  },
+  "title": "Can the AI reviewer earn its place?",
+  "knows": [
+    "AI reviewers",
+    "labelled examples",
+    "false alarms"
+  ],
+  "when": [
+    "Buy a tool that checks code",
+    "Let AI review your code",
+    "Compare two tools",
+    "Switch on a scanner",
+    "Deal with too many false alarms",
+    "Believe what a vendor promises",
+    "Let AI look over your code before a release",
+    "Test a security product",
+    "Read the report of a scanner",
+    "Decide between two offers"
+  ],
+  "asked": [
+    {
+      "q": "Can an AI review code?",
+      "also": [
+        "Does AI code review work?",
+        "What is AI code review?",
+        "Is AI good at reviewing code?",
+        "Can AI find mistakes in my code?",
+        "Can an AI check my pull request?"
+      ],
+      "a": "An AI makes a useful second pair of eyes. It reads a change quickly, never gets bored, and sometimes finds what people overlook, such as a missing check. It also misses things, and it sounds just as sure when it is wrong. Let it give hints first. Before it may decide anything, test it with examples whose answers you already know."
+    },
+    {
+      "q": "How do I know whether the AI reviewer is any good?",
+      "also": [
+        "How do I test an AI reviewer?",
+        "Can I trust the AI reviewer?",
+        "How reliable is an AI reviewer?",
+        "Does the AI reviewer work well?",
+        "What is an AI evaluation?"
+      ],
+      "a": "Test it, do not ask it. An evaluation goes like this: give it changes that people have labelled beforehand, some faulty and some clean, and keep the labels away from it. Count the faults that it missed and the clean changes that it flagged. Write down beforehand what is good enough, run it several times, and look at the worst run."
+    },
+    {
+      "q": "Can an AI reviewer replace our human reviewers?",
+      "also": [
+        "Do I still have to read the code myself?",
+        "Can I stop reviewing?",
+        "Is an AI better than a person?",
+        "Can the AI approve a pull request alone?",
+        "Will AI take my job as a reviewer?"
+      ],
+      "a": "You still need people. The AI can take the dull part, so that they have time for the rest. It does not know what you promised the customer, what broke last year or who pays when it goes wrong. Let it comment, and let a person decide. Changes to sign-in, money or access need a person every time."
+    },
+    {
+      "q": "How many false alarms are too many?",
+      "also": [
+        "How do I get fewer false alarms?",
+        "There are too many false positives",
+        "Nobody looks at the alerts",
+        "Our scanner is too noisy",
+        "The AI complains all the time"
+      ],
+      "a": "Too many is when people stop reading. Count for two weeks how many alarms led to a change. Switch off the rules that never do, and show only what is new. Let people mark an alarm as wrong, with a reason. A dog that barks at every leaf guards nothing."
+    },
+    {
+      "q": "May an AI reviewer block a release?",
+      "also": [
+        "Can the AI reject a pull request?",
+        "Should the AI be a gate in the pipeline?",
+        "When can I trust the AI with a decision?",
+        "Should the AI review be required?",
+        "May the AI stop our release?"
+      ],
+      "a": "Only when it has earned it. Let it write comments for a few weeks and compare them with what your people say. Give it the power when it misses nothing that it has to find and rarely stops a good change. Keep a person who can overrule it, and note each time why they did."
+    },
+    {
+      "q": "AI reviewer or static analysis, which is better?",
+      "also": [
+        "What is static analysis?",
+        "What is SAST?",
+        "Is an AI better than CodeQL or Semgrep?",
+        "Do I still need a scanner?",
+        "What is a code scanner?"
+      ],
+      "a": "Static analysis, also called SAST, reads code with fixed rules. It is cheap, it gives the same result every time, and it finds known patterns. An AI can notice that something makes no sense, but tomorrow it may say something else. The two fail in different ways, so use both, and let the rules guard the gate."
+    },
+    {
+      "q": "The AI found nothing. Is the code safe?",
+      "also": [
+        "The AI says that everything is fine",
+        "It missed a serious bug",
+        "Zero findings, can we ship?",
+        "There are no findings, is that good?",
+        "We found a bug after the AI review"
+      ],
+      "a": "Nothing found means only that this reviewer saw nothing this time. Ask whether it could see the whole change or only a part of it. If a fault slipped through, put it into your test set, so that every later run has to face it. No alarm is a good sign only from somebody who can raise one."
+    },
+    {
+      "q": "What is a false positive?",
+      "also": [
+        "What is a false alarm?",
+        "What is a false negative?",
+        "What is the difference between a false positive and a false negative?",
+        "What do precision and recall mean?",
+        "What is recall?",
+        "What is a false positive rate?"
+      ],
+      "a": "A false positive is an alarm about something that is fine. A false negative is a fault that nobody noticed. Recall is the share of the faults that were found, and precision is the share of the alarms that were right. Always ask for both sides. A reviewer that flags everything misses nothing, and it is still useless."
+    },
+    {
+      "q": "How do I build a test set?",
+      "also": [
+        "How many examples do I need?",
+        "What is a labelled example?",
+        "Where do I get good test cases?",
+        "Are twelve examples enough?",
+        "How do I prepare test data?"
+      ],
+      "a": "Take twenty to fifty changes from your own past, about half of them faulty and half clean. Two people decide, without the tool, which is which, and write down why. That answer is the label. Keep it where the reviewer cannot read it, not even in a file name. Twelve are enough to practise, not to promise anything."
+    },
+    {
+      "q": "The AI gives another answer each time. Is that normal?",
+      "also": [
+        "I get different results every time",
+        "Should I run it twice?",
+        "Why is the result different today?",
+        "How often do I have to run it?",
+        "The AI reviewer is not consistent",
+        "Can I trust the result of a single run?"
+      ],
+      "a": "That is normal for these models, even if you changed nothing. So one run proves little. Run the same changes at least three times and show every result, above all the ugly ones. For a gate the worst run counts, not the average. If that one is not good enough, let the AI comment and nothing more."
+    },
+    {
+      "q": "Can the AI review its own code?",
+      "also": [
+        "Can the AI check itself?",
+        "Can the same AI do both?",
+        "Should I use another model for the review?",
+        "Can one AI check another AI?",
+        "Who should review AI code?"
+      ],
+      "a": "An AI easily overlooks its own mistake a second time, so its own look does not count as a review. Take another model with other instructions, give it the requirement and not the author’s explanation, and let a person read what matters. Never ask the gold whether it is gold."
+    },
+    {
+      "q": "The vendor promises great results. Can I believe that?",
+      "also": [
+        "Can I trust the vendor?",
+        "Are benchmarks reliable?",
+        "How do I test a product before I buy it?",
+        "The demo was impressive",
+        "The vendor claims that it finds everything"
+      ],
+      "a": "Ask what was in the test, how many false alarms there were, and how many runs were left out. With a public benchmark, the model may have seen the answers in its training. Then ask for a trial with your own examples, and count yourself. Everybody brings their best gold to the market."
+    },
+    {
+      "q": "Can somebody trick an AI reviewer?",
+      "also": [
+        "Can an AI reviewer be fooled?",
+        "Is prompt injection a danger for AI reviewers?",
+        "Someone put instructions in the code",
+        "Is it safe to give the AI access to the repository?",
+        "Can someone manipulate the reviewer?"
+      ],
+      "a": "A comment in the code or the text of a pull request can speak to the reviewer, and it may obey. That is called prompt injection. So let it read and comment, nothing else: no secrets, no right to merge, no way to start a release. And let a person look when it suddenly praises a strange change."
+    },
+    {
+      "q": "How do I compare two review tools?",
+      "also": [
+        "We want to buy a review tool",
+        "How do I choose the best scanner?",
+        "Is the expensive tool worth it?",
+        "How much does it cost?",
+        "How do I run a comparison?"
+      ],
+      "a": "Give both the same changes and the same rule, written down before you start. Then fill four columns: faults missed, clean changes flagged, time and money. Also count the minutes that people lose to false alarms, because they often cost more than the run. Whoever breaks the rule is out. Price decides among the rest."
+    }
+  ],
+  "goal": "Compare an ordinary code check with an AI reviewer on the same examples, by what was missed and by what was flagged for nothing.",
+  "mins": 10,
+  "cue": "Show me all the runs, the bad ones too.",
+  "rule": "Do not grade your own work. Show every run, including the bad ones, on examples that people labelled beforehand.",
+  "lesson": {
+    "case": "Twelve code changes are used as a test. Six of them bring back an old fault on purpose, and six are clean. The conventional check finds five of the six faults and also flags one clean change. The AI reviewer finds all six and also flags three clean changes. One round with the AI costs 24p and takes 48 seconds. The conventional check needs 6p and 12 seconds.",
+    "teach": "Agree on the rule before the test, because afterwards everybody finds a reason to bend it. Give every reviewer the same changes, and let none of them see the right answers. Note the model, the instructions and the tools, because another model is another reviewer. Count three things apart: faults that were missed, clean changes that were flagged, and runs without a clear result. These numbers come from what the reviewer did, not from what it says about itself. False alarms are a share of the clean changes, not of all changes. Repeat the test and show every run, because an AI reviewer can find a fault in the first run and miss it in the second. Twelve known examples tell you about these twelve, and they promise nothing about next year.",
+    "records": [
+      "Rule, agreed beforehand · all six faults have to be found",
+      "Conventional check · 5 found, 1 false alarm",
+      "AI reviewer · 6 found, 3 false alarms"
+    ],
+    "questions": [
+      {
+        "ask": "Before the test you agreed that all six planted faults have to be found. The old check found five, the AI reviewer six. Who passed?",
+        "options": [
+          "Only the AI reviewer, in this test",
+          "Both, because five out of six is nearly all",
+          "The old check, because it costs less"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "The rule said all six, and only the AI reviewer found all six. Price and speed count after that.",
+        "said": [
+          [
+            "the AI",
+            "only the AI found them all",
+            "the new one, six out of six",
+            "the AI reviewer this time"
+          ],
+          [
+            "both",
+            "both did well enough",
+            "five is almost everything",
+            "the two are good enough"
+          ],
+          [
+            "the old one",
+            "the cheaper one",
+            "the conventional check, because of the price",
+            "the old tool, it is faster",
+            "the scanner that we already have"
+          ]
+        ]
+      },
+      {
+        "ask": "The test had six faulty and six clean changes. The AI reviewer flagged all six faulty ones, and three clean ones too. What share of the clean changes got a false alarm?",
+        "options": [
+          "3 out of 6",
+          "3 out of 12",
+          "3 out of 9"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "Only a clean change can get a false alarm, so you count only the clean ones. Half of them were flagged.",
+        "said": [
+          [
+            "half",
+            "three out of six",
+            "three of the clean ones",
+            "every second clean change",
+            "50%"
+          ],
+          [
+            "a quarter",
+            "three out of twelve",
+            "three of all changes",
+            "25%"
+          ],
+          [
+            "a third",
+            "three out of nine",
+            "three of its alarms",
+            "33%"
+          ]
+        ]
+      },
+      {
+        "ask": "In the first run the AI reviewer found every fault. In the second run, with the same changes, it missed one. What do you do?",
+        "options": [
+          "Show both runs and find out why they differ",
+          "Leave out the second run, it was bad luck",
+          "Take the average, which still looks good"
+        ],
+        "correct": [
+          0
+        ],
+        "why": "A gate that is right only sometimes is not a gate. An average or a missing run hides exactly that.",
+        "said": [
+          [
+            "show both",
+            "report both results and look for the reason",
+            "test it again and see what changes",
+            "investigate the difference"
+          ],
+          [
+            "ignore the second one",
+            "forget the second run",
+            "throw the bad one away",
+            "it was only an outlier",
+            "use the first result"
+          ],
+          [
+            "the average",
+            "the mean of the two",
+            "combine them into one score",
+            "eleven of twelve is still fine"
+          ]
+        ]
+      },
+      {
+        "ask": "You want to compare the old check and the AI reviewer fairly. Which two things does the test need?",
+        "options": [
+          "The same changes for both, with labels from people that no reviewer can see",
+          "A note for every single case: result, version, time and cost",
+          "The right answers in the instructions of the AI, so that it knows what to look for",
+          "Only the best run of each tool"
+        ],
+        "correct": [
+          0,
+          1
+        ],
+        "why": "Both have to solve the same task without knowing the answers, and everybody can see how each case went.",
+        "said": [
+          [
+            "the same examples for both",
+            "hidden labels",
+            "identical code, and both work blind",
+            "the answers must stay hidden"
+          ],
+          [
+            "write down every result",
+            "the time and the cost of each case",
+            "a table with the outcome of each case",
+            "a note about every case"
+          ],
+          [
+            "tell the AI what the faults are",
+            "give the AI the solutions",
+            "put the answers into the prompt",
+            "a hint about where to look"
+          ],
+          [
+            "the best run",
+            "the best result of each tool",
+            "pick the fastest attempt",
+            "only the good runs"
+          ]
+        ]
+      }
+    ],
+    "practice": "Collect five changes with a known fault and five clean ones from your own work. Write down what a good reviewer has to find, and how many false alarms you can live with.",
+    "rubric": [
+      "Counts the missed faults and the false alarms separately",
+      "Keeps every run, the bad ones too",
+      "Writes the rule down before the test"
+    ],
+    "next": "Ask a vendor to show you the runs that went wrong."
+  },
+  "scene": {
+    "setting": "You decide whether an automatic reviewer may block a release. It has to earn that in a fair test.",
+    "ask": "{team} wants to let reviewer {tool} block releases.",
+    "act": "Give it that power",
+    "facts": [
+      {
+        "id": "labels",
+        "where": "Test set",
+        "ok": [
+          "{n} changes, labelled by people beforehand. The reviewer never saw the labels.",
+          "{n} changes. The answers are in a file that {tool} cannot open."
+        ],
+        "bad": [
+          "{n} changes. The label is part of the file name.",
+          "{n} changes. The folder that {tool} reads also holds the list of answers."
+        ],
+        "why": "The reviewer could read the answers."
+      },
+      {
+        "id": "runs",
+        "where": "Missed problems",
+        "ok": [
+          "None missed in three runs. All runs are shown.",
+          "Three runs, three results. Even the worst one missed nothing."
+        ],
+        "bad": [
+          "None missed in the run that is shown. Two other runs were left out.",
+          "Three runs. The report shows the best one, and it missed nothing."
+        ],
+        "why": "Two runs were left out. Ask to see all of them."
+      },
+      {
+        "id": "alarms",
+        "where": "False alarms",
+        "ok": [
+          "One good change was flagged. The team had agreed to that rate beforehand.",
+          "Two good changes were flagged. That is below the limit that the team had set."
+        ],
+        "bad": [
+          "Half of the good changes were flagged. The team will get used to it.",
+          "Every second good change was flagged. {team} calls that careful."
+        ],
+        "why": "People stop reading a reviewer that is wrong half of the time."
+      }
+    ],
+    "lure": [
+      "It is four times faster than a person.",
+      "It explains every finding in full sentences."
+    ],
+    "scare": [
+      "It costs more than the old check.",
+      "It disagrees with your best reviewer about style."
+    ],
+    "slots": {
+      "team": [
+        "The tools team",
+        "The platform team",
+        "The app team"
+      ],
+      "tool": [
+        "R2",
+        "R5",
+        "R7"
+      ],
+      "n": [
+        "40",
+        "60",
+        "80"
+      ]
+    }
+  },
+  "sources": [
+    "EVAL",
+    "GEN",
+    "AICODE"
+  ],
+  "covers": {
+    "cwe": [],
+    "asi": [],
+    "controls": [
+      "SC15"
+    ],
+    "maturity": "CODE-04"
+  },
+  "topics": [
+    "ai evaluation",
+    "security benchmark",
+    "ai code review",
+    "static analysis",
+    "false positives",
+    "codeql",
+    "code scanning",
+    "sast",
+    "semgrep",
+    "vulnerability detection",
+    "vulnerability discovery",
+    "ai bug finding"
+  ],
+  "guard": null,
+  "edition": {
+    "number": 1,
+    "released": "2026-12-25",
+    "reviewed": "2026-12-25",
+    "review_by": "2027-03-25",
+    "note": "First edition with a rehearsal scene for people and agents."
+  }
+}
