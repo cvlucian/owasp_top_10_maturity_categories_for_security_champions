@@ -221,7 +221,7 @@ class SignIn(Web):
         for _ in range(5):
             self.assertIn("link", visitor.post("/api/v1/login", {"email": "ana@example.com"}).json)
         self.assertEqual(visitor.post("/api/v1/login", {"email": "ana@example.com"}).json, {"sent": True})
-        self.assertEqual([visitor.post("/api/v1/login", {"email": f"p{n}@example.com"}).status for n in range(16)][-1], 429)
+        self.assertEqual([visitor.post("/api/v1/login", {"email": f"p{n}@example.com"}).json for n in range(41)][-1], {"sent": True})
 
     def test_a_new_address(self):
         ana, mallory = self.client("ana@example.com"), self.client("mallory@example.com")
@@ -1343,6 +1343,18 @@ class Pages(Web):
             table = page[page.index('class="list"'):page.index("</table>", page.index('class="list"'))]
             self.assertEqual(table.count(f'data-head="{head}"'), count, path)
             self.assertEqual(re.findall(r'<(?:td|th scope="row")(?! data-head)', table), [], path)
+
+    def test_a_whole_office_comes_in_on_one_morning(self):
+        """Two hundred colleagues share one address on the internet. Each of them gets a link and comes in. Strangers get the same answer as ever, but no more than forty links in an hour."""
+        for n in range(200):
+            self.academy.house.person_by_email(f"worker{n}@example.com", create=True)
+        client = self.client()
+        for n in range(200):
+            link = client.post("/api/v1/login", {"email": f"worker{n}@example.com"}).json["link"]
+            self.assertEqual(client.post("/api/v1/enter", {"token": link.split("#")[1]}).status, 200, n)
+        answers = [client.post("/api/v1/login", {"email": f"stranger{n}@example.com"}) for n in range(60)]
+        self.assertEqual({answer.status for answer in answers}, {200})
+        self.assertEqual(sum("link" in answer.json for answer in answers), 40)
 
     def test_what_the_house_says_about_the_author_model(self):
         """Without it no page claims that a model writes something."""

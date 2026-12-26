@@ -637,6 +637,9 @@ for _method in ("GET", "POST", "PUT", "PATCH", "DELETE"):
 
 # ---- signing in
 
+MORNING = 1200  # Ways in from one address in ten minutes. A whole company comes in behind one address at nine o’clock, and a link or a passkey cannot be guessed anyway.
+
+
 @route("POST", "/api/v1/login")
 def login(site, ask):
     doc = ask.json()
@@ -647,7 +650,7 @@ def login(site, ask):
 
 @route("POST", "/api/v1/enter")
 def enter(site, ask):
-    if not site.store.allow(f"enter:{ask.peer}", 60, 600):
+    if not site.store.allow(f"enter:{ask.peer}", MORNING, 600):
         raise Refused("Too many tries. Wait a few minutes.", 429)
     return Reply({"ok": True}, headers={"Set-Cookie": site.session_cookie(site.auth.enter(ask.json().get("token", ""), site.auth.session(ask.cookies.get(site.cookie)), ask.cookies.get(site.way)))})
 
@@ -661,7 +664,7 @@ def leave(site, ask):
 
 @route("POST", "/api/v1/passkeys/ask")
 def passkey_ask(site, ask):
-    if not site.store.allow(f"enter:{ask.peer}", 60, 600):
+    if not site.store.allow(f"enter:{ask.peer}", MORNING, 600):
         raise Refused("Too many tries. Wait a few minutes.", 429)
     return site.auth.passkey_ask()
 
@@ -701,7 +704,7 @@ def sso_back(site, ask):
 
 @route("GET", "/sso/<id>")
 def sso_start(site, ask, org):
-    if not site.store.allow(f"sso:{ask.peer}", 60, 600):
+    if not site.store.allow(f"sso:{ask.peer}", MORNING, 600):
         raise Refused("Too many tries. Wait a few minutes.", 429)
     url, state = site.sso.start(org)
     name = "__Host-sso" if site.config.live else "sso"
@@ -710,7 +713,7 @@ def sso_start(site, ask, org):
 
 @route("GET", "/with/<id>")
 def with_start(site, ask, service):
-    if not site.store.allow(f"sso:{ask.peer}", 60, 600):
+    if not site.store.allow(f"sso:{ask.peer}", MORNING, 600):
         raise Refused("Too many tries. Wait a few minutes.", 429)
     person = None
     if ask.query.get("for") == "me":  # Somebody who is signed in adds a way in. That needs a fresh sign-in, like a new passkey.
@@ -898,7 +901,7 @@ def org_rename(site, ask, org, person, doc):
 def member_add(site, ask, org, person, doc):
     if doc.get("role", "member") != "member":
         ask.fresh()
-    if not site.store.allow(f"invite:{org}", 300, 86400):
+    if not site.store.allow(f"invite:{org}", max(300, 2 * (site.house.room(org) + site.house.room(org, "staff"))), 86400):
         raise Refused("That is a lot of invitations for one day. Continue tomorrow or connect your directory.", 429)
     address = doc.get("email")
     site.house.add_member(org, person, address, doc.get("name", ""), doc.get("role", "member"), staff=doc.get("staff") if isinstance(doc.get("staff"), bool) else None)

@@ -857,6 +857,10 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
 .btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
 .btn.danger:hover{background:var(--deep);border-color:var(--deep);color:#fff}
 .btn.small{min-height:2.75rem;padding:.35rem .95rem;font-size:1rem}
+.btn.small[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.finder{display:grid;gap:.8rem;margin:1rem 0 1.4rem}
+.finder input{max-width:24rem}
+.pick+.pick,fieldset>input[type=search]{margin-top:.75rem}
 .once{border:2px solid var(--green);border-radius:1.1rem;padding:clamp(1.25rem,3vw,2rem);background:var(--mist)}
 .stack{max-width:38rem}
 .stack label>span{display:block}

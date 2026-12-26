@@ -46,8 +46,8 @@ class Auth:
     def ask(self, address, peer, tell=False):
         """Send a sign-in link. The answer is the same for every address, known or not. Returns the link in local mode. With `tell`, opening it also asks for the mail that the plans are open."""
         address = email(address)
-        if not self.store.allow(f"link:{peer}", 20, 3600):
-            raise Refused("Too many links from here. Try again in an hour.", 429)
+        if not self.house.person_by_email(address) and not self.store.allow(f"link:{peer}", 40, 3600):  # Two hundred colleagues share one address on the internet, and their first morning has to work. Strangers get the same answer as ever, or the limit would tell who is known here.
+            return None
         if not self.store.allow(f"link:{hidden(address)[:24]}", 5, 3600):
             return None
         if self.config.private and not self.house.person_by_email(address):

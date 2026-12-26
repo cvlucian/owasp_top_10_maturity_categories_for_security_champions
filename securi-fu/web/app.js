@@ -209,10 +209,14 @@
       const { team: figures, today } = house, people = house.chairs;
       const everyone = (kind) => people.filter((item) => item.kind === kind).map((item) => item.id);
       const picked = new Set(preset?.chairs || everyone("person"));
+      const big = people.length > 20, begun = (item) => item.last || Object.keys(item.trained || {}).length;
+      const KINDS = [["Everyone", () => true], ["Late", (item) => item.late], ["Not begun", (item) => item.kind === "person" && !begun(item)], ...(house.staff.room ? [["Full chairs", (item) => item.kind === "person" && !item.staff], ["Staff chairs", (item) => item.staff]] : []), ["Agents", (item) => item.kind === "agent"]].filter(([, fits], n) => !n || people.some(fits));
+      const heard = (item) => [item.name, item.email, item.role, item.keeper_name].filter(Boolean).join(" ").toLowerCase();
       const boxes = h("div", { class: "pick" }, people.map((item) => h("label", {}, h("input", { type: "checkbox", name: "chair", value: item.id, checked: picked.has(item.id) }), h("span", {}, item.name, item.kind === "agent" ? h("small", {}, " agent") : null))));
       const pick = (ids) => { for (const box of $$("input", boxes)) box.checked = ids.includes(box.value); };
       const assign = h("section", { class: "part", id: "assign" }, h("h2", {}, "Assign lessons"), form([field("Lessons", lessons(preset?.what)),
-        h("fieldset", {}, h("legend", {}, "For whom"), h("p", { class: "row-of" }, [["All people", () => pick(everyone("person"))], ["All agents", () => pick(everyone("agent"))], ["Nobody", () => pick([])]].map(([text, work]) => h("button", { type: "button", class: "btn quiet small", onclick: work }, text))), boxes),
+        h("fieldset", {}, h("legend", {}, "For whom"), h("p", { class: "row-of" }, [["All people", () => pick(everyone("person"))], ...(big ? KINDS.slice(1) : KINDS.filter(([name]) => name === "Agents")).map(([name, fits]) => [name, () => pick(people.filter(fits).map((item) => item.id))]), ["Nobody", () => pick([])]].map(([text, work]) => h("button", { type: "button", class: "btn quiet small", onclick: work }, text))),
+          big ? h("input", { type: "search", placeholder: "Find somebody", "aria-label": "Find somebody in this list", autocomplete: "off", oninput: (event) => { const text = event.target.value.trim().toLowerCase(); [...boxes.children].forEach((label, n) => { label.hidden = !heard(people[n]).includes(text); }); } }) : null, boxes),
         h("div", { class: "pair" }, field("Time to do it", h("select", { name: "days" }, [14, 30, 60, 90].map((count) => h("option", { value: String(count), selected: count === 30 }, `${count} days`)))),
           field("Again", h("select", { name: "repeat" }, h("option", { value: "0" }, "Once"), h("option", { value: "365" }, "Every year"), h("option", { value: "90" }, "Every 90 days")))),
         field("Done when", h("select", { name: "needs" }, h("option", { value: "exam" }, "The exam is passed"), h("option", { value: "training" }, "The teacher says: you are done")), "A training is lighter. An exam gives a certificate."),
@@ -225,17 +229,26 @@
         await reload(count ? `${plural(count, "lesson is", "lessons are")} assigned.${lighter ? ` ${plural(lighter, "person has", "people have")} a staff chair. Where it does not cover an exam, the finished training counts.` : ""}` : "Everyone already had these lessons.");
       }));
       const status = (item) => [item.late ? `${item.late} late` : null, item.open - item.late > 0 ? `${item.open - item.late} open` : null].filter(Boolean).join(", ") || "Nothing open";
-      const rows = people.map((item) => h("li", {}, mini(item.lights), h("div", {}, h("b", {}, item.name), h("small", {}, item.kind === "agent" ? `Agent of ${item.keeper_name || "nobody"}` : [item.email, item.role === "member" ? null : item.role, item.staff ? "staff chair" : null].filter(Boolean).join(" · "))),
+      const row = (item) => h("li", {}, mini(item.lights), h("div", {}, h("b", {}, item.name), h("small", {}, item.kind === "agent" ? `Agent of ${item.keeper_name || "nobody"}` : [item.email, item.role === "member" ? null : item.role, item.staff ? "staff chair" : null].filter(Boolean).join(" · "))),
         h("p", { class: item.late ? "bad" : null }, status(item), h("small", {}, [Object.keys(item.trained || {}).length ? plural(Object.keys(item.trained).length, "training done", "trainings done") : null, item.last ? `last seen on ${day(item.last)}` : "has not begun yet"].filter(Boolean).join(" · "))),
         item.kind === "person" && (item.person !== me.id || house.staff.room) ? h("details", { class: "manage" }, h("summary", {}, "Manage"), h("div", { class: "drawer" },
           house.staff.room ? h("p", {}, item.staff ? "Has a staff chair: exams with the teachers for everyone. " : "Has a full chair: exams with all teachers. ", press(item.staff ? "Give a full chair" : "Give a staff chair", async () => { await step("members/chair", { chair: item.id, staff: !item.staff }); await reload(`${item.name} has a ${item.staff ? "full" : "staff"} chair now.`); })) : null,
           item.person === me.id ? null : h("div", {},
           house.role === "owner" ? form([field("Role", h("select", { name: "role" }, [["member", "Member: sees their own chair"], ["manager", "Manager: assigns lessons and reads the evidence"], ["owner", "Owner: may do everything"]].map(([value, text]) => h("option", { value, selected: item.role === value }, text))))], "Change the role", async (doc) => { await step("members/role", { person: item.person, role: doc.role }); await reload("The role has changed."); }, "quiet") : null,
-          h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); }))))) : null));
+          h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); }))))) : null);
+      const list = h("ul", { class: "people" }), more = h("p", { class: "acts" }), look = { kind: KINDS[0], text: "", all: !big };
+      const draw = () => {  // A long list shows the first ones, and the rest when somebody asks.
+        const found = people.filter((item) => look.kind[1](item) && heard(item).includes(look.text)), shown = look.all ? found : found.slice(0, 20);
+        list.replaceChildren(...shown.map(row));
+        more.replaceChildren(...(found.length > shown.length ? [h("button", { type: "button", class: "btn quiet", onclick: () => { look.all = true; draw(); } }, `Show all ${found.length}`)] : found.length ? [] : ["Nobody fits."]));
+      };
+      const finder = big ? h("div", { class: "finder" }, h("input", { type: "search", placeholder: "Name or address", "aria-label": "Find somebody", autocomplete: "off", oninput: (event) => { look.text = event.target.value.trim().toLowerCase(); draw(); } }),
+        h("p", { class: "row-of", role: "group", "aria-label": "Show" }, KINDS.map((kind) => h("button", { type: "button", class: "btn quiet small", "aria-pressed": String(kind === look.kind), onclick: (event) => { look.kind = kind; for (const one of event.currentTarget.parentElement.children) one.setAttribute("aria-pressed", String(one === event.currentTarget)); draw(); } }, `${kind[0]} ${people.filter(kind[1]).length}`)))) : null;
+      draw();
       return [h("dl", { class: "figures" }, h("div", {}, h("dt", {}, figures.assigned ? `${Math.round(figures.done / figures.assigned * 100)}%` : "0"), h("dd", {}, figures.assigned ? `${figures.done} of ${figures.assigned} assigned lessons are done.` : "No lessons are assigned yet.")),
         h("div", {}, h("dt", {}, String(figures.late)), h("dd", {}, figures.late === 1 ? "lesson is late." : "lessons are late.")),
         h("div", {}, h("dt", {}, today ? today.name.split(" ")[0] : "Nobody"), h("dd", {}, "has the chair today, for one minute. The name changes every day."))),
-      section("Who sits here", h("ul", { class: "people" }, rows)), h("div", { class: "split" }, assign, h("div", {}, invite(), behindYou()))];
+      section("Who sits here", finder, list, more), h("div", { class: "split" }, assign, h("div", {}, invite(), behindYou()))];
     }
 
     function invite() {
@@ -411,7 +424,7 @@
       memory.write("signed", false);
       const status = h("p", { class: "status", role: "status" });
       const sent = (answer) => {
-        status.closest("section").querySelector("form").replaceWith(h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, answer.link ? "Your link is ready" : "Look at your inbox"), h("p", {}, answer.link ? "This is a local installation, so no mail is sent." : "If the address is right, a link is on its way. It works once, for 20 minutes."), answer.link ? h("p", {}, h("a", { class: "btn big", href: answer.link }, "Open the link")) : null));
+        status.closest("section").querySelector("form").replaceWith(h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, answer.link ? "Your link is ready" : "Look at your inbox"), h("p", {}, answer.link ? "This is a local installation, so no mail is sent." : "If the address is right, a link is on its way. It works once, for 20 minutes. Nothing there? Look into the folder for spam."), answer.link ? h("p", {}, h("a", { class: "btn big", href: answer.link }, "Open the link")) : null));
         $(".sent h2", root).focus();
       };
       const mailed = location.search === "?mail" && h("div", { class: "sent" }, h("h2", { tabIndex: -1 }, "Look at your inbox"), h("p", {}, "This is your first visit with this account, so we have sent one link to its address. Open it in this browser. From then on you come in without a mail."));
