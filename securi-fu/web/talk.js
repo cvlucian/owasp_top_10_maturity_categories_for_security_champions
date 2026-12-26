@@ -109,6 +109,7 @@
       }
       if (end.offsetTop + end.offsetHeight - top.offsetTop < log.clientHeight - 20) log.scrollTo({ top: log.scrollHeight, behavior }); else bottom(top);
     };
+    let heard = null;  // The first words of the teacher in this turn. Whatever comes after them must not push them out of sight.
     const put = (node, follow = true) => { log.append(node); if (follow) bottom(node); return node; };
     const mine = (text) => put(h("p", { class: "word mine" }, h("span", { class: "hide" }, "You: "), text));
 
@@ -116,6 +117,7 @@
     async function speakOut(node, text, kind) {
       const words = text.split(" ");
       node.append(...words.flatMap((word, n) => { const one = h("i", {}, word); one.style.animationDelay = `${n * 26}ms`; return [one, " "]; }));
+      heard ??= node;
       put(node, kind !== "quick");
       if (calm.matches || hurry) { for (const one of $$("i", node)) one.style.animation = "none", one.style.opacity = "1"; if (!loud) return; }
       const stops = faces.map((face) => speak(face)), still = () => { for (const end of stops) end(); };
@@ -139,7 +141,7 @@
       hurry = false;
       for (const item of items) {
         if (gone) return;
-        if (item.kind === "pause") { await pause(item.text); hurry = false; } else if (item.kind === "text") {
+        if (item.kind === "pause") { await pause(item.text); hurry = false; heard = null; } else if (item.kind === "text") {
           if (item.mood === "right" || item.mood === "done") for (const face of faces) feel(face, "glad");
           if (item.mood === "wrong") for (const face of faces) feel(face, "sorry");
           if (item.mood === "done") farewell = item.text;
@@ -173,7 +175,7 @@
       const asked = h("p", { class: "asked", tabIndex: -1 }, item.text, item.many ? h("small", {}, "More than one answer is right.") : null);
       put(asked, false);
       put(picks, false);
-      both(asked, picks);
+      both(heard || asked, picks);
       if (document.activeElement === document.body || document.activeElement === log) asked.focus({ preventScroll: true });
     }
 
@@ -187,7 +189,7 @@
     let table = null;
 
     function scene(item) {
-      if (table && table.item.play === item.play && table.item.number === item.number) { put(table.node); return; }
+      if (table && table.item.play === item.play && table.item.number === item.number) { put(table.node, false); both(heard || table.node, table.node); return; }
       if (table) finishTable();
       const folders = h("ul", { class: "records" }, item.records.map((record) => h("li", { "data-record": record.id }, record.text === null ? h("button", { type: "button", class: "folder", onclick: () => busy || turn({ open: record.id }) }, h("b", {}, record.where), h("span", {}, "Open")) : paper(record))));
       const moves = h("div", { class: "moves", role: "group", "aria-label": "Your decision" }), node = h("div", { class: "case" }, h("p", { class: "meta" }, `Live request ${item.number} of ${item.of}`), h("p", { class: "asked ask", tabIndex: -1 }, item.ask), h("p", { class: "pressure" }, `Somebody adds: “${item.pressure}”`), folders, moves);
@@ -196,7 +198,8 @@
       const decide = (move, record) => { moves.replaceChildren(h("p", {}, `You ${move === "go" ? "go ahead" : `${SAID[move]}: ${record.where}`}`)); turn(record ? { move, record: record.id } : { move }); };
       three();
       table = { item, node };
-      put(node);
+      put(node, false);
+      both(heard || node, node);
     }
 
     const paper = (record) => h("div", { class: "sheet", tabIndex: -1 }, h("b", {}, record.where), h("p", {}, record.text));
@@ -229,6 +232,7 @@
     async function turn(message) {
       if (busy) return;
       busy = true;
+      heard = null;
       panel.classList.add("busy");
       const dots = h("p", { class: "waits", "aria-hidden": "true" }, h("i"), h("i"), h("i"));
       if (!("open" in message)) put(dots);
