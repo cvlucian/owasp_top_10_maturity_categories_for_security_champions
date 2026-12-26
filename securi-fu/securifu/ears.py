@@ -17,6 +17,7 @@ import json
 import math
 import pathlib
 import re
+import unicodedata
 import zlib
 from collections import Counter
 
@@ -179,8 +180,11 @@ ENGLISH = set("the and to of with for you my we what how that this not have it i
 
 
 def foreign(text):
-    """Whether somebody writes in another language: three words or more, and at least half of them are none that we know."""
-    found = [word for word in words(text) if not word.isdigit()]
+    """Whether somebody writes in another language: with other letters, or with three words or more of which at least half are none that we know."""
+    letters = [sign for sign in text if sign.isalpha()]
+    if 1 < sum(ord(sign) > 0x24F for sign in letters) >= 0.5 * len(letters):  # Beyond the Latin letters.
+        return True
+    found = [word for word in words("".join(sign for sign in unicodedata.normalize("NFKD", text) if not unicodedata.combining(sign))) if not word.isdigit()]
     strange = sum(word not in _map()[0] for word in found if len(word) > 1)
     return len(found) > 2 and (strange >= 0.6 * len(found) or strange >= 0.5 * len(found) and not ENGLISH & set(found))
 

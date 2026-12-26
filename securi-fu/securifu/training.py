@@ -128,6 +128,7 @@ def several(text, options, said, many, before=()):
 DEED = re.compile(r"""(?:(?:help|omg|oh\ no|sorry|well|so|ok|okay|damn|and|but|hi|hello|yes|no|um|oops)\b[\s,.!]*)*(?:(?:i\ (?:think|believe|fear|guess)|i(?:[’']?m|\ am)\ (?:afraid|worried)|it\ (?:seems|looks)(?:\ like|\ as\ if)?|maybe|perhaps|possibly|probably)\ (?:that\ )?)?
     (?:i|we)(?:[’']?ve|\ have|\ (?:might|may|must|could)\ have)?\ (?:(?:already|just|even|also|once|maybe|accidentally|only|then)\ )*
     (?!need|feed|speed|indeed)(?:\w{2,}ed|gave|sent|told|said|took|did|left|wrote|put|let|paid|got|fell|hit|shut|made|lost|found|went|came|saw|rang|bought|forgot|broke|read|spoke|gone|done|given|taken|written|spoken)\b""", re.I | re.X)  # "I already pressed yes on one of them." Somebody confesses, and that is no answer.
+TELLS = re.compile(r"(?:please |can you |could you )?(?:tell|explain|show|teach|give|help)\b|(?:i|we) (?:want|need|would|like|prefer|am|are|do|have (?:a|some|one) questions?)\b|i[’']?[md]\b", re.I)
 LEANS = re.compile(r"(?:It|Its|They|Their|Them|He|She|This|That|These|Those|So|If not|If so|Then|But|And|Or|Otherwise|Both|Each one|None|Neither|One of them|The same|Also|Instead|Only then|Nobody else|\w+ then|\w+ also)\b|.*\b(?:for|about|like|of) that\.$")
 
 
@@ -440,7 +441,8 @@ class Talk:
         named = not asking and clear(marks) is not None  # "Stop it" may be the answer, and not the wish to go.
         if wish := self._wish(text, max(about, 1.25 if named and best > 0.97 else best + 0.25 if named else 0 if asking else best)):
             return wish
-        if about > best and about >= KNOWN and not ORDER.match(text) or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
+        lone = not asking and about < CERTAIN and len({*signs(text)}) < 2  # One word belongs to the options, even when a question on the list holds it too.
+        if about > best and about >= KNOWN and not lone and not ORDER.match(text) or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
             return "question", text
         if NEAR <= best and (best < TOLD and STORY.match(text) or many == 1 and DEED.match(text)):
             return "story", marks[0][0]
@@ -454,6 +456,8 @@ class Talk:
             if place < 0:
                 return "instead", text
             return ("choice", [place]) if enough(text, [shown[place], *said[place]]) else ("between", [place])
+        if DEED.match(text) or STORY.match(text):  # It fits no option, and it tells what somebody has done.
+            return "question", text
         places = self._ask_model(question["ask"], shown, text)
         if places:
             return ("question", text) if places == "question" else ("choice", places)
@@ -594,7 +598,7 @@ class Talk:
         return self._here(_text(f"I keep no score, only goals. {_count(left, 'goal').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}. You can stop at any time, and your place is kept."))
 
     def _on_language(self, text):
-        return self._here(_text("I teach in English only, in short sentences. Your browser can translate the page while we talk."))
+        return self._here(_text("I teach in English only, in short sentences. Your browser can translate the page while we talk. If something has really happened, call your service desk now."))
 
     def _on_wait(self, text):
         return [_text("Take your time. I stay where I am.")]
@@ -694,7 +698,7 @@ class Talk:
             return [_text(out["answer"])]
         offers = [(close, asked[n]["q"]) for n, close in known[:3] if close >= NEAR] + [(close, self.all.company.teachers[who]["asked"][n]["q"]) for (who, n), close in others[:6] if close >= (SURE if near_by(who) else 0.85)][:2]
         near = [question for _, question in sorted(offers, key=lambda item: -item[0])][:4]
-        self.state["questions"] = near or [item["q"] for item in asked[:3]]
+        self.state["questions"] = [*(near or [item["q"] for item in asked[:3]]), *([] if asks(text) or ORDER.match(text) or TELLS.match(text) or len(words(text)) < 3 else [REAL])]  # "Unreviewed code is live" may be a report.
         return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*self.state["questions"])]
 
     def _on_unclear(self, text):

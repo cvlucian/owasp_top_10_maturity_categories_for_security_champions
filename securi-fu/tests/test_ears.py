@@ -43,6 +43,12 @@ class Words(unittest.TestCase):
         self.assertEqual(ears.choice("not the finder, somebody who may decide", options, said)[0][0], 1)
         self.assertEqual(ears.choice("not the finder", options, said)[0][0], 0)  # Nothing else is left of it. The teacher asks back when it is not clear.
 
+    def test_other_letters(self):
+        for text in ("我们的服务器被攻击了", "Как распознать фишинг?", "J’ai déjà payé la facture, que faire ?", "ما هو التصيد"):
+            self.assertTrue(ears.foreign(text), text)
+        for text in ("🙂🙂", "語", "a café in Zürich", "I clicked — what now?", "naïve"):
+            self.assertFalse(ears.foreign(text), text)
+
     def test_another_language(self):
         for text in ("ich verstehe das nicht", "je ne comprends pas la question", "no entiendo la pregunta", "nie rozumiem pytania", "non capisco la domanda", "kann ich das überspringen"):
             self.assertTrue(ears.foreign(text), text)
