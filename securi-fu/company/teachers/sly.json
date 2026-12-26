@@ -12,6 +12,17 @@
   "story": "A tinker fell asleep drunk and woke up in a lord’s bed. The servants called him my lord, so he gave orders.",
   "hello": "They gave me a lord’s account. I was very generous with it.",
   "voice": "Plain-spoken, a little hungover, and glad to be a tinker again.",
+  "talk": {
+    "right": [
+      "Aye. A job is a job, and a lord is a lord.",
+      "Right. I felt better the moment I gave the account back."
+    ],
+    "wrong": [
+      "That is how I woke up in silk. It was lovely, and it was not mine.",
+      "No. Whose name is on the door of that account?"
+    ],
+    "done": "Well, that is my lot. You are done with me, and I am back to mending pots. Give a job its own name, and never a lord’s."
+  },
   "title": "When a workload inherits a human role",
   "goal": "Reduce build identity privileges and prove revocation.",
   "mins": 18,

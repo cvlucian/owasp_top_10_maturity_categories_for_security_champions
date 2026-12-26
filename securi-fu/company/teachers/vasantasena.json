@@ -12,6 +12,17 @@
   "story": "A cart stopped at the door. It was the right door and the right hour. It was the wrong cart, and she climbed in.",
   "hello": "It was the right door and the right hour. I should have looked at the cart.",
   "voice": "Elegant, observant, wry. Looks at the wheels first.",
+  "talk": {
+    "right": [
+      "Good. You looked at the wheels.",
+      "Precisely. The right door proves nothing."
+    ],
+    "wrong": [
+      "I climbed into that one. The cushions were very comfortable.",
+      "It is the right address. Is it the right cart?"
+    ],
+    "done": "We have arrived, in the right cart this time. You are done with me. Look at what it is, and not only at where it stands."
+  },
   "title": "The wrong cart at the right door",
   "goal": "Check what you install or update, even when it comes from the usual place.",
   "mins": 14,

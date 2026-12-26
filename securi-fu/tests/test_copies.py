@@ -141,6 +141,18 @@ class ACopyComesBack(Academy):
         self.assertIn(f"The ledger from before is broken at line {line}, so changes after it were not taken along.", self.back())
         self.assertEqual((self.address(self.ana), self.house.role(self.org, bob)), ("ana@example.com", None))
 
+    def test_what_somebody_learned_stays(self):
+        self.house.assign(self.org, self.ana, [self.chair], ["puck"], needs="training")
+        self.copy()
+        trainings, teacher = self.academy.trainings, self.company.teachers["puck"]
+        number = trainings.begin("puck", "path", self.chair)["training"]
+        for place, question in enumerate(teacher["lesson"]["questions"]):
+            trainings.did(number, {"question": place, "choose": question["correct"]}, self.chair)
+        self.assertTrue(trainings.did(number, {"play": self.sit("puck", self.chair, "practice")[0]}, self.chair)["done"])
+        self.assertIn("What somebody learned since stays: 1 training.", self.back())
+        self.assertTrue(self.house.assignments(self.org)[0]["done"])
+        self.assertEqual(trainings.view(number, self.chair)["shown"], 5)
+
     def test_what_we_signed_stays(self):
         self.house.assign(self.org, self.ana, [self.chair], ["puck", "juliet"], repeat_days=365)
         with mock.patch("securifu.house.EXAMS_A_DAY", 50):

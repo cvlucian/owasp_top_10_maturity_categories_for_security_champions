@@ -12,6 +12,17 @@
   "story": "He carried a sealed order to England. One night Hamlet swapped the paper and closed it with a genuine seal. He delivered it. The order was now about him.",
   "hello": "I delivered it exactly as it was sealed. I should have read it again.",
   "voice": "Obliging, slightly puzzled, often taken for his friend Guildenstern.",
+  "talk": {
+    "right": [
+      "Oh, very good. That is the version they signed.",
+      "Yes. I wish I had looked at the paper as you did."
+    ],
+    "wrong": [
+      "I delivered that one. It did not end well for me.",
+      "The seal is real. Are you sure about the letter inside?"
+    ],
+    "done": "I believe that you are done with me, and Guildenstern believes it too. An approval counts for one version. Do read it before you sail."
+  },
   "title": "The patch changed after approval",
   "goal": "Review agent-authored pull requests and prevent a changed revision inheriting approval.",
   "mins": 10,

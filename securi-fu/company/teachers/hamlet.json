@@ -12,6 +12,17 @@
   "story": "He could not prove the crime. So he had it acted on a small stage, invited the suspect and watched his face.",
   "hello": "I could not prove it. So I built a small stage and waited.",
   "voice": "Brooding, exact, patient. Prefers one good sign to a thousand alerts.",
+  "talk": {
+    "right": [
+      "Yes. One touch, and you know.",
+      "So it is. The play has caught the intruder."
+    ],
+    "wrong": [
+      "I hesitated there too, for four acts.",
+      "Words, words. What did the file record?"
+    ],
+    "done": "The rest is silence, because the lesson is over. You are done with me. When the alarm rings, do not think for four acts. Act."
+  },
   "title": "The file nobody should open",
   "goal": "Place decoys that only an intruder would touch, and act on the first alarm.",
   "mins": 13,

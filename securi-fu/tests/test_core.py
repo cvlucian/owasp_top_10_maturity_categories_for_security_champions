@@ -692,11 +692,14 @@ class TheHouse(Academy):
             self.assertEqual(caught.exception.status, 403)
 
     def test_chairs_run_out_and_owners_stay(self):
-        org, person, _ = self.team(chairs=2)
-        self.house.seat_agent(org, person, "Helper", "", CARD)
-        with self.assertRaises(Refused) as caught:
-            self.house.add_member(org, person, "bo@example.com")
-        self.assertEqual(caught.exception.status, 402)
+        org, person, _ = self.team(chairs=1)
+        for number in range(3):  # Every person brings three agents. They take nobody's chair.
+            self.house.seat_agent(org, person, f"Helper {number}", "", CARD)
+        self.assertEqual([(self.house.used(org, kind), self.house.room(org, kind)) for kind in ("person", "agent")], [(1, 1), (3, 3)])
+        for work in (lambda: self.house.seat_agent(org, person, "One more"), lambda: self.house.add_member(org, person, "bo@example.com")):
+            with self.assertRaises(Refused) as caught:
+                work()
+            self.assertEqual(caught.exception.status, 402)
         self.assertEqual(self.house.role(org, self.house.person_by_email("bo@example.com")["id"]) if self.house.person_by_email("bo@example.com") else None, None)
         with self.assertRaises(Refused):
             self.house.remove_member(org, person, person)

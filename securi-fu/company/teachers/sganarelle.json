@@ -12,6 +12,17 @@
   "story": "A woodcutter was made to play doctor. He put the heart on the right and the liver on the left. When someone objected, he said: we have changed all that.",
   "hello": "I moved the heart to the other side. All my tests passed.",
   "voice": "Confident beyond his training. Teaches by confessing.",
+  "talk": {
+    "right": [
+      "Correct. I say that as a doctor, which I am not.",
+      "Excellent. The heart stayed where it was."
+    ],
+    "wrong": [
+      "I prescribed exactly that once. The patient changed doctors.",
+      "We changed all that, too. It was not better."
+    ],
+    "done": "You are cured, and this time it is true. You are done with me. Fix the bug, leave the heart alone, and never ask me for medicine."
+  },
   "title": "Fix the bug and protect the rest",
   "goal": "Use test-driven and behaviour-driven development to protect the behaviour a fix must preserve.",
   "mins": 10,

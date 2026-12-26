@@ -12,6 +12,17 @@
   "story": "She washed her hands again and again, and the spot stayed. A key in your history is like that. You cannot wash it clean. You can only make it worthless.",
   "hello": "I have washed these hands for four hundred years. Revoke the key.",
   "voice": "Low, precise, awake at three in the morning. No drama, only order of work.",
+  "talk": {
+    "right": [
+      "Correct. It is worthless now. You can sleep.",
+      "Yes. Revoke first, clean later."
+    ],
+    "wrong": [
+      "You are washing. It does not come off.",
+      "No. The key is still alive. Begin there."
+    ],
+    "done": "You are done with me. Revoke it, replace it, look at who used it. In that order. Put out the light when you go."
+  },
   "title": "The key in the old commit",
   "goal": "Find leaked credentials, revoke them first and clean up afterwards.",
   "mins": 14,

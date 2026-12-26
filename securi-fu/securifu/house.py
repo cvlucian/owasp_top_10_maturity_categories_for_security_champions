@@ -106,7 +106,7 @@ class House:
             person = self.person_by_email(address, create=True)["id"]
             org = self.store.one("SELECT id FROM orgs WHERE state='open' ORDER BY created LIMIT 1")
             if not org:
-                self.create_org(person, "Our house", "enterprise")
+                self.create_org(person, "Our house", "enterprise", 100_000)
             elif not self.store.one("SELECT 1 FROM members WHERE org=? AND person=?", org["id"], person):
                 self.add_member(org["id"], "the installation", address, role="owner")
 
@@ -115,7 +115,7 @@ class House:
             raise Refused("There is no such plan.")
         with self.store.tx() as db:
             org = new_id("org")
-            count = chairs or self.company.plan(plan)["limits"]["chairs"]
+            count = chairs or self.company.plan(plan)["limits"]["people"]
             db.execute("INSERT INTO orgs(id,name,plan,chairs,created) VALUES(?,?,?,?,?)", (org, clean(name, 80, "The name"), plan, count, stamp()))
             db.execute("INSERT INTO members(org,person,role,created) VALUES(?,?,'owner',?)", (org, person, stamp()))
             self.store.note(org, person, "org.opened", org, plan=plan, chairs=count)
@@ -136,14 +136,15 @@ class House:
             plan = "community"
         return self.company.plan(plan)["limits"]
 
-    def room(self, org):
-        """How many chairs are paid for today."""
+    def room(self, org, kind="person"):
+        """How many people are paid for today, and how many agents they bring."""
         row = org if not isinstance(org, str) else self.org(org)
         ended = row["paid_until"] and row["paid_until"] < stamp()
-        return self.company.plan("community")["limits"]["chairs"] if ended else row["chairs"]
+        people = self.company.plan("community")["limits"]["people"] if ended else row["chairs"]
+        return people if kind == "person" else people * self.limits(row)["agents"]
 
-    def used(self, org):
-        return self.store.one("SELECT COUNT(*) AS n FROM chairs WHERE org=? AND left IS NULL", org)["n"]
+    def used(self, org, kind="person"):
+        return self.store.one("SELECT COUNT(*) AS n FROM chairs WHERE org=? AND kind=? AND left IS NULL", org, kind)["n"]
 
     def orgs_of(self, person):
         return self.store.all("SELECT o.*, m.role FROM orgs o JOIN members m ON m.org=o.id WHERE m.person=? AND m.active=1 AND o.state='open' ORDER BY o.created", person)
@@ -270,10 +271,11 @@ class House:
 
     # ---- chairs
 
-    def _free_chair(self, org):
-        room = self.room(org)
-        if self.used(org) >= room:
-            raise Refused("The chair is taken. More chairs come with the Individual and the Business plan." if room == 1 else f"All {room} chairs are taken. Free one or add more.", 402)
+    def _free_chair(self, org, kind="person"):
+        room = self.room(org, kind)
+        if self.used(org, kind) >= room:
+            raise Refused(("Agents get a chair of their own from the Individual plan on. Without one they can learn and practise as much as they like." if not room else f"All {room} places for agents are taken. Retire one, or add a person, who brings more.")
+                          if kind == "agent" else f"All {room} chairs for people are taken. Free one or add more." if room > 1 else "The chair is taken. Teams start with the Business plan.", 402)
 
     def _seat_person(self, org, person, actor):
         with self.store.tx() as db:
@@ -299,7 +301,7 @@ class House:
             raise Refused("The keeper is not a member of this organisation.")
         card = build_card(build) if build else None
         with self.store.tx() as db:
-            self._free_chair(org)
+            self._free_chair(org, "agent")
             chair = new_id("ch")
             db.execute("INSERT INTO chairs(id,org,kind,keeper,name,about,build,build_digest,created) VALUES(?,?,'agent',?,?,?,?,?,?)",
                        (chair, org, keeper, clean(name, 60, "The name"), clean(about, 300, "The description", True),
@@ -448,9 +450,10 @@ class House:
             raise Refused("An exam needs a chair. Sign in, or use the key of a registered agent.", 401)
         if not self.limits(row["org"])["exams"]:
             raise Refused("Exams with a signed record start with the Individual plan. Practice is free.", 402)
-        used, room = self.used(row["org"]), self.room(row["org"])
-        if used > room:
-            raise Refused(f"This organisation uses {used} chairs and pays for {room}. Exams open again when some are free or more are paid.", 402)
+        for kind, word in (("person", "people"), ("agent", "agents")):
+            used, room = self.used(row["org"], kind), self.room(row["org"], kind)
+            if used > room:
+                raise Refused(f"This organisation has {used} {word} and room for {room}. Exams open again when some have left or more are paid.", 402)
         since = stamp(now() - datetime.timedelta(days=1))
         if db.execute("SELECT COUNT(*) FROM plays WHERE chair=? AND teacher=? AND kind='exam' AND created>?", (row["id"], teacher["id"], since)).fetchone()[0] >= EXAMS_A_DAY:
             raise Refused(f"{EXAMS_A_DAY} exams with one teacher are enough for a day. Practise and come back tomorrow.", 429)
@@ -512,7 +515,7 @@ class House:
                             harm=outcome["harm"], blind=outcome["blind"], passed=outcome["passed"], play=digest(play))
             if outcome["passed"]:
                 outcome["credential"] = self._award(db, db.execute("SELECT * FROM plays WHERE id=?", (row["id"],)).fetchone(), play)
-                settle(db, row)
+                settle(db, row["chair"], row["teacher"], "exam", row["id"])
         return outcome
 
     def _award(self, db, row, play):
@@ -628,12 +631,15 @@ class House:
 
     # ---- assignments
 
-    def assign(self, org, actor, chairs, teachers, days=30, reason="", repeat_days=0):
+    def assign(self, org, actor, chairs, teachers, days=30, reason="", repeat_days=0, needs="exam"):
+        """Give lessons to people and agents. `needs` says what closes them: the training, or the exam with its certificate."""
         self.need(org, actor, "owner", "manager")
         if not self.limits(org).get("team"):
             raise Refused("Assignments start with the Business plan.", 402)
         if not isinstance(days, int) or not 1 <= days <= 400 or not isinstance(repeat_days, int) or not 0 <= repeat_days <= 1100:
             raise Refused("Choose a number of days between 1 and 400.")
+        if needs not in ("exam", "training"):
+            raise Refused("Choose training or exam.")
         made = 0
         with self.store.tx() as db:
             for chair in chairs[:2000]:
@@ -647,10 +653,10 @@ class House:
                         continue
                     why, due = clean(reason, 200, "The reason", True), later(days=days)[:10]
                     if old:  # The yearly lesson is asleep. It is wanted now.
-                        db.execute("UPDATE assignments SET opens=?, due=?, reason=?, by=? WHERE id=?", (stamp()[:10], due, why, actor, old["id"]))
+                        db.execute("UPDATE assignments SET opens=?, due=?, reason=?, by=?, needs=? WHERE id=?", (stamp()[:10], due, why, actor, needs, old["id"]))
                     else:
-                        db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, stamp()))
+                        db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created,needs) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, stamp(), needs))
                     made += 1
             self.store.note(org, actor, "assigned", org, count=made, teachers=[self.company.teacher(t)["id"] for t in teachers[:40]])
         return made
@@ -658,7 +664,8 @@ class House:
     def assignments(self, org, chair=None, open_only=False):
         today = stamp()[:10]
         rows = self.store.all("SELECT * FROM assignments WHERE org=? AND opens<=? AND (? IS NULL OR chair=?) AND (?=0 OR done IS NULL) ORDER BY done IS NOT NULL, due", org, today, chair, chair, int(open_only))
-        return [{**dict(row), "late": row["done"] is None and row["due"] < today} for row in rows]
+        trained = {(row["chair"], row["teacher"]): row["last"] for row in self.store.all("SELECT chair, teacher, MAX(done) AS last FROM trainings WHERE org=? AND done IS NOT NULL GROUP BY chair, teacher", org)}
+        return [{**dict(row), "late": row["done"] is None and row["due"] < today, "trained": trained.get((row["chair"], row["teacher"]))} for row in rows]
 
     # ---- the lights
 
@@ -687,6 +694,7 @@ class House:
                     for c in self.store.all("SELECT * FROM credentials WHERE chair=? ORDER BY issued DESC", row["id"])]
             chairs.append({"id": row["id"], "kind": row["kind"], "name": row["person_name"] or row["name"] or row["email"], "email": row["email"], "role": row["role"],
                            "person": row["person"], "keeper": row["keeper"], "keeper_name": row["keeper_name"] or row["keeper_email"], "about": row["about"],
+                           "trained": {t["teacher"]: t["last"] for t in self.store.all("SELECT teacher, MAX(done) AS last FROM trainings WHERE chair=? AND done IS NOT NULL GROUP BY teacher", row["id"])},
                            "build": row["build_digest"], "open": sum(t["done"] is None for t in mine), "late": sum(t["late"] for t in mine), "credentials": held,
                            "last": (self.store.one("SELECT MAX(finished) AS last FROM plays WHERE chair=?", row["id"])["last"] or "")[:10]})
         current = [t for t in tasks if t["done"] is None or t["done"] >= recent]
@@ -696,7 +704,7 @@ class House:
             mine = [t for t in current if t["teacher"] == name]
             if mine:
                 faculty[name] = {"done": sum(t["done"] is not None for t in mine), "of": len(mine), "late": sum(t["late"] for t in mine)}
-        return {"chairs": chairs, "used": len(chairs), "room": self.room(org), "assigned": len(current), "done": done,
+        return {"chairs": chairs, "used": self.used(org), "room": self.room(org), "agents": {"used": self.used(org, "agent"), "room": self.room(org, "agent")}, "assigned": len(current), "done": done,
                 "late": sum(t["late"] for t in tasks), "teachers": faculty, "today": today}
 
     # ---- call it
@@ -811,14 +819,14 @@ class House:
             self.store.note(None, person, "person.closed", person)
 
 
-def settle(db, play):
-    """A passed exam closes the assignment. A yearly one sleeps and opens again a month before its new date."""
-    for item in db.execute("SELECT * FROM assignments WHERE chair=? AND teacher=? AND done IS NULL", (play["chair"], play["teacher"])).fetchall():
-        db.execute("UPDATE assignments SET done=?, play=? WHERE id=?", (stamp(), play["id"], item["id"]))
+def settle(db, chair, teacher, by, play=None):
+    """A finished training closes the assignments that ask for one, and a passed exam closes all. A yearly one sleeps and opens again a month before its new date."""
+    for item in db.execute("SELECT * FROM assignments WHERE chair=? AND teacher=? AND done IS NULL AND (?='exam' OR needs='training')", (chair, teacher, by)).fetchall():
+        db.execute("UPDATE assignments SET done=?, play=? WHERE id=?", (stamp(), play, item["id"]))
         if item["repeat_days"]:
-            db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created,needs) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                        (new_id("as"), item["org"], item["chair"], item["teacher"], item["reason"], later(days=item["repeat_days"] - 30)[:10],
-                        later(days=item["repeat_days"])[:10], item["repeat_days"], item["by"], stamp()))
+                        later(days=item["repeat_days"])[:10], item["repeat_days"], item["by"], stamp(), item["needs"]))
 
 
 def days_left(day):

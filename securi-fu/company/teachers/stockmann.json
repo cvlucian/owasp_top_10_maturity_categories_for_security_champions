@@ -12,6 +12,17 @@
   "story": "He proved that the town baths were poisoned. At the public meeting he talked about fools instead of water. The town voted him an enemy of the people.",
   "hello": "I was right about the water. Today I would write a shorter report.",
   "voice": "Warm, stubborn and careful with facts. Has learned to stop after four sentences.",
+  "talk": {
+    "right": [
+      "Good. That is a fact, and you said it in one sentence.",
+      "Yes. The right people can act on that."
+    ],
+    "wrong": [
+      "I said something like that at the town meeting. It did not help the water.",
+      "Not yet. What did you see, and what do you only suspect?"
+    ],
+    "done": "You are done with me. Say what you saw, what you do not know, and who can stop it. Four sentences are enough. That was the fourth."
+  },
   "title": "The first ten minutes of an incident",
   "goal": "Report a suspected exposure without amplifying it.",
   "mins": 15,

@@ -14,6 +14,7 @@ from .keys import Keys
 from .mail import queue
 from .promptbook import PromptBook, digest
 from .store import Store, now, stamp
+from .training import Trainings
 
 
 class Academy:
@@ -32,6 +33,7 @@ class Academy:
         if author is None and config.author and writing.available():  # `securifu check` says so when the package is missing.
             author = writing.Author()
         self.author = author
+        self.trainings = Trainings(self)
         self.growth = Growth(self.store, self.company, self.book, author, upstream=(config.upstream, config.upstream_key))
         self.growth.take_files()
         if not self.company.teachers:

@@ -1,10 +1,12 @@
 """Teachers that other agents can find and talk to, with the A2A protocol 1.0.
 
 There is one signed card for the house and one for each teacher. A message with text gets an answer
-from the teacher. A message with data ({"tool": "begin_play", "input": {…}}) uses the same tools as MCP.
+from the teacher. “Train me” begins a training, and every further message with the same context goes on with it until
+the teacher says that it is done. A message with data ({"tool": "begin_play", "input": {…}}) uses the same tools as MCP.
 """
 
 import json
+import re
 import secrets
 
 from . import __version__
@@ -99,6 +101,7 @@ class Desk:
         parts = message.get("parts") if isinstance(message, dict) else None
         if not isinstance(parts, list) or not parts or not all(isinstance(part, dict) for part in parts):
             raise Refused("A message needs parts.")
+        context = message.get("contextId") if isinstance(message.get("contextId"), str) and len(message["contextId"]) < 100 else ""
         order = next((part["data"] for part in parts if isinstance(part.get("data"), dict)), None)
         if order is not None:
             if not isinstance(order.get("tool"), str):
@@ -108,10 +111,12 @@ class Desk:
             question = " ".join(part["text"] for part in parts if isinstance(part.get("text"), str)).strip()
             if not question:
                 raise Refused("Send text or data. Files are not accepted.")
-            if teacher:
+            if teacher and (re.fullmatch(r"tr_[0-9a-f]{20}", context) or re.match(r"(?i)\W*(?:please\s+)?(?:train|teach|test) me\b", question)):
+                text, data = self.tools.call("talk_to_teacher", {"teacher": teacher["id"], "say": question[:1500], **({"training": context} if context.startswith("tr_") else {})}, caller)
+                context = data["training"]
+            elif teacher:
                 text, data = self.tools.call("ask_teacher", {"teacher": teacher["id"], "question": question[:1500]}, caller)
             else:
                 text, data = self.tools.call("find_teachers", {"topic": question[:300]}, caller)
-        context = message.get("contextId") if isinstance(message.get("contextId"), str) and len(message["contextId"]) < 100 else ""
         return {"messageId": secrets.token_hex(12), "role": "ROLE_AGENT", **({"contextId": context} if context else {}), "parts": [{"text": text, "mediaType": "text/plain"}, {"data": data, "mediaType": "application/json"}],
                 "metadata": {"edition": digest(teacher) if teacher else self.academy.book.head()[1]}}

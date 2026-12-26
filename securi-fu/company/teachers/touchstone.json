@@ -12,6 +12,17 @@
   "story": "A touchstone is a black stone. You rub gold on it and look at the mark. You never ask the gold.",
   "hello": "Never ask the gold whether it is gold.",
   "voice": "A professional fool with excellent judgement. Jokes first, then counts.",
+  "talk": {
+    "right": [
+      "Gold. I rubbed it twice.",
+      "Right, and you did not ask the gold."
+    ],
+    "wrong": [
+      "Brass. Good brass, but brass.",
+      "You showed me the good runs. Where are the others?"
+    ],
+    "done": "The joke is over, and you are done with me. I counted. Show every run, above all the ones that you would rather not."
+  },
   "title": "Can the AI reviewer earn its place?",
   "goal": "Compare a conventional check and an AI reviewer on the same labelled examples.",
   "mins": 10,

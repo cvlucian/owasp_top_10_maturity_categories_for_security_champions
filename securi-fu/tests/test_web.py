@@ -445,7 +445,7 @@ class Rooms(Web):
 
     def test_more_chairs_than_paid(self):
         self.assertEqual(self.client().post("/api/v1/plays", {"teacher": "bottom", "kind": "exam"}, authorization=f"Bearer {self.token}").status, 200)
-        self.house.set_plan(self.org, "business", 3, "test")  # Four chairs are in use.
+        self.house.set_plan(self.org, "business", 2, "test")  # Three people are in the house.
         self.assertEqual(self.client().post("/api/v1/plays", {"teacher": "bottom", "kind": "exam"}, authorization=f"Bearer {self.token}").status, 402)
         self.assertEqual(self.client().post("/api/v1/plays", {"teacher": "bottom"}, authorization=f"Bearer {self.token}").status, 200)
         self.house.set_plan(self.org, "business", 50, "test", paid_until=stamp(now()))
@@ -766,16 +766,16 @@ class Money(Web):
 
     def test_buying_a_plan(self):
         buy = lambda **doc: self.ana.post(f"/api/v1/orgs/{self.org}/checkout", doc)  # noqa: E731
-        self.assertEqual(buy(plan="business", chairs=9).status, 400)
-        self.assertEqual(buy(plan="enterprise", chairs=10).status, 400)
-        self.assertEqual(buy(plan="community", chairs=1).status, 400)
-        self.assertEqual(buy(plan="business", chairs=20).json["url"], "https://checkout.stripe.com/c/pay")
+        self.assertEqual(buy(plan="business", people=4).status, 400)
+        self.assertEqual(buy(plan="enterprise", people=10).status, 400)
+        self.assertEqual(buy(plan="community", people=1).status, 400)
+        self.assertEqual(buy(plan="business", people=20).json["url"], "https://checkout.stripe.com/c/pay")
         fields = self.calls[-1][2]
         self.assertEqual((fields["line_items[0][price]"], fields["line_items[0][quantity]"], fields["subscription_data[metadata][org]"]), ("price_b", 20, self.org))
         self.sub("sub_first1")
         self.assertEqual(self.hook("sub_first1").json, {"done": "active"})
         self.assertEqual(self.plan(), ("business", 20))
-        self.assertEqual(buy(plan="business", chairs=20).status, 409)
+        self.assertEqual(buy(plan="business", people=20).status, 409)
         self.assertEqual(self.ana.post(f"/api/v1/orgs/{self.org}/portal").json["url"], "https://billing.stripe.com/p/x")
         self.assertEqual(self.hook("sub_first1").json, {"done": "seen"})
 
@@ -824,15 +824,31 @@ class Money(Web):
         self.assertEqual(self.plan(), ("community", 1))
 
     def test_stripe_and_the_website_ask_the_same(self):
-        right = {"price_i": (800, "month"), "price_y": (7200, "year"), "price_b": (3600, "year")}
-        say = lambda rows: billing.compare(self.academy.config, self.company.plans, lambda _, path: {"unit_amount": rows[path[7:]][0], "currency": "gbp", "active": True, "recurring": {"interval": rows[path[7:]][1]}})  # noqa: E731
+        steps = {"tiers_mode": "graduated", "tiers": [{"up_to": 49, "unit_amount": 14400}, {"up_to": 199, "unit_amount": 9600}, {"up_to": None, "unit_amount": 6000}]}
+        right = {"price_i": {"unit_amount": 800, "every": "month"}, "price_y": {"unit_amount": 7200, "every": "year"}, "price_b?expand%5B%5D=tiers": {**steps, "every": "year"}}
+        say = lambda rows: billing.compare(self.academy.config, self.company.plans, lambda _, path: {**rows[path[7:]], "currency": "gbp", "active": True, "recurring": {"interval": rows[path[7:]]["every"]}})  # noqa: E731
         self.assertEqual(say(right), [])
-        wrong = say(right | {"price_b": (300, "month")})
-        self.assertEqual(wrong, ["The website asks 36.00 GBP a year for business. Stripe has 3.00 GBP a month."])
+        self.assertEqual(say(right | {"price_i": {"unit_amount": 900, "every": "month"}}), ["The website asks 8.00 GBP a month for individual. Stripe has 9.00 GBP a month."])
+        for change in ({"tiers_mode": "volume"}, {"tiers": steps["tiers"][:2]}, {"every": "month"}):
+            wrong = say(right | {"price_b?expand%5B%5D=tiers": {**steps, "every": "year", **change}})
+            self.assertEqual(wrong, ["The price for business in Stripe has to be active, graduated, in GBP and by the year, with these steps: 144.00 up to 49 people, 96.00 up to 199 people, 60.00 from there on."])
+
+    def test_the_prices_follow_a_rule(self):
+        """More features cost more for each person, and more people never cost less in total."""
+        plans = {plan["id"]: plan for plan in self.company.plans["plans"]}
+        self.assertLess(plans["individual"]["price"], plans["business"]["price"])
+        for low, high in zip(plans["business"]["steps"], plans["enterprise"]["steps"]):
+            self.assertEqual((low["from"], low["price"] * 1.5), (high["from"], high["price"]))
+        year = {people: billing.yearly(plans["business"], people) for people in range(1, 400)}
+        self.assertEqual((year[5], year[49], year[50], year[100], year[250]), (720, 7056, 7152, 11952, 24516))
+        self.assertTrue(all(year[n + 1] > year[n] and year[n + 1] / (n + 1) <= year[n] / n for n in range(1, 399)))
+        self.assertEqual(round(billing.yearly(plans["enterprise"], 100), -3), 18000)
+        self.assertIn("£18,000", plans["enterprise"]["billed"])
+        self.assertLess(plans["individual"]["year"], plans["individual"]["price"] * 12)
 
     def test_nothing_is_sold_before_the_seller_agrees(self):
         self.company.plans["approved"] = False
-        self.assertEqual(self.ana.post(f"/api/v1/orgs/{self.org}/checkout", {"plan": "business", "chairs": 10}).status, 503)
+        self.assertEqual(self.ana.post(f"/api/v1/orgs/{self.org}/checkout", {"plan": "business", "people": 10}).status, 503)
 
 
 class Backstage(Web):
@@ -853,11 +869,11 @@ class Backstage(Web):
         self.assertEqual(owner.get("/api/v1/backstage").json["levels"]["bottom"], 2)
         self.assertEqual(step("withdraw", credential=paper, reason="Taken by mistake").status, 200)
         self.assertEqual(self.client().get(f"/api/v1/credentials/{paper}").json["state"], "withdrawn")
-        self.assertEqual(step("plan", org=org, plan="enterprise", chairs=40, until="2030-01-31").status, 200)
+        self.assertEqual(step("plan", org=org, plan="enterprise", people=40, until="2030-01-31").status, 200)
         self.assertEqual(self.house.org(org)["chairs"], 40)
-        self.assertEqual(step("plan", org=org, plan="enterprise", chairs=0, until="2030-01-31").status, 400)
-        self.house.seat_agent(org, self.house.chair(chair)["person"], "Second chair")
-        self.assertEqual(step("plan", org=org, plan="business", chairs=1, until="2030-01-31").status, 400)
+        self.assertEqual(step("plan", org=org, plan="enterprise", people=0, until="2030-01-31").status, 400)
+        self.house.add_member(org, self.house.chair(chair)["person"], "second@example.com")
+        self.assertEqual(step("plan", org=org, plan="business", people=1, until="2030-01-31").status, 400)
         self.assertEqual(step("rollback", teacher="bottom", reason="Test").status, 400)  # The first edition has nothing before it.
         self.assertEqual(step("decide", proposal="none", yes=True).status, 409)
 

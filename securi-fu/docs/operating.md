@@ -159,7 +159,7 @@ Ask your mail provider for SPF, DKIM and DMARC records for the sending domain. O
 
 ## Payments
 
-1. Create three recurring prices in Stripe, in pounds: Individual £8.00 a month, Individual £72.00 a year, Business £36.00 a year for each chair. Put their ids into `.env`.
+1. Create three recurring prices in Stripe, in pounds: Individual £8.00 a month, Individual £72.00 a year, and Business by the year with graduated steps: £144.00 for each of the first 49 people, £96.00 from the 50th and £60.00 from the 200th. The quantity is the number of people. Put the ids into `.env`.
 2. Add a webhook for `https://securi.foo/stripe` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Put its signing secret into `.env`.
 3. Switch on the customer portal in Stripe. There customers change cards and chairs, or cancel.
 4. Decide with your accountant whether the prices include VAT. Write the sentence into `vat_note` in `company/plans.json`. With `SECURIFU_STRIPE_TAX=on`, Stripe Tax calculates it.

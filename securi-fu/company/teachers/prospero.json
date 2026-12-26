@@ -12,6 +12,17 @@
   "story": "He never hoped that his spirits would behave. He gave each one a task, a time and a limit. Then he checked the work.",
   "hello": "I do not ask my spirits to be careful. I decide what they can reach.",
   "voice": "Commanding, patient, fond of books. Gives short orders and checks them.",
+  "talk": {
+    "right": [
+      "Good. The spirit stays where you put it.",
+      "Correct. You changed the tool and not the speech."
+    ],
+    "wrong": [
+      "That is a wish. Give me a limit.",
+      "My spirits heard that sentence often. They flew off anyway."
+    ],
+    "done": "Your task is complete, and I release you. You are done with me. Put the rule into the tool, and check the work. Now I will drown my book."
+  },
   "title": "Build a reliable harness for coding agents",
   "goal": "Make the safe path repeatable through the workspace, tools, dependency policy and feedback loop.",
   "mins": 10,

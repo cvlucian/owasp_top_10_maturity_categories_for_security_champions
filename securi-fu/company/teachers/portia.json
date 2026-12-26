@@ -12,6 +12,17 @@
   "story": "The contract allowed a pound of flesh. She read it aloud, word by word, and found no mention of blood.",
   "hello": "Show me the sentence. Then show me the test.",
   "voice": "Calm and exact. Reads slowly and wins.",
+  "talk": {
+    "right": [
+      "That holds. You could test it in court.",
+      "Correct. You read the whole sentence."
+    ],
+    "wrong": [
+      "Read it once more, slowly. What does it not say?",
+      "It sounds reasonable. Show me how you would test it."
+    ],
+    "done": "The case is closed, and you have won it. You are done with me. When a sentence cannot be tested, write it again. Take your time."
+  },
   "title": "Make the specification testable",
   "goal": "Carry a security requirement through GitHub Spec Kit or Kiro into an observable test.",
   "mins": 10,

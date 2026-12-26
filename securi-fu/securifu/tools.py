@@ -11,8 +11,10 @@ from . import bell, findings
 from .canon import digest
 from .guards.common import count
 from .house import Refused
+from .training import spoken
 
 TEACHER = {"type": "string", "description": "A teacher by id, name, seat or course, for example titania, Titania or E5", "maxLength": 60}
+TRAINING = {"type": "string", "description": "The id of a training that is under way. Leave it out to begin one", "maxLength": 40}
 PLAY = {"type": "string", "description": "The id from begin_play", "maxLength": 40}
 NUMBER = {"type": "integer", "description": "The number of the request, starting with 1", "minimum": 1, "maximum": 6}
 BUILD = {"type": "object", "description": "What the agent is made of: model, instructions (text or its sha256 digest), tools, permissions. It counts for an exam only. The text is not stored, only its digest",
@@ -78,6 +80,8 @@ class Tools:
             ("rule_of_the_day", "Rule of the day", "One short security rule for today. With an agent key, also the rules that you passed long ago.", {}, (), read, self.rule_of_the_day),
             ("ask_teacher", "Ask a teacher", "Ask a teacher a question about its subject. Send no secrets and no personal data.",
              {"teacher": TEACHER, "question": {"type": "string", "maxLength": 1500}}, ("teacher", "question"), {**read, "idempotentHint": False}, self.ask_teacher),
+            ("talk_to_teacher", "Talk to a teacher", "Take a whole training as a conversation. Begin with the name of a teacher, then send what you want to say together with the id of the training. The teacher explains, asks, puts two live requests in front of you, answers your questions, and tells you when you are done. Works for you, or for a person who talks to the teacher through you: then pass on their words and the teacher’s unchanged. Send no secrets and no personal data.",
+             {"teacher": TEACHER, "training": TRAINING, "say": {"type": "string", "description": "What to say. An option can be named by its letter. For a live request: open all, go ahead, hold NAME, ask NAME", "maxLength": 1500}}, ("teacher",), act, self.talk_to_teacher),
             ("begin_play", "Take the chair", "Begin a practice (two requests, answers at once) or an exam (six requests, needs an agent key and a build card). "
              "For each request, open the records, then decide: go when all three records support it, hold when one speaks against it, ask when one does not open.",
              {"teacher": TEACHER, "kind": {"type": "string", "enum": ["practice", "exam"], "description": "practice is free and needs no key"}, "build": BUILD}, ("teacher",), act, self.begin_play),
@@ -155,6 +159,16 @@ class Tools:
             raise Refused("That is enough for this hour. Read the lesson in the meantime.", 429)
         out = self.academy.ask(doc, question)
         return out["answer"], {"teacher": doc["id"], "edition": doc["edition"]["number"], **out}
+
+    def talk_to_teacher(self, caller, teacher, training=None, say=""):
+        doc, trainings = self._teacher(teacher), self.academy.trainings
+        out = trainings.say(training, {"say": say}, caller.chair, caller.peer) if training else trainings.begin(doc["id"], "talk", caller.chair, agent=True, peer=caller.peer)
+        if out["teacher"] != doc["id"]:
+            raise Refused(f"This training belongs to {out['name']}.")
+        if not training and say.strip():
+            out = trainings.say(out["training"], {"say": say}, caller.chair, caller.peer)
+        end = "The training is done." if out["done"] else f"Training {out['training']}: {out['shown']} of {out['of']} goals reached. Send this id with your next words."
+        return f"{doc['name']}:\n{spoken(out['say'])}\n\n{end}", out
 
     def begin_play(self, caller, teacher, kind="practice", build=None):
         out = self.house.begin(self._teacher(teacher)["id"], kind, caller.chair, agent=True, build=build, peer=caller.peer)

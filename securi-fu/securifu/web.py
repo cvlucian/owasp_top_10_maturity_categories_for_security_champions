@@ -560,6 +560,33 @@ def api_decide(site, ask, play):
     return site.house.decide(play, doc.get("request"), str(doc.get("move", "")), doc.get("record"), _held(site, ask, play))
 
 
+def _trained(site, ask, training):
+    """The chair of a training, if the caller may go on with it. One without a chair belongs to whoever knows its id."""
+    row = site.store.one("SELECT t.chair, c.org, c.person FROM trainings t LEFT JOIN chairs c ON c.id=t.chair WHERE t.id=?", training)
+    return _chair(site, ask, row["org"] if row["person"] else None) if row and row["chair"] else None
+
+
+@route("POST", "/api/v1/trainings")
+def api_train(site, ask):
+    doc = ask.json()
+    return site.academy.trainings.begin(str(doc.get("teacher", "")), doc.get("way", "talk"), _chair(site, ask, doc.get("org")), agent=bool(ask.headers.get("authorization")), peer=ask.peer)
+
+
+@route("GET", "/api/v1/trainings/<id>")
+def api_training(site, ask, training):
+    return site.academy.trainings.view(training, _trained(site, ask, training))
+
+
+@route("POST", "/api/v1/trainings/<id>/say", limit=SMALL)
+def api_say(site, ask, training):
+    return site.academy.trainings.say(training, ask.json(), _trained(site, ask, training), ask.peer)
+
+
+@route("POST", "/api/v1/trainings/<id>/did", limit=SMALL)
+def api_did(site, ask, training):
+    return site.academy.trainings.did(training, ask.json(), _trained(site, ask, training), ask.peer)
+
+
 # ---- MCP, A2A and SCIM
 
 @route("POST", "/mcp", limit=SCAN)
@@ -728,6 +755,7 @@ def me_file(site, ask):
            "memberships": [dict(row) for row in site.store.all("SELECT m.org, o.name, m.role, m.created, m.active FROM members m JOIN orgs o ON o.id=m.org WHERE m.person=?", person)],
            "chairs": [{key: value for key, value in row.items() if key != "build"} for row in chairs],
            "plays": [dict(row) for row in site.store.all(f"SELECT id, chair, teacher, edition, kind, created, finished, passed, right_ FROM plays WHERE chair IN ({marks}) ORDER BY created", *names)],
+           "trainings": [dict(row) for row in site.store.all(f"SELECT id, chair, teacher, edition, way, created, done FROM trainings WHERE chair IN ({marks}) ORDER BY created", *names)],
            "credentials": [json.loads(row["doc"]) for row in site.store.all(f"SELECT doc FROM credentials WHERE chair IN ({marks}) ORDER BY issued", *names)],
            "calls": [dict(row) for row in site.store.all("SELECT play, trusted, doubted, matched, created FROM calls WHERE person=?", person)],
            "passkeys": [dict(row) for row in site.store.all("SELECT name, created, used FROM passkeys WHERE person=?", person)]}
@@ -783,7 +811,7 @@ def org_show(site, ask, org):
         if item["kind"] == "agent":
             item["keys"] = [dict(key) for key in site.store.all("SELECT id, name, created, expires, used FROM apikeys WHERE chair=? AND revoked IS NULL AND expires>? ORDER BY created", item["id"], stamp())]
     out = {"org": {"id": org, "name": row["name"], "plan": row["plan"], "live": site.company.plan(row["plan"])["limits"] == limits, "until": row["paid_until"], "customer": bool(row["customer"])}, "role": role, "alone": alone, "limits": limits,
-           "used": seen["used"], "room": seen["room"], "chairs": chairs,
+           "used": seen["used"], "room": seen["room"], "agents": seen["agents"], "chairs": chairs,
            "me": {"chair": mine["id"], "lights": site.house.lights(mine["id"]), "tasks": site.house.assignments(org, mine["id"], True), "changed": changed_lessons(site, mine["id"])} if mine else None,
            "calls": [item for item in site.house.to_call(person, org) if any(chair["id"] == item["chair"] for chair in chairs)]}
     if lead and limits.get("team"):
@@ -917,7 +945,7 @@ def key_drop(site, ask, org, person, doc):
 
 @act("assign")
 def assign(site, ask, org, person, doc):
-    return {"count": site.house.assign(org, person, words(doc.get("chairs")), words(doc.get("teachers"), 40), doc.get("days", 30), doc.get("reason", ""), doc.get("repeat", 0))}
+    return {"count": site.house.assign(org, person, words(doc.get("chairs")), words(doc.get("teachers"), 40), doc.get("days", 30), doc.get("reason", ""), doc.get("repeat", 0), doc.get("needs", "exam"))}
 
 
 @act("sso")
@@ -928,7 +956,7 @@ def sso_save(site, ask, org, person, doc):
 
 @act("checkout")
 def checkout(site, ask, org, person, doc):
-    return {"url": site.billing.checkout(org, person, ask.session["email"], doc.get("plan"), doc.get("chairs", 1), bool(doc.get("yearly")))}
+    return {"url": site.billing.checkout(org, person, ask.session["email"], doc.get("plan"), doc.get("people", 1), bool(doc.get("yearly")))}
 
 
 @act("portal")
@@ -985,7 +1013,7 @@ def stage_door(site, ask):
             "feeds": [dict(row) for row in site.store.all("SELECT id, checked, error, found FROM feeds ORDER BY id")],
             "news": [{**dict(row), "teachers": json.loads(row["teachers"])} for row in site.store.all("SELECT source, url, title, published, teachers, state, note FROM news ORDER BY published DESC LIMIT 40")],
             "launch": [{"level": level, "text": words_} for level, words_ in launch.check(site.config, site.academy.growth, site.prices)],
-            "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.left IS NULL) AS used
+            "houses": [dict(row) for row in site.store.all("""SELECT o.id, o.name, o.plan, o.chairs, o.paid_until, (SELECT COUNT(*) FROM chairs c WHERE c.org=o.id AND c.kind='person' AND c.left IS NULL) AS used
                 FROM orgs o WHERE o.plan<>'community' AND o.state='open' ORDER BY o.created DESC LIMIT 200""")],
             "count": {"people": site.store.one("SELECT COUNT(*) AS n FROM people WHERE closed IS NULL")["n"], "agents": site.store.one("SELECT COUNT(*) AS n FROM chairs WHERE kind='agent' AND left IS NULL")["n"],
                       "plays": site.store.one("SELECT COUNT(*) AS n FROM plays WHERE finished IS NOT NULL")["n"], "credentials": site.store.one("SELECT COUNT(*) AS n FROM credentials WHERE revoked IS NULL")["n"]}}
@@ -1038,14 +1066,14 @@ def stage_withdraw(site, ask, person, doc):
 @behind("plan")
 def stage_plan(site, ask, person, doc):
     """For customers who pay by invoice."""
-    chairs = doc.get("chairs")
-    if not isinstance(chairs, int) or not 1 <= chairs <= 100_000 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(doc.get("until", ""))):
-        raise Refused("Enter a number of chairs and an end date.")
+    people = doc.get("people")
+    if not isinstance(people, int) or not 1 <= people <= 100_000 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(doc.get("until", ""))):
+        raise Refused("Enter a number of people and an end date.")
     site.house.org(doc.get("org"))
     used = site.house.used(doc["org"])
-    if chairs < used and doc.get("plan") != "community":
-        raise Refused(f"This house uses {used} chairs. Enter at least {used}, or its exams stay closed.")
-    site.house.set_plan(doc["org"], doc.get("plan"), chairs, person, paid_until=doc["until"] + "T23:59:59Z")
+    if people < used and doc.get("plan") != "community":
+        raise Refused(f"This house has {used} people. Enter at least {used}, or its exams stay closed.")
+    site.house.set_plan(doc["org"], doc.get("plan"), people, person, paid_until=doc["until"] + "T23:59:59Z")
 
 
 @behind("tick")

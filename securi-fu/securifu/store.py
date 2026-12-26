@@ -29,13 +29,18 @@ CREATE TABLE IF NOT EXISTS chairs(
   build TEXT, build_digest TEXT, created TEXT NOT NULL, left TEXT, UNIQUE(org, person));
 CREATE TABLE IF NOT EXISTS assignments(
   id TEXT PRIMARY KEY, org TEXT NOT NULL REFERENCES orgs(id), chair TEXT NOT NULL REFERENCES chairs(id), teacher TEXT NOT NULL,
-  reason TEXT NOT NULL DEFAULT '', opens TEXT NOT NULL, due TEXT NOT NULL, repeat_days INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL, done TEXT, play TEXT);
+  reason TEXT NOT NULL DEFAULT '', opens TEXT NOT NULL, due TEXT NOT NULL, repeat_days INTEGER NOT NULL DEFAULT 0, by TEXT, created TEXT NOT NULL, done TEXT, play TEXT,
+  needs TEXT NOT NULL DEFAULT 'exam' CHECK(needs IN('exam','training')));
 CREATE INDEX IF NOT EXISTS assignments_open ON assignments(org, done, due);
 CREATE TABLE IF NOT EXISTS plays(
   id TEXT PRIMARY KEY, chair TEXT REFERENCES chairs(id), org TEXT REFERENCES orgs(id), teacher TEXT NOT NULL, edition INTEGER NOT NULL,
   content TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN('practice','exam','bell')), agent INTEGER NOT NULL, build TEXT, state TEXT NOT NULL,
   created TEXT NOT NULL, expires TEXT NOT NULL, finished TEXT, passed INTEGER, right_ INTEGER);
 CREATE INDEX IF NOT EXISTS plays_chair ON plays(chair, teacher, kind, finished);
+CREATE TABLE IF NOT EXISTS trainings(
+  id TEXT PRIMARY KEY, chair TEXT REFERENCES chairs(id), org TEXT REFERENCES orgs(id), teacher TEXT NOT NULL, edition INTEGER NOT NULL, agent INTEGER NOT NULL,
+  way TEXT NOT NULL CHECK(way IN('talk','path')), state TEXT NOT NULL, created TEXT NOT NULL, touched TEXT NOT NULL, done TEXT);
+CREATE INDEX IF NOT EXISTS trainings_chair ON trainings(chair, teacher, done);
 CREATE TABLE IF NOT EXISTS misses(
   teacher TEXT NOT NULL, edition INTEGER NOT NULL, record TEXT NOT NULL, truth TEXT NOT NULL, month TEXT NOT NULL,
   seen INTEGER NOT NULL DEFAULT 0, missed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(teacher, edition, record, truth, month)) WITHOUT ROWID;
@@ -89,7 +94,7 @@ CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, to_ TEXT NOT NULL, subjec
 CREATE TABLE IF NOT EXISTS hits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, seen TEXT NOT NULL) WITHOUT ROWID;
 """
-NUMBER = "4"  # Counts up when the tables change, or the form of what is in them.
+NUMBER = "5"  # Counts up when the tables change, or the form of what is in them.
 ZERO = "sha256:" + "0" * 64
 
 
@@ -266,6 +271,7 @@ class Store:
             db.execute("UPDATE plays SET state='{}' WHERE created<? AND kind<>'exam' AND state<>'{}'", (ago(2),))  # Of practice, only the teacher, the day and the result stay.
             db.execute("""DELETE FROM plays WHERE created<? AND kind<>'exam' AND id NOT IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY chair, teacher, passed ORDER BY finished DESC) AS place
                 FROM plays WHERE kind<>'exam') WHERE place=1)""", (ago(90),))
+            db.execute("DELETE FROM trainings WHERE done IS NULL AND touched<? OR chair IS NULL AND touched<?", (ago(90), ago(2)))
             db.execute("DELETE FROM outbox WHERE sent<? OR created<?", (ago(2), ago(14)))
             db.execute("UPDATE findings SET state='gone' WHERE state='open' AND last<?", (ago(90),))  # Nobody has reported them for a season.
             db.execute("DELETE FROM findings WHERE last<?", (ago(365),))

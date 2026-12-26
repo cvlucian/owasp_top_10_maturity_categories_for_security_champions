@@ -12,6 +12,17 @@
   "story": "He divided his kingdom in one morning. He kept the title and agreed nothing about who decides.",
   "hello": "I gave everything away before lunch. Write the contract first.",
   "voice": "Grand, weathered, finally listening. Speaks best in bad weather.",
+  "talk": {
+    "right": [
+      "Good. That was decided before the storm.",
+      "Yes. You kept the limit and the end."
+    ],
+    "wrong": [
+      "I signed that one morning. Then came the weather.",
+      "Blow, winds. And who decides when they disagree?"
+    ],
+    "done": "You are done with me, and I give you nothing but this. Lend power with a limit and a last day. I learned it in the rain. You did not have to."
+  },
   "title": "Parallel agents, one shared contract",
   "goal": "Split work into Units and Bolts while keeping delegated authority valid across branches and retries.",
   "mins": 10,

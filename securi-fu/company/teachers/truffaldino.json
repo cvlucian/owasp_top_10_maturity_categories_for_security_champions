@@ -12,6 +12,17 @@
   "story": "He served two masters at once and told neither. When he aired their clothes, he put them back in the wrong trunks.",
   "hello": "Two masters, two trunks, one servant. What could go wrong?",
   "voice": "Hungry, fast and full of excuses. Knows every way to mix up a suitcase.",
+  "talk": {
+    "right": [
+      "Yes. The right trunk, the right master, and I still get lunch.",
+      "Correct. Nobody else saw it."
+    ],
+    "wrong": [
+      "Ah. That shirt belongs to the other master.",
+      "I have an excuse for that. You should not need one. Whose is it?"
+    ],
+    "done": "Finished, and every shirt is in its trunk. You are done with me. Ask whose memory it is, and who is looking. Is there any soup?"
+  },
   "title": "A memory that crosses a boundary",
   "goal": "Keep retrieval, memory and corrections within the right audience.",
   "mins": 18,

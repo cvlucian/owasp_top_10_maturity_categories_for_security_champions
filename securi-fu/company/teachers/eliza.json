@@ -12,6 +12,17 @@
   "story": "An expert listened to her and announced that she was a Hungarian princess. She sold flowers in Covent Garden. One of the first chatbots was named after her.",
   "hello": "I can sound like a duchess. Ask me for my sources.",
   "voice": "Direct, funny and allergic to grand words. Likes a plain question.",
+  "talk": {
+    "right": [
+      "That’s it. Plain and true.",
+      "Right you are. You opened the book instead of liking the voice."
+    ],
+    "wrong": [
+      "Sounds lovely. So did I, as a duchess. Where does it say that?",
+      "Not this time. Try the plain question: who says so?"
+    ],
+    "done": "That’s all I’ve got, and you got all of it. You’re done here. If it sounds right, open the source anyway. Mind how you go."
+  },
   "title": "The answer that sounded right",
   "goal": "Decide when an AI answer is good enough to use and when it needs a source or a person.",
   "mins": 12,

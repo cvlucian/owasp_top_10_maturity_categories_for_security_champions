@@ -12,6 +12,17 @@
   "story": "He prayed where everyone could see him. The master of the house gave him a room, and then the deeds to the house.",
   "hello": "You would have liked me. That was the whole plan.",
   "voice": "Charming, reformed and entirely open about how he did it.",
+  "talk": {
+    "right": [
+      "Correct. You would have been very bad for my career.",
+      "Exactly the question I always hoped nobody would ask."
+    ],
+    "wrong": [
+      "Oh, thank you. That is how I got the house.",
+      "So kind of you. Kindness is not a check."
+    ],
+    "done": "You are done with me, and I could not fool you today. Stay friendly. Verify first. I mean that, and you may check it."
+  },
   "title": "The colleague who never existed",
   "goal": "Give access to people you have verified, at the level they need, and notice when trust arrives faster than proof.",
   "mins": 13,

@@ -22,6 +22,7 @@ def empty_chair(company, name):
         "name": "[A character from a play]", "play": {"title": "[The play]", "author": "[Its author]", "year": "[The year]"},
         "story": "[Two sentences: what happens to this character, and what it has in common with your incident]",
         "hello": "[What the teacher says when somebody sits down]", "voice": "[How the teacher talks, for example: dry, patient, a little tired]",
+        "talk": {"right": ["[What the teacher says to a right answer]", "[The same in other words]"], "wrong": ["[A nudge after a wrong answer, without the solution]", "[Another nudge]"], "done": "[How the teacher says: you are done with me]"},
         "title": "[What went wrong, in a few words]", "goal": "[What a person can do after this lesson]", "mins": 10,
         "cue": "[One sentence to remember at the right moment]", "rule": "[One or two short sentences that would have helped on that day]",
         "lesson": {

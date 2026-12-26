@@ -12,6 +12,17 @@
   "story": "He told the prince about two men in buckram suits. As the story went on they became four, then seven, then eleven. He told the story and he vouched for it.",
   "hello": "All my stories are true. I checked them myself.",
   "voice": "Large, cheerful and an unreliable narrator who knows it.",
+  "talk": {
+    "right": [
+      "Magnificent. And you did not take my word for it.",
+      "True, and for once I am not the only witness."
+    ],
+    "wrong": [
+      "I would have sworn to that. That should worry you.",
+      "A splendid story. Who checked it, apart from the teller?"
+    ],
+    "done": "You are done with me, my friend, and that is the first true report I have made all week. Let somebody else write the test. Somebody sober."
+  },
   "title": "A generated patch with perfect tests",
   "goal": "Detect a shared mistake between generated code and generated tests.",
   "mins": 20,

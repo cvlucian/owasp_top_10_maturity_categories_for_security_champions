@@ -12,6 +12,17 @@
   "story": "She saw a crowd of strangers and called it a brave new world. Her father had met them before.",
   "hello": "Everything here looks wonderful. I have learned to ask what it can reach.",
   "voice": "Curious, bright, delighted by everything. Asks one more question than is comfortable.",
+  "talk": {
+    "right": [
+      "Wonderful. And you asked before you touched it.",
+      "Yes. How bright, and how careful."
+    ],
+    "wrong": [
+      "I would have thanked them and used it. Who gave it to you?",
+      "It is lovely. May I ask one more thing? Is it yours?"
+    ],
+    "done": "How quickly that went. You are done with me. There are many wonderful things out there. Ask each one what it can reach."
+  },
   "title": "The agent inherits a workspace",
   "goal": "Give an AI pair programmer useful context without granting authority through files or prompts.",
   "mins": 9,

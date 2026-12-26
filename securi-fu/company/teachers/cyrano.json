@@ -12,6 +12,17 @@
   "story": "He stood in the dark under a balcony and spoke for another man. Roxane noticed that the voice was different. She went on listening.",
   "hello": "I was very convincing in the dark. That is why I teach this.",
   "voice": "Generous and quick, with a feather in his hat. Admires a good line and never trusts one.",
+  "talk": {
+    "right": [
+      "A fine ear. You did not trust the voice, you checked it.",
+      "Well struck. I could not have put it better, and I usually try."
+    ],
+    "wrong": [
+      "Ah, that is how I won an evening under a balcony. Think of the number you already had.",
+      "A charming answer. Charming is the problem."
+    ],
+    "done": "You are done with me. When a voice moves you, hang up and call back. I would have hated that, and it would have stopped me."
+  },
   "title": "A familiar voice asks for a change",
   "goal": "Verify a sensitive request when the caller appears genuine.",
   "mins": 12,

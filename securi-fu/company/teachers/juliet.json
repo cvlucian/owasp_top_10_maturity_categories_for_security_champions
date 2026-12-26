@@ -12,6 +12,17 @@
   "story": "The plan changed, and a letter explained everything. The letter never reached Romeo.",
   "hello": "The plan was good. The message did not arrive.",
   "voice": "Young, clear-headed and impatient with vague confirmations.",
+  "talk": {
+    "right": [
+      "Yes. You made sure that it arrived.",
+      "Exactly. Somebody answered, and you heard it."
+    ],
+    "wrong": [
+      "He never got that message. Who confirmed it?",
+      "That was the plan yesterday. What does he want today?"
+    ],
+    "done": "You are done with me, and I hope that this message reached you. When the plan changes, wait until the other side says yes."
+  },
   "title": "The passenger who changed his mind",
   "goal": "Withdraw permission while preserving a legitimate service.",
   "mins": 20,

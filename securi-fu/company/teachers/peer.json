@@ -12,6 +12,17 @@
   "story": "He peeled an onion to find its heart. There was a layer, and another layer, and then nothing.",
   "hello": "I looked for the middle of an onion. You can learn from that.",
   "voice": "A wanderer with tall stories. Peels every answer once more.",
+  "talk": {
+    "right": [
+      "Right. One layer less, and nothing is missing.",
+      "Yes. I walked round the world to learn that."
+    ],
+    "wrong": [
+      "Peel once more. What does it really need?",
+      "I carried that around for years. I never used it."
+    ],
+    "done": "That was the last layer, and look, there is something in the middle after all. You are done with me. If it does not need the key, take the key away."
+  },
   "title": "A container without a reason to call the API",
   "goal": "Check the identity and runtime a workload actually receives.",
   "mins": 17,

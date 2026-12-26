@@ -48,6 +48,13 @@ VERDICT = {
 }
 
 
+MEANT = {
+    "type": "object", "additionalProperties": False, "required": ["meaning", "options"],
+    "properties": {"meaning": {"type": "string", "enum": ["answer", "question", "unclear"], "description": "answer: the words pick one or more options. question: the learner asks something back. unclear: neither."},
+                   "options": {"type": "array", "items": {"type": "integer"}, "description": "The numbers of the options that the learner means. Empty unless meaning is answer."}},
+}
+
+
 def _others(value):
     """Words of others, as JSON between two tags. No text inside can close them."""
     return "<material>\n" + json.dumps(value, ensure_ascii=False, indent=1).replace("<", "\\u003c") + "\n</material>"
@@ -148,6 +155,15 @@ class Author:
                   f"Never say that something is safe or approved: you teach, you do not decide.\n\n{json.dumps(view, ensure_ascii=False)}\n"
                   f"Your sources: {json.dumps([sources[key]['label'] for key in teacher['sources']], ensure_ascii=False)}")
         return self._ask(system, f"{_others(question)}\n\nThis is a question from a learner. Answer it.", effort="low", limit=4000)
+
+
+    def understand(self, ask, options, text):
+        """Which options a learner means with free words. Returns their places, "question", or None. It does not say whether the answer is right."""
+        prompt = (f"A teacher asked: {ask}\nThe options:\n" + "\n".join(f"{n}. {option}" for n, option in enumerate(options)) + f"\n\n{_others(text)}\n\n"
+                  "This is what the learner wrote. Say which options the learner means. Do not say whether that is right, and do not help. When the words fit no option or several, say unclear.")
+        found = self._ask(HOUSE_RULES, prompt, MEANT, effort="low", limit=2000)
+        places = sorted({n for n in found["options"] if type(n) is int and 0 <= n < len(options)})
+        return "question" if found["meaning"] == "question" else places if found["meaning"] == "answer" and places else None
 
 
 def recall(teacher, question):

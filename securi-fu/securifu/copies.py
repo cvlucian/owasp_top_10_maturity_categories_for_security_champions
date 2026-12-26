@@ -90,12 +90,13 @@ def _complete(draft, store, before, keys, site, exactly):
             db.execute("PRAGMA defer_foreign_keys=ON")  # Rows may come before the ones that they point to.
             draft.note(None, "the company", "copy.back", audit.heads(draft)["ledger"][1], before=audit.heads(store), exactly=exactly)
             _quiet(db)
-            away, changed, signed = {}, {}, {}
+            away, changed, signed, learned = {}, {}, {}, {}
             if not exactly:
                 away = _again(draft)
                 changed = {word: _take(draft, *rule, f"({_each('t', rule[-1])}) IS NOT ({_each('c', rule[-1])}) AND noted('{rule[0]}', {_each('t', WHO[rule[1]])})") for word, *rule in CHANGED}
                 _bring(draft)
                 signed = {"edition": _editions(draft, keys, site), "certificate": _certificates(draft, keys, site)}
+                learned = {"training": _trainings(draft)}
                 _decisions(draft)
             for place in ("today.credentials", "today.lost"):  # A place on the public list is given once. Certificates that the house does not know any more do not count.
                 db.execute(f"INSERT OR IGNORE INTO main.lost SELECT slot FROM {place} WHERE slot NOT IN (SELECT slot FROM main.credentials)")
@@ -106,7 +107,7 @@ def _complete(draft, store, before, keys, site, exactly):
         paid = [row["subscription"] for row in db.execute("SELECT subscription FROM today.orgs WHERE paid_until>? AND subscription IS NOT NULL AND id NOT IN (SELECT id FROM main.orgs)", (stamp(),))]
     finally:
         db.execute("DETACH DATABASE today")
-    out = [f"{text}: {_count(found)}." for text, found in (("What was taken away since stays away", away), ("What changed since stays as it is today", changed), ("What we signed since stays", signed),
+    out = [f"{text}: {_count(found)}." for text, found in (("What was taken away since stays away", away), ("What changed since stays as it is today", changed), ("What we signed since stays", signed), ("What somebody learned since stays", learned),
                                                          ("What came since is gone", later)) if any(found.values())]
     if exactly:
         out.append("What was withdrawn, removed or closed since the copy is back.")
@@ -204,7 +205,19 @@ def _certificates(draft, keys, site):
         for table, number in (("plays", row["play"]), ("credentials", row["id"])):
             db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM today.{table} WHERE id=?", (number,))
         draft.note(row["org"], "the house", "credential.issued", row["id"], teacher=row["teacher"], chair=row["chair"], until=row["until"], again=True)
-        settle(db, play)
+        settle(db, play["chair"], play["teacher"], "exam", play["id"])
+        count += 1
+    return count
+
+
+def _trainings(draft):
+    """The trainings that were finished after the copy, when the ledger names them and the copy knows the chair. Returns how many."""
+    count = 0
+    for row in draft.all("""SELECT * FROM today.trainings t WHERE t.done IS NOT NULL AND noted('training.done', t.id, t.org)
+            AND EXISTS (SELECT 1 FROM main.chairs c WHERE c.id=t.chair AND c.org=t.org) ORDER BY t.done"""):
+        draft.db.execute("INSERT OR REPLACE INTO main.trainings SELECT * FROM today.trainings WHERE id=?", (row["id"],))
+        draft.note(row["org"], row["chair"], "training.done", row["id"], teacher=row["teacher"], edition=row["edition"], way=row["way"], again=True)
+        settle(draft.db, row["chair"], row["teacher"], "training")
         count += 1
     return count
 

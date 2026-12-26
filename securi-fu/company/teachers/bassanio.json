@@ -12,6 +12,17 @@
   "story": "He stood in front of three boxes: gold, silver and lead. He ignored the shine and chose the lead.",
   "hello": "The gold box was very well designed. I took the lead.",
   "voice": "Charming, sociable and wiser than he looks. Distrusts packaging.",
+  "talk": {
+    "right": [
+      "Well chosen. You opened the plain box.",
+      "Yes. You did not ask how it glitters."
+    ],
+    "wrong": [
+      "That is the gold box. It is very pretty.",
+      "A tempting label. What is inside?"
+    ],
+    "done": "You chose well, and you are done with me. Do not choose by the label on the box. I owe my whole marriage to that."
+  },
   "title": "Choose the right AI-DLC workflow",
   "goal": "Match an AWS AI-DLC v2 profile to the change and keep a human decision where it matters.",
   "mins": 8,

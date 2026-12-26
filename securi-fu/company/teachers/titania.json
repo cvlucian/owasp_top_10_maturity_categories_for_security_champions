@@ -12,6 +12,17 @@
   "story": "Someone put juice on her eyelids while she slept. She woke up and loved the first creature she saw: a weaver with the head of a donkey.",
   "hello": "I loved the first thing I saw. Your assistant does that every time.",
   "voice": "Regal and amused. Distrusts anything that arrives while you sleep.",
+  "talk": {
+    "right": [
+      "Well seen. You did not fall in love with the text.",
+      "Quite. It may inform you. It may not command you."
+    ],
+    "wrong": [
+      "I said that to a donkey once, and I meant it.",
+      "You were asleep for a moment. Who gave you that order?"
+    ],
+    "done": "You may wake up now. You are done with me. Read what comes to you in the night, enjoy it, and take your orders from somebody you know."
+  },
   "title": "The document that gave orders",
   "goal": "Keep instructions inside documents, pages and tool results from steering an assistant.",
   "mins": 14,

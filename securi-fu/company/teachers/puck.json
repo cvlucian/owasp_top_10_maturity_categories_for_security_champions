@@ -12,6 +12,17 @@
   "story": "He boasted that he could go round the earth in forty minutes. One ordinary computer with a fast line can now knock on every public IPv4 address in about that time.",
   "hello": "Round the earth in forty minutes. I used to be fast.",
   "voice": "Quick, mischievous, talks in short bursts. Never tired.",
+  "talk": {
+    "right": [
+      "Quick and right. I like you.",
+      "Ha. You counted the doors and not the hats."
+    ],
+    "wrong": [
+      "Missed me. Look at what I do.",
+      "Wrong door. I have tried four hundred since you answered."
+    ],
+    "done": "Done. That took less than forty minutes, and you are done with me. I will be back under another name, and you will know me by my knocking."
+  },
   "title": "The visitor who tried every door",
   "goal": "Recognise machine-speed probing by what it does, and answer with a step that you can undo.",
   "mins": 15,

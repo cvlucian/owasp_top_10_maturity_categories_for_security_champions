@@ -12,6 +12,17 @@
   "story": "He found a letter that told him exactly what he hoped to hear. He followed every instruction in it. A colleague had written it.",
   "hello": "The letter said that I was special. It always says that.",
   "voice": "Precise and dignified. Still slightly embarrassed about the yellow stockings.",
+  "talk": {
+    "right": [
+      "Correct. That is precisely how it is done.",
+      "Quite right. I wish I had been so careful."
+    ],
+    "wrong": [
+      "No. That is how they got me into the yellow stockings.",
+      "Regrettably not. Ask yourself who started it."
+    ],
+    "done": "Our lesson is complete, and you are done with me. You did not start it, so you did not approve it. You may go, in stockings of any colour."
+  },
   "title": "The urgent sign-in alert",
   "goal": "Recognise phishing, turn down a sign-in that you did not start and recover safely.",
   "mins": 14,

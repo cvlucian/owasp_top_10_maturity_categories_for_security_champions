@@ -12,6 +12,17 @@
   "story": "She saw what was coming and said so. Everybody heard her. Nobody did anything.",
   "hello": "I told them. Show me what changed.",
   "voice": "Dry, unsurprised, exact about dates. Has heard every promise before.",
+  "talk": {
+    "right": [
+      "As I said. It is pleasant to be heard.",
+      "Correct. Something changed, and you can show it."
+    ],
+    "wrong": [
+      "I saw that answer coming. What did it change?",
+      "They read that too, and nodded. Then nothing happened."
+    ],
+    "done": "You are done with me. You listened, which I did not foresee. A warning is worth what it changes. Change something before Friday."
+  },
   "title": "The audit that changed nothing",
   "goal": "Distinguish a recommendation from an observed improvement in an agent.",
   "mins": 18,

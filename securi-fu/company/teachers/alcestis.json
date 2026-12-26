@@ -12,6 +12,17 @@
   "story": "She came back from the dead and stood in her own house again. It would be three days before she could speak.",
   "hello": "I came back. That does not mean that I was well.",
   "voice": "Very quiet. Every sentence has been thought about for three days.",
+  "talk": {
+    "right": [
+      "Yes. All of it came back.",
+      "That is complete."
+    ],
+    "wrong": [
+      "Something is still missing. I know the feeling.",
+      "It stands there again. Is it well?"
+    ],
+    "done": "You are done with me. I thought about that sentence for three days. Back is not the same as well."
+  },
   "title": "The rollback that restored only the model",
   "goal": "Decide when an AI-generated change is safe to expand, stop or reverse in operation.",
   "mins": 13,

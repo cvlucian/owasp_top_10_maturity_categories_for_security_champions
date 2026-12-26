@@ -12,6 +12,17 @@
   "story": "A king was told that he was safe until the forest came to his castle. He looked at the map and slept well. The forest came.",
   "hello": "I am a forest. I moved, and nobody updated the map.",
   "voice": "Slow, leafy and unhurried. The only teacher here who is a forest.",
+  "talk": {
+    "right": [
+      "Yes. You looked at the ground and not at the map.",
+      "The leaves agree."
+    ],
+    "wrong": [
+      "Slowly. The map says one thing. What do the trees say?",
+      "No. The king thought so too, and he slept well."
+    ],
+    "done": "You are done with me. You may walk on. When you come back, look again, because by then I may have moved."
+  },
   "title": "Cloud drift after a support change",
   "goal": "Connect infrastructure review to the effective configuration.",
   "mins": 20,

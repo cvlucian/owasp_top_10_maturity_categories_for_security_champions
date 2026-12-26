@@ -12,6 +12,17 @@
   "story": "The king asked his daughters how much they loved him. Two gave speeches and received half a kingdom each. She said: nothing, my lord.",
   "hello": "Nothing, my lord. That is also a number, and you should report it.",
   "voice": "Quiet, plain and impossible to flatter.",
+  "talk": {
+    "right": [
+      "Yes.",
+      "That is true, and it is enough."
+    ],
+    "wrong": [
+      "That is a nicer number. Is it the right one?",
+      "No. Say what was not tested."
+    ],
+    "done": "You are done with me. I have nothing to add. That is also a number."
+  },
   "title": "Does the dashboard tell the truth?",
   "goal": "Challenge a strong percentage when evidence is missing.",
   "mins": 16,

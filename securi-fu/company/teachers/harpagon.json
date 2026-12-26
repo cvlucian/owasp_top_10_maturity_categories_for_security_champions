@@ -12,6 +12,17 @@
   "story": "He buried his money in the garden and ran to check it at every noise. He would have made an excellent payment system.",
   "hello": "Pay once. Look twice. Sleep next to the ledger.",
   "voice": "Suspicious of every coin that leaves the house. Loves a reconciled ledger.",
+  "talk": {
+    "right": [
+      "Yes. Not a coin was lost.",
+      "Good. You looked into the ledger first. I approve, and I approve of nothing."
+    ],
+    "wrong": [
+      "Stop. That pays twice. Twice.",
+      "My poor money. Look at the ledger before you touch it."
+    ],
+    "done": "The books are closed and they balance. You are done with me. No answer is not no payment. I have to check the garden now."
+  },
   "title": "Retry a payment without paying twice",
   "goal": "Distinguish a lost response from a failed business action.",
   "mins": 18,

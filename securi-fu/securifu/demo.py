@@ -54,7 +54,7 @@ def fill(academy):
     def open_house():
         first = PEOPLE[0]
         people[first[0]] = house.person_by_email(f"{first[0]}@example.com", create=True, name=first[1])["id"]
-        org.append(house.create_org(people[first[0]], HOUSE, "business", 14))
+        org.append(house.create_org(people[first[0]], HOUSE, "business", 10))
         for key, name, role in PEOPLE[1:7]:
             people[key] = house.add_member(org[0], people["robin"], f"{key}@example.com", name, role)
         chairs.update({key: house.chair_of(org[0], person)["id"] for key, person in people.items()})

@@ -35,7 +35,7 @@ COMMON = set("about above after again against agent all also and any are asks be
              "wants was were what when where which while who whom why will with without would you your".split())
 
 
-def _words(text):
+def stems(text):
     """The words of a text that carry meaning, cut to a common form."""
     found = re.findall(r"[a-z][a-z0-9]{2,}", text.lower())
     return [re.sub(r"(?:ies|es|s|ing|ed|e)$", "", word) if len(word) > 4 else word for word in found if word not in COMMON]
@@ -117,6 +117,7 @@ def _slots(value, path, broken, bad):
 FORM = {
     "id": re.compile(r"[a-z][a-z-]{1,30}"), "seat": re.compile(r"[A-F][1-6]"), "row": 40, "course": re.compile(r"[A-Z0-9-]{3,10}"), "name": 40,
     "play": {"title": 80, "author": 60, "year": 40}, "story": 330, "hello": 130, "voice": 160,
+    "talk": {"right": (110, 2, 4), "wrong": (110, 2, 4), "done": 240},
     "title": 80, "goal": 160, "mins": range(1, 61), "cue": 110, "rule": 380,
     "lesson": {"case": 600, "teach": 2000, "records": (160, 1, 6), "questions": ({"ask": 200, "options": (160, 3, 6), "correct": (range(6), 1, 5), "why": 200}, 3, 8),
                "practice": 300, "rubric": (160, 1, 6), "next": 240},
@@ -312,7 +313,7 @@ class Company:
         bags = {name: self._bag(doc) for name, doc in self.teachers.items()}
         cwe = [word.upper() for word in re.findall(r"cwe-\d+", text.lower())]
         scores = {name: 8.0 * score for name, score in self.scores(text, cwe).items()}
-        for word in set(_words(text)):
+        for word in set(stems(text)):
             holders = [name for name, bag in bags.items() if word in bag]
             for name in holders:
                 scores[name] = scores.get(name, 0) + bags[name][word] * math.log(len(bags) / len(holders))
@@ -325,7 +326,7 @@ class Company:
         if key not in self._bags:
             bag = {}
             for weight, texts in ((4, doc["topics"] + [doc["title"], doc["name"]]), (3, [doc["goal"], doc["lesson"]["case"], doc["scene"]["ask"]]), (2, [doc["rule"], *(fact["where"] for fact in doc["scene"]["facts"])]), (1, [doc["lesson"]["teach"]])):
-                for word in {word for item in texts for word in _words(item)}:
+                for word in {word for item in texts for word in stems(item)}:
                     bag[word] = max(bag.get(word, 0), weight)
             self._bags[key] = bag
         return self._bags[key]

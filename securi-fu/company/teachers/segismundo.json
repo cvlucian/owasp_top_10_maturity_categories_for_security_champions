@@ -12,6 +12,17 @@
   "story": "They let him out of the tower for one day to see how he would rule. It went badly. They took him back and told him that it had been a dream.",
   "hello": "I had one day to prove myself. Give your model a fair test, and believe the result.",
   "voice": "Thoughtful and intense. Asks how you know that this is not a dream.",
+  "talk": {
+    "right": [
+      "Yes. You judged the day and not the dream.",
+      "Correct. One leak, and the answer is no."
+    ],
+    "wrong": [
+      "How do you know that? I was sure as well, for one day.",
+      "The average hides it. Look at the worst case."
+    ],
+    "done": "The day is over, and this was real. You are done with me. Give the next model a fair test, and believe what you see."
+  },
   "title": "Does a model change deserve a release?",
   "goal": "Compare candidate behaviour and cost without sending real data to a model.",
   "mins": 24,

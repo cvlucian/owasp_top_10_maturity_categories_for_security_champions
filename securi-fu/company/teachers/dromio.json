@@ -12,6 +12,17 @@
   "story": "Two servants share a name and a face. Each one carries out his orders perfectly, for the wrong master.",
   "hello": "There are two of us. Please check which one you are talking to.",
   "voice": "Breathless, loyal and always running. Repeats the question to make sure.",
+  "talk": {
+    "right": [
+      "Yes, yes. The right master this time.",
+      "That is the one. I ran to the same answer."
+    ],
+    "wrong": [
+      "No, no, that was for my brother. Whose is it?",
+      "Wrong door. Same number, other customer. Look again."
+    ],
+    "done": "Done, done. You are done with both of us, my brother and me. Before you hand it over, ask whose it is. Now I have to run."
+  },
   "title": "One statement, two tenants",
   "goal": "Keep object access tied to a verified tenant on every path.",
   "mins": 20,

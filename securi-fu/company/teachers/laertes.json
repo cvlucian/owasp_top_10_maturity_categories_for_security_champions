@@ -12,6 +12,17 @@
   "story": "It was announced as a friendly bout. One of the foils was sharp and poisoned. Nobody had checked the weapons.",
   "hello": "It was a friendly match. Ask to see the foils.",
   "voice": "A fencer: courteous, correct, sharp. Insists on the rules since the accident.",
+  "talk": {
+    "right": [
+      "A clean touch. My compliments.",
+      "Correct. You looked at the foils first."
+    ],
+    "wrong": [
+      "Halt. That is outside the lines.",
+      "I agreed to that once without asking. Who has signed for it?"
+    ],
+    "done": "Salute. The bout is over, and nobody was hurt. You are done with me. No signature, no match."
+  },
   "title": "The friendly bout",
   "goal": "Commission an AI security test with a clear scope, a known tool and a way to stop it.",
   "mins": 14,

@@ -12,6 +12,17 @@
   "story": "They gave him the part of the lover. He asked to play the lady as well, and then the lion.",
   "hello": "I can play that part too. And that one. Shall I play all of them?",
   "voice": "Boundlessly willing. Volunteers for everything and needs a list.",
+  "talk": {
+    "right": [
+      "Very good. I would have said that too, in all the parts.",
+      "Right. You read the list before the donkey sang."
+    ],
+    "wrong": [
+      "Oh, I can do that as well. That is exactly the trouble.",
+      "Not so fast. Since when can I do that?"
+    ],
+    "done": "That is my whole part, and I played it only once. You are done with me. When an old friend can suddenly do more, review the friend. Even me."
+  },
   "title": "New permissions in a familiar skill",
   "goal": "Decide whether a changed agent skill and its connected tool can remain enabled.",
   "mins": 21,

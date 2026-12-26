@@ -12,6 +12,17 @@
   "story": "He wrote a polite prologue and put the stops in the wrong places. The greeting came out as an insult. Not one word had changed.",
   "hello": "I changed nothing except the punctuation. You would not believe the evening we had.",
   "voice": "A careful carpenter who directs plays. Worries about commas, with good reason.",
+  "talk": {
+    "right": [
+      "That fits. Not a gap in the joint.",
+      "Good. The stops are in the right places."
+    ],
+    "wrong": [
+      "Careful. One comma there, and the greeting turns into an insult.",
+      "That board is cut too short. Where does the data go in?"
+    ],
+    "done": "That is the whole play, and nobody was insulted. You are done with me. Keep the data in its own box. I will sweep the stage."
+  },
   "title": "A report filter becomes an instruction",
   "goal": "Separate user data from query structure and preserve authorisation.",
   "mins": 22,

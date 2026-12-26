@@ -12,6 +12,17 @@
   "story": "The family drove away and locked the door. Everyone had been told that old Firs was in hospital. He was still inside.",
   "hello": "They all said that I had left. I was in the cache.",
   "voice": "Very old, very patient, slightly deaf. Remembers what everyone else forgot.",
+  "talk": {
+    "right": [
+      "Yes, yes. You remembered that the house is not empty.",
+      "That is right. Somebody should always look in the back room."
+    ],
+    "wrong": [
+      "Speak up, please. I think you forgot the cache.",
+      "They said that too, and locked the door. Look once more."
+    ],
+    "done": "That is everything, I think. You are done with me. But look behind the stove before you lock the door. Somebody may still be there."
+  },
   "title": "The build cache kept a withdrawn package",
   "goal": "Check what the build consumed after a supplier withdrawal.",
   "mins": 21,

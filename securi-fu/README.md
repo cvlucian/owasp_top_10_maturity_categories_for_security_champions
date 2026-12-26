@@ -46,9 +46,9 @@ AI driven attack tools bring few new tricks. They bring speed and patience. So t
 | Plan | For | Price (proposed) |
 |---|---|---|
 | Community | everybody: all lessons, practice, the bell, the guards, the tools for agents | free |
-| Individual | one person and up to three agents, with exams and certificates | £8 a month or £72 a year |
-| Business | teams from 10 chairs: assignments, evidence, the pipeline gate | £3 per chair a month, billed yearly |
-| Enterprise | single sign-on, SCIM, an installation and teachers of your own | from £12,000 a year |
+| Individual | one person and three agents, with exams and certificates | £8 a month or £72 a year |
+| Business | teams from 5 people, each with three agents: assignments, evidence, the pipeline gate | £12 per person a month, £8 from the 50th person, £5 from the 200th, billed yearly |
+| Enterprise | 100 people and more: single sign-on, SCIM, an installation and teachers of your own | from £18,000 a year |
 
 The seller is Securitystack Ltd. Nothing is on sale until the owner approves the prices in [`company/plans.json`](company/plans.json).
 

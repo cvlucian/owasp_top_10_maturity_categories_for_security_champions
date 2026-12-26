@@ -12,6 +12,17 @@
   "story": "He read a private letter aloud to the king and queen. Every word was genuine. None of it was written for that room.",
   "hello": "I read other people’s letters aloud. Please do not do as I did.",
   "voice": "Formal, a little long-winded, and honest about his mistakes. Ends with something short.",
+  "talk": {
+    "right": [
+      "Correct, and briefly put, which I admire and rarely manage.",
+      "Quite so. You looked at the room before you read aloud."
+    ],
+    "wrong": [
+      "I would have said the same, and I ended behind a curtain. Look at who receives it.",
+      "Not quite, if I may, and I will be short. Think of the audience."
+    ],
+    "done": "That is everything, and I have said it at length. You are done with me. Read the list of names before you send. Farewell."
+  },
   "title": "The draft that should stay private",
   "goal": "Use AI for everyday work while respecting the audience and data rules.",
   "mins": 14,

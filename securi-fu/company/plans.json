@@ -10,23 +10,24 @@
   "currency": "GBP",
   "note": "Proposed prices. Nothing is on sale until the seller approves them.",
   "vat_note": "",
-  "chair": "A chair seats a person or an AI agent. You can move it to someone else at any time.",
+  "chair": "One price for each person, and every person brings room for AI agents. A chair can go to somebody else at any time.",
   "plans": [
     {
       "id": "community",
       "name": "Community",
       "price": 0,
       "per": "",
-      "line": "Learn and practise as much as you like.",
+      "line": "Learn, talk and practise as much as you like.",
       "gets": [
-        "All 35 teachers and their lessons",
-        "Practice on stage, as often as you like",
+        "All 35 teachers: talk to them or follow the path",
+        "Practice requests, as often as you like",
         "The daily scene and its feeds",
         "The nine guards for your own machines",
         "The teachers as tools for your AI agents"
       ],
       "limits": {
-        "chairs": 1,
+        "people": 1,
+        "agents": 0,
         "exams": false
       }
     },
@@ -36,64 +37,97 @@
       "price": 8,
       "year": 72,
       "per": "a month",
-      "line": "One person and up to three of their agents.",
+      "line": "For one person and three of their agents.",
       "gets": [
         "Everything in Community",
         "Exams with signed certificates",
-        "Licences for up to three AI agents",
+        "Licences for three AI agents",
         "Notice when a teacher changes what you learned",
         "Your records as a file, at any time"
       ],
       "limits": {
-        "chairs": 4,
         "people": 1,
+        "agents": 3,
         "exams": true
       }
     },
     {
       "id": "business",
       "name": "Business",
-      "price": 3,
-      "per": "per chair a month",
-      "billed": "billed yearly, from 10 chairs",
-      "line": "Your team, human and AI.",
+      "price": 12,
+      "per": "per person a month",
+      "billed": "billed yearly, from 5 people",
+      "line": "For your team, human and AI.",
       "gets": [
-        "Everything in Individual",
+        "Everything in Individual, for everybody",
+        "Three AI agents with every person",
         "Assignments with dates and reminders",
-        "Findings from your scanners become lessons",
         "A pipeline gate for agents without a valid licence",
+        "Findings from your scanners become lessons",
         "Evidence packs for your auditor",
         "Call it: how far do people trust their agents?"
       ],
       "limits": {
-        "chairs": 10,
-        "min_chairs": 10,
+        "people": 5,
+        "agents": 3,
+        "min_people": 5,
         "exams": true,
         "team": true
-      }
+      },
+      "steps": [
+        {
+          "from": 1,
+          "price": 12
+        },
+        {
+          "from": 50,
+          "price": 8
+        },
+        {
+          "from": 200,
+          "price": 5
+        }
+      ]
     },
     {
       "id": "enterprise",
       "name": "Enterprise",
       "price": null,
       "per": "",
-      "billed": "from £12,000 a year",
-      "line": "Your own stage, with your own teachers.",
+      "billed": "from £18,000 a year",
+      "line": "For 100 people and more, under your own roof.",
       "gets": [
         "Everything in Business",
-        "Single sign-on with OpenID Connect",
+        "Five AI agents with every person",
+        "Single sign-on with your own provider",
         "People added and removed through SCIM",
-        "Your own installation on your own servers",
+        "Your own installation, online or offline",
         "There: the empty chair, a teacher made from your own incidents",
         "There: your own rules for how teachers may change"
       ],
       "limits": {
-        "chairs": 100000,
+        "people": 100,
+        "agents": 5,
+        "min_people": 100,
         "exams": true,
         "team": true,
         "sso": true,
         "own": true
-      }
+      },
+      "steps": [
+        {
+          "from": 1,
+          "price": 18
+        },
+        {
+          "from": 50,
+          "price": 12
+        },
+        {
+          "from": 200,
+          "price": 7.5
+        }
+      ]
     }
   ]
 }
