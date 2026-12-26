@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import against, agreed, choice, decision, denied, enough, foreign, named, signs, waits, words
+from .ears import CLOSE, HAPPENS, against, agreed, choice, decision, denied, enough, foreign, named, signs, waits, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -125,7 +125,8 @@ def several(text, options, said, many, before=()):
     return sorted(found)
 
 
-DEED = re.compile(r"""(?:(?:help|omg|oh\ no|sorry|well|so|ok|okay|damn|and|but|hi|hello|yes|no|um|oops)\b[\s,.!]*)*(?:i|we)(?:[’']?ve|\ have)?\ (?:(?:already|just|even|also|once|maybe|accidentally|only|then)\ )*
+DEED = re.compile(r"""(?:(?:help|omg|oh\ no|sorry|well|so|ok|okay|damn|and|but|hi|hello|yes|no|um|oops)\b[\s,.!]*)*(?:(?:i\ (?:think|believe|fear|guess)|i(?:[’']?m|\ am)\ (?:afraid|worried)|it\ (?:seems|looks)(?:\ like|\ as\ if)?|maybe|perhaps|possibly|probably)\ (?:that\ )?)?
+    (?:i|we)(?:[’']?ve|\ have|\ (?:might|may|must|could)\ have)?\ (?:(?:already|just|even|also|once|maybe|accidentally|only|then)\ )*
     (?!need|feed|speed|indeed)(?:\w{2,}ed|gave|sent|told|said|took|did|left|wrote|put|let|paid|got|fell|hit|shut|made|lost|found|went|came|saw|rang|bought|forgot|broke|read|spoke|gone|done|given|taken|written|spoken)\b""", re.I | re.X)  # "I already pressed yes on one of them." Somebody confesses, and that is no answer.
 LEANS = re.compile(r"(?:It|Its|They|Their|Them|He|She|This|That|These|Those|So|If not|If so|Then|But|And|Or|Otherwise|Both|Each one|None|Neither|One of them|The same|Also|Instead|Only then|Nobody else|\w+ then|\w+ also)\b|.*\b(?:for|about|like|of) that\.$")
 
@@ -400,7 +401,10 @@ class Talk:
         if self.questions and (places and len(places) == 1 or bare(text)):
             return ("question", self.questions[places[0] if places else 0]) if places or len(self.questions) == 1 else ("which", self.questions)
         known = self.ears.asked(self.teacher["id"], text)
-        return self._wish(text, known[0][1] if known else 0) or (("question", text) if text else ("unclear", text))
+        wish = self._wish(text, known[0][1] if known else 0)
+        if wish and not (wish[0] == "upset" and DEED.match(text)):  # "I did something stupid" is something to report, and no bad mood.
+            return wish
+        return ("question" if text else "unclear"), text
 
     def _choice(self, message, text):
         question = self.lesson["questions"][self.state["queue"][0]]
@@ -674,15 +678,16 @@ class Talk:
         best, second = (known + [(0, 0), (0, 0)])[:2]
         others, near_by = self.ears.others(self.teacher["id"], text), lambda who: self.all.company.teachers[who]["seat"][0] == self.teacher["seat"][0]
         (who, place), mark = next(iter(others), ((None, 0), 0))
-        if (best[1] >= 0.62 or best[1] >= 0.55 and best[1] - second[1] >= 0.2) and mark < max(AWAY, best[1] + 0.2):  # Below that only every second answer would fit, so the teacher offers the closest ones.
+        told, near_case = bool(STORY.match(text) or DEED.match(text)), lambda close: close >= (0.44 if told else 0.5)
+        cases = [self.all.company.teachers[who]["asked"][place]["q"] for (who, place), close in self.ears.cases.marks(text)[:3] if near_case(close)] if told or not asks(text) else []
+        fits = (best[1] >= 0.62 or best[1] >= 0.55 and best[1] - second[1] >= 0.2) and mark < max(AWAY, best[1] + 0.2)
+        if fits and (not cases or best[1] >= CLOSE or HAPPENS.search(asked[best[0]]["q"])):  # Below that only every second answer would fit, so the teacher offers the closest ones.
             return [_text(self.ears.tell(self.teacher["id"], *best, text))]
         if mark > best[1] + 0.05 and mark >= CERTAIN:  # Below that a colleague was wrong more often than right. So the question is only offered.
             other = self.all.company.teachers[who]
             return [_text(f"That is a question for {other['name']}. The answer there: {self.ears.reply(who, place, text)}"), _see(other)]
-        told = bool(STORY.match(text) or DEED.match(text))
-        cases = [self.all.company.teachers[who]["asked"][place]["q"] for (who, place), close in self.ears.cases.marks(text)[:3] if close >= (0.44 if told else 0.5)] if told or not asks(text) else []
         if told or cases:  # Somebody in trouble does not use the words of a list, and may be talking to the wrong teacher. Help comes before the lesson.
-            self.state["questions"] = [*(cases or [item["q"] for item in asked[:2]]), REAL]
+            self.state["questions"] = [*dict.fromkeys([*(cases or [item["q"] for item in asked[:2]]), *([asked[best[0]]["q"]] if fits else []), REAL])]
             return [_text(f"{'I am not sure that I understand you' if cases else 'That I do not know'}. If something has really happened, tell your service desk first, because the lesson can wait. {'Is it one of these?' if cases else 'Otherwise ask me about ' + _or(self.teacher['knows']) + '.'}"), _choices(*self.state["questions"])]
         out = self.all.academy.ask(self.teacher, text)
         if out["from"] == "model":

@@ -98,7 +98,9 @@
         "I told somebody my code on the phone",
         "Help, I just gave my password to somebody on the phone",
         "I clicked on the link and typed my password",
-        "I read the code to somebody who called"
+        "I read the code to somebody who called",
+        "They have my password",
+        "Somebody has my password"
       ],
       "a": "Report it now, even if it feels silly. Say when it was and on which device. Ask support to close all open sessions, then change the password, also everywhere else you used it. If you passed on a code or approved a request as well, say that first."
     },
@@ -273,7 +275,9 @@
       "also": [
         "Somebody logged into my account from another country",
         "There is a strange device in my account",
-        "I got a mail about a new sign-in"
+        "I got a mail about a new sign-in",
+        "My account was hacked",
+        "My account has been hacked"
       ],
       "a": "Open the site on your own way, and not through the mail about it. End all sessions, change the password, and look at the phone number and the address for recovery. At work, call the service desk first, because they can see what that person did. If you use the same password anywhere else, change it there today."
     },

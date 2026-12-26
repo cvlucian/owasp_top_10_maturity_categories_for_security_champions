@@ -190,14 +190,21 @@ class Talk(Talking):
     def test_somebody_in_trouble(self):
         """Whoever tells what has gone wrong gets help from every teacher, whatever the words. A confession is not an answer either."""
         for teacher, said, wanted in (("malvolio", "we just paid 20000 pounds to a scammer", "I already paid. What do I do?"), ("portia", "I just pushed an AWS key to a public repo", "I committed an API key, what now?"),
-                                      ("birnam", "my screen is locked and they want bitcoin", "My files are locked and somebody wants money. What do I do?")):
+                                      ("birnam", "my screen is locked and they want bitcoin", "My files are locked and somebody wants money. What do I do?"), ("peer", "I think I clicked on something bad", "I clicked on a link. What now?"),
+                                      ("sly", "I think I did something stupid", None)):
             self.begin(teacher)
             out = self.say({"say": said})
             words, offered = out["say"][0]["text"], [item["say"] for item in out["say"][1]["items"]]
             self.assertIn("tell your service desk first", words, (teacher, said))
-            self.assertIn(wanted, offered)
             self.assertEqual(offered[-1], "It has really happened")
-            self.assertIn("The answer there:", self.say({"say": wanted})["say"][0]["text"])
+            if wanted:
+                self.assertIn(wanted, offered)
+                self.assertIn("The answer there:", self.say({"say": wanted})["say"][0]["text"])
+        for said in ("they have my password", "my account was hacked"):  # Close enough for an answer, also from a colleague.
+            self.begin("peer")
+            self.assertRegex(self.say({"say": said})["say"][0]["text"], "Malvolio. The answer there: (?:Report it now|Open the site)")
+        self.begin("eliza")
+        self.assertIn("tell your service desk first", self.say({"say": "I did something stupid"})["say"][0]["text"])
         self.begin("malvolio")
         self.assertTrue(self.say({"say": "should I give my manager my password"})["say"][0]["text"].startswith("Nobody gets it"))
         self.say({"say": "Test me first"})

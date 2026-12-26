@@ -56,7 +56,9 @@
         "My antivirus has found something",
         "I clicked, and now the computer is slow",
         "My mouse is moving by itself",
-        "Somebody else is controlling my computer"
+        "Somebody else is controlling my computer",
+        "I was hacked",
+        "Something bad has happened"
       ],
       "a": "Take it off the network now: pull out the network cable and switch off the Wi-Fi. Leave the computer on, type nothing more, and never call a number that a warning shows you. Then call your service desk from a phone and say what you saw and when. If you have none, call the IT company that looks after you."
     },
