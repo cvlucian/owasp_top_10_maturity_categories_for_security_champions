@@ -871,7 +871,7 @@ class Offline(Web):
             self.addCleanup(building.store.close)
             self.assertEqual((len(building.company.teachers), building.company.teachers["puck"]["cue"], building.company.check()), (35, "Count what they do.", []))
             front = Client(web.Site(building)).get("/").body.decode()
-            self.assertFalse([word for word in ("Coding labs", "£12", 'href="/plans"', 'href="/compare"') if word in front])
+            self.assertFalse([word for word in ("Coding labs", "£12", 'href="/plans"', 'href="/compare"', 'href="/about"') if word in front])
             self.assertIn("It talks with you", front)
 
 
@@ -1350,6 +1350,16 @@ class Pages(Web):
             table = page[page.index('class="list"'):page.index("</table>", page.index('class="list"'))]
             self.assertEqual(table.count(f'data-head="{head}"'), count, path)
             self.assertEqual(re.findall(r'<(?:td|th scope="row")(?! data-head)', table), [], path)
+
+    def test_the_page_about_the_owner(self):
+        """It leads to the profile and to the talks, loads nothing from there, and names no employer. Here stand only digests of their names."""
+        page = self.client().get("/about").body.decode()
+        self.assertIn('href="https://www.linkedin.com/in/lcorlan"', page)
+        self.assertEqual(len(set(re.findall(r'href="https://www\.youtube\.com/watch\?v=([\w-]{11})"', page))), 4)
+        self.assertEqual(re.findall(r'(?:src|srcset)="https?://', page) + re.findall("<iframe", page), [])
+        words = re.findall("[a-z]+", re.sub("<[^>]*>", " ", page).lower())
+        self.assertFalse({hashlib.sha256(word.encode()).hexdigest()[:12] for word in words} & {'383844ed2e48', '3e808ece8227', 'bbbc2caf036d', 'ffa76c268440', '7e5d4325a447'})
+        self.assertIn('href="/about">About</a>', self.client().get("/").body.decode())
 
     def test_no_other_provider_is_named(self):
         """The owner wants no name of another training provider on the website. So no page, no answer to an agent and no file that a customer gets may hold one."""

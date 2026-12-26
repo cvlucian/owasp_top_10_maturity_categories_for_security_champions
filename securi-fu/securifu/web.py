@@ -314,7 +314,7 @@ def page(name, keep=300):
     return show
 
 
-for _path, _name in {"/": "home", "/compare": "compare", "/your-place": "place", "/exam": "exam", "/guards": "guards", "/agents": "agents", "/offline": "offline", "/compliance": "compliance", "/plans": "plans", "/promptbook": "promptbook",
+for _path, _name in {"/": "home", "/compare": "compare", "/your-place": "place", "/exam": "exam", "/guards": "guards", "/agents": "agents", "/offline": "offline", "/compliance": "compliance", "/plans": "plans", "/about": "about", "/promptbook": "promptbook",
                      "/trust": "trust", "/privacy": "privacy", "/terms": "terms", "/empty-chair": "empty_chair", "/bell": "bell"}.items():
     route("GET", re.escape(_path))(page(_name))
 for _path, _name in {"/enter": "enter", "/verify": "verify"}.items():

@@ -17,11 +17,12 @@ from .keys import fingerprint
 from .billing import steps_of, yearly
 from .store import now
 
-NAV = (("/faculty", "Teachers"), ("/compare", "Compare"), ("/your-place", "Your place"), ("/agents", "For AI agents"), ("/compliance", "Compliance"), ("/plans", "Prices"))
-SALES = ("/compare", "/plans")
+NAV = (("/faculty", "Teachers"), ("/compare", "Compare"), ("/your-place", "Your place"), ("/agents", "For AI agents"), ("/compliance", "Compliance"), ("/plans", "Prices"), ("/about", "About"))
+SALES = ("/compare", "/plans", "/about")  # Pages that belong to our own site and to no house of a customer.
 WORDS = "Nobody One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split()
 SEATS = [f"{row}{number}" for row in "ABCDEF" for number in range(1, 7)]
 ICONS = {
+    "play": "M8 5.5v13l11-6.5z",
     "go": "M5 12h14m-6-6 6 6-6 6", "copy": "M9 9h10v10H9zM5 15V5h10", "check": "m5 12.5 4.5 4.5L19 7.5", "find": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5.2 12.2L20 20",
     "bell": "M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4", "file": "M7 3.5h7l4 4v13H7zM14 3.5v4h4", "out": "M9 6h9v9M18 6 7 17",
     "talk": "M4 5h16v11H11l-5 4v-4H4z", "ask": "M8.6 9.2a3.4 3.4 0 1 1 5 3c-1.1.6-1.6 1.2-1.6 2.3m0 3.4v.1", "seal": "M12 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8.7 13.6 7.5 21l4.5-2.4 4.5 2.4-1.2-7.4", "news": "M4 6h13v13H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9.5h7M7 13h7M7 16h4",
@@ -148,7 +149,7 @@ class Pages:
         columns = [("Learn", [("/faculty", "All teachers"), ("/your-place", "Your place next to AI"), ("/bell", "One minute a day"), ("/exam", "The exam"), ("/empty-chair", "The empty chair")]),
                    ("Connect", [("/agents", "For AI agents"), ("/guards", "The guards"), ("/offline", "Offline edition"), ("/promptbook", "The prompt book"), ("/verify", "Check a certificate")]),
                    ("Buy", [("/compare", "Compare"), ("/plans", "Prices"), ("/compliance", "Compliance")]),
-                   ("Company", [("/trust", "Trust"), ("/privacy", "Privacy"), ("/terms", "Terms")])]
+                   ("Company", [("/about", "About Lucian"), ("/trust", "Trust"), ("/privacy", "Privacy"), ("/terms", "Terms")])]
         if self.academy.config.private:  # A house of one's own sells nothing.
             columns = [(name, [(url, text) for url, text in rows if url not in SALES and url != "/offline"]) for name, rows in columns]
         foot = "".join(f'<div><h2>{e(name)}</h2><ul>{"".join(f"<li><a href=\"{url}\">{e(text)}</a></li>" for url, text in rows)}</ul></div>' for name, rows in columns)
@@ -473,6 +474,25 @@ class Pages:
 <section class="wrap split" id="honest"><div><h2>What we do not have</h2><p>Labs where developers repair code, and test mails that show who clicks. If you need one of them, take it next to us. A talk with a teacher and practice with code do not get in each other’s way.</p></div>
 <div><h2>What we have not found elsewhere</h2><p>An exam that an AI agent sits itself, with a licence for exactly one build and a gate that asks for it. On {date(data["checked"])} we looked through the public pages of four providers. We found lessons about agents, and tools that watch or steer them.</p><p class="acts"><a class="btn" href="/#agents">Watch an agent sit the exam</a><a class="btn quiet" href="/plans">Prices</a></p></div></section>"""
         return self.shell("Securi Fu compared", body, path="/compare", about="Securi Fu next to coding labs and awareness training: who gets trained, what a year costs, and when another kind of training is the better choice.")
+
+    def about(self):
+        """The person behind the house. It names no employer, and nothing from YouTube loads here."""
+        data = self.company._read("about.json")
+        out = lambda url, text, kind="btn quiet": f'<a class="{kind}" href="{e(url)}" rel="noopener">{icon("out")}{e(text)}</a>'
+        ways = "".join(f"<li>{e(way)}</li>" for way in data["ways"])
+        since = "".join(f"<li><h3>{e(year)}</h3><p>{e(text)}</p></li>" for year, text in data["since"])
+        work = "".join(f"<article><h3>{e(name)}</h3><p>{e(text)}</p></article>" for name, text in data["work"])
+        talks = "".join(f'''<li><a href="https://www.youtube.com/watch?v={e(talk["id"])}" rel="noopener"><span class="screen"><b>{e(talk["when"][-4:])}</b>{icon("play")}<small>{talk["mins"]} minutes</small></span>
+<h3>{e(talk["title"])}</h3></a><p class="meta">{e(talk["where"])}, {e(talk["when"])}{", with " + e(talk["with"]) if talk["with"] else ""}</p><p>{e(talk["says"])}</p></li>''' for talk in data["talks"])
+        body = f"""<header class="intro onstage"><div class="wrap"><div><h1>{e(data["name"])}</h1><p class="lead">{e(data["lead"])}</p><p class="acts">{out(*reversed(data["links"][0]), "btn")}{"".join(out(url, text) for text, url in data["links"][1:])}</p></div>
+<figure><figcaption>Security is everyone’s responsibility. We are all in that chair.</figcaption><img src="{self.asset("/art/chair/36.webp")}" alt="A green theatre chair. It is empty." width="760" height="800"></figure></div></header>
+<section class="wrap split" id="champions"><div><h2>What Lucian brought to security champions</h2>{"".join(f"<p>{e(text)}</p>" for text in data["method"])}
+<blockquote><p>“{e(data["quote"])}”</p></blockquote><p class="acts">{out(data["project"], "The open project")}</p></div>
+<div><h2>Ten ways to contribute</h2><ol class="ways">{ways}</ol></div></section>
+<section class="wrap" id="since"><h2>From one talk to a house full of teachers</h2><ol class="trio four years">{since}</ol></section>
+<section class="pale" id="talks"><div class="wrap"><h2>Talks to watch</h2><ul class="talks">{talks}</ul><p class="after">The talks open on YouTube. This page loads nothing from there.</p></div></section>
+<section class="wrap" id="work"><h2>Experience</h2><div class="trio four">{work}</div><p class="after">{e(data["studies"])} Certificates along the way: {e(", ".join(data["certificates"]))}.</p></section>"""
+        return self.shell(data["name"], body, path="/about", about=f"{data['name']}, the person behind Securi Fu: security champions, more than 20 years in security, and four talks to watch.")
 
     def _draw_rehearsal(self, day):
         cast = [doc for name in ("cyrano", "malvolio", "rosencrantz", "titania") if (doc := self.company.teachers.get(name))] or list(self.company.teachers.values())
@@ -897,6 +917,6 @@ class Pages:
         return self.shell(title, body)
 
     def sitemap(self):
-        paths = ["/", "/faculty", "/compare", "/your-place", "/bell", "/exam", "/guards", "/agents", "/offline", "/compliance", "/plans", "/promptbook", "/trust", "/empty-chair", "/verify", "/privacy", "/terms"]
+        paths = ["/", "/faculty", "/compare", "/your-place", "/bell", "/exam", "/guards", "/agents", "/offline", "/compliance", "/plans", "/about", "/promptbook", "/trust", "/empty-chair", "/verify", "/privacy", "/terms"]
         rows = "".join(f"<url><loc>{e(self.site + path)}</loc></url>" for path in paths) + "".join(f"<url><loc>{e(self.site)}/faculty/{doc['id']}</loc><lastmod>{doc['edition']['released']}</lastmod></url>" for doc in self.company.teachers.values())
         return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>\n'

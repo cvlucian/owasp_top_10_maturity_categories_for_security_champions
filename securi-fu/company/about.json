@@ -1,0 +1,116 @@
+{
+  "name": "Lucian Corlan",
+  "lead": "The person behind Securi Fu. Lucian has worked in security for more than 20 years, and since 2020 in the open on one question: how do you recognise everyone who helps to keep software safe?",
+  "links": [
+    [
+      "LinkedIn profile",
+      "https://www.linkedin.com/in/lcorlan"
+    ],
+    [
+      "GitHub",
+      "https://github.com/cvlucian"
+    ]
+  ],
+  "quote": "I started working on this method to recognise the different ways engineers contribute to security.",
+  "method": [
+    "In a security champions programme, people in every team look after security next to their own work. But how do you measure what they contribute, and how do you recognise it when there are many of them?",
+    "In May 2020 Lucian published an answer as an open project: a method with ten kinds of contribution, and a tool to go with it. Each kind has three levels, each level gives points, and the points lead to recognition."
+  ],
+  "ways": [
+    "Use of tools",
+    "Bug bounties",
+    "Training",
+    "Events",
+    "Security operations",
+    "Reviews and assessments",
+    "Research",
+    "Development for security",
+    "Reporting",
+    "Threat modelling"
+  ],
+  "project": "https://github.com/cvlucian/owasp_top_10_maturity_categories_for_security_champions",
+  "since": [
+    [
+      "2016",
+      "Talks about security that keeps up with continuous delivery."
+    ],
+    [
+      "2018",
+      "Shows how security champions help to automate security tests."
+    ],
+    [
+      "2020",
+      "Publishes the ten categories and presents them to the OWASP community."
+    ],
+    [
+      "2026",
+      "Opens a free academy for security champions, and then Securi Fu, for people and AI agents."
+    ]
+  ],
+  "work": [
+    [
+      "Leading application and product security",
+      "From solutions manager to director and senior director. Building security into the way software is made, with the people who make it."
+    ],
+    [
+      "Payments and cryptography",
+      "Chip cards, banking and payment systems, key management and hardware security modules, and later blockchain."
+    ],
+    [
+      "Infrastructure, audit and risk",
+      "Infrastructure and application security for international organisations in banking and telecommunications, with audits, risk and incidents."
+    ],
+    [
+      "Community",
+      "Led one of the Romanian OWASP chapters, and spoke at OWASP London, at the OWASP SAMM User Day and in a webinar of ISACA London."
+    ]
+  ],
+  "studies": "A master’s degree in IT security and another one in security studies.",
+  "certificates": [
+    "CISSP",
+    "CSSLP",
+    "CISM",
+    "CISA",
+    "OSCP",
+    "CEH",
+    "SABSA Foundation"
+  ],
+  "talks": [
+    {
+      "id": "80fmNHpvr0U",
+      "title": "OWASP Top 10 Maturity Categories for Security Champions",
+      "where": "OWASP Foundation",
+      "when": "published in November 2021",
+      "mins": 33,
+      "with": "Gareth Dixon",
+      "says": "The method and the tool, from the first champion to a whole programme. Begin here."
+    },
+    {
+      "id": "3trhTeX16Sc",
+      "title": "OWASP Top 10 Maturity Categories for Security Champions",
+      "where": "OWASP SAMM User Day",
+      "when": "June 2020",
+      "mins": 29,
+      "with": "",
+      "says": "The method when it was new, for people who work with the maturity model SAMM."
+    },
+    {
+      "id": "Rcr3q_b_k-o",
+      "title": "Security testing automation via Jenkins and ThreadFix",
+      "where": "OWASP London",
+      "when": "April 2018",
+      "mins": 25,
+      "with": "Nikos Savvidis",
+      "says": "A pipeline that runs the security tests by itself, and what security champions add to it."
+    },
+    {
+      "id": "HyBhsH5Eo8s",
+      "title": "Achieving secure continuous delivery",
+      "where": "OWASP London",
+      "when": "July 2016",
+      "mins": 61,
+      "with": "Chris Rutter",
+      "says": "Rules decide whether a release is safe enough, and the answer goes straight back into the pipeline."
+    }
+  ]
+}

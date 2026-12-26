@@ -487,6 +487,21 @@ main>.last-seat{padding-block:clamp(2.5rem,5vw,4rem);margin-bottom:calc(var(--ga
 .split ol:not([class]) li::before,.steps li::before{content:counter(step) ".";position:absolute;left:0;font-weight:700;color:var(--ink)}
 .steps li{position:relative;padding-left:1.75rem;margin-top:.9rem}
 .steps b{display:block}
+.ways{counter-reset:way;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.ways li{counter-increment:way;display:flex;align-items:center;gap:clamp(.45rem,1.6vw,.7rem);min-height:3.4rem;padding:.5rem clamp(.55rem,2vw,.9rem);border-radius:1rem;background:var(--leaf);color:var(--ink);font-weight:600;line-height:1.25}
+.ways li::before{content:counter(way);flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--green);color:#fff;font-size:.9375rem}
+.split blockquote{padding-left:1.1rem;border-left:3px solid var(--vivid);font:600 1.25rem/1.4 var(--title);letter-spacing:-.015em;color:var(--ink)}
+.talks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.25rem,2.2vw,2rem);margin-top:2.25rem}
+.talks a{display:block;color:var(--ink);text-decoration:none}
+.talks h3{margin-top:1rem;font-size:1.1875rem}
+.talks .meta{margin:.4rem 0}
+.talks .screen{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:1.1rem;background:linear-gradient(145deg,var(--green),var(--velvet));color:#fff;transition:transform .2s}
+.talks .screen .icon{width:3.4rem;height:3.4rem;padding:.85rem;border-radius:50%;background:#fff;color:var(--green);fill:currentColor}
+.talks .screen small{position:absolute;right:.6rem;bottom:.55rem;padding:.15rem .55rem;border-radius:1rem;background:#0a1f16cc;color:#fff;font-size:.875rem}
+.talks .screen b{position:absolute;left:.9rem;top:.7rem;font:780 1.5rem/1 var(--title);letter-spacing:-.03em;color:#fff}
+.onstage figure>img{width:100%;height:auto;mix-blend-mode:multiply}
+.talks a:hover h3{text-decoration:underline;text-decoration-color:var(--vivid);text-underline-offset:.2em}
+.talks a:hover .screen{transform:translateY(-3px)}
 .powers{width:100%;border-collapse:collapse}
 .powers th,.powers td{padding:.85rem 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;color:var(--soft)}
 .powers th{width:9.5rem;padding-right:1rem;color:var(--ink)}
@@ -943,7 +958,7 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .onstage figure{grid-template-columns:1fr}
  .onstage figcaption{display:none}
  .offer .line{min-height:0}
- .cards,.routes,.rules,.watch,.feeds,.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cards,.routes,.rules,.watch,.feeds,.four,.talks{grid-template-columns:repeat(2,minmax(0,1fr))}
  .habits tbody th{width:15rem}
  .meet .can{grid-template-columns:minmax(0,1fr)}
  .foot-top{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1023,7 +1038,7 @@ textarea{font:.9375rem/1.55 var(--mono);resize:vertical}
  .stub h1,.stub h2{margin:.2rem 0 .5rem;font-size:1.4rem}
  .moves{grid-template-columns:1fr}
  .moves button{min-height:3.5rem}
- .figures,.cards,.routes,.rules,.watch,.feeds,.offers,.neighbours,.last-seat .wrap,.week,.moments,.four{grid-template-columns:minmax(0,1fr)}
+ .talks,.figures,.cards,.routes,.rules,.watch,.feeds,.offers,.neighbours,.last-seat .wrap,.week,.moments,.four{grid-template-columns:minmax(0,1fr)}
  .readings b{display:block}
  .key{grid-template-columns:minmax(0,1fr);gap:.4rem}
  .key b{display:inline-block;min-width:3.4rem}
