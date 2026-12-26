@@ -19,13 +19,14 @@ from .house import Refused
 from .store import now, stamp
 
 API = "https://api.stripe.com/v1/"
+VERSION = "2025-03-31.basil"  # Otherwise Stripe answers in the format of the year in which the account was made.
 GRACE = 5 * 86400  # Seconds between the end of a paid period and the fall back to the free plan.
 WALLETS = {"google_pay": "Google Pay", "apple_pay": "Apple Pay"}  # What Stripe calls them, and what people do
 
 
 def talk(config, method, path, fields=None):
     """One request to Stripe."""
-    request = urllib.request.Request(API + path, urlencode(fields).encode() if fields else None, {"Authorization": f"Bearer {config.stripe_key}", "User-Agent": "securifu/4"}, method=method)
+    request = urllib.request.Request(API + path, urlencode(fields).encode() if fields else None, {"Authorization": f"Bearer {config.stripe_key}", "Stripe-Version": VERSION, "User-Agent": "securifu/4"}, method=method)
     try:
         with urllib.request.urlopen(request, timeout=20) as answer:
             return json.loads(answer.read(2_000_000))
@@ -75,7 +76,9 @@ def compare(config, plans, call=None):
 
 
 def wallets(config, call=None):
-    """Which wallets the payment page offers next to a card, or None when Stripe does not say. Nothing here decides that. The page shows what is switched on in the dashboard, so we look there."""
+    """Which wallets the payment page offers next to a card, or None when Stripe does not say. Nothing here decides that. The page shows what is switched on in the dashboard, so we look there. When Stripe is the seller, its page has both."""
+    if config and config.stripe_managed:
+        return list(WALLETS.values())
     try:
         found = (call or functools.partial(talk, config))("GET", "payment_method_configurations?limit=100")
     except Refused:
@@ -101,9 +104,10 @@ class Billing:
         return found
 
     def ways(self):
-        """What people pay with today, for the page with the prices."""
+        """What people pay with today, for the page with the prices. And from whom they buy, when that is not the maker."""
         ways = ["a card", *json.loads(self.store.meta("wallets") or "[]")]
-        return f"You pay with {', '.join(ways[:-1])}{' or ' if len(ways) > 1 else ''}{ways[-1]} on a page of Stripe, and we never see the number of your card."
+        seller = " Stripe sells the licence for us under the name Link. It writes the invoice, takes care of the VAT and answers questions about the payment." if self.config.stripe_managed else ""
+        return f"You pay with {', '.join(ways[:-1])}{' or ' if len(ways) > 1 else ''}{ways[-1]} on a page of Stripe, and we never see the number of your card.{seller}"
 
     def _count(self, org, found, people, staff):
         """Whether these numbers of chairs are enough for everybody who is there."""
@@ -130,14 +134,18 @@ class Billing:
             if staff and "staff" not in self.config.prices:
                 raise Refused("Staff chairs are not sold online yet. Write to us.")
         fields = {"mode": "subscription", "line_items[0][price]": price, "line_items[0][quantity]": people if plan == "business" else 1, "client_reference_id": org,
-                  "subscription_data[metadata][org]": org, "billing_address_collection": "required", "tax_id_collection[enabled]": "true",
+                  "subscription_data[metadata][org]": org, "billing_address_collection": "required",
                   "success_url": f"{self.academy.site}/app#plan", "cancel_url": f"{self.academy.site}/plans"}
         if plan == "business" and staff:
             fields.update({"line_items[1][price]": self.config.prices["staff"], "line_items[1][quantity]": staff})
-        if self.config.stripe_tax:
-            fields["automatic_tax[enabled]"] = "true"
+        if self.config.stripe_managed:  # Stripe is the seller. It collects numbers, names and taxes itself and refuses to be told how.
+            fields["managed_payments[enabled]"] = "true"
+        else:
+            fields["tax_id_collection[enabled]"] = "true"
+            if self.config.stripe_tax:
+                fields["automatic_tax[enabled]"] = "true"
         if row["customer"]:
-            fields.update({"customer": row["customer"], "customer_update[name]": "auto", "customer_update[address]": "auto"})
+            fields.update({"customer": row["customer"], **({} if self.config.stripe_managed else {"customer_update[name]": "auto", "customer_update[address]": "auto"})})
         else:
             fields["customer_email"] = address
         return self._address(self._call("POST", "checkout/sessions", fields))

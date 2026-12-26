@@ -36,6 +36,7 @@ class Config:
     stripe_key: str = dataclasses.field(default="", repr=False)
     stripe_hook: str = dataclasses.field(default="", repr=False)
     stripe_tax: bool = False  # Stripe Tax adds VAT. Switch it on in the Stripe dashboard first.
+    stripe_managed: bool = False  # Stripe is the seller (Managed Payments). It has to accept the account first.
     prices: dict = dataclasses.field(default_factory=dict)  # plan id → Stripe price id
     doors: dict = dataclasses.field(default_factory=dict, repr=False)  # google and linkedin → (client id, client secret)
     author: bool = False  # let the author model draft lessons and answer questions
@@ -87,7 +88,7 @@ class Config:
             mode=mode, site=site, data=pathlib.Path(get("DATA", str(home()))), company=pathlib.Path(get("COMPANY", str(folder("company")))),
             owners=tuple(sorted({item.lower() for item in re.split(r"[,\s]+", get("OWNERS")) if "@" in item})), proxies=int(get("PROXIES", "0")),
             smtp_host=get("SMTP_HOST"), smtp_port=int(get("SMTP_PORT", "465")), smtp_user=get("SMTP_USER"), smtp_password=get("SMTP_PASSWORD"), mail_from=get("MAIL_FROM"), mail_door=get("MAIL_DOOR"),
-            stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"), stripe_tax=get("STRIPE_TAX", "off") == "on",
+            stripe_key=get("STRIPE_KEY"), stripe_hook=get("STRIPE_HOOK"), stripe_tax=get("STRIPE_TAX", "off") == "on", stripe_managed=get("STRIPE_MANAGED", "off") == "on",
             prices={plan: get(f"PRICE_{plan.upper()}") for plan in ("individual", "individual_year", "business", "staff") if get(f"PRICE_{plan.upper()}")},
             doors={name: (get(f"{name.upper()}_ID"), get(f"{name.upper()}_SECRET")) for name in ("google", "linkedin") if get(f"{name.upper()}_ID") and get(f"{name.upper()}_SECRET")},
             author=get("AUTHOR", "off") == "on", study=int(get("STUDY", "2")), answers=int(get("ANSWERS", "300")), private=get("PRIVATE", "no") == "yes", upstream=upstream, upstream_key=key,

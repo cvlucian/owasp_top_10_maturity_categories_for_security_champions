@@ -1021,6 +1021,33 @@ class Money(Web):
         self.company.plans["approved"] = False
         self.assertNotIn("Google Pay", page())  # Nothing is on sale, so nobody hears how to pay.
 
+    def test_stripe_as_the_seller(self):
+        """Then Stripe collects names, numbers and taxes itself and refuses to be told how. The pages say from whom people buy."""
+        fields = lambda: self.ana.post(f"/api/v1/orgs/{self.org}/checkout", {"plan": "individual"}).status == 200 and self.calls[-1][2]  # noqa: E731
+        usual = fields()
+        self.assertEqual(usual["tax_id_collection[enabled]"], "true")
+        self.assertNotIn("managed_payments[enabled]", usual)
+        self.site.billing.config = self.academy.config = dataclasses.replace(self.academy.config, stripe_managed=True, stripe_tax=True)
+        sold = fields()
+        self.assertEqual({key: value for key, value in sold.items() if key not in usual}, {"managed_payments[enabled]": "true"})
+        self.assertEqual(set(usual) - set(sold), {"tax_id_collection[enabled]"})
+        with self.store.tx() as db:
+            db.execute("UPDATE orgs SET customer='cus_1' WHERE id=?", (self.org,))
+        self.assertFalse([key for key in fields() if key.startswith(("customer_update", "automatic_tax", "tax_id"))])
+        self.assertEqual(self.site.billing.look(), ["Google Pay", "Apple Pay"])
+        page = self.client().get("/plans").body.decode()
+        self.assertIn("You pay with a card, Google Pay or Apple Pay on a page of Stripe", page)
+        self.assertIn("Stripe sells the licence for us under the name Link.", page)
+        said = " ".join(text for _, text in launch.check(self.academy.config, self.growth, lambda *_: [], pays=self.site.billing.look))
+        self.assertIn("SECURIFU_STRIPE_TAX and SECURIFU_STRIPE_MANAGED are both on", said)
+
+    def test_every_request_to_stripe_names_its_version(self):
+        """An account keeps the format of the year in which it was made. We ask for the one that we know."""
+        with mock.patch("urllib.request.urlopen", side_effect=lambda request, timeout: self.calls.append(request) or io.BytesIO(b"{}")):
+            billing.talk(self.academy.config, "GET", "prices/price_1")
+        self.assertEqual(self.calls[-1].get_header("Stripe-version"), billing.VERSION)
+        self.assertEqual(self.calls[-1].get_header("Authorization"), "Bearer sk_test_x")
+
     def test_the_prices_follow_a_rule(self):
         """Whoever needs less pays less, more chairs never cost less in total, and Enterprise is Business with one amount on top."""
         plans = {plan["id"]: plan for plan in self.company.plans["plans"]}

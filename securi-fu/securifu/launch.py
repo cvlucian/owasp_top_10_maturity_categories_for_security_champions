@@ -90,7 +90,8 @@ def check(config, growth=None, prices=compare, post=knock, pays=wallets):
         offered = pays(config)
         look(offered is None, "Stripe does not say which ways to pay are switched on. Give the key the right to read payment method configurations.")
         look(offered is not None and "Google Pay" not in offered, "Google Pay is not switched on. Turn it on in the dashboard of Stripe under Settings, Payments, Payment methods. The payment page then offers it by itself to everybody who has a card in Google Pay.")
-        look(config.stripe_tax, "SECURIFU_STRIPE_TAX is on. With it, Stripe offers Google Pay and Apple Pay only to customers whose shipping address it knows, and our payment page asks for none. Decide which of the two you need.")
+        look(config.stripe_tax and config.stripe_managed, "SECURIFU_STRIPE_TAX and SECURIFU_STRIPE_MANAGED are both on. When Stripe is the seller, it takes care of the VAT, so switch the first one off.")
+        look(config.stripe_tax and not config.stripe_managed, "SECURIFU_STRIPE_TAX is on. With it, Stripe offers Google Pay and Apple Pay only to customers whose shipping address it knows, and our payment page asks for none. Decide which of the two you need.")
     feeds = json.loads((company.home / "feeds.json").read_text("utf-8"))["feeds"]
     unread = [feed["id"] for feed in feeds if not feed.get("read")]
     look(unread, f"These feeds were never read from here: {', '.join(unread)}. The first daily round shows whether their addresses are right.")
