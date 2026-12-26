@@ -109,7 +109,12 @@
       }
       if (end.offsetTop + end.offsetHeight - top.offsetTop < log.clientHeight - 20) log.scrollTo({ top: log.scrollHeight, behavior }); else bottom(top);
     };
-    let heard = null;  // The first words of the teacher in this turn. Whatever comes after them must not push them out of sight.
+    /** Whether all of this fits on the screen at once. */
+    const room = (top, end) => {
+      if (getComputedStyle(log).overflowY !== "visible") return end.offsetTop + end.offsetHeight - top.offsetTop < log.clientHeight - 20;
+      return end.getBoundingClientRect().bottom - top.getBoundingClientRect().top < innerHeight - ($("header", panel).offsetHeight + 90) - (form.offsetHeight + 12);
+    };
+    let heard = null;  // The first words of the teacher in this turn. They stay in sight, unless a new question or a new request needs the room.
     const put = (node, follow = true) => { log.append(node); if (follow) bottom(node); return node; };
     const mine = (text) => put(h("p", { class: "word mine" }, h("span", { class: "hide" }, "You: "), text));
 
@@ -175,7 +180,7 @@
       const asked = h("p", { class: "asked", tabIndex: -1 }, item.text, item.many ? h("small", {}, "More than one answer is right.") : null);
       put(asked, false);
       put(picks, false);
-      both(heard || asked, picks);
+      both(heard && room(heard, picks) ? heard : asked, picks);
       if (document.activeElement === document.body || document.activeElement === log) asked.focus({ preventScroll: true });
     }
 
@@ -199,7 +204,7 @@
       three();
       table = { item, node };
       put(node, false);
-      both(heard || node, node);
+      both(heard && room(heard, node) ? heard : node, node);
     }
 
     const paper = (record) => h("div", { class: "sheet", tabIndex: -1 }, h("b", {}, record.where), h("p", {}, record.text));

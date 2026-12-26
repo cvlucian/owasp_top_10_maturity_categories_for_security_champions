@@ -233,15 +233,15 @@
       "Assign", async (doc, node) => {
         const chairs = $$("input[name=chair]:checked", node).map((box) => box.value);
         if (!chairs.length) throw new Error("Choose at least one person or agent.");
-        const { count: made, lighter, at } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
+        const { count: made, lighter, again, at } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
         preset = null;
-        const undo = press("Take them back", async () => { const gone = (await step("assign/back", { at })).count; await reload(`${plural(gone, "lesson is", "lessons are")} taken back.`); });
-        await reload(made ? [`${plural(made, "lesson is", "lessons are")} assigned.${lighter ? ` ${plural(lighter, "person has", "people have")} a staff chair. Where it does not cover an exam, the finished training counts.` : ""} `, undo] : "Everyone already had these lessons.");
-      }), h("p", { class: "back" }, sure("Take open lessons back", "The chosen people no longer have to do the chosen lessons. What is done stays done.", "Yes, take them back", async () => {
+        const undo = press(made === 1 ? "Take it back" : "Take them back", async () => { const gone = (await step("assign/back", { at })).count; await reload(`${plural(gone, "lesson is", "lessons are")} taken back.`); });
+        await reload(made ? [`${plural(made, "lesson is", "lessons are")} assigned.${again ? ` ${again < made ? `${again} of them ${again === 1 ? "was" : "were"}` : made === 1 ? "It was" : "All of them were"} done within the last year already.` : ""}${lighter ? ` ${plural(lighter, "person has", "people have")} a staff chair. Where it does not cover an exam, the finished training counts.` : ""} `, undo] : "Everyone already had these lessons.");
+      }), h("p", { class: "back" }, sure("Take open lessons back", ["The chosen people no longer have to do the chosen lessons. What is done stays done, and yearly lessons come back next year. ", h("label", { class: "tick" }, h("input", { type: "checkbox", name: "yearly" }), "Do not bring them back next year either")], "Yes, take them back", async () => {
         const doc = Object.fromEntries(new FormData($("form", assign))), chairs = ticked().map((item) => item.id);
         if (!doc.what || !chairs.length) throw new Error("Choose the lessons and the people above first.");
-        const gone = (await step("assign/back", { chairs, teachers: chosen(doc.what) })).count;
-        await reload(gone ? `${plural(gone, "open lesson is", "open lessons are")} taken back.` : "None of these lessons was open.");
+        const { count: gone, asleep } = await step("assign/back", { chairs, teachers: chosen(doc.what), yearly: $("input[name=yearly]", assign).checked });
+        await reload([gone ? `${plural(gone, "open lesson is", "open lessons are")} taken back.` : "None of these lessons was open.", asleep ? `${plural(asleep, "yearly return is", "yearly returns are")} stopped.` : null].filter(Boolean).join(" "));
       })));
       boxes.addEventListener("change", count);
       count();

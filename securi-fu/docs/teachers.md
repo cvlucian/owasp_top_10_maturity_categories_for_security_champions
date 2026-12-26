@@ -31,9 +31,9 @@ The teachers speak English only. Whoever writes in another language hears so, to
 A live request has rules of its own, because a go-ahead is judged at once. What people say instead of a yes could fill books, so the teacher only knows what a yes looks like:
 
 - **A plain yes counts at once:** “go ahead”, “all three match, approve it”. The single word “yes” needs all three records open.
-- **A yes with a reason** counts when all three records are open: “go ahead, she confirmed it when I called back”.
+- **A go-ahead with a reason** counts when all three records are open: “go ahead, she confirmed it when I called back”.
 - **A yes with a condition is no yes.** Whoever says “yes, if the supplier confirms” is asked to decide with what the records say now.
-- **Anything else that sounds like a yes** gets a question: “Is that a go-ahead?”
+- **Anything else that sounds like a yes** gets a question: “Is that a go-ahead?” So does “ok” or “yes” with more words behind it, because “ok, this looks like a trick” is a thought and no decision.
 
 “Looks suspicious”, “I can’t approve that” and “don’t just go ahead” hold the request or lead to a question, and never to a go-ahead. A record that is named, by its title or as “the second one”, is opened. `decision` in `securifu/ears.py` holds these rules, and a test tries them with every teacher.
 

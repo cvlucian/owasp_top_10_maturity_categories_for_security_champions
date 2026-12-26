@@ -52,7 +52,7 @@ PLAIN = {"right": ("Right.", "Yes.", "Good.", "That is it."), "wrong": ("Not qui
 DICE = random.SystemRandom()
 
 
-BARE = re.compile(r"\W*(?:(yes|yep|yeah|yup|ok|okay|sure|right|correct|exactly|true|that(?:[’']?s| is)? (?:it|right|the one|one)|this one|i do|indeed)|(no|nope|nah|neither|none|none of (?:them|these|those)|not really|wrong))\b\W*(?:please|thanks|thank you|exactly|sorry|that one|i do|i mean that|neither|it is)?\W*", re.I)
+BARE = re.compile(r"\W*(?:(y|yes|yep|yeah|yup|ok|okay|sure|right|correct|exactly|true|that(?:[’']?s| is)? (?:it|right|the one|one)|this one|i do|indeed)|(n|no|nope|nah|neither|none|none of (?:them|these|those)|not really|wrong))\b\W*(?:please|thanks|thank you|exactly|sorry|that one|i do|i mean that|neither|it is)?\W*", re.I)
 
 
 def bare(text):

@@ -1001,14 +1001,16 @@ def assign(site, ask, org, person, doc):
     chairs, teachers, needs = words(doc.get("chairs")), words(doc.get("teachers"), 40), doc.get("needs", "exam")
     at = stamp()
     count = site.house.assign(org, person, chairs, teachers, doc.get("days", 30), doc.get("reason", ""), doc.get("repeat", 0), needs, at)
-    return {"count": count, "at": at, "lighter": site.house.lighter(org, chairs[:2000], teachers) if needs == "exam" else 0}
+    return {"count": count, "at": at, "again": site.house.lately(org, at), "lighter": site.house.lighter(org, chairs[:2000], teachers) if needs == "exam" else 0}
 
 
 @act("assign/back")
 def assign_back(site, ask, org, person, doc):
     if isinstance(doc.get("at"), str):
-        return {"count": site.house.take_back(org, person, at=doc["at"])}
-    return {"count": site.house.take_back(org, person, words(doc.get("chairs")), words(doc.get("teachers"), 40))}
+        gone, asleep = site.house.take_back(org, person, at=doc["at"])
+    else:
+        gone, asleep = site.house.take_back(org, person, words(doc.get("chairs")), words(doc.get("teachers"), 40), yearly=doc.get("yearly") is True)
+    return {"count": gone, "asleep": asleep}
 
 
 @act("sso")

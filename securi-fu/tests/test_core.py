@@ -772,7 +772,11 @@ class TheHouse(Academy):
             self.assertEqual(self.house.lights(chair)["puck"], 0)
         self.assertEqual(self.house.assign(org, person, [chair], ["puck"], 7, "After an incident"), 1)  # A manager can wake it.
         self.assertEqual([t["reason"] for t in self.house.assignments(org, chair, True) if t["teacher"] == "puck"], ["After an incident"])
-        self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM assignments WHERE chair=? AND teacher='puck'", chair)["n"], 2)
+        with moved(days=340):  # The yearly one wakes up as well. The list shows the lesson once.
+            self.assertEqual(len(puck()), 2)
+        self.sit("puck", chair)
+        rows = [(row["done"] is not None, row["repeat_days"]) for row in self.store.all("SELECT * FROM assignments WHERE chair=? AND teacher='puck' ORDER BY done IS NULL, created", chair)]
+        self.assertEqual(rows, [(True, 365), (True, 0), (False, 365)])  # One exam closes both, and one yearly return remains.
 
     def test_lessons_can_be_taken_back(self):
         """A lesson for the wrong people goes away again, as long as it is open. The ledger remembers both steps."""
@@ -781,13 +785,30 @@ class TheHouse(Academy):
         self.sit("puck", chair)
         at = "2026-12-26T09:00:00Z"
         self.assertEqual(self.house.assign(org, person, [chair], ["cyrano", "malvolio"], 14, "By mistake", 365, at=at), 2)
-        self.assertEqual(self.house.take_back(org, person, at=at), 2)
+        self.assertEqual(self.house.take_back(org, person, at=at), (2, 0))
         self.house.assign(org, person, [chair], ["cyrano", "malvolio"], 14)
-        self.assertEqual((self.house.take_back(org, person, [chair], ["cyrano", "puck"]), [row["teacher"] for row in self.house.assignments(org) if not row["done"]]), (1, ["malvolio"]))
+        self.assertEqual((self.house.take_back(org, person, [chair], ["cyrano", "puck"]), [row["teacher"] for row in self.house.assignments(org) if not row["done"]]), ((1, 0), ["malvolio"]))
         self.assertTrue(any(row["teacher"] == "puck" and row["done"] for row in self.house.assignments(org)))  # What is done stays done.
         self.assertEqual([row["action"] for row in self.store.all("SELECT action FROM ledger WHERE org=? AND action LIKE 'assign%' ORDER BY seq", org)], ["assigned", "assigned", "assignments.taken-back", "assigned", "assignments.taken-back"])
         with self.assertRaises(Refused):
             self.house.take_back(org, "somebody else", at=at)
+
+    def test_a_lesson_from_last_year_stays_when_a_new_one_goes(self):
+        """The yearly return of a finished lesson sleeps. Whoever assigns the same lesson by mistake and takes it back finds everything as it was."""
+        org, person, chair = self.team()
+        self.house.assign(org, person, [chair], ["puck", "cyrano"], 14, "Every year", 365)
+        self.sit("puck", chair)
+        rows = lambda: {row["id"]: tuple(row) for row in self.store.all("SELECT * FROM assignments")}  # noqa: E731
+        before, at = rows(), "2026-12-26T09:00:00Z"
+        self.assertEqual((self.house.assign(org, person, [chair], ["puck", "cyrano", "malvolio"], 14, at=at), self.house.lately(org, at)), (2, 1))  # Cyrano is open anyway, and Puck was done this year.
+        self.assertEqual(self.house.take_back(org, person, at=at), (2, 0))
+        self.assertEqual(rows(), before)
+        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"]), (1, 0))  # Cyrano was open. The yearly return of Puck stays.
+        with moved(days=340):
+            self.assertEqual([row["teacher"] for row in self.house.assignments(org, chair, True)], ["puck"])
+        self.assertEqual(self.house.take_back(org, person, [chair], ["puck", "cyrano"], yearly=True), (0, 1))
+        with moved(days=340):
+            self.assertEqual(self.house.assignments(org, chair, True), [])
 
     def test_roles_change_and_an_owner_remains(self):
         org, person, _ = self.team()

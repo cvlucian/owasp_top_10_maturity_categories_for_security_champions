@@ -392,13 +392,23 @@ def named(said, labels):
 
 PLAIN = set("""yes yep yeah yup ok okay sure fine right good great well alright please go ahead on do it the a is are be all both each three two one of them they these those records record and so then i we us him her he she this that lets
     everything looks look seems seem in order clear clean approve approved approval agree agreed accept accepted permission access request granted confirm confirmed cleared have has seen see read opened checked check checks out from my your side works work for me you just now
-    happy with green light give gives proceed matches match fits fit adds up say says would will can may absolutely certainly definitely course means by am thing make made after reading checking opening looking having signed sign done ready let go through pass thanks thank to sounds sound back up use using keep send""".split())  # The words of a plain yes. The words of the request and of its records come on top.
+    happy with green light give gives proceed matches match fits fit adds up say says would will can may absolutely certainly definitely course means by am thing make made after reading checking opening looking having signed sign done ready here let go through pass thanks thank to sounds sound back up use using keep send""".split())  # The words of a plain yes. The words of the request and of its records come on top.
+ORDER = re.compile(r"\b(?:go ahead|go on|go for it|do it|proceed|approved?|accept(?:ed)?|i agree|agreed|let (?:it|them|him|her))\b")  # These words name a go-ahead. "Ok", "good" and "fine" also begin a thought: "ok, this looks like a trick".
+TODAY = re.compile(r"\b(?:go ahead|do it|proceed|approve|accept|i agree)\b")  # The visitor decides now. "She approved it" is what somebody else did.
+OTHERS = re.compile(r"\b(?:he|she|they)\b(?: \w+){0,3} (?:yes|approved?|accept(?:ed)?|agreed?|granted|happy|confirmed|signed|cleared|permission|(?:ok|okay|fine|good) with)\b")
+ONLY_READ = re.compile(r"\b(?:opened|read|seen|looked)\b(?!.*\b(?:fits?|match(?:es)?|fine|good|clear|clean|order|right|adds? up|back it|go ahead|do it|approve|proceed|no|nothing)\b)")  # "Yes, I have opened all of them" decides nothing yet.
+NAMED_FIRST = re.compile(r"(?:(?:yes|ok|okay|sure|then|so|please|just|i|we|would)\W+)*(?:go ahead|do it|proceed|(?:approve|accept)(?: (?:it|this|that))?) ?[,;:.]")
+I_SEE = re.compile(r"\W*(?:well|right|good|great)\W*")
+WONDERS = re.compile(r"(?:so i (?:just )?go\b|(?:so |and )?(?:is|are|am|do(?! (?:it|not)\b)|does|did|was|were|has|shall|should|(?:can|may|will|would|have|had) (?:i|we|you|he|she|it|they))\b)")  # A question without its mark.
 DENIES = re.compile(r"\b(?:not|no|never|nobody|none|nothing|neither|nor|cannot|without)\b")
 
 
 def plain_yes(text, act, labels):
     """Whether every word belongs to a plain yes. A list of everything that people say instead of a yes would never be complete, and a list of what they say for a yes is short."""
-    said = LETS.sub(" ", FINE.sub(" ", _plain(text)))
+    said = _plain(text)
+    if WONDERS.match(said) or ONLY_READ.search(said) or OTHERS.search(said) and not TODAY.search(OTHERS.sub(" ", said)):
+        return False
+    said = LETS.sub(" ", FINE.sub(" ", said))
     return not DENIES.search(said) and set(words(said)) <= PLAIN | set(words(act)) | {word for label in labels for word in words(label)}
 
 
@@ -411,6 +421,8 @@ def decision(text, act, labels):
         return None, places
     if move in ("go", "yes", None) and waits(rest, act):
         return "if", places
+    if move == "yes" and I_SEE.fullmatch(_plain(text)) or move in ("hold", "ask", "open", None) and NAMED_FIRST.match(_plain(text)):  # "Good" can also mean: I see. And when the words after "go ahead" sound like the opposite, that is worth a question.
+        return "sure", places
     if move == "go" and not plain_yes(text, act, labels):
         return ("reason" if reasoned(rest, _plain(act).split()[0]) else "sure"), places
     return move, places
@@ -435,16 +447,18 @@ def waits(text, act=""):
     return bool(yes and (AWAITS.match(said, yes[1]) or BORROWED.search(said[:yes[0]])))
 
 
-AGAINST_IT = re.compile(r"\b(?:but|except|however|though|although|unless|if|second thoughts?|rather|better|instead|wait|hold|stop|refuse|reject|decline|deny|no way|mistake|sorry|joking|kidding|sure|not (?:so |quite |really |very |yet |even )*(?:ok|okay|right|fine|good|allowed|safe|clear|possible|normal|yet|now|correct|true|enough|like this|convinced|happy))\b"
+AGAINST_IT = re.compile(r"\b(?:but|except|however|though|although|unless|if|second thoughts?|rather|better|instead|wait|hold|stop|refuse|reject|decline|deny|no way|mistake|sorry|joking|kidding|testing|sure|says?|said|dreams?|dead body|thief|attackers?|criminals?|not (?:my|our|his|her)|not (?:so |quite |really |very |yet |even )*(?:ok|okay|right|fine|good|allowed|safe|clear|possible|normal|yet|now|correct|true|enough|like this|convinced|happy))\b"
                         r"|\b(?:i|we)\b(?: \w+){0,2} not\b|^(?:not|never|do not)\b|^(?:please |first )*(?:(?:i|we) (?:will|would|want to|need to|have to|must|should|am going to) )?(?:ask|call|ring|phone|check|find out|clarify|open|show|read|see|look)\b")
 REASON = re.compile(r"\s*(?:[,;:.]+|\b(?:because|since|as)\b)\s*(.+)")
 NOTHING_BAD = re.compile(r"(?:no|none|nobody|nothing|neither|not (?:one|a single))\b(?! (?:way|idea|clue|thanks?|no|i|we|go|stop|sorry)\b)")
 
 
 def reasoned(rest, verb):
-    """Whether somebody says a clear yes and then why: "go ahead, no customer has ever used that address". The "no" belongs to the reason."""
+    """Whether somebody names the go-ahead and then says why: "go ahead, no customer has ever used that address". The "no" belongs to the reason."""
     yes = _yes(rest, verb)
-    found = REASON.match(rest, yes[1]) if yes and re.fullmatch(r"(?:(?:i|we|would|will) )*", rest[:yes[0]]) else None
+    if not yes or not re.search(rf"{ORDER.pattern}|\b{re.escape(verb)}\b", rest[yes[0]:yes[1]]):
+        return False
+    found = REASON.match(rest, yes[1]) if re.fullmatch(r"(?:(?:i|we|would|will) )*", rest[:yes[0]]) else None
     why = found[1] if found else ""
     if len(words(why)) < 3 or AGAINST_IT.search(why):
         return False
