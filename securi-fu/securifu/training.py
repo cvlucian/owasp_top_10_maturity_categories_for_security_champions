@@ -16,7 +16,7 @@ import re
 
 from . import author as writing
 from .company import stems
-from .ears import CLOSE, HAPPENS, against, agreed, choice, decision, denied, enough, foreign, named, signs, waits, words
+from .ears import CLOSE, HAPPENS, against, agreed, choice, decision, denied, denies, enough, foreign, named, signs, waits, words
 from .house import Refused, settle
 from .store import new_id, stamp
 
@@ -503,8 +503,10 @@ class Talk:
         if what and not asking:
             return "move", (what, None if what == "go" else only)
         what, mark = self.ears.move(text, act)
-        if what == "go" and waits(text):
+        if what == "go" and waits(text, act):
             return "condition", text
+        if what == "go" and denies(text):  # "You can't just go ahead" sounds like a yes and is none.
+            what = None
         if what and mark >= (0.85 if what == "go" else 0.7) and not asking:
             return "move", (what, None if what == "go" else only)
         return ("question", text) if asking or about >= KNOWN else ("open", [names[n] for n in places]) if places else ("unclear", text)
