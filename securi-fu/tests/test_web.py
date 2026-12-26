@@ -1361,6 +1361,8 @@ class Pages(Web):
         answers = [client.post("/api/v1/login", {"email": f"stranger{n}@example.com"}) for n in range(60)]
         self.assertEqual({answer.status for answer in answers}, {200})
         self.assertEqual(sum("link" in answer.json for answer in answers), 40)
+        known, unknown = ([client.post("/api/v1/login", {"email": address}).status for _ in range(6)] for address in ("worker7@example.com", "nobody7@example.com"))
+        self.assertEqual((unknown, known), ([200] * 5 + [429], [200] * 4 + [429] * 2))  # Worker 7 has had one link this morning. The numbers must not tell who is known here.
 
     def test_what_the_house_says_about_the_author_model(self):
         """Without it no page claims that a model writes something."""

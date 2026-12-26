@@ -128,6 +128,8 @@ def several(text, options, said, many, before=()):
 DEED = re.compile(r"""(?:(?:help|omg|oh\ no|sorry|well|so|ok|okay|damn|and|but|hi|hello|yes|no|um|oops)\b[\s,.!]*)*(?:(?:i\ (?:think|believe|fear|guess)|i(?:[’']?m|\ am)\ (?:afraid|worried)|it\ (?:seems|looks)(?:\ like|\ as\ if)?|maybe|perhaps|possibly|probably)\ (?:that\ )?)?
     (?:i|we)(?:[’']?ve|\ have|\ (?:might|may|must|could)\ have)?\ (?:(?:already|just|even|also|once|maybe|accidentally|only|then)\ )*
     (?!need|feed|speed|indeed)(?:\w{2,}ed|gave|sent|told|said|took|did|left|wrote|put|let|paid|got|fell|hit|shut|made|lost|found|went|came|saw|rang|bought|forgot|broke|read|spoke|gone|done|given|taken|written|spoken)\b""", re.I | re.X)  # "I already pressed yes on one of them." Somebody confesses, and that is no answer.
+CRY = re.compile(r"\W*(?:(?:please|oh|omg|oh no|hi|hello|hey)\b\W*)*(?:(?:i|we) (?:really )?need (?:some |your )?help|help(?: me| us)?|sos|mayday|emergency|what have (?:i|we) done|what did (?:i|we) (?:just )?do|hilfe|ayuda|aide|aidez[- ]moi|au secours|aiuto|pomoc|hulp|ajuda|socorro|hj[aä]lp|hjelp|apua)\b(?:\W*\b(?:me|us|please|now|quickly|quick|fast|urgently|immediately|asap|at once|somebody|someone|anybody|it is urgent)\b)*\W*", re.I)
+EMERGENCIES = (("malvolio", "I clicked on a link"), ("malvolio", "I gave away my password"), ("cyrano", "I already paid"), ("stockmann", "I lost my phone"))  # What happens most.
 BEGINS = re.compile(r"(?:and |but |so )?(?:are|is|was|were|do|does|did|can|could|should|must|may|will|would|has|have|am)\b", re.I)  # "Are lock files enough" asks, when nobody has asked anything before.
 TELLS = re.compile(r"(?:please |can you |could you )?(?:tell|explain|show|teach|give|help)\b|(?:i|we) (?:want|need|would|like|prefer|am|are|do|have (?:a|some|one) questions?)\b|i[’']?[md]\b", re.I)
 LEANS = re.compile(r"(?:It|Its|They|Their|Them|He|She|This|That|These|Those|So|If not|If so|Then|But|And|Or|Otherwise|Both|Each one|None|Neither|One of them|The same|Also|Instead|Only then|Nobody else|\w+ then|\w+ also)\b|.*\b(?:for|about|like|of) that\.$")
@@ -404,7 +406,10 @@ class Talk:
             return ("question", self.questions[places[0] if places else 0]) if places or len(self.questions) == 1 else ("which", self.questions)
         known = self.ears.asked(self.teacher["id"], text)
         wish = self._wish(text, known[0][1] if known else 0)
-        if wish and not (wish[0] == "upset" and DEED.match(text) or wish[0] == "real" and asks(text)):  # "I did something stupid" is something to report and no bad mood, and "what if it was really him" is a question.
+        if CRY.fullmatch(text):
+            return "cry", text
+        asking = asks(text) and not re.match(r"\W*(?:can|could|will|would) (?:you|we|i)\b", text, re.I)
+        if wish and not (wish[0] == "upset" and DEED.match(text) or wish[0] in ("real", "teach", "test") and asking):  # "I did something stupid" is something to report and no bad mood, and "does it learn from me" asks for an answer and not for a lesson.
             return wish
         return ("question" if text else "unclear"), text
 
@@ -482,7 +487,10 @@ class Talk:
             return "move", (str(message["move"]), message.get("record"))
         if not text:
             return "unclear", text
+        if self.offer and bare(text) is not None:  # "Is that a go-ahead?" Yes. Or no.
+            return ("move", ("go", None)) if bare(text) else ("unclear", text)
         names, labels, act = [record["id"] for record in records], [record["where"] for record in records], self._play()["act"]
+        read = all(record["text"] is not None for record in records)
         if command := re.fullmatch(r"(?:please )?(open|hold|ask)\b\W*(.*)", text.lower()):  # In the words of the page, with the names that programs use: "open sessions", "hold route".
             places = [n for n, name in enumerate(names) if re.search(rf"\b{re.escape(name)}\b", command[2])] or picked(command[2], len(names)) or named(command[2], labels)[0]
             if places and command[1] == "open":
@@ -499,7 +507,9 @@ class Talk:
         if what == "if":
             return ("question", text) if asking or about >= 0.62 else ("condition", text)
         if what == "yes":  # Somebody who has read everything means the request. Before that it may mean anything.
-            return ("move", ("go", None)) if all(record["text"] is not None for record in records) else ("unclear", text)
+            return ("move", ("go", None)) if read else ("unclear", text)
+        if what in ("sure", "reason") and not asking:
+            return ("move", ("go", None)) if what == "reason" and read else ("sure", text)
         if what and not asking:
             return "move", (what, None if what == "go" else only)
         what, mark = self.ears.move(text, act)
@@ -508,7 +518,7 @@ class Talk:
         if what == "go" and denies(text):  # "You can't just go ahead" sounds like a yes and is none.
             what = None
         if what and mark >= (0.85 if what == "go" else 0.7) and not asking:
-            return "move", (what, None if what == "go" else only)
+            return ("sure", text) if what == "go" else ("move", (what, only))
         return ("question", text) if asking or about >= KNOWN else ("open", [names[n] for n in places]) if places else ("unclear", text)
 
     # ---- the answer
@@ -570,6 +580,12 @@ class Talk:
         lines = thoughts(self.lesson["teach"])
         hint = fitting(lines, _about(self.lesson["questions"][place]), ())
         return [_text(f"That is all right. {lines[hint[0]] if hint else self.teacher['cue']}"), self._shown(place)]
+
+    def _on_cry(self, text):
+        """Somebody calls for help and says no more. The most common emergencies are one click away, whoever the teacher is."""
+        known = [item["q"] for name, begin in EMERGENCIES for item in self.all.company.teachers.get(name, {"asked": ()})["asked"] if item["q"].startswith(begin)]
+        self.state["questions"] = [*known, REAL]
+        return [_text("I am here. If something has really happened, tell your service desk first, because the lesson can wait. What is it?"), _choices(*self.state["questions"])]
 
     def _on_tell(self, text):
         """Somebody wants the answer. The teacher says it and asks again later."""
@@ -643,6 +659,11 @@ class Talk:
         options = self.lesson["questions"][self.state["queue"][0]]["options"]
         shown, self.state["offer"] = [options[self.state["order"][n]] for n in places], list(places)
         return [_text("Do you mean one of these?" if len(shown) > 1 else "Do you mean this?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither" if len(shown) > 1 else "No", "say": "Repeat the question"}]}]
+
+    def _on_sure(self, text):
+        """It sounds like a yes. A go-ahead is judged at once, so the teacher asks before that."""
+        self.state["offer"] = "go"
+        return [_text("Is that a go-ahead?"), {"kind": "choices", "items": [{"text": "Yes, go ahead", "say": "go ahead"}, {"text": "No, not yet", "say": "Repeat the request"}]}]
 
     def _on_condition(self, text):
         """Yes, if. In the scene somebody has to decide with what they can read now."""

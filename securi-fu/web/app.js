@@ -208,15 +208,24 @@
     function team() {
       const { team: figures, today } = house, people = house.chairs.length > 20 ? [...house.chairs].sort((a, b) => b.late - a.late) : house.chairs;  // In a long list the late ones come first.
       const everyone = (kind) => people.filter((item) => item.kind === kind).map((item) => item.id);
-      const picked = new Set(preset?.chairs || everyone("person"));
+      const picked = new Set(preset?.chairs || (people.length > 20 ? [] : everyone("person")));  // In a long list nobody is chosen unseen.
       const big = people.length > 20, begun = (item) => item.last || Object.keys(item.trained || {}).length;
       const KINDS = [["Everyone", () => true], ["Late", (item) => item.late], ["Not begun", (item) => item.kind === "person" && !begun(item)], ...(house.staff.room ? [["Full chairs", (item) => item.kind === "person" && !item.staff], ["Staff chairs", (item) => item.staff]] : []), ["Agents", (item) => item.kind === "agent"]].filter(([, fits], n) => !n || people.some(fits));
       const heard = (item) => [item.name, item.email, item.role, item.keeper_name].filter(Boolean).join(" ").toLowerCase();
       const boxes = h("div", { class: "pick" }, people.map((item) => h("label", {}, h("input", { type: "checkbox", name: "chair", value: item.id, checked: picked.has(item.id) }), h("span", {}, item.name, item.kind === "agent" ? h("small", {}, " agent") : null))));
-      const pick = (ids) => { for (const box of $$("input", boxes)) box.checked = ids.includes(box.value); };
+      const ticked = () => $$("input", boxes).filter((box) => box.checked).map((box) => people.find((item) => item.id === box.value));
+      /** The button says how many get the lesson, also those that a search hides. */
+      const count = () => {
+        const all = ticked(), agents = all.filter((item) => item.kind === "agent").length, humans = all.length - agents, hidden = $$("label", boxes).filter((label) => label.hidden && $("input", label).checked).length;
+        const button = $("button[type=submit]", assign);
+        button.textContent = all.length ? `Assign to ${[humans ? plural(humans, "person", "people") : null, agents ? plural(agents, "agent", "agents") : null].filter(Boolean).join(" and ")}` : "Choose somebody first";
+        button.disabled = !all.length;
+        $(".chosen", assign).textContent = hidden ? `${plural(hidden, "chosen one is", "chosen ones are")} not in sight.` : "";
+      };
+      const pick = (ids) => { for (const box of $$("input", boxes)) box.checked = ids.includes(box.value); count(); };
       const assign = h("section", { class: "part", id: "assign" }, h("h2", {}, "Assign lessons"), form([field("Lessons", lessons(preset?.what)),
         h("fieldset", {}, h("legend", {}, "For whom"), h("p", { class: "row-of" }, [["All people", () => pick(everyone("person"))], ...(big ? KINDS.slice(1) : KINDS.filter(([name]) => name === "Agents")).map(([name, fits]) => [name, () => pick(people.filter(fits).map((item) => item.id))]), ["Nobody", () => pick([])]].map(([text, work]) => h("button", { type: "button", class: "btn quiet small", onclick: work }, text))),
-          big ? h("input", { type: "search", placeholder: "Find somebody", "aria-label": "Find somebody in this list", autocomplete: "off", oninput: (event) => { const text = event.target.value.trim().toLowerCase(); [...boxes.children].forEach((label, n) => { label.hidden = !heard(people[n]).includes(text); }); } }) : null, boxes),
+          big ? h("input", { type: "search", placeholder: "Find somebody", "aria-label": "Find somebody in this list", autocomplete: "off", oninput: (event) => { const text = event.target.value.trim().toLowerCase(); [...boxes.children].forEach((label, n) => { label.hidden = !heard(people[n]).includes(text); }); count(); } }) : null, boxes, h("small", { class: "chosen", role: "status" })),
         h("div", { class: "pair" }, field("Time to do it", h("select", { name: "days" }, [14, 30, 60, 90].map((count) => h("option", { value: String(count), selected: count === 30 }, `${count} days`)))),
           field("Again", h("select", { name: "repeat" }, h("option", { value: "0" }, "Once"), h("option", { value: "365" }, "Every year"), h("option", { value: "90" }, "Every 90 days")))),
         field("Done when", h("select", { name: "needs" }, h("option", { value: "exam" }, "The exam is passed"), h("option", { value: "training" }, "The teacher says: you are done")), "A training is lighter. An exam gives a certificate."),
@@ -224,10 +233,18 @@
       "Assign", async (doc, node) => {
         const chairs = $$("input[name=chair]:checked", node).map((box) => box.value);
         if (!chairs.length) throw new Error("Choose at least one person or agent.");
-        const { count, lighter } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
+        const { count: made, lighter, at } = await step("assign", { chairs, teachers: chosen(doc.what), days: Number(doc.days), repeat: Number(doc.repeat), needs: doc.needs, reason: doc.reason });
         preset = null;
-        await reload(count ? `${plural(count, "lesson is", "lessons are")} assigned.${lighter ? ` ${plural(lighter, "person has", "people have")} a staff chair. Where it does not cover an exam, the finished training counts.` : ""}` : "Everyone already had these lessons.");
-      }));
+        const undo = press("Take them back", async () => { const gone = (await step("assign/back", { at })).count; await reload(`${plural(gone, "lesson is", "lessons are")} taken back.`); });
+        await reload(made ? [`${plural(made, "lesson is", "lessons are")} assigned.${lighter ? ` ${plural(lighter, "person has", "people have")} a staff chair. Where it does not cover an exam, the finished training counts.` : ""} `, undo] : "Everyone already had these lessons.");
+      }), h("p", { class: "back" }, sure("Take open lessons back", "The chosen people no longer have to do the chosen lessons. What is done stays done.", "Yes, take them back", async () => {
+        const doc = Object.fromEntries(new FormData($("form", assign))), chairs = ticked().map((item) => item.id);
+        if (!doc.what || !chairs.length) throw new Error("Choose the lessons and the people above first.");
+        const gone = (await step("assign/back", { chairs, teachers: chosen(doc.what) })).count;
+        await reload(gone ? `${plural(gone, "open lesson is", "open lessons are")} taken back.` : "None of these lessons was open.");
+      })));
+      boxes.addEventListener("change", count);
+      count();
       const status = (item) => [item.late ? `${item.late} late` : null, item.open - item.late > 0 ? `${item.open - item.late} open` : null].filter(Boolean).join(", ") || "Nothing open";
       const row = (item) => h("li", {}, mini(item.lights), h("div", {}, h("b", {}, item.name), h("small", {}, item.kind === "agent" ? `Agent of ${item.keeper_name || "nobody"}` : [item.email, item.role === "member" ? null : item.role, item.staff ? "staff chair" : null].filter(Boolean).join(" · "))),
         h("p", { class: item.late ? "bad" : null }, status(item), h("small", {}, [Object.keys(item.trained || {}).length ? plural(Object.keys(item.trained).length, "training done", "trainings done") : null, item.last ? `last seen on ${day(item.last)}` : "has not begun yet"].filter(Boolean).join(" · "))),
@@ -235,7 +252,7 @@
           house.staff.room ? h("p", {}, item.staff ? "Has a staff chair: exams with the teachers for everyone. " : "Has a full chair: exams with all teachers. ", press(item.staff ? "Give a full chair" : "Give a staff chair", async () => { await step("members/chair", { chair: item.id, staff: !item.staff }); await reload(`${item.name} has a ${item.staff ? "full" : "staff"} chair now.`); })) : null,
           item.person === me.id ? null : h("div", {},
           house.role === "owner" ? form([field("Role", h("select", { name: "role" }, [["member", "Member: sees their own chair"], ["manager", "Manager: assigns lessons and reads the evidence"], ["owner", "Owner: may do everything"]].map(([value, text]) => h("option", { value, selected: item.role === value }, text))))], "Change the role", async (doc) => { await step("members/role", { person: item.person, role: doc.role }); await reload("The role has changed."); }, "quiet") : null,
-          h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); }))))) : null);
+          item.role === "owner" && house.role !== "owner" ? null : h("p", {}, sure(`Remove ${item.name}`, "Their chair becomes free. Their certificates stop counting here.", "Yes, remove", async () => { await step("members/remove", { person: item.person }); await reload(`${item.name} is no longer on the list.`); }))))) : null);
       const list = h("ul", { class: "people" }), more = h("p", { class: "acts" }), look = { kind: KINDS[0], text: "", all: !big };
       const draw = () => {  // A long list shows the first ones, and the rest when somebody asks.
         const found = people.filter((item) => look.kind[1](item) && heard(item).includes(look.text)), shown = look.all ? found : found.slice(0, 20);
@@ -271,7 +288,7 @@
           }
         }
         unsent = [...failed.map(([text]) => text), ...left].join("\n");
-        const so = `${added ? plural(added, "person has", "people have") : "Nobody has got"} a chair now.`, open = failed.length + left.length;
+        const so = added ? `${plural(added, "person has", "people have")} a chair now.` : "No chair was given.", open = failed.length + left.length;
         await reload(open ? `${so} ${plural(open, "address is", "addresses are")} still in the field. ${failed.slice(-3).map(([, why]) => why).join(" ")}` : so);
       }));
     }

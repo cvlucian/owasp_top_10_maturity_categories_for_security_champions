@@ -774,6 +774,21 @@ class TheHouse(Academy):
         self.assertEqual([t["reason"] for t in self.house.assignments(org, chair, True) if t["teacher"] == "puck"], ["After an incident"])
         self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM assignments WHERE chair=? AND teacher='puck'", chair)["n"], 2)
 
+    def test_lessons_can_be_taken_back(self):
+        """A lesson for the wrong people goes away again, as long as it is open. The ledger remembers both steps."""
+        org, person, chair = self.team()
+        self.house.assign(org, person, [chair], ["puck"], 14)
+        self.sit("puck", chair)
+        at = "2026-12-26T09:00:00Z"
+        self.assertEqual(self.house.assign(org, person, [chair], ["cyrano", "malvolio"], 14, "By mistake", 365, at=at), 2)
+        self.assertEqual(self.house.take_back(org, person, at=at), 2)
+        self.house.assign(org, person, [chair], ["cyrano", "malvolio"], 14)
+        self.assertEqual((self.house.take_back(org, person, [chair], ["cyrano", "puck"]), [row["teacher"] for row in self.house.assignments(org) if not row["done"]]), (1, ["malvolio"]))
+        self.assertTrue(any(row["teacher"] == "puck" and row["done"] for row in self.house.assignments(org)))  # What is done stays done.
+        self.assertEqual([row["action"] for row in self.store.all("SELECT action FROM ledger WHERE org=? AND action LIKE 'assign%' ORDER BY seq", org)], ["assigned", "assigned", "assignments.taken-back", "assigned", "assignments.taken-back"])
+        with self.assertRaises(Refused):
+            self.house.take_back(org, "somebody else", at=at)
+
     def test_roles_change_and_an_owner_remains(self):
         org, person, _ = self.team()
         bo = self.house.add_member(org, person, "bo@example.com")

@@ -681,7 +681,7 @@ class House:
 
     # ---- assignments
 
-    def assign(self, org, actor, chairs, teachers, days=30, reason="", repeat_days=0, needs="exam"):
+    def assign(self, org, actor, chairs, teachers, days=30, reason="", repeat_days=0, needs="exam", at=None):
         """Give lessons to people and agents. `needs` says what closes them: the training, or the exam with its certificate. Where a staff chair does not cover an exam, the training closes the lesson."""
         self.need(org, actor, "owner", "manager")
         if not self.limits(org).get("team"):
@@ -690,7 +690,7 @@ class House:
             raise Refused("Choose a number of days between 1 and 400.")
         if needs not in ("exam", "training"):
             raise Refused("Choose training or exam.")
-        made = 0
+        made, at = 0, at or stamp()  # One moment for all of them, so that they can be taken back together.
         with self.store.tx() as db:
             for chair in chairs[:2000]:
                 seat = self.chair(chair, org)
@@ -707,10 +707,24 @@ class House:
                         db.execute("UPDATE assignments SET opens=?, due=?, reason=?, by=?, needs=? WHERE id=?", (stamp()[:10], due, why, actor, closes, old["id"]))
                     else:
                         db.execute("INSERT INTO assignments(id,org,chair,teacher,reason,opens,due,repeat_days,by,created,needs) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, stamp(), closes))
+                                   (new_id("as"), org, chair, teacher["id"], why, stamp()[:10], due, repeat_days, actor, at, closes))
                     made += 1
             self.store.note(org, actor, "assigned", org, count=made, teachers=[self.company.teacher(t)["id"] for t in teachers[:40]])
         return made
+
+    def take_back(self, org, actor, chairs=(), teachers=(), at=None):
+        """Lessons that nobody should have been given, or that are not needed any more. Only open ones go, with their yearly return, and the ledger remembers it. With `at` it is everything that this person gave at that moment."""
+        self.need(org, actor, "owner", "manager")
+        names = [teacher["id"] for teacher in map(self.company.teacher, teachers) if teacher]
+        with self.store.tx() as db:
+            if at:
+                names = [row["teacher"] for row in db.execute("SELECT DISTINCT teacher FROM assignments WHERE org=? AND by=? AND created=? AND done IS NULL", (org, actor, at))]
+                gone = db.execute("DELETE FROM assignments WHERE org=? AND by=? AND created=? AND done IS NULL", (org, actor, at)).rowcount
+            else:
+                gone = sum(db.execute("DELETE FROM assignments WHERE org=? AND chair=? AND teacher=? AND done IS NULL", (org, chair, name)).rowcount for chair in chairs[:2000] for name in names[:40])
+            if gone:
+                self.store.note(org, actor, "assignments.taken-back", org, count=gone, teachers=names)
+        return gone
 
     def lighter(self, org, chairs, teachers):
         """How many of these people have a staff chair that does not cover all exams of these teachers."""

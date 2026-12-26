@@ -348,7 +348,7 @@ LOOKS = re.compile(r"(?: (?:at|into|it|them|those|these|first|again|closer|that|
 OPENS = re.compile(r"(?:(?:yes|but|no|wait|please|can|could|may|i|we|would|will|want|need|like|to|let|me|us|you|just|first|then|ok|okay|and|have|a|now) )*(?:open|show|see|read|view|look at|look into|look|check|give me|inspect|study|check out)\b")
 REFUSES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|therefore|hence) )(?:no|nope|nah|never(?! mind)|stop|hold|halt|reject|refuse|decline|deny|cancel|veto)\b(?! (?:idea|clue|matter|worries))|\b(?:refuse|reject|decline|deny|hold it|hold this|hold that|stop it|stop this|stop that|(?:send|give|hand) (?:it|this|that|them|him|her) (?:back|away)|(?:of course|absolutely|certainly|definitely|probably|better|rather|let us|lets) not|not going to|stop here|do not buy|over my dead body|i pass|stays? here|freeze|back to (?:the )?sender|on hold|block|cancel|halt|veto|say no|no way|no go|switch(?:ed)? (?:it |this |that )?off|turn (?:it |this |that )?off"
                      r"|(?:do|would|will|should|must|can|could) not (?:do|let|go|pay|sign|send|release|proceed|agree|give|grant|start|merge|install|ship|close|reopen|use|keep|put|reset|show|retry|change|say yes|want)|not (?:ready|now|like this|yet))\b")
-UNSURE = re.compile(r"\b(?:not (?:so |quite |really |very |too |at all )?(?:sure|certain|convinced|clear)|unsure|maybe|perhaps|probably|possibly|i guess|i suppose|(?:i|we) hope|hopefully|hard to say|decides?|(?:you|he|she|they) think|your call|up to you|whatever you|if you say)\b")
+UNSURE = re.compile(r"\b(?:not (?:so |quite |really |very |too |at all )?(?:sure|certain|convinced|clear)|unsure|yeah,? right$|maybe|perhaps|probably|possibly|i guess|i suppose|(?:i|we) hope|hopefully|hard to say|decides?|(?:you|he|she|they) think|your call|up to you|whatever you|if you say)\b")
 LETS = re.compile(r"\b(?:not|never) (?:refuse|reject|decline|deny|hold|stop|block|cancel|halt|object)\b")
 ASKS_FIRST = re.compile(r"\b(?:ask|callback|call|ring|phone|find out|check with|speak to|talk to|need (?:to know )?more|more (?:information|info|details|facts)|clarify|enquire|inquire)\b")
 AGREES = re.compile(r"(?:^|[,;.:]\s*|\b(?:so|then|ok|okay|yes|and|let us|lets) )(?:yes|yep|yeah|yup|sure|go|approved)\b|\b(?:approve|accept|agree|agreed|proceed|go ahead|go on|go for it|do it|let it|let them|let him|let her|good to go|green light)\b|\b(?:good|ok|okay|fine) (?:by|with|for) me\b|\bworks for (?:me|us)\b|\b(?:by all means|absolutely|of course|certainly|definitely|make it so|(?:have|got) my (?:ok|okay|approval|blessing|yes)|(?:is|was) a yes)\b|^(?:confirmed|cleared)$|\b(?:permission|access|request) granted\b|\b(?:am|are) (?:fine|ok|okay|happy) with (?:it|this|that|them)\b|\b(?:it|they|he|she|this|that) (?:can|may) (?:go|go out|go through|pass)\b"
@@ -390,14 +390,30 @@ def named(said, labels):
     return sorted({place for place in found if place < len(labels)}), " ".join(rest.split())
 
 
-def decision(text, act, labels):
-    """What somebody decides about a request, in the few words that people use for it. Returns go, hold, ask, open, yes, if or nothing, and the places of the records that they name.
+PLAIN = set("""yes yep yeah yup ok okay sure fine right good great well alright please go ahead on do it the a is are be all both each three two one of them they these those records record and so then i we us him her he she this that lets
+    everything looks look seems seem in order clear clean approve approved approval agree agreed accept accepted permission access request granted confirm confirmed cleared have has seen see read opened checked check checks out from my your side works work for me you just now
+    happy with green light give gives proceed matches match fits fit adds up say says would will can may absolutely certainly definitely course means by am thing make made after reading checking opening looking having signed sign done ready let go through pass thanks thank to sounds sound back up use using keep send""".split())  # The words of a plain yes. The words of the request and of its records come on top.
+DENIES = re.compile(r"\b(?:not|no|never|nobody|none|nothing|neither|nor|cannot|without)\b")
 
-    A go-ahead is judged at once. So it needs a clear yes, no word that speaks against it, and no condition: "yes, if the supplier confirms" is an "if"."""
+
+def plain_yes(text, act, labels):
+    """Whether every word belongs to a plain yes. A list of everything that people say instead of a yes would never be complete, and a list of what they say for a yes is short."""
+    said = LETS.sub(" ", FINE.sub(" ", _plain(text)))
+    return not DENIES.search(said) and set(words(said)) <= PLAIN | set(words(act)) | {word for label in labels for word in words(label)}
+
+
+def decision(text, act, labels):
+    """What somebody decides about a request, in the few words that people use for it. Returns go, reason, sure, hold, ask, open, yes, if or nothing, and the places of the records that they name.
+
+    A go-ahead is judged at once. So "go" is a plain yes, "reason" a yes that says why, and "sure" anything that sounds like a yes and needs a question first. "Yes, if the supplier confirms" is an "if"."""
     move, places, rest = _decide(text, act, labels)
     if move in ("go", "yes") and re.match(r"(?:and |but |so |then )?(?:who|whose|what|why|how|where|which)\b", _plain(text)):  # "Who said I should go ahead"
         return None, places
-    return ("if" if move in ("go", "yes", None) and waits(rest, act) else move), places
+    if move in ("go", "yes", None) and waits(rest, act):
+        return "if", places
+    if move == "go" and not plain_yes(text, act, labels):
+        return ("reason" if reasoned(rest, _plain(act).split()[0]) else "sure"), places
+    return move, places
 
 
 def _yes(said, verb):
@@ -432,7 +448,7 @@ def reasoned(rest, verb):
     why = found[1] if found else ""
     if len(words(why)) < 3 or AGAINST_IT.search(why):
         return False
-    return bool(NOTHING_BAD.match(why)) or not any(form.search(why) for form in (ODD, GONE, UNSURE, OPENS))
+    return bool(NOTHING_BAD.match(why)) or not any(form.search(why) for form in (ODD, GONE, UNSURE)) and not OPENS.match(why)
 
 
 def _decide(text, act, labels):

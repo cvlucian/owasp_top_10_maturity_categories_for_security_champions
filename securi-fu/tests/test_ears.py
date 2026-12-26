@@ -159,6 +159,7 @@ class House(Academy):
                 for line in lines:
                     text, count = line.format(*(f"“{label}”" for label in labels), act=act[0].lower() + act[1:]), count + 1
                     found, places = ears.decision(text, act, labels)
+                    found = {"reason": "go", "sure": None}.get(found, found)  # A yes with a reason counts when all records are open. Before anything else that sounds like a yes the teacher asks: "Is that a go-ahead?"
                     self.assertFalse(found == "go" and what != "go", (name, text))
                     self.assertFalse(what == "open" and found == "open" and re.search(r"\{(\d)", line) and places != [int(re.search(r"\{(\d)", line)[1])], (name, text, places))
                     wrong += [(name, text, what, found)] if found != what else []

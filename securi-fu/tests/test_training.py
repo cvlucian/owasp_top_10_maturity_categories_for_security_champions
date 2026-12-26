@@ -205,6 +205,15 @@ class Talk(Talking):
             self.assertRegex(self.say({"say": said})["say"][0]["text"], "Malvolio. The answer there: (?:Report it now|Open the site)")
         self.begin("eliza")
         self.assertIn("tell your service desk first", self.say({"say": "I did something stupid"})["say"][0]["text"])
+        for said in ("Please help me quickly", "what have I done", "HELP!", "I need help now", "Hilfe!", "sos"):
+            self.begin("portia")
+            out = self.say({"say": said})
+            self.assertTrue(out["say"][0]["text"].startswith("I am here."), said)
+            self.assertEqual(len(out["say"][1]["items"]), 5)
+            self.assertIn("Call your bank now", self.say({"say": "I already paid. What do I do?"})["say"][0]["text"])
+        self.begin("eliza")
+        for said, answer in (("why is it so sure", "AI writes what sounds likely"), ("does it learn from me", "What you type goes to the company")):
+            self.assertIn(answer, self.say({"say": said})["say"][0]["text"], said)
         self.begin("malvolio")
         self.assertTrue(self.say({"say": "should I give my manager my password"})["say"][0]["text"].startswith("Nobody gets it"))
         self.say({"say": "Test me first"})

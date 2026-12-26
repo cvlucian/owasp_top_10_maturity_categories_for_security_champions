@@ -91,7 +91,10 @@
       "One more time please",
       "Sorry, what?",
       "What did you say?",
-      "Say it again please"
+      "Say it again please",
+      "Repeat the request",
+      "Show me the request again",
+      "What was the request?"
     ],
     "simpler": [
       "Can you explain that again in simpler words?",
