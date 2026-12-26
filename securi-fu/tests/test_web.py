@@ -26,6 +26,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from securifu import audit, bell, billing, doors, findings, launch, net, qr, stage, web
 from securifu.academy import Academy as Building
 from securifu.canon import b64u
+from securifu.company import rival
 from securifu.config import Config
 from securifu.keys import Keys, fingerprint
 from securifu.promptbook import check_book
@@ -870,7 +871,7 @@ class Offline(Web):
             self.addCleanup(building.store.close)
             self.assertEqual((len(building.company.teachers), building.company.teachers["puck"]["cue"], building.company.check()), (35, "Count what they do.", []))
             front = Client(web.Site(building)).get("/").body.decode()
-            self.assertFalse([word for word in ("SecureFlag", "£12", 'href="/plans"', 'href="/compare"') if word in front])
+            self.assertFalse([word for word in ("Coding labs", "£12", 'href="/plans"', 'href="/compare"') if word in front])
             self.assertIn("It talks with you", front)
 
 
@@ -1344,11 +1345,29 @@ class Pages(Web):
     def test_tables_say_what_a_cell_is(self):
         """On a phone each row of a table is a card, and a cell without the name of its column says nothing there."""
         client = self.client()
-        for path, head, count in (("/compare", "Published price", 5), ("/trust", "Needs a person", 3), ("/promptbook", "What changed", 35)):
+        for path, head, count in (("/compare", "Price", 3), ("/trust", "Needs a person", 3), ("/promptbook", "What changed", 35)):
             page = client.get(path).body.decode()
             table = page[page.index('class="list"'):page.index("</table>", page.index('class="list"'))]
             self.assertEqual(table.count(f'data-head="{head}"'), count, path)
             self.assertEqual(re.findall(r'<(?:td|th scope="row")(?! data-head)', table), [], path)
+
+    def test_no_other_provider_is_named(self):
+        """The owner wants no name of another training provider on the website. So no page, no answer to an agent and no file that a customer gets may hold one."""
+        client = self.client()
+        paths = re.findall(r"<loc>https?://[^/<]+([^<]*)</loc>", client.get("/sitemap.xml").body.decode())
+        self.assertGreater(len(paths), 50)
+        for path in {*paths, "/compare", "/llms.txt", "/app"}:
+            page = client.get(path or "/").body.decode("utf-8", "replace")
+            self.assertFalse(rival(html.unescape(re.sub(r"<[^>]*>", " ", page))) or rival(" ".join(re.findall(r'(?:href|content|alt|title)="([^"]*)"', page))), path)
+        root = pathlib.Path(__file__).resolve().parent.parent
+        for path in root.rglob("*"):
+            if path.is_file() and path.suffix in (".json", ".js", ".css", ".py", ".md", ".html", ".txt", ".svg", ".yaml", ".toml") and path.relative_to(root).parts[0] not in ("data", "dist"):
+                self.assertFalse(rival(path.read_text("utf-8", "replace")), path)
+        with mock.patch("securifu.company.UNNAMED", {hashlib.sha256(b"otherschool").hexdigest()[:12]}):
+            self.assertEqual([rival(text) for text in ("Other School’s labs", "https://www.other-school.example", "OtherSchool", "Another school")], [True, True, True, False])
+            teacher = json.loads(json.dumps(self.academy.company.teachers["cyrano"]))
+            teacher["cue"] = "Ask the Other School."
+            self.assertIn("names another training provider", " ".join(self.academy.company.problems(teacher)))
 
     def test_a_whole_office_comes_in_on_one_morning(self):
         """Two hundred colleagues share one address on the internet. Each of them gets a link and comes in. Strangers get the same answer as ever, but no more than forty links in an hour."""

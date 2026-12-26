@@ -5,6 +5,7 @@ the file version when they are published.
 """
 
 import functools
+import hashlib
 import json
 import math
 import pathlib
@@ -27,12 +28,22 @@ STYLE = [
 # Text that has no place in a lesson: links, commands and ready-made attack strings. A headline may name a tool, and it may not hold code.
 CODE = re.compile(r"https?://|/bin/(?:ba)?sh|<script|\bunion\s+select\b|\$\(|\bbase64\s+-d|\bnc\s+-|\.\./\.\./|\beval\(", re.I)
 UNSAFE = re.compile(CODE.pattern + r"|\b(?:curl|wget|chmod)\s|\b(?:powershell|msfvenom|mimikatz)\b", re.I)
+# We name no other training provider: not on the website, and not in a headline that a teacher found. Here stand only digests of the names.
+UNNAMED = set(("1dec710b3b1d 28822db838d6 2e8ba39438d0 2eb5e75ca964 47536f6e3ef0 48acac4472bc 4f87239ed917 53cd6bded8fe 5f2353e51b0d 62d9c7431865 "
+            "67ca1878df93 7031f5160acd 7fa93db198b5 8ebe2309c7a5 986abee47079 9df9295761b1 c553c6eb7ad4 d2dd6f9778ef d6e38d16687d d7d4f76b36ef "
+            "d906a51e671e f1dcf7e40ac4 f4e2c6233a25").split())
 LINK = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/[A-Za-z0-9._~%/?&=+,:;@#-]{0,280}")
 DAY = re.compile(r"20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
 
 COMMON = set("about above after again against agent all also and any are asks because been before being but can could did does doing done each few for from had has have how into its just more most not now "
              "off once one only other our out over own protect same she should some somebody someone such task than that the their them then there these they thing this those through too two under until very want "
              "wants was were what when where which while who whom why will with without would you your".split())
+
+
+def rival(text):
+    """Whether a text names another training provider, written as one word, two or three."""
+    found = re.findall(r"[a-z0-9]+", text.lower())
+    return any(hashlib.sha256("".join(found[n:n + many]).encode()).hexdigest()[:12] in UNNAMED for n in range(len(found)) for many in (1, 2, 3))
 
 
 def stems(text):
@@ -59,6 +70,8 @@ def _text(value, limit, path, bad, trap=False):
     bad += [f"{path} {problem}" for pattern, problem in STYLE if pattern.search(value)]
     if UNSAFE.search(value):
         bad.append(f"{path} contains a link or something that looks like a command")
+    if rival(value):
+        bad.append(f"{path} names another training provider, and we name none")
     if not value.isprintable() or BLANK.search(value):
         bad.append(f"{path} contains line breaks or invisible characters")
     elif not trap and screen(value):
@@ -176,6 +189,8 @@ def check_headline(item, feeds):
         bad.append("a headline has a length or content that we do not accept")
     elif screen(item["title"]):
         bad.append("a headline gives orders or hides text")
+    elif rival(f"{item['title']} {said}"):
+        bad.append("a headline names another training provider, and we name none")
     if not DAY.fullmatch(item["date"]):
         bad.append("a headline has no date")
     return bad

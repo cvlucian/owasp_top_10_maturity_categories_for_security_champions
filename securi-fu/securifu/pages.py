@@ -346,7 +346,7 @@ class Pages:
                 f'<p class="meta" data-more>With your own sign-in, your own installation and a teacher of your own: {money(yearly(large, full, staff))} a year.</p></div></div>')
 
     def fit(self):
-        """Who trains whom: one row for us and one for each alternative. A seat is taken, half taken or empty."""
+        """Who trains whom: one row for us and one for each other kind of training. A seat is taken, half taken or empty."""
         data = self.company._read("compare.json")
         words = {"yes": "", "half": "In part. ", "no": "No. "}
 
@@ -354,7 +354,7 @@ class Pages:
             return "".join(f'<td data-who="{e(who["name"])}"><div class="sits-{seats[who["id"]][0]}">{self.living(who["id"] if seats[who["id"]][0] != "no" else "nobody")}<span><span class="hide">{words[seats[who["id"]][0]]}</span>{e(seats[who["id"]][1])}</span></div></td>' for who in data["learners"])
         head = "".join(f'<th scope="col">{e(who["name"])}</th>' for who in data["learners"])
         others = "".join(f'<tr><th scope="row">{e(item["name"])}<small>{e(item["is"])}</small></th>{cells(item["seats"])}</tr>' for item in data["others"])
-        return (f'<table class="fit"><caption class="hide">Who trains whom. As published on {date(data["checked"])}.</caption><thead><tr><th scope="col"><span class="hide">Product</span></th>{head}</tr></thead>'
+        return (f'<table class="fit"><caption class="hide">Who trains whom. As of {date(data["checked"])}.</caption><thead><tr><th scope="col"><span class="hide">Kind of training</span></th>{head}</tr></thead>'
                 f'<tbody><tr class="ours"><th scope="row">Securi Fu<small>{e(data["ours"]["is"])}</small></th>{cells(data["ours"]["seats"])}</tr>{others}</tbody></table>')
 
     def rehearsal(self):
@@ -446,27 +446,32 @@ class Pages:
     def fair(self):
         """What we say about others, and how somebody can correct us."""
         data, contact = self.company._read("compare.json"), self.company.plans["seller"]["contact"]
-        return e(data["note"].replace("{day}", date(data["checked"]))) + (f' If something has changed, <a href="mailto:{e(contact)}">write to us</a> and we correct it.' if "@" in contact else "")
+        return e(data["note"].replace("{day}", date(data["checked"]))) + (f' If something is not right, <a href="mailto:{e(contact)}">write to us</a> and we correct it.' if "@" in contact else "")
 
     def compare(self):
+        """What a customer gets here and what other kinds of training give. It names no provider."""
         data = self.company._read("compare.json")
-        plans = {plan["id"]: plan for plan in self.company.plans["plans"]}
-        team = data["team"]
-        firm, aware = data["firm"], data["awareness"]
-        rows = "".join(f'<tr><th scope="row">{e(item["name"])}</th><td>{e(item["price"])} <span class="meta">{e(item["per"])}. {e(item["larger"])}</span></td><td>{e(item["team"])}</td><td>{e(item["firm"])}</td></tr>' for item in data["others"])
-        rows += f'<tr><th scope="row">{e(aware["name"])}</th><td>{e(aware["short"])} <span class="meta">{e(aware["per"])}</span></td><td>Not made for this</td><td>{e(aware["firm"])}</td></tr>'
-        full, staff = (steps_of(plans["business"], kind)[0]["price"] * 12 for kind in ("full", "staff"))
-        inside = firm["people"] - firm["builders"]
-        others = "".join(f'<article id="{item["id"]}"><h3>{e(item["name"])}</h3><p>{e(item["strong"])}</p><p><b>{e(item["take"])}</b></p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in item["sources"])}</p></article>' for item in data["others"])
-        costs = table("Prices", ["Product", "Published price", f'A software team of {team}', f'A company of {firm["people"]}, where {firm["builders"]} build software'], f'<tr class="ours"><th scope="row">Securi Fu Business</th><td>{money(full)} or {money(staff)} <span class="meta">a person and year: a full chair with all teachers and {plans["business"]["limits"]["agents"]} AI agents, or a staff chair with the teachers for everyone</span></td><td>{money(yearly(plans["business"], team))}, with {team * plans["business"]["limits"]["agents"]} AI agents</td><td>{money(yearly(plans["business"], firm["builders"], inside))} for all {firm["people"]}, with {firm["builders"] * plans["business"]["limits"]["agents"]} AI agents</td></tr>{rows}')
-        body = self.head("Which one do you need?", "SecureFlag, Secure Code Warrior and SecDim teach developers to write safe code. Securi Fu teaches everyone to make safe decisions, and your AI agents too. Many teams need both.", who="portia", story="{who} reads the small print before she decides.") + f"""
+        plan, team, firm = {plan["id"]: plan for plan in self.company.plans["plans"]}["business"], data["team"], data["firm"]
+        many, inside, about = plan["limits"]["agents"], firm["people"] - firm["builders"], lambda item, people=1: f"about {money(item['year'][0] * people)} to {money(item['year'][1] * people)}"
+        full, staff = (steps_of(plan, kind)[0]["price"] * 12 for kind in ("full", "staff"))
+        cost = yearly(plan, firm["builders"], inside)
+        rows = "".join(f'<tr><th scope="row">{e(item["name"])}</th><td>{about(item)} <span class="meta">a person and year</span></td>'
+                       f'<td>{about(item, team) if item["whom"] == "builders" else "Not made for this"}</td>'
+                       f'<td>{about(item, firm[item["whom"]])} {"for the " + str(firm["builders"]) + " who build" if item["whom"] == "builders" else "for all " + str(firm["people"])}</td></tr>' for item in data["others"])
+        costs = table("Prices", ["Kind of training", "Price", f"A software team of {team}", f'A company of {firm["people"]}, where {firm["builders"]} build software'], f'''<tr class="ours"><th scope="row">Securi Fu Business</th>
+<td>{money(full)} or {money(staff)} <span class="meta">a person and year: a full chair with all teachers and {many} AI agents, or a staff chair with the teachers for everyone</span></td>
+<td>{money(yearly(plan, team))}, with {team * many} AI agents</td><td>{money(cost)} for all {firm["people"]}, with {firm["builders"] * many} AI agents</td></tr>{rows}''')
+        low, high = (sum(item["year"][n] * firm[item["whom"]] for item in data["others"]) for n in (0, 1))
+        choice = "".join(f'<article id="{e(item.get("id", "ours"))}"><h3>{e(item["take"])}</h3><p>{e(item["strong"])}</p></article>' for item in (data["ours"], *data["others"]))
+        body = self.head("Which one do you need?", "Coding labs teach developers to repair code. Awareness training shows everybody what a fake mail looks like. Securi Fu teaches everyone to decide well, and your AI agents too.", who="portia", story="{who} reads the small print before she decides.") + f"""
 <section class="wrap" id="who"><h2>Who gets a seat</h2>{self.fit()}<p class="after">{self.fair()}</p></section>
-<section class="wrap" id="price"><h2>What a year costs</h2><p class="lead">Published prices for one year, before tax. We do not convert currencies, because rates change every day.</p>
-{costs}</section>
-<section class="wrap" id="take"><h2>When another one is the better choice</h2><div class="trio">{others}</div></section>
-<section class="wrap split" id="awareness"><div><h2>And training against phishing?</h2><p>{e(aware["says"])}</p><p><b>{e(aware["take"])}</b></p><p class="meta">{" · ".join(f"<a href=\"{e(url)}\" rel=\"noopener\">{e(label)}</a>" for label, url in aware["sources"])}</p></div>
-<div><h2>What we have not found elsewhere</h2><p>An exam that an AI agent sits itself, with a licence for exactly one build and a gate that asks for it. On {date(data["checked"])} we looked through the public pages of all four. We found training about agents, and tools that watch or steer them.</p><p class="acts"><a class="btn" href="/#agents">Watch an agent sit the exam</a><a class="btn quiet" href="/plans">Prices</a></p></div></section>"""
-        return self.shell("Securi Fu compared", body, path="/compare", about="Securi Fu next to SecureFlag, Secure Code Warrior, SecDim and KnowBe4: who gets trained, what it costs, and when another product is the better choice.")
+<section class="wrap" id="price"><h2>What a year costs</h2><p class="lead">Take a company of {firm["people"]} people, where {firm["builders"]} build software.</p>
+<dl class="figures"><div><dt>{money(cost)}</dt><dd>Securi Fu Business for all {firm["people"]}, and {firm["builders"] * many} AI agents learn with them.</dd></div><div><dt>from {money(low)}</dt><dd>to about {money(high)}: coding labs for the {firm["builders"]} who build, and awareness training for all {firm["people"]}.</dd></div><div><dt>{money(round(cost / firm["people"]))}</dt><dd>for each person in a year with Securi Fu, on average.</dd></div></dl>
+{costs}<p class="after">For one year, before tax. For the other kinds we took the prices that providers publish for small teams, and rounded them. Larger teams usually get an offer.</p></section>
+<section class="wrap" id="take"><h2>When to take which</h2><div class="trio">{choice}</div></section>
+<section class="wrap split" id="honest"><div><h2>What we do not have</h2><p>Labs where developers repair code, and test mails that show who clicks. If you need one of them, take it next to us. A talk with a teacher and practice with code do not get in each other’s way.</p></div>
+<div><h2>What we have not found elsewhere</h2><p>An exam that an AI agent sits itself, with a licence for exactly one build and a gate that asks for it. On {date(data["checked"])} we looked through the public pages of four providers. We found lessons about agents, and tools that watch or steer them.</p><p class="acts"><a class="btn" href="/#agents">Watch an agent sit the exam</a><a class="btn quiet" href="/plans">Prices</a></p></div></section>"""
+        return self.shell("Securi Fu compared", body, path="/compare", about="Securi Fu next to coding labs and awareness training: who gets trained, what a year costs, and when another kind of training is the better choice.")
 
     def _draw_rehearsal(self, day):
         cast = [doc for name in ("cyrano", "malvolio", "rosencrantz", "titania") if (doc := self.company.teachers.get(name))] or list(self.company.teachers.values())
@@ -538,8 +543,8 @@ class Pages:
         own, private = self.company.teacher("F6"), self.academy.config.private
         last = "" if own else f"""<section class="pale last-seat"><div class="wrap"><div class="rises"><h2>The last seat is yours</h2><p class="lead">Seat F6 stays empty until you fill it. Take your own last incident, change the names, and turn it into a teacher that nobody in your team will forget.</p><p class="acts"><a class="btn big" href="/empty-chair">Fill the empty chair</a></p></div><img src="{self.asset('/art/chair/40.webp')}" alt="The empty green chair with the number F6" width="760" height="800" loading="lazy"></div></section>"""
         versus = '<section class="wrap" id="how"><h2>How it works</h2>' if private else f"""<section class="wrap" id="compare"><h2>Coding labs train developers. Securi Fu trains the whole room.</h2>
-<p class="lead">SecureFlag, Secure Code Warrior and SecDim teach developers with hands-on code, and they do it well. Risky decisions also happen in an inbox, in a payment run, in a chat with an assistant, and inside an AI agent.</p>
-{self.fit()}<p class="after">{self.fair()} <a class="more" href="/compare">The full comparison, with prices and sources</a></p>"""
+<p class="lead">Coding labs teach developers with hands-on code, and they do it well. Awareness training shows everybody what a fake mail looks like. Risky decisions also happen in a payment run, in a chat with an assistant, and inside an AI agent.</p>
+{self.fit()}<p class="after">{self.fair()} <a class="more" href="/compare">The full comparison, with prices</a></p>"""
         prices = "" if private else f"""<section class="wrap" id="plans"><h2>Learning is free. You pay for proof.</h2><p class="lead">All teachers, talks and practice cost nothing. Exams, certificates, licences and records for a team are paid.</p>{self.plans_block()}</section>"""
         body = f"""<section class="hero"><div class="wrap" data-hero data-frames="/art/chair/{{}}.webp?v={self.frames}">
 <div class="say"><h1>Security training you can talk to</h1>
