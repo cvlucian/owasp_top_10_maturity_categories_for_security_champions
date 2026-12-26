@@ -73,9 +73,11 @@ Open `https://securi-fu.pages.dev`. Everything works there except the links in m
 
 ### 6. Mail
 
-Compute, Email Service, Email Sending, Onboard Domain, `securi.foo`. Cloudflare adds the records itself, under names of their own, so the records of your mailbox stay as they are. The house sends as `house@securi.foo` and needs no password for it. If you want to receive mail at your domain too, set up Email Routing next to it, or keep the service that you have.
+If you have a mailbox at your domain, for example at iCloud or Google, begin with one record of your own. In the DNS records, add type TXT, name `_dmarc`, content `v=DMARC1; p=none`. Without it, Cloudflare adds one that says `p=reject`, and that tells the world to reject every mail that cannot be checked, yours included. Make it stricter once your own mails arrive as well.
 
-If you have a mailbox at your domain, for example at iCloud or Google, look at the record `_dmarc` afterwards. When there was none, Cloudflare adds one that says `p=reject`. That tells the world to reject every mail that cannot be checked, yours included. Change it to `p=none`, and make it stricter once your own mails arrive as well.
+Then: Compute, Email Service, Email Sending, Onboard Domain, `securi.foo`. Cloudflare adds the records itself, under names of their own, so the records of your mailbox stay as they are. The house sends as `house@securi.foo` and needs no password for it. If you want to receive mail at your domain too, set up Email Routing next to it, or keep the service that you have.
+
+In the settings of the domain there, switch off that sent mails can be read in the log. Ours hold sign-in links.
 
 ### 7. Connect the domain
 

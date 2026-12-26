@@ -127,6 +127,7 @@ class Checked(unittest.TestCase):
                 (bucket, None, "There is no R2 bucket"),
                 (f"{bucket}/domains/managed", {"enabled": True}, "open to everybody"),
                 (f"{zone}/email/sending/subdomains", [], "does not send mail"),
+                (f"{zone}/email/sending/subdomains", lambda found: [{**found[0], "preview_enabled": True}], "readable in its log"),
                 (f"{zone}/settings/ssl", {"value": "flexible"}, "Full (strict)"),
                 (f"{zone}/settings/browser_check", {"value": "on"}, "programs are our guests"),
                 (f"{zone}/settings/security_level", {"value": "under_attack"}, "Under Attack"),

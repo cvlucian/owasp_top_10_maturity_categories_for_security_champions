@@ -1,6 +1,6 @@
 # Privacy
 
-Draft of 25 December 2026. A lawyer has not checked this text yet.
+Draft of 26 December 2026. A lawyer has not checked this text yet.
 
 This page says what Securi Fu stores, why, and for how long. We ask for as little as the work needs. There are no advertising cookies, no trackers and no files from other websites on our pages.
 
@@ -43,8 +43,8 @@ Do not put passwords, customer data or other secrets into a question.
 
 ## Who else receives data
 
-- **Email.** Our mail provider delivers sign-in links and reminders. [Name of the provider]
-- **Hosting.** Our servers run at [name and country of the provider].
+- **Email.** Cloudflare, Inc. in the United States delivers our sign-in links and reminders.
+- **Hosting.** Our servers run at Cloudflare, Inc. as well. The house with its database and all copies of it stay in data centres inside the European Union. On its way there, each request passes through the data centre of Cloudflare that is closest to you.
 - **Payment.** Stripe handles payments. We never see your card number. We receive your billing name, address and tax number from Stripe.
 - **Your own sign-in service.** If your organisation uses single sign-on, it tells us your address and name.
 
@@ -55,7 +55,7 @@ Do not put passwords, customer data or other secrets into a question.
 - When you close your account, we remove your address, your name, your passkeys, your connection to Google or LinkedIn and the content of the certificates from your own chair.
 - An organisation that gave you a chair keeps its records about you when you leave, with your name and your address as they were on that day. They stay until its owner deletes them. Ask the organisation for that.
 - The codes in the ledger stay, because the ledger has to stay whole.
-- Copies of the database are kept for [number] days. If we ever have to put one back, accounts that were closed since stay closed.
+- Copies of the database are kept for seven days. If we ever have to put one back, accounts that were closed since stay closed.
 
 ## Your rights
 

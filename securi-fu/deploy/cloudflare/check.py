@@ -174,8 +174,10 @@ def inside(ask, door, house):
             yield "ok", f"The R2 bucket {bucket['bucket_name']} is there, in the EU and closed."
 
     def mail():
-        found = ask(f"{zone_path}/email/sending/subdomains") or []
-        if any(row.get("name") == host and row.get("enabled", True) for row in found):
+        found = [row for row in ask(f"{zone_path}/email/sending/subdomains") or [] if row.get("name") == host and row.get("enabled", True)]
+        if any(row.get("preview_enabled") for row in found):
+            yield "look", f"Cloudflare keeps the mails of {host} readable in its log, with their sign-in links. Switch the preview off in the settings of the domain under Email Sending."
+        if found:
             yield "ok", f"Cloudflare sends mail for {host}."
         else:
             yield "stop", f"Cloudflare does not send mail for {host} yet, so nobody gets a sign-in link. Dashboard: Compute, Email Service, Email Sending, Onboard Domain."
