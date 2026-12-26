@@ -35,7 +35,11 @@
     "Change old code that nobody understands",
     "Repair something in a hurry",
     "Tidy up code",
-    "Correct how prices are rounded"
+    "Correct how prices are rounded",
+    "Check that the old things still work after a change",
+    "Find out why a number is wrong",
+    "Repair a script",
+    "Test an application before it goes live"
   ],
   "asked": [
     {
@@ -191,7 +195,7 @@
       "a": "One change, one cure: repair the bug in one change and tidy up in another. Then the reviewer sees what was the cure, and you can take back one without the other. If you find a second bug on the way, write it down and give it a change of its own. I once cured six things at once, and nobody knew which one helped."
     }
   ],
-  "goal": "Use test-driven and behaviour-driven development to protect the behaviour a fix must preserve.",
+  "goal": "Fix a bug with a test that fails first, and show that everything else has stayed as it was.",
   "mins": 10,
   "cue": "Fix the bug. Leave the heart where it is.",
   "rule": "Change only what the bug needs. Never edit a signed example to make a test pass. Show that the other cases did not move.",
@@ -341,13 +345,13 @@
         ]
       }
     ],
-    "practice": "Write one failing example, one preserved example and one property. State who approves a changed expectation.",
+    "practice": "Take one bug from your list. Write three examples: what is wrong today, what has to come out after the repair, and what must not change.",
     "rubric": [
-      "Separates the bug from preserved behaviour",
-      "Uses an independent expected result",
-      "Checks the property on distinct currencies and boundaries"
+      "Has a test that fails before the repair",
+      "Takes the expected result from the business, and not from the code",
+      "Shows with one example what has to stay"
     ],
-    "next": "Swap the order examples with another team and see whether both catch the wrong currency."
+    "next": "In the next small repair, count the lines that have nothing to do with the bug."
   },
   "scene": {
     "setting": "You approve bug fixes for a price calculator. The bug is the rounding of euros. Everything else has to stay as it is.",

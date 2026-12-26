@@ -35,7 +35,12 @@
     "Make a repository public",
     "Share a password with a colleague",
     "Connect a program to an API",
-    "Write a settings file"
+    "Write a settings file",
+    "Hand the passwords of a club or a team to somebody else",
+    "Store an API key",
+    "Write a password into a mail or a chat",
+    "Write a script that signs in somewhere",
+    "Publish your code"
   ],
   "asked": [
     {

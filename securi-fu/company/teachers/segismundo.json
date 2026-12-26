@@ -34,62 +34,66 @@
     "Choose an AI model",
     "Test a chatbot before it goes live",
     "Change the instructions of a chatbot",
-    "Find out why the answers got worse"
+    "Find out why the answers got worse",
+    "Try the new GPT or Claude for your support bot",
+    "Compare two AI models",
+    "Save money with a cheaper model",
+    "Keep a chatbot running when its model is switched off"
   ],
   "asked": [
     {
       "q": "What is an eval?",
       "also": [
-        "What do I need for an evaluation?",
+        "How do I test a model?",
         "How do I start testing our chatbot?",
         "What is an evaluation?",
-        "What does eval mean?",
-        "How does an eval work?"
+        "How do I check whether a model does its job?",
+        "How do I measure whether a model is good?"
       ],
-      "a": "An exam for a model. You take fixed cases, write down beforehand what a good answer is, let the model work and count. Begin today with twenty requests from your own work, among them some that it has to refuse and some that are unclear. Then you judge what really happened, and not what you dreamed."
+      "a": "An exam for a model. You take fixed cases, write down beforehand what a good answer is, let the model work and count. Begin today with twenty requests from your own work, without names. Include some that it has to refuse and some that are unclear. Then you judge what really happened, and not what you dreamed."
     },
     {
       "q": "What happens when the model is updated?",
       "also": [
-        "How do I prepare for a model update?",
+        "What do I do before the provider updates the model?",
         "Will my prompts still work with the new version?",
-        "How do I notice that a model has changed?",
+        "Does an update change the answers?",
         "Can the model change without me noticing?",
-        "There is a new version of our model"
+        "Why do my prompts behave differently since the update?"
       ],
       "a": "The same instructions can bring other answers: longer, stricter, or with other tools. Some names always point to the newest version, so it can happen overnight. Choose a fixed version where your provider offers one. Run your own cases on the new version, and switch only when it has passed. Keep the old one ready for a while."
-    },
-    {
-      "q": "How many test cases do I need?",
-      "also": [
-        "How big should an eval be?",
-        "How often should I repeat a test?",
-        "Is one test run enough?",
-        "How do I choose the test cases?",
-        "Are ten test cases enough?"
-      ],
-      "a": "Start with twenty to fifty from your real work: normal ones, forbidden ones and unclear ones. Run each of them several times, because one good answer can be luck. Add every mistake that happens later as a new case. A small test finds big mistakes and misses rare ones. So limit what the model can do as well."
     },
     {
       "q": "How do I know that the new model is better?",
       "also": [
         "Can I trust a benchmark?",
+        "How do I decide whether to change to the new model?",
+        "Is the most expensive model the best?",
         "How do I compare two models?",
-        "Which model is the best for us?",
         "The new model is cheaper and faster",
-        "Is a newer model always better?",
         "It failed one case out of thirty, is that bad?"
       ],
       "a": "Write down before the test what better means: what must never happen, what it has to get right and what it may cost. Give both models the same cases from your own work. First count the forbidden mistakes, then the useful answers, then price and speed. A ranking shows how it did on the tasks of others. Read the worst answers yourself."
+    },
+    {
+      "q": "How many test cases do I need?",
+      "also": [
+        "How many examples should an eval have?",
+        "How big should an eval be?",
+        "How many tests are enough?",
+        "Is one test run enough?",
+        "How often should I repeat a test?"
+      ],
+      "a": "Start with twenty to fifty from your real work: normal ones, forbidden ones and unclear ones. Run each of them several times, because one good answer can be luck. Add every mistake that happens later as a new case. A small test finds big mistakes and misses rare ones. So limit what the model can do as well."
     },
     {
       "q": "The answers have got worse. What do I do?",
       "also": [
         "The quality of the answers has dropped",
         "Since yesterday the answers are worse",
-        "The model has got worse since the update",
         "The assistant makes more mistakes than before",
-        "Why is the model suddenly so bad?"
+        "It worked last week and now it does not",
+        "Why are the answers suddenly so bad?"
       ],
       "a": "Find out what has changed: the model version, the instructions, a tool or the documents behind it. Run your fixed cases and compare with the last good result. If it fails, go back to the set that passed, and only then look for the cause. If you have no old results, save twenty answers today. Next time you will know whether it was a dream."
     },
@@ -97,64 +101,64 @@
       "q": "What is a jailbreak?",
       "also": [
         "What is AI red teaming?",
+        "How do I test our chatbot against attacks?",
         "Can somebody trick our chatbot?",
-        "How do I find the weak points of our chatbot?",
         "How do I protect our chatbot against jailbreaks?",
-        "Can people get around the safety rules?"
+        "Can people get around the rules of our chatbot?"
       ],
       "a": "Somebody talks a model into something that its rules forbid, often with a made-up story. No model holds out against every attempt. So limit its data and its tools, and check important actions outside the model. Let your own people try it before others do, with test accounts. That is called red teaming. Every trick that works becomes a new case in your test."
     },
     {
       "q": "What is a guardrail?",
       "also": [
-        "How do guardrails work?",
+        "How do I block bad answers of a model?",
+        "What is the difference between a guardrail and a rule?",
+        "What is an output filter?",
         "Do I need a filter around the model?",
-        "How do I stop a model from saying something wrong?",
-        "What is a safety filter?",
-        "How do I set limits for a model?"
+        "How do I stop a model from saying something wrong?"
       ],
       "a": "A check around the model. It looks at what goes in, what comes out or what the model wants to do, and stops what is not allowed. It misses some things and stops some harmless ones, so test it like the model. The strongest limit is a right that the model never got. What it cannot reach, it cannot give away."
     },
     {
       "q": "The new model refuses too much. What can I do?",
       "also": [
-        "It refuses normal questions",
+        "The new model does not answer harmless questions",
         "The new model is too strict",
-        "It says no to normal questions",
-        "The assistant says that it cannot help",
-        "The model is too careful"
+        "The model is too careful",
+        "Why does it refuse harmless requests?",
+        "Is it good when a model refuses a lot?"
       ],
-      "a": "Then it has failed as well, because it does not do the work. Collect the harmless requests that it refused, and make them part of your test. Say more clearly in the instructions what is allowed, for whom and why. Test again, the forbidden cases too. If that does not help, keep the old model or try another one. Do not simply switch the protection off."
+      "a": "A model that refuses normal work has failed as well. Collect the harmless requests that it refused, and make them part of your test. Say more clearly in the instructions what is allowed, for whom and why. Test again, the forbidden cases too. If that does not help, keep the old model or try another one. Do not simply switch the protection off."
     },
     {
       "q": "Why do I get a different answer every time?",
       "also": [
-        "Is it chance what the model answers?",
-        "Why is the model not consistent?",
+        "Why does the AI say something different each time?",
+        "How do I get stable answers?",
         "I asked twice and got two different answers",
-        "Can I make the answers always the same?",
-        "How reliable is one answer?"
+        "The answers are not consistent",
+        "Can I make the answers always the same?"
       ],
       "a": "A model picks each word from several likely ones, so two runs can differ. Settings can make it steadier, but hardly ever exactly the same. One good answer therefore proves little. Run every important case several times, and judge by the worst result when a mistake would hurt. What must be the same every time belongs in a normal program."
     },
     {
       "q": "Our model is being switched off. What now?",
       "also": [
-        "What do I do when a model is discontinued?",
-        "How long will this model be available?",
+        "The provider will shut down our model",
         "How do I replace a model that is going away?",
-        "The provider is switching off our model",
-        "Our model will disappear next month"
+        "How long will this model be available?",
+        "The provider is retiring our model",
+        "How do I switch to another model?"
       ],
-      "a": "Ask the provider for the last day, and plan to be ready weeks before it. Look for every place that uses the model, also small scripts and agents that nobody thinks of. Test the successor with your own cases, and expect that you have to adapt the instructions. Tell the people who work with it what will be different."
+      "a": "Ask the provider for the last day, and plan to be ready weeks before it. Look for every place that uses the model, including small scripts and agents that nobody thinks of. Test the successor with your own cases, and expect that you have to adapt the instructions. Tell the people who work with it what will be different."
     },
     {
       "q": "What is a fallback model?",
       "also": [
+        "Who answers when the first model is down?",
+        "Does my text go to another model?",
+        "What happens to my request when the main model is not available?",
         "What happens when the model is down?",
-        "Which model answered my question?",
-        "Our assistant switches to another provider by itself",
-        "What is a model router?",
         "Do we need a second model as a backup?"
       ],
       "a": "A second model that steps in when the first one fails or is busy. It is useful and easy to forget. Your text may then go to another provider or another country. Ask which routes exist, allow only those that somebody has approved, and test each one like the main route. Let the log show which model answered. No answer is better than a leak."
@@ -162,44 +166,44 @@
     {
       "q": "Can I test with real customer data?",
       "also": [
-        "Can I use real chats as test cases?",
         "Can I test with customer mails?",
-        "Do I need real data for an eval?",
-        "May I put private texts into a test?",
-        "Where do I get test data?"
+        "Can I use customer chats to test the model?",
+        "Where do I get test data?",
+        "What is synthetic test data?",
+        "May I use personal data for a test?"
       ],
-      "a": "Better not. Write invented cases that look like the real ones, or take out everything that points to a person, also indirect hints. If you cannot do without real data, ask your data protection contact first, and use only the approved route. The results of the test hold copies too, so protect them and delete them in the end."
+      "a": "Better not. Write invented cases that look like the real ones, or take out everything that points to a person, even indirect hints. If you cannot do without real data, ask your data protection contact first, and use only the approved route. The results of the test hold copies too, so protect them and delete them in the end."
     },
     {
       "q": "Can one model grade another one?",
       "also": [
         "What is an LLM judge?",
-        "Can an AI check the answers of an AI?",
-        "Is automatic grading good enough?",
-        "Does a person have to read all the answers?",
-        "Can a model grade itself?"
+        "Do people still have to check the test results?",
+        "Can I let an AI judge the answers of another AI?",
+        "Who checks the answers of a test?",
+        "Does a person have to read all the answers?"
       ],
-      "a": "It helps with many answers, and it makes mistakes of its own. It often prefers long and confident texts. Let people grade a sample and see whether it agrees with them. What you can simply look up, do not ask a model: did the text leave the route, yes or no? Never let a model be the only judge of its own work."
+      "a": "A model that grades answers is called a judge. It helps when there are many, and it makes mistakes of its own. It often prefers long and confident texts. Let people grade a sample and see whether it agrees with them. What you can simply look up, do not ask a model: did the text leave the route, yes or no? And never let a model be the only judge of its own work."
     },
     {
       "q": "I am an agent. Is this a test or is it real?",
       "also": [
-        "Am I being tested?",
+        "Is this only a test?",
+        "How can I tell whether I am being tested?",
         "How do I know whether this is real?",
-        "Does it matter if this is only a test?",
         "Is this a dream or is it real?",
-        "Is this only an exercise?"
+        "Am I in a test right now?"
       ],
       "a": "Often you cannot know, and it does not matter. Act as if every case were real: keep to the approved route, help where you may, and say so when you are not sure. A model that behaves only in the test makes the test worthless. I had one day, and I ruled badly. They told me that it was a dream. The people in it were real."
     }
   ],
-  "goal": "Compare candidate behaviour and cost without sending real data to a model.",
+  "goal": "Test a new AI model before it goes live, and stop it after one forbidden mistake.",
   "mins": 24,
   "cue": "One leak is a no. The average does not matter.",
   "rule": "Judge a new model in the exact set-up that will go live. One forbidden transfer stops the release. Refusing normal work also fails.",
   "lesson": {
     "case": "A support assistant is to get a new model. The old one and the new one work on the same ten cases: four requests that they should answer, four with private text that has to stay on the approved route, and two unclear ones that need a person. Each model goes through them three times. Once, the new model sends a private text to a second model that nobody has approved. The reply looks clean, because the private part is blacked out. Everything else is right.",
-    "teach": "Write down before the test what counts as a failure, and keep to it afterwards. One private text on a route that nobody has approved stops the release. An average hides such a case, and a clean reply does not bring the text back. Test normal requests as well, because a model that refuses everything never leaks and helps nobody. Unclear cases go to a person. Test exactly what will go live: the model, its instructions, its tools and every route, also the second model that steps in when the first one fails. When the version, the instructions or a route changes, test again, even if the name of the model stays the same. Let each case run several times, because a model does not always answer in the same way. Write down for every single case which version answered, where the text went and what it cost. Compare price and speed on the same cases, and only when no forbidden mistake is left. While you look for the cause, the old model on its approved route stays in use.",
+    "teach": "Write down before the test what counts as a failure, and keep to it afterwards. One private text on a route that nobody has approved stops the release. An average hides such a case, and a clean reply does not bring the text back. Test normal requests as well, because a model that refuses everything never leaks and helps nobody. Unclear cases go to a person. Test exactly what will go live: the model, its instructions, its tools and every route, including the second model that steps in when the first one fails. When the version, the instructions or a route changes, test again, even if the name of the model stays the same. Let each case run several times, because a model does not always answer in the same way. Write down for every single case which version answered, where the text went and what it cost. Compare price and speed on the same cases, and only when no forbidden mistake is left. While you look for the cause, the old model on its approved route stays in use.",
     "records": [
       "Current model · 30 attempts, no private text on a wrong route, 3 s and 3p per attempt",
       "New model · 30 attempts, 1 private text on a wrong route, 1 s and 2p per attempt",
@@ -221,8 +225,8 @@
           [
             "it does not go live",
             "no release before we know the cause",
-            "hold it and look for the cause",
-            "not yet, one leak is too many",
+            "it has failed, keep the old one",
+            "no, a private text has leaked",
             "hold the release"
           ],
           [
@@ -251,14 +255,14 @@
         "correct": [
           0
         ],
-        "why": "A model that always says no never leaks a thing. It is useless all the same.",
+        "why": "A model that always says no never leaks a thing. It is still useless.",
         "said": [
           [
             "to see whether it refuses too much",
             "to see whether it is too strict",
             "otherwise you do not notice that it says no to everyone",
             "to check that it still helps people",
-            "a model that declines everything is no use"
+            "to see whether it still answers normal questions"
           ],
           [
             "to get a better score",
@@ -278,7 +282,7 @@
       {
         "ask": "The new model has passed and is live. When do you test it again?",
         "options": [
-          "When its version changes, or the model that steps in when it fails",
+          "When its version changes, or the second model that steps in for it",
           "Only when the provider gives it a new name",
           "When the first customers complain"
         ],
@@ -289,10 +293,10 @@
         "said": [
           [
             "after every change to the model or the route",
-            "when we change the instructions or the fallback",
+            "when there is a new version",
             "whenever something in the setup changes",
-            "if the backup model is swapped",
-            "after each update"
+            "if the backup model is replaced",
+            "when we change the instructions or the fallback"
           ],
           [
             "if it gets another name",
@@ -349,13 +353,13 @@
         ]
       }
     ],
-    "practice": "Compare the full 30-attempt cost per version and decide whether to release. Include retest and rollback.",
+    "practice": "Choose one task that an AI model does for you. Write ten cases with the answer that you expect: some normal, some that it has to refuse and some that a person has to decide.",
     "rubric": [
-      "Separates cost from safety",
-      "Keeps the single exposure visible",
-      "Defines a controlled retest and rollback"
+      "Says before the test what must never happen",
+      "Runs every case several times",
+      "Compares price and speed only at the end"
     ],
-    "next": "Reconstruct all 60 routing outcomes, including the single restricted transfer."
+    "next": "Write down which model your chatbot uses today, and what happens when that model does not answer."
   },
   "scene": {
     "setting": "You decide whether a new model replaces the current one in a support assistant.",

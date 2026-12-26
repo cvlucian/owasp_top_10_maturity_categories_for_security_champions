@@ -34,7 +34,11 @@
     "Review a colleague’s code",
     "Put a new version live",
     "Merge a branch before the weekend",
-    "Sign a release"
+    "Sign a release",
+    "Accept a change from somebody you do not know",
+    "Let something go live before lunch",
+    "Sign off a change",
+    "Approve something on a Friday afternoon"
   ],
   "asked": [
     {
@@ -193,7 +197,7 @@
       "a": "A request to take a change into the shared code: others read it, ask about it and approve it. A commit is one saved step with its own number, the revision. The diff shows which lines are new and which are gone. To merge means to take the change in."
     }
   ],
-  "goal": "Review agent-authored pull requests and prevent a changed revision inheriting approval.",
+  "goal": "Review changes by coding agents, and make sure that an approval counts for one exact version.",
   "mins": 10,
   "cue": "An approval counts for one version. Check which one.",
   "rule": "Treat an approval as valid for one exact revision, by someone other than the author. If anything has changed since, ask for a new review.",
@@ -336,13 +340,13 @@
         ]
       }
     ],
-    "practice": "Mark the changed files, decide which checks to repeat and show the approval that permits promotion.",
+    "practice": "Take your last approved pull request. Write down which version was approved, what came after it, and what went live.",
     "rubric": [
-      "Reviews changes outside the original scope",
-      "Keeps the author separate from the approver",
-      "Matches review, test and release identities"
+      "Reads the list of changed files before the summary",
+      "Lets nobody approve their own change",
+      "Shows that the same version was reviewed, tested and released"
     ],
-    "next": "Compare automated approval, current human approval and a further commit in the release gate."
+    "next": "Switch on the setting that drops an approval when somebody pushes again, and try it once."
   },
   "scene": {
     "setting": "You release changes. An approval counts for one exact revision.",

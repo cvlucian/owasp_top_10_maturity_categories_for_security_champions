@@ -34,7 +34,11 @@
     "Add or update a library",
     "Find out whether you use a package",
     "React to a warning about a package",
-    "Clean up the build server"
+    "Clean up the build server",
+    "Look up whether your software contains a certain part",
+    "Throw out an old library",
+    "Install packages on a build server",
+    "Find out what is really inside a release"
   ],
   "asked": [
     {
@@ -190,12 +194,12 @@
       "a": "The recipe: the commit, the worker, every package with its digest, and the digest of the result. With that you can explain a release, and build it again. Keep it at least as long as the release runs anywhere, and ask your compliance team whether contracts or auditors want longer. We once had a recipe for dried cherries, and nobody wrote it down."
     }
   ],
-  "goal": "Check what the build consumed after a supplier withdrawal.",
+  "goal": "Find out what really went into a release after a supplier has withdrawn a package.",
   "mins": 21,
   "cue": "Withdrawn is not the same as gone. Look in the cache.",
   "rule": "Release only what you can trace to its exact inputs. Check the worker’s cache as well as the registry. Treat a missing answer as unknown, never as clean.",
   "lesson": {
-    "case": "This morning a supplier withdrew package B. The registry refuses it now, and a new build worker gets the replacement, package C. But worker W4 has been running for a long time and still had B in its cache. It put that copy into release 83. The release badge is green.",
+    "case": "This morning a supplier withdrew package B. The registry refuses it now, and a new build worker gets the replacement, package C. But worker W4 has been running for a long time and still had B in its cache. It put that copy into release 83. The release badge is green. The release runs in several depots of a railway, among them Blue and Grey.",
     "teach": "Withdrawn means that nobody should take the package any more. It does not mean that every copy is gone. Start with the digest of the withdrawn package. It is the fingerprint of the file, and you need it because two different files can carry the same name and version. Then look for that digest in mirrors and caches, in every build that took it, and in the places where those builds run. Hold a release as soon as one of its parts is in doubt, because a green badge only says that the build finished. A place that does not answer is unknown, and unknown is not clean. So give it an owner who finds out. Test a new rule with an empty cache and with a full one, because a build can take a package from the registry or from its cache. Let the usual build system make the new release, and keep its record. Then compare the digest in that record with the digests that really run.",
     "records": [
       "Registry · refuses B, delivers C",
@@ -339,13 +343,13 @@
         ]
       }
     ],
-    "practice": "Write the hold and release criteria for build 83.",
+    "practice": "Choose one package that you depend on. Write down how you would find every release and every machine that has it, if it were withdrawn tonight.",
     "rubric": [
-      "Covers caches and mirrors",
-      "Tracks unknown copies",
-      "Reconciles a replacement with deployment"
+      "Looks into caches and copies, and not only into the registry",
+      "Writes “unknown” where nobody has answered, and asks again",
+      "Ends with a list of what runs where"
     ],
-    "next": "Trace B through the mirror and the warm cache, then prove which replacement actually shipped."
+    "next": "Ask for the list of parts of your last release. If there is none, you know what to do this week."
   },
   "scene": {
     "setting": "You release builds at Halden Rail. A supplier withdrew package B this morning. Package C replaces it.",

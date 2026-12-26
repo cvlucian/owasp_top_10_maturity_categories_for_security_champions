@@ -35,7 +35,11 @@
     "Decide how much process a change needs",
     "Let an AI build a feature",
     "Leave out a step because of a deadline",
-    "Write rules for AI in your team"
+    "Write rules for AI in your team",
+    "Change one line of code",
+    "Build something small with AI",
+    "Choose between the quick way and the careful way",
+    "Plan a project with AI agents"
   ],
   "asked": [
     {
@@ -193,7 +197,7 @@
       "a": "Deciding about a change before it happens: what will be different, who is affected, who says yes, and how you get back. Put these four into the request, half a page is plenty. Routine changes can have a standing yes. For the rest a named person decides. A change advisory board, or CAB, has to meet only when several teams are affected."
     }
   ],
-  "goal": "Match an AWS AI-DLC v2 profile to the change and keep a human decision where it matters.",
+  "goal": "Choose the AI-DLC workflow that fits the risk of a change, and keep a person where it matters.",
   "mins": 8,
   "cue": "Do not choose by the label on the box.",
   "rule": "When a small change turns out to move ownership, money or access, stop and ask for the full route.",
@@ -209,7 +213,7 @@
       {
         "ask": "An agent was asked to change one label. Now you know three things more. Which of them decides how much process the change needs?",
         "options": [
-          "The change also decides who owns a ticket",
+          "The change also gives a ticket a new owner",
           "The deadline is today",
           "The agent has changed labels many times before"
         ],
@@ -348,13 +352,13 @@
         ]
       }
     ],
-    "practice": "Choose a profile, a stop condition and a permitted outcome for a transfer.",
+    "practice": "Take the last change that an AI made for your team. Write down what it touched besides the request, who had to agree, and which route it should have taken.",
     "rubric": [
-      "Explains why the scope grew",
-      "Names the release and recovery owners",
-      "Checks the old and current holder at both doors"
+      "Names the worst thing that could have happened",
+      "Says who decides, and at which moment",
+      "Shows a test from both sides, the old owner and the new one"
     ],
-    "next": "Draw the permission boundary from the request to the independent deployer."
+    "next": "Before the next small change, ask one question: can somebody get access, money or data through it?"
   },
   "scene": {
     "setting": "You decide how much process a change gets. Small changes take the short route. Changes of ownership, money or access take the full one.",

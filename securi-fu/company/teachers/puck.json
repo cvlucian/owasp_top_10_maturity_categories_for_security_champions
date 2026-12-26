@@ -35,7 +35,12 @@
     "Protect a login page",
     "React to an attack on your website",
     "Patch a server",
-    "Open an online shop"
+    "Open an online shop",
+    "Open your website to the world",
+    "Block somebody from your site",
+    "Find out why the site is slow at night",
+    "Run an old system on the internet",
+    "Look after a server at the weekend"
   ],
   "asked": [
     {
@@ -193,7 +198,7 @@
       "a": "For each request: time, address, page, answer and account. For each server: which programs start, and which accounts and keys are new. Send a copy to another machine, because intruders like to tidy up. Behind a proxy, log the visitor and not the proxy. Ask your privacy contact how long you may keep it all."
     }
   ],
-  "goal": "Recognise machine-speed probing by what it does, and answer with a step that you can undo.",
+  "goal": "Recognise machine-speed probing by what it does, and answer with a step that can be undone.",
   "mins": 15,
   "cue": "Count what a visitor does. Ignore what it calls itself.",
   "rule": "Judge automated traffic by behaviour: many different pages, many errors, the same idea again with small changes. Check who shares the address before you block it. Use steps that end by themselves.",
@@ -240,7 +245,7 @@
         ]
       },
       {
-        "ask": "Somebody found a hole in your web server at two at night. At three it was patched. What do you still have to find out?",
+        "ask": "Somebody found a hole in your web server at two at night. At three it was patched. What is most important to find out now?",
         "options": [
           "Whether somebody got in before the patch",
           "Nothing more, because the hole is closed",

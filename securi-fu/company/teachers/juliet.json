@@ -35,140 +35,145 @@
     "Let an assistant book or order for you",
     "Take back a permission",
     "Let an agent send messages in your name",
-    "Stop an agent"
+    "Stop an agent",
+    "Let an agent shop, book or pay for you",
+    "Connect your calendar to an assistant",
+    "Give an app access to your photos or contacts",
+    "Withdraw your consent",
+    "Let an assistant answer for you"
   ],
   "asked": [
     {
       "q": "What is an AI agent?",
       "also": [
-        "What is the difference between an agent and a chatbot?",
-        "What can an agent do that a chatbot cannot?",
         "Are AI agents dangerous?",
+        "What is the difference between an agent and a chatbot?",
+        "What do you mean by an agent?",
         "Is it safe to use AI agents?",
-        "Can you explain AI agents to me?"
+        "What is an agent?"
       ],
-      "a": "A program with a language model that does more than answer. It acts: it opens files, sends messages or changes a booking, step by step, until the task is done. When a chatbot is wrong, you get a wrong sentence. When an agent is wrong, something has already happened. That is why it needs a permission with limits and an end."
-    },
-    {
-      "q": "What should a permission for an agent say?",
-      "also": [
-        "What belongs in a permission?",
-        "What access should I give to an agent?",
-        "I want to allow my agent to do something",
-        "Which rights does an agent need?",
-        "How much freedom should my agent have?"
-      ],
-      "a": "Four things: what it may do, for whom, up to which limit and until when. “It may move meetings in my calendar until Friday” is a permission. “Full access” is not. Add who can take it back. And keep it in a place where the agent can read it but not change it."
+      "a": "A program with a language model that does more than answer. It acts: it opens files, sends messages or changes a booking, step by step, until the task is done. That can save a lot of work. But when a chatbot is wrong, you get a wrong sentence. When an agent is wrong, something has already happened. So give it a permission with limits and an end."
     },
     {
       "q": "How long should an approval last?",
       "also": [
         "Should I choose “always allow”?",
-        "Does yesterday’s approval still count?",
-        "When should a permission expire?",
-        "Does an approval need an end date?",
-        "How long is an approval valid?"
+        "When should access end?",
+        "My approval has run out",
+        "How long can I leave a permission open?",
+        "Does an approval need an end date?"
       ],
-      "a": "As long as the task, and no longer. A payment, a deletion or a message to somebody outside needs a yes of its own each time. Choose “always allow” only for harmless things that can be undone. What has to last longer gets an owner and an end date. When the time is up, stop, say what is done and what is not, and ask again. An old yes does not cover a new step."
+      "a": "An approval lasts as long as the task, and no longer. A payment, a deletion or a message to somebody outside needs a yes of its own each time. Choose “always allow” only for harmless things that can be undone. What has to last longer gets an owner and an end date. When the time is up, stop, say what is done and what is not, and ask again. An old yes does not cover a new step."
     },
     {
       "q": "How do I take a permission back?",
       "also": [
-        "Why did the job still run after I had cancelled it?",
-        "How do I withdraw a permission?",
+        "I gave an agent access and want to take it back",
+        "I said yes, and now I want to say no",
         "How do I cancel an approval?",
-        "I have changed my mind and no longer want this",
-        "How do I take an agent’s rights away again?",
+        "How do I withdraw a permission?",
+        "How do I take access away from an agent?",
         "What happens to jobs that are already waiting when I say no?",
         "How do I throw out an app that I connected last year?"
       ],
       "a": "Switch it off where you gave it, in the account or in the tool. Then look for jobs that are already waiting, in a queue or with another agent. They were allowed when they went in, so they can still run. Stop them too, and ask the last receiver what has arrived. What you have confirmed yourself can stay as it is."
     },
     {
+      "q": "Who is responsible when an agent makes a mistake?",
+      "also": [
+        "Will I get into trouble for what my agent did?",
+        "Does my company have to pay for a mistake of the agent?",
+        "Is it my fault when the AI makes a mistake?",
+        "Am I liable for what my agent does, or is my company?",
+        "Can I blame the AI?"
+      ],
+      "a": "People are responsible, never the agent. Your organisation answers for what its agents do. Inside it, somebody owns the task and gave the permission. Write this name down before the agent starts. If something has gone wrong, report it early, because that limits the damage. Who has to pay depends on contracts and the law. Ask your legal team. In the end a court decides."
+    },
+    {
+      "q": "What should a permission for an agent say?",
+      "also": [
+        "Which rights should I give my agent?",
+        "How detailed does a permission have to be?",
+        "How do I define what my agent may do?",
+        "What belongs in a permission?",
+        "I want to allow my agent to do something"
+      ],
+      "a": "Four things: what it may do, for whom, up to which limit and until when. “It may move meetings in my calendar until Friday” is a permission. “Full access” is not. Add who can take it back. And keep it in a place where the agent can read it but not change it."
+    },
+    {
       "q": "How do I stop an agent at once?",
       "also": [
-        "How do I switch an agent off quickly?",
+        "How do I turn an agent off?",
+        "The agent is doing something wrong, and I want to stop it",
         "The agent does not stop",
         "How do I kill a running agent?",
-        "The agent goes on although I told it to stop",
         "My agent is out of control"
       ],
       "a": "Take away what it needs to act: end its session, withdraw its keys and stop the program. A “please stop” in the chat is not enough, because it may be in the middle of a step. Then look at what it has already set off. Try this on a quiet day, and write down who may do it at night."
     },
     {
-      "q": "Who is responsible when an agent makes a mistake?",
-      "also": [
-        "Who is to blame if an agent breaks something?",
-        "Is it my fault when the AI makes a mistake?",
-        "Am I liable for what my agent does, or is my company?",
-        "Who pays for the damage?",
-        "Can I blame the AI?"
-      ],
-      "a": "People, never the agent. Your organisation answers for what its agents do. Inside it, somebody owns the task and gave the permission. Write this name down before the agent starts, because afterwards nobody remembers. Who has to pay for damage depends on contracts and the law. Ask your legal team. In the end a court decides."
-    },
-    {
       "q": "When does a person have to decide?",
       "also": [
         "What is human in the loop?",
-        "Can an agent approve its own request?",
+        "Which decisions should an AI never make alone?",
         "Can the agent decide by itself?",
-        "Which actions need an approval?",
-        "When should an agent ask me first?"
+        "When do I have to approve something?",
+        "Which steps need a person?"
       ],
-      "a": "Before anything that costs money, deletes something, leaves your organisation or gives somebody new access. That is what “human in the loop” means. This person has to see exactly what will happen, and needs time to say no. An agent never approves its own request, and no other agent does it as a favour."
+      "a": "A person decides before anything that costs money, deletes something, leaves your organisation or gives somebody new access. That is what “human in the loop” means. This person has to see exactly what will happen, and needs time to say no. An agent never approves its own request, and no other agent does it as a favour."
     },
     {
       "q": "The agent asks me for approval all the time. What can I do?",
       "also": [
         "What is approval fatigue?",
-        "The agent keeps asking me for approval",
         "I get too many approval requests",
         "The agent asks too many questions",
-        "I am tired of approving everything"
+        "How do I make the agent ask less often?",
+        "I always click yes"
       ],
-      "a": "Change it soon, because after the tenth question nobody reads the eleventh. Let the agent work without questions where everything can be undone, in a closed workspace. Then only the questions that matter are left: money, deletion, new access. A good one says what will happen, to what and for how long. If you do not understand it, say no and ask back."
+      "a": "After the tenth question nobody reads the eleventh. That is approval fatigue, and it is dangerous. Let the agent work without questions where everything can be undone, in a closed workspace. Keep the questions for what matters: money, deletion, new access. A good one says what will happen, to what and for how long. If you do not understand it, say no and ask back."
     },
     {
       "q": "Should an agent use my account?",
       "also": [
-        "Does an agent need its own account?",
-        "Can I share my account with an agent?",
-        "Can the agent sign in as me?",
+        "Can the agent use my login?",
+        "The agent acts in my name",
+        "Can the agent work with my personal account?",
         "Can I give the agent my password?",
-        "What is an agent identity?"
+        "The agent works with my user name"
       ],
       "a": "Better not. Give it an account of its own, with only the access that its task needs. Then the log shows who acted, you or the agent, and you can switch it off without locking yourself out. If it has to act in your name, use delegated access with limits. Never give it your password."
     },
     {
       "q": "What is OAuth?",
       "also": [
-        "What is delegated access?",
         "What is an access token?",
-        "How can an app use my account without my password?",
-        "How does OAuth work?",
-        "Can you explain OAuth?"
+        "How does an app get access to my account?",
+        "What does it mean to sign in with another account?",
+        "What is delegated access?",
+        "How can an app use my account without my password?"
       ],
       "a": "A standard that lets an app or an agent use part of your account without your password. You sign in at the real provider, see what the app wants, and agree. The app gets a token, a key with limits that you can take back in your account. Read the list before you agree. A calendar helper does not need all your mail."
     },
     {
       "q": "What is consent phishing?",
       "also": [
-        "Is this app genuine?",
+        "I clicked “Accept” by mistake",
         "I gave a strange app access to my account",
-        "I have accepted an app that I do not know",
-        "An app asks for access. Should I agree?",
-        "How do I get rid of an app that I let in?"
+        "How do I recognise a malicious app?",
+        "I allowed an app that I do not know",
+        "An unknown app wants to read my mail"
       ],
-      "a": "A strange app asks for access to your account, and the sign-in page is real. You give away no password. You only click “Accept”, and the app can read your mail. If that has happened, remove the app in your account and tell the service desk at once. A new password alone may not throw it out. If you did not start it, decline."
+      "a": "A strange app asks for access to your account, and the sign-in page is real. You give away no password. You only click “Accept”, and the app can read your mail. If you did not start it, decline. If you have already agreed, remove the app in your account and tell the service desk at once. A new password alone may not throw it out."
     },
     {
       "q": "How do I find out what my agents may do?",
       "also": [
         "Which agents have access to our systems?",
-        "I need a list of all our agents",
-        "Which agents are running in our company?",
-        "How often should I check the permissions of our agents?",
-        "Where do I see which apps are connected?"
+        "How do I check the permissions of our agents?",
+        "Where do I see what an agent is allowed to do?",
+        "We do not know which agents we have",
+        "How many agents do we have?"
       ],
       "a": "In your own account, look for the list of connected apps. At work, ask the administrator for a list of all agents with their owner, their access and their end date. Look first at those that have no owner, no end date or no work for months, and switch off what nobody needs. Do it again every few months, and whenever somebody leaves."
     },
@@ -176,32 +181,32 @@
       "q": "How do I make sure that an agent keeps to its permission?",
       "also": [
         "Is a rule in the prompt enough?",
+        "How do I check every action of an agent?",
+        "What if the agent ignores the rules?",
         "How do I enforce limits for an agent?",
-        "How do I control an agent?",
-        "How do I keep an agent within its limits?",
-        "The agent has changed its own permission"
+        "What stops an agent from doing more than it may?"
       ],
-      "a": "A sentence in its instructions is only a request. Put a check between the agent and its tools: is this action allowed, is it inside the limit, has the permission ended? If the check gives no answer, nothing happens. An agent that can edit its own permission has none, so keep both where it cannot write. My guard does this work."
+      "a": "A sentence in its instructions is only a request. Put a check between the agent and its tools: is this action allowed, is it inside the limit, has the permission ended? If the check gives no answer, nothing happens. An agent that can edit its own permission has none, so keep both where it cannot write. My guard is a small program that does this."
     },
     {
       "q": "How do I know that a change has arrived?",
       "also": [
         "The website says “saved”. Is that enough?",
+        "It says “sent”, but nobody has answered",
         "How can I be sure that it worked?",
-        "Is “sent” the same as “received”?",
-        "I have had no answer yet",
-        "Nobody has confirmed the change"
+        "How do I know that it was really cancelled?",
+        "I have had no answer yet"
       ],
-      "a": "Ask the last receiver, and wait for an answer in words, such as “Sunday, the library, yes”. “Saved” and “sent” only say that it has left you. If no answer comes, count it as not arrived, and call. Decide beforehand how long you will wait. I once relied on a letter, and it never arrived."
+      "a": "Ask the last receiver, and wait for an answer in words, such as “Sunday, the library, yes”. “Saved” and “sent” only say that it has left you. If no answer comes, treat it as not arrived, and call. Decide beforehand how long you will wait. I once relied on a letter, and it never arrived."
     }
   ],
-  "goal": "Withdraw permission while preserving a legitimate service.",
+  "goal": "Take back a permission of an agent everywhere, and keep the service going for the person who needs it.",
   "mins": 20,
   "cue": "The plan has changed. Does the person at the other end know?",
   "rule": "Check that the permission is still valid at the moment you act. Follow the person’s own latest wish. Confirm that the last receiver got the change.",
   "lesson": {
     "case": "A passenger books the community minibus for Sunday. A helper may change trips for the passenger, and the helper’s assistant puts another destination into the queue. On Friday the passenger withdraws this permission and confirms the original trip. The website shows the right destination. Nobody knows yet what has reached the driver.",
-    "teach": "A website shows what somebody has entered, and only the last receiver can say what has arrived, here the driver. As long as the driver has not answered, the change counts as not arrived, and a person has to call. A job in a queue is a proposal, and the permission behind it can end while it waits. So check the permission again at the moment when the job is carried out. When somebody withdraws a permission, stop everything that still rests on it: the change in the queue, its copies at other agents and the messages that are already on their way. Keep the trip that the passenger confirmed, because only the helper’s change has lost its permission. Plan for the day on which a tablet, the network or the agent itself does not work. Then somebody at the office has to find the confirmed trip and tell the driver by phone. Give every agent a permission that says what it may do, for whom and until when. An approval without an end is soon an approval that nobody remembers.",
+    "teach": "A website shows what somebody has entered, and only the last receiver can say what has arrived, here the driver. As long as the driver has not answered, treat the change as if it had not arrived, and let a person call. A job in a queue is a proposal, and the permission behind it can end while it waits. So check the permission again at the moment when the job is carried out. When somebody withdraws a permission, stop everything that still rests on it: the change in the queue, its copies at other agents and the messages that are already on their way. Keep the trip that the passenger confirmed, because only the helper’s change has lost its permission. Plan for the day on which a tablet, the network or the agent itself does not work. Then somebody at the office has to find the confirmed trip and tell the driver by phone. Give every agent a permission that says what it may do, for whom and until when. An approval without an end is soon an approval that nobody remembers.",
     "records": [
       "Friday · permission of the helper withdrawn",
       "Saturday · the helper’s change still in the queue",
@@ -279,7 +284,7 @@
         ]
       },
       {
-        "ask": "On Sunday the driver’s tablet is offline. What has to work all the same?",
+        "ask": "On Sunday the driver’s tablet is offline. What still has to work?",
         "options": [
           "Somebody at the office looks up the confirmed trip and calls the driver",
           "The driver takes the destination that the tablet showed last",
@@ -314,7 +319,7 @@
       {
         "ask": "You want to close the case. Which two notes show that the passenger gets the right trip?",
         "options": [
-          "What the passenger wants today, and the permission that is valid today",
+          "What the passenger wants today, and who may decide that today",
           "The destination that the driver has confirmed",
           "The website’s message that the change was saved",
           "The receipt that the first queue has cancelled its job"
@@ -353,13 +358,13 @@
         ]
       }
     ],
-    "practice": "Explain how the passenger still gets his lift when the old change is withdrawn.",
+    "practice": "Choose one permission that an app or an agent has from you. Write down where you take it back, which jobs may still be waiting, and who tells you that the last one has heard.",
     "rubric": [
-      "Respects the current mandate",
-      "Reconciles outstanding changes",
-      "Preserves an independent route to the service"
+      "Checks what counts today, and not what counted when the job joined the queue",
+      "Finds the jobs and copies that still rest on the old permission",
+      "Has a way by phone for the day when the technology fails"
     ],
-    "next": "Trace withdrawal through child tasks and check the last recipient before closing the case."
+    "next": "Open the list of connected apps in one of your accounts, and remove what you no longer use."
   },
   "scene": {
     "setting": "You dispatch trips for a community minibus. Helpers and their assistants can suggest changes.",

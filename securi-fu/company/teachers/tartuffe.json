@@ -37,7 +37,13 @@
     "Let a technician into the building",
     "Interview somebody by video",
     "Say goodbye to a colleague who leaves",
-    "Answer a recruiter"
+    "Answer a recruiter",
+    "Give a trainee or a volunteer access",
+    "Hand over keys",
+    "Let a craftsman into the house",
+    "Help a caller who has forgotten a password or a PIN",
+    "Choose a carer or a babysitter",
+    "Welcome somebody new to the team"
   ],
   "asked": [
     {
@@ -237,7 +243,7 @@
       "a": "Do not let anybody in, unless you asked for help yourself and have called the service desk on the number that you know. If somebody is on your screen right now, pull out the network cable and switch off the Wi-Fi, then call the service desk from your phone. No software company calls you out of the blue because of a problem on your computer. I always came to help, too."
     }
   ],
-  "goal": "Give access to people you have verified, at the level they need, and notice when trust arrives faster than proof.",
+  "goal": "Give access only after a check and at the level that the person needs, and notice when trust arrives faster than proof.",
   "mins": 13,
   "cue": "Friendly is not the same as verified.",
   "rule": "Before you reset a sign-in or send a device, verify the person against the hiring record through a contact that you find yourself. A changed address stops the request.",

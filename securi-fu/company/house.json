@@ -69,7 +69,13 @@
       "OK",
       "All right",
       "Got it",
-      "I see"
+      "I see",
+      "Keep going",
+      "What comes next?",
+      "OK, and then?",
+      "Go on please",
+      "I am back",
+      "Let us continue"
     ],
     "repeat": [
       "Repeat the question",
@@ -81,7 +87,11 @@
       "Neither of them",
       "Sorry, what was that?",
       "Come again?",
-      "Say the last bit again"
+      "Say the last bit again",
+      "One more time please",
+      "Sorry, what?",
+      "What did you say?",
+      "Say it again please"
     ],
     "simpler": [
       "Can you explain that again in simpler words?",
@@ -98,7 +108,13 @@
       "Explain it as if I were new here",
       "Shorter please",
       "That is a lot of text",
-      "Too fast, slow down"
+      "Too fast, slow down",
+      "You lost me",
+      "I am a bit slow today",
+      "That went too fast for me",
+      "In plain words please",
+      "Too many words",
+      "I do not follow"
     ],
     "lost": [
       "I do not know",
@@ -113,7 +129,10 @@
       "Dunno",
       "I have no idea what to say",
       "Not sure",
-      "Pass me a clue"
+      "Pass me a clue",
+      "No idea, just tell me something",
+      "I would only be guessing",
+      "Hard to say"
     ],
     "tell": [
       "Just tell me the answer",
@@ -121,7 +140,10 @@
       "Show me the solution",
       "I give up",
       "Which one is correct?",
-      "Tell me which one is right"
+      "Tell me which one is right",
+      "No idea, just tell me",
+      "Just say it",
+      "What would you say?"
     ],
     "skip": [
       "Skip this question",
@@ -129,7 +151,10 @@
       "Can we do another one first?",
       "Can I answer that later?",
       "I want a different question",
-      "Not this one, the next one please"
+      "Not this one, the next one please",
+      "Next one please",
+      "Pass",
+      "Leave this one out"
     ],
     "why": [
       "Why?",
@@ -161,7 +186,12 @@
       "This takes too long",
       "Do I have to do all of these?",
       "I have only five minutes, is that enough?",
-      "Can I skip to the end?"
+      "Can I skip to the end?",
+      "Can I see my score?",
+      "How am I doing?",
+      "How many points do I have?",
+      "How many have I got right?",
+      "What is still missing?"
     ],
     "who": [
       "Who are you?",
@@ -193,7 +223,15 @@
       "Cheers",
       "That helps",
       "Thanks, that is clear now",
-      "Thx"
+      "Thx",
+      "Got it, cheers",
+      "Good to know",
+      "Interesting, I did not know that",
+      "That makes sense",
+      "Ah, now I see",
+      "Nice",
+      "OK thanks",
+      "Thanks for the explanation"
     ],
     "hello": [
       "Hello",
@@ -202,7 +240,11 @@
       "Good evening",
       "Hey",
       "Nice to meet you",
-      "How are you?"
+      "How are you?",
+      "Good afternoon",
+      "Morning, do you have a minute?",
+      "Hello again",
+      "How is it going?"
     ],
     "stop": [
       "Stop here",
@@ -213,7 +255,11 @@
       "See you tomorrow",
       "That is enough for today",
       "OK thanks, bye",
-      "Can I finish this tomorrow?"
+      "Can I finish this tomorrow?",
+      "I am tired",
+      "I will be back later",
+      "Let us finish here",
+      "Save it for tomorrow"
     ],
     "upset": [
       "This is stupid",
@@ -221,9 +267,14 @@
       "This is useless",
       "I already said that",
       "You are not listening",
-      "I do not agree with you",
       "This makes no sense",
-      "That is nonsense"
+      "That is nonsense",
+      "You talk a lot",
+      "You sound a bit gloomy",
+      "That was a trick question",
+      "This is boring",
+      "That is not fair",
+      "Stop asking me that"
     ],
     "teach": [
       "Teach me",
@@ -248,7 +299,11 @@
       "I already know this",
       "Quiz me",
       "Just ask me the questions",
-      "I want to be tested"
+      "I want to be tested",
+      "I have done this already last year",
+      "I know all this",
+      "This is too easy",
+      "Skip the lesson and test me"
     ],
     "ask": [
       "I have a question",
@@ -268,19 +323,50 @@
       "Hang on",
       "Wait a minute please",
       "One moment",
-      "I need a minute"
+      "I need a minute",
+      "I need a coffee first",
+      "Give me a second",
+      "Somebody is at the door",
+      "My phone is ringing",
+      "Lunch break"
     ],
     "back": [
       "Go back one please",
       "Can I change my answer?",
       "Back to the question before",
-      "I clicked the wrong one"
+      "I clicked the wrong one",
+      "Undo my last answer",
+      "That was a typing mistake",
+      "I meant the other one before"
     ],
     "invented": [
       "Is this a real case?",
       "Is this made up?",
       "Did this really happen?",
-      "Is that company real?"
+      "Is that company real?",
+      "Did you make this up?",
+      "Is this based on a true story?"
+    ],
+    "mistake": [
+      "I think there is a mistake in your question",
+      "That was not in the text",
+      "Your question is wrong",
+      "There is an error in the lesson",
+      "You are wrong about that",
+      "That is not true, I looked it up",
+      "The right answer is missing",
+      "I found a typing mistake",
+      "I do not agree with you"
+    ],
+    "real": [
+      "It has really happened",
+      "This is happening right now",
+      "This is a real emergency",
+      "This really happened to us today",
+      "I need help with a real incident",
+      "We are being attacked right now",
+      "We have been hacked",
+      "It is not an exercise"
     ]
   },
   "moves": {

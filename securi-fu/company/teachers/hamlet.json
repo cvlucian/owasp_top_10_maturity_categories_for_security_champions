@@ -34,7 +34,11 @@
     "Set a trap for intruders",
     "Watch a shared folder",
     "Notice a stolen account",
-    "Set up an alarm"
+    "Set up an alarm",
+    "Find out who opens files that they should not",
+    "Catch a thief in your network",
+    "Look for signs of a break-in",
+    "Protect a folder with salaries"
   ],
   "asked": [
     {
@@ -339,9 +343,9 @@
     ],
     "practice": "Describe one decoy for your team: its name, its place, who knows about it and who gets the call.",
     "rubric": [
-      "Nobody has a reason to touch it",
-      "It contains nothing real",
-      "The alarm is tested and has an owner"
+      "Describes a file that nobody has a reason to touch",
+      "Contains nothing real",
+      "Has an alarm that was tested and belongs to somebody"
     ],
     "next": "Let Hamlet place three decoys in a test folder. Open one and see how long it takes until a person knows."
   },

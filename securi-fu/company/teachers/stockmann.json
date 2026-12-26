@@ -36,7 +36,12 @@
     "Call the service desk about a virus",
     "Switch off a computer that behaves oddly",
     "Tell customers about a problem",
-    "Write down what happened"
+    "Write down what happened",
+    "Admit that you clicked on something",
+    "Find out whom to call after a mistake",
+    "Deal with data that you should not see",
+    "Look for a lost key card or USB stick",
+    "Say that something is missing"
   ],
   "asked": [
     {
@@ -238,7 +243,7 @@
       "a": "Write on one sheet whom to call, the second number if the first one is dead, and who leads. Print it, because the computer may be off. Then call the number on a quiet day and see who answers. I had no such sheet, only a long speech, and you know how that ended."
     }
   ],
-  "goal": "Report a suspected exposure without amplifying it.",
+  "goal": "Report something odd early and in private, with what is known and what is not.",
   "mins": 15,
   "cue": "Say what you saw. Say what you do not know. Say it to the people who can stop it.",
   "rule": "In a first report, state only what was observed and mark what is unknown. Attach a reference instead of the data. Use the private incident route and wait for someone to answer.",
@@ -388,13 +393,14 @@
         ]
       }
     ],
-    "practice": "Draft a short initial report and a follow-up commitment.",
+    "practice": "Write the first message for this case: you find a customer list in a folder that everybody can open. Five lines are enough, and no names from the list.",
     "rubric": [
-      "One observed fact and one unknown",
-      "A private reporting route",
-      "An owner and next update time"
+      "Says what you saw, where and when",
+      "Says what you do not know",
+      "Goes to the people who can stop it",
+      "Says when the next news will come"
     ],
-    "next": "Turn the private timeline into an approved customer update that keeps unknowns visible."
+    "next": "Find out today whom you would call at night, and save the number."
   },
   "scene": {
     "setting": "You take the first report of a possible incident at Halden Rail. You decide what leaves your desk.",

@@ -35,7 +35,11 @@
     "Summarise documents from strangers",
     "Let an assistant browse the web",
     "Connect an assistant to your mailbox",
-    "Build an agent that reads tickets"
+    "Build an agent that reads tickets",
+    "Sort insurance claims or applications with AI",
+    "Let AI answer the emails of customers",
+    "Read a PDF from a stranger with AI",
+    "Translate a website with an assistant"
   ],
   "asked": [
     {

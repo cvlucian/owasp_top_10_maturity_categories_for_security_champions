@@ -35,7 +35,11 @@
     "Compare two tools",
     "Switch on a scanner",
     "Deal with too many false alarms",
-    "Believe what a vendor promises"
+    "Believe what a vendor promises",
+    "Let AI look over your code before a release",
+    "Test a security product",
+    "Read the report of a scanner",
+    "Decide between two offers"
   ],
   "asked": [
     {
@@ -194,7 +198,7 @@
       "a": "Give both the same changes and the same rule, written down before you start. Then fill four columns: faults missed, clean changes flagged, time and money. Also count the minutes that people lose to false alarms, because they often cost more than the run. Whoever breaks the rule is out. Price decides among the rest."
     }
   ],
-  "goal": "Compare a conventional check and an AI reviewer on the same labelled examples.",
+  "goal": "Compare an ordinary code check with an AI reviewer on the same examples, by what was missed and by what was flagged for nothing.",
   "mins": 10,
   "cue": "Show me all the runs, the bad ones too.",
   "rule": "Do not grade your own work. Show every run, including the bad ones, on examples that people labelled beforehand.",
@@ -347,13 +351,13 @@
         ]
       }
     ],
-    "practice": "Compare misses, clean changes flagged, time and cost. Recommend a repeat and an independent decision owner.",
+    "practice": "Collect five changes with a known fault and five clean ones from your own work. Write down what a good reviewer has to find, and how many false alarms you can live with.",
     "rubric": [
-      "Uses separate denominators",
-      "Retains inconclusive and repeated runs",
-      "Conditions the recommendation on release criteria"
+      "Counts the missed faults and the false alarms separately",
+      "Keeps every run, the bad ones too",
+      "Writes the rule down before the test"
     ],
-    "next": "Run the twelve-change comparison in a disposable review exercise and retain the adjudication."
+    "next": "Ask a vendor to show you the runs that went wrong."
   },
   "scene": {
     "setting": "You decide whether an automatic reviewer may block a release. It has to earn that in a fair test.",

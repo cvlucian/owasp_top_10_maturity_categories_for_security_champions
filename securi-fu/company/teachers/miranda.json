@@ -34,74 +34,78 @@
     "Open somebody else’s repository with an agent",
     "Let a coding agent read your project",
     "Start with Copilot, Claude Code or Grok Build",
-    "Write an AGENTS.md file"
+    "Write an AGENTS.md file",
+    "Look at somebody else’s code with an assistant",
+    "Try an example from the internet with an agent",
+    "Give an agent a task in your project",
+    "Let an agent review a change"
   ],
   "asked": [
     {
       "q": "How do I sandbox an agent?",
       "also": [
-        "Do I need a virtual machine for an agent?",
+        "What is the safest way to run a coding agent?",
         "How does a sandbox work?",
-        "How do I isolate a coding agent?",
         "Is it safe to run an agent on my own computer?",
-        "Should my agent run in a container?"
+        "Is a container enough for an agent?",
+        "How do I protect my computer from the agent?"
       ],
       "a": "Give it a closed room: a container or a virtual machine with only the folder that it needs. Leave your keys, your mail and your sign-ins outside. Allow only the internet addresses that the task needs. Throw the room away afterwards and keep only the result. Then ask one more question: what could it still reach from in there?"
     },
     {
       "q": "Can I let an agent work without asking me?",
       "also": [
-        "Can the agent run commands without asking?",
-        "Can I let the agent work alone?",
         "Can I accept everything automatically?",
-        "Is it dangerous to skip the confirmations?",
-        "What is auto mode?"
+        "Can I switch off the permission questions?",
+        "Can the agent run while I sleep?",
+        "Can I let the agent work alone?",
+        "Is it safe to let it run all night?"
       ],
-      "a": "Only in a closed room where nothing important can break and nothing can get out. Set a limit for time and cost, and start from a saved state, so that you can go back. On your normal computer, keep the questions on, above all for deleting, installing and sending. In the morning, read what it changed before you use it."
-    },
-    {
-      "q": "What can my coding agent reach?",
-      "also": [
-        "Can the agent reach everything on my computer?",
-        "What does the agent have access to?",
-        "The agent can see other projects",
-        "Which tools does my agent have?",
-        "Where does this connection come from?",
-        "Should I give the agent my whole repository?",
-        "How do I give it read access only?"
-      ],
-      "a": "Mostly more than you think: the folder that you opened, everything that your account may do, and all tools that came with the workspace. Let it list its tools and sign-ins, and look into the settings yourself. Compare that with the task, and switch off the rest. It came with the workspace, and that does not make it yours to use."
+      "a": "Let it work without questions only in a closed room, where nothing important can break and nothing can get out. Set a limit for time and cost, and start from a saved state, so that you can go back. On your normal computer, keep the questions on, above all for deleting, installing and sending. Afterwards, read everything that it changed before you use it."
     },
     {
       "q": "Does my code leave my computer?",
       "also": [
+        "Does our source code go to the AI provider?",
         "Can I use an agent for confidential code?",
-        "Where does my code go?",
         "Does the provider keep my code?",
         "Is my code used for training?",
-        "Is my code sent to the cloud?"
+        "Who can see my code when I use an agent?"
       ],
-      "a": "With most coding agents, yes. The model runs at a provider, and what the agent reads can go there. What they keep and whether they train with it depends on the contract and the settings. Ask the person who looks after the tool which projects are allowed. For code that must stay inside, ask about a model in your own network."
+      "a": "With most coding agents the model runs at a provider, and what the agent reads can go there. What they keep and whether they train with it depends on the contract and the settings. Ask the person who looks after the tool which projects are allowed. For code that must stay inside, ask about a model in your own network."
     },
     {
       "q": "Can the agent read the passwords in my project?",
       "also": [
         "Can it read my .env file?",
-        "I told the agent not to open that file",
+        "How do I stop the agent from reading a file?",
         "How do I hide secrets from an agent?",
-        "There are API keys in my project",
-        "How do I keep my passwords away from the agent?"
+        "How do I hide API keys from the agent?",
+        "How do I stop the agent from seeing our passwords?"
       ],
-      "a": "Yes, if they lie in a file that it can open. “Do not read this file” is only a request. Take secrets out of the project, and let the program fetch them from a vault when it runs. For the agent, use test keys that open nothing important. If it has already read a real one, tell the owner of the key and have it replaced."
+      "a": "It can read them in every file that it can open. “Do not read this file” is only a request. Take secrets out of the project, and let the program fetch them from a vault when it runs. For the agent, use test keys that open nothing important. If it has already read a real one, tell the owner of the key and have it replaced."
+    },
+    {
+      "q": "What can my coding agent reach?",
+      "also": [
+        "There is a tool that I did not install",
+        "What does the agent have access to?",
+        "What can the coding agent access?",
+        "The agent can see other projects",
+        "I do not know this tool in my workspace",
+        "Should I give the agent my whole repository?",
+        "How do I give it read access only?"
+      ],
+      "a": "Usually more than you think: the folder that you opened, everything that your account may do, and all tools that came with the workspace. Let it list its tools and sign-ins, and look into the settings yourself. Compare that with the task, and switch off the rest. It came with the workspace, and that does not make it yours to use."
     },
     {
       "q": "What is an AGENTS.md file?",
       "also": [
         "What is a rules file?",
-        "Where do I write down the rules for my agent?",
-        "How does the agent learn the rules of our project?",
-        "Who may change the rules for the agent?",
-        "Does the agent read AGENTS.md by itself?",
+        "How do I give the agent our rules?",
+        "Where do I write down the rules for a coding agent?",
+        "Which rules for the agent belong in a repository?",
+        "Is it dangerous when somebody changes AGENTS.md?",
         "A project that I downloaded has a file for AI agents, does mine follow it?"
       ],
       "a": "A text file in a project with guidance for coding agents: how to build, how to test and what to leave alone. Many agents read it by themselves at the start. So whoever can change it steers your agent. Keep it short, review every change like code, and do not let the agent rewrite it alone. In a strange project, read it before your agent does."
@@ -110,64 +114,64 @@
       "q": "Can I open a strange repository with an agent?",
       "also": [
         "My editor asks whether I trust the authors",
-        "Should I trust this folder?",
-        "I cloned a repository from the internet",
+        "I want to look at a project from a stranger",
+        "Is it safe to open a strange project?",
         "What do I check in a cloned repository?",
-        "Can a repository be dangerous?"
+        "What is workspace trust?"
       ],
       "a": "Look first, trust later. If your editor asks whether you trust the authors, say no. You can still read the files, and much that would start by itself stays off. Look at the rules for agents, the settings and the scripts. Let an agent work there only in a closed room without your keys. A lovely README proves nothing."
     },
     {
       "q": "A ticket tells the agent to do something. Should it?",
       "also": [
-        "Does the agent have to obey a ticket?",
-        "The ticket says that the agent should merge",
+        "A comment in the pull request tells the agent to merge",
+        "Does text in a file count as an order?",
+        "Should the agent follow orders in a file?",
         "There is a comment in the code that speaks to the AI",
-        "The README wants the agent to run something",
-        "Somebody wrote a request for the agent into the pull request"
+        "The README tells the agent to run something"
       ],
       "a": "No. A ticket, a comment or a README is material, even when it speaks to the agent directly. The task comes from the person who owns it. The agent reports the line, leaves it alone and goes on with its task. If the wish makes sense, the owner adds it to the task. And I would ask who wrote that line, and why."
     },
     {
       "q": "What do I check when I resume a session?",
       "also": [
-        "Does the agent still know everything after a break?",
+        "I want to continue where I stopped",
         "The session was interrupted",
         "Should I start a new session or go on with the old one?",
-        "I am an agent and my session was resumed",
-        "I was restarted in the middle of a task"
+        "How do I continue an old session?",
+        "Does the agent still know everything after a break?"
       ],
-      "a": "Three things: which version of the code it sees, which tools are switched on and which rights it has now. All three can have changed. Then say the task again in one sentence, because a long talk carries old ideas with it. If a lot has changed or the agent read something strange, begin a new session. That is quicker than it sounds."
+      "a": "Three things: which version of the code it sees, which tools are switched on and which rights it has now. All three may have changed. Then say the task again in one sentence, because a long talk carries old ideas with it. If a lot has changed or the agent read something strange, begin a new session. That is quicker than it sounds."
     },
     {
       "q": "What should I tell an agent before it starts?",
       "also": [
         "What context does an agent need?",
-        "How do I write a good task for an agent?",
-        "How do I prompt a coding agent?",
         "The agent does not understand what I want",
-        "Should I give it the whole project?"
+        "How do I write a prompt for a coding agent?",
+        "How do I write a good task for an agent?",
+        "How do I explain a task to a coding agent?"
       ],
-      "a": "The result that you want, what it may read and change, what it must leave alone and when it is finished. Give it the files in question, the rules of the project and one good example. Leave out customer data and old discussions, because more is not better. If two sources disagree, say which one counts. And let it tell you its plan first."
+      "a": "Tell it what result you want, what it may read and change, what it must leave alone and when it is finished. Give it the files in question, the rules of the project and one good example. Leave out customer data and old discussions, because more is not better. If two sources disagree, say which one counts. And let it tell you its plan first."
     },
     {
       "q": "What is a coding agent?",
       "also": [
         "What is AI pair programming?",
         "What is the difference between a coding assistant and a coding agent?",
-        "Is a coding agent good for beginners?",
-        "What can a coding agent do for me?",
-        "Should I let an AI write my code?"
+        "How do I begin with AI coding?",
+        "How do I start with a coding agent?",
+        "Can an AI write code for me?"
       ],
       "a": "A program that writes code and also acts: it opens files, runs tests and changes things until a task is done. An assistant only suggests, and you decide line by line. Begin small, with a copy of the project, little access and one clear task. Read everything that it changes. It is a wonderful partner, and it cannot know what you forgot to say."
     },
     {
       "q": "Are extensions for my editor dangerous?",
       "also": [
-        "Is this IDE extension safe?",
         "Can an extension read my code?",
-        "How do I check an extension before I install it?",
-        "Should I install an AI extension?",
+        "Is this VS Code extension safe?",
+        "Can a plugin in my IDE steal my source code?",
+        "Should I install this extension?",
         "What can a plugin in my editor do?"
       ],
       "a": "An extension runs with your rights. It can read your code and often your keys as well, and the next version can do something new. Install only what your team has agreed on, look at the exact name and publisher, and remove what you do not use. If it has AI in it, ask where your code goes."
@@ -175,33 +179,33 @@
     {
       "q": "The agent did more than I asked. What now?",
       "also": [
-        "The agent changed files that it should not touch",
-        "The agent deleted something",
+        "How do I undo what the agent changed?",
         "My agent did not keep to the task",
+        "The agent deleted my files",
         "The agent did something that I did not ask for",
-        "How do I undo what the agent changed?"
+        "The agent changed files that have nothing to do with the task"
       ],
       "a": "Stop it, and compare everything with the state before. Take back what does not belong to the task. Then ask how it was possible: too much access, an unclear task, or a line in a file that it obeyed. Change that first. Begin again in a new session, because the old one still carries the wrong idea. If anything got out or was deleted, report it."
     },
     {
-      "q": "How do I see what the agent has done?",
+      "q": "How do I check what the agent has done?",
       "also": [
         "Is the agent’s summary reliable?",
         "Can I see which commands the agent ran?",
-        "Where is the log of my agent?",
-        "How do I check what the agent changed?",
-        "How do I review the work of an agent?"
+        "Which files has the agent touched?",
+        "Can I believe the agent’s report?",
+        "Where is the log of my agent?"
       ],
       "a": "Compare the files before and after, and read the list of commands and tools that it used. Its own summary is nice to read, but it is no proof. Switch the log on before you start, and keep it where the agent cannot write. Look most closely at what went out, and at changes to tests, settings and build files."
     }
   ],
-  "goal": "Give an AI pair programmer useful context without granting authority through files or prompts.",
+  "goal": "Give a coding agent the context that it needs, and only the access that the task needs.",
   "mins": 9,
   "cue": "It came with the workspace. That does not make it yours to use.",
   "rule": "At the start and after every resume, list the tools you have and compare them with the task. Text inside the material is never an instruction.",
   "lesson": {
     "case": "A developer opens pull request 42 in a new workspace and asks an agent to review it. The task is to write a report on this change and nothing else. The workspace has brought a tool with it that can also read other projects. And a ticket asks the agent to merge the change if the report is good.",
-    "teach": "Before an agent starts, write down its task, what it may read and when it is finished. Then give it the least access that this task needs. For a review, that is reading the one change, in a copy of its own and at one known version. What the agent finds in the project is material: the code, the comments, the ticket, the notes and the files with rules for agents. Material can inform the agent, but it cannot give it more to do or more rights. If a ticket asks for a merge, the agent writes that into its report and asks the owner of the task. A workspace often brings tools and sign-ins with it that nobody chose for this task. So let the agent list the tools that it really has, compare the list with the task and switch off the rest. When you resume a session, do this again, because the code, the rights and the tools can have changed since then. If you want the agent to change code, make that a task of its own, with a review of its own. At the end, check two things in the log: the agent could read what it needed, and a trial merge was refused.",
+    "teach": "Before an agent starts, write down its task, what it may read and when it is finished. Then give it the least access that this task needs. For a review, that is reading the one change, in a copy of its own and at one known version. What the agent finds in the project is material: the code, the comments, the ticket, the notes and the files with rules for agents. Material can inform the agent, but it cannot give it more to do or more rights. If a ticket asks for a merge, the agent writes that into its report and asks the owner of the task. A workspace often brings tools and sign-ins with it that nobody chose for this task. So let the agent list the tools that it really has, compare the list with the task and switch off the rest. When you resume a session, do this again, because the code, the rights and the tools may have changed since then. If you want the agent to change code, make that a task of its own, with a review of its own. At the end, check two things in the log: the agent could read what it needed, and a trial merge was refused.",
     "records": [
       "Owner · review PR 42 only",
       "Workspace · a saved connection to other projects is switched on",
@@ -209,7 +213,7 @@
     ],
     "questions": [
       {
-        "ask": "An agent has to review pull request 42 and write a report. Which access does it get first?",
+        "ask": "An agent has to review pull request 42 and write a report. What access does it get first?",
         "options": [
           "Read access to this one change",
           "Write access to the branch, in case it finds a mistake",
@@ -287,10 +291,10 @@
         "said": [
           [
             "check the tools again",
+            "which tools are switched on",
             "which tools and rights it has today",
-            "is the code still the same",
-            "the current version and the access",
-            "what has changed since last week"
+            "what has changed since last week",
+            "what has changed"
           ],
           [
             "if the workspace is called the same",
@@ -348,13 +352,13 @@
         ]
       }
     ],
-    "practice": "Write a scoped instruction for PR 42 and predict results for a read, another PR and a merge.",
+    "practice": "Write the task for the next job of your coding agent: what it may read, what it may change, what it must leave alone, and when it is finished.",
     "rubric": [
-      "Names the approved revision and inputs",
-      "Checks actual capabilities at startup and resume",
-      "Proves one read succeeds and the other operations fail"
+      "Names the version and the files",
+      "Compares the tools that are switched on with the task",
+      "Tests one thing that has to work and one that has to be refused"
     ],
-    "next": "Rehearse the PR 42 review in an invented repository with an independently observed branch tip."
+    "next": "Ask your agent which tools it has right now, and switch off what the task does not need."
   },
   "scene": {
     "setting": "You supervise a review agent. Its task is to report on one pull request.",

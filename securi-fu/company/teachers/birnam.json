@@ -35,7 +35,12 @@
     "Change a cloud setting by hand",
     "Clean up the cloud",
     "Write Terraform",
-    "Check what is open to the internet"
+    "Check what is open to the internet",
+    "Change something quickly in the Azure or AWS portal",
+    "Open a cloud folder for a short time",
+    "Give somebody access to a server",
+    "Set up backups in the cloud",
+    "Move to the cloud"
   ],
   "asked": [
     {
@@ -194,7 +199,7 @@
       "a": "Do not delete it yet. Look at its labels, the bill, the activity log and who still talks to it, and ask around with a date. If nobody answers, close it to the outside, make a backup, switch it off and wait some weeks. From now on, nothing new grows here without an owner on its label."
     }
   ],
-  "goal": "Connect infrastructure review to the effective configuration.",
+  "goal": "Compare what the template says with what is really open in the cloud, and close the gap without locking out the people who need it.",
   "mins": 20,
   "cue": "The map is not the forest. Look at the live setting.",
   "rule": "Read the live permission, not the template. An end date removes nothing by itself. Test with someone who should get in and with someone who should not.",
@@ -271,9 +276,9 @@
         ]
       },
       {
-        "ask": "You closed a cloud store to outsiders. Now a colleague who needs it cannot get in either. What do you do?",
+        "ask": "You closed a cloud store and tested it: a stranger is refused. But a colleague who needs the store cannot get in either. What do you do?",
         "options": [
-          "Give the colleague access again, and repeat both tests",
+          "Give the colleague access again, then test it as the colleague and as a stranger",
           "Leave it closed, because that is safer",
           "Open it for everybody until there is more time"
         ],
@@ -338,13 +343,13 @@
         ]
       }
     ],
-    "practice": "Write a reversible change plan for the expired exception.",
+    "practice": "Pick one exception that somebody made by hand. Write down who needs it, when it ends, and how you would close it and open it again.",
     "rubric": [
-      "Names the live override",
-      "Includes safe recovery and a named owner",
-      "Tests both audiences after reconciliation"
+      "Looks at the live setting, and not only at the template",
+      "Names an owner and a day on which it ends",
+      "Tests with somebody who may get in and with somebody who may not"
     ],
-    "next": "Trace a change made outside the pipeline to effective access after reconciliation."
+    "next": "Ask for the list of all exceptions in your cloud, and count the ones without an end date."
   },
   "scene": {
     "setting": "You look after shared storage at Halden Rail. The template says who should have access. The cloud says who has it.",

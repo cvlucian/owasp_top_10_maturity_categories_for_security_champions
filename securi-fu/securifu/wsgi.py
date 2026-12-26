@@ -2,6 +2,8 @@
 
 from .academy import Academy
 from .config import Config
-from .web import Site
+from .web import Site, warm
 
-app = Site(Academy(Config.read()))
+academy = Academy(Config.read())
+app = Site(academy)
+warm(academy)

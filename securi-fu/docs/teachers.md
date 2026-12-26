@@ -22,7 +22,9 @@ Somebody can click, or write whatever comes to mind. No model is needed for that
 - **By words.** Words with the same meaning count as one, rare words count more than common ones, “not” turns a word around, and small typing mistakes are forgiven.
 - **By meaning.** `securifu/words.bin` holds a short vector for each of 18,000 English words. So “somebody nicked my mobile” comes close to “my phone was stolen” without a word in common. The file is made from an open sentence model, and [`studio/words.py`](../studio/words.py) says how.
 
-When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or a colleague who knows more. It never guesses, and a question in between costs nothing. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
+First of all a teacher decides whether a sentence is an answer. The order of the words tells a question from an answer, with a question mark or without: “what is the branch called” asks, and “what the branch is called” answers. A sentence that fits a known question better than any option counts as a question too. And when it sounds as if something had really happened, such as “somebody opened the payroll folder last night”, the teacher asks: is that your answer, or has it really happened? In a real case the lesson waits, and the teacher says whom to call first.
+
+When two answers come close, the teacher asks which one was meant. When nothing comes close, it offers the questions that it knows, or a colleague who knows more. It would rather ask back than guess, and a question in between costs nothing. With the author model switched on, a sentence that the teacher does not understand goes to the model, and so do questions beyond the lesson.
 
 `tests/heard.json` holds messages by somebody who had only seen the lessons and not our lists. `tests.test_ears` counts how many of them are understood, so a change that makes it worse does not go unnoticed. To hear a teacher in the terminal:
 

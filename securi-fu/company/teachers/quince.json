@@ -35,7 +35,11 @@
     "Let people filter and sort a report",
     "Build a form",
     "Let people upload files",
-    "Let an AI write SQL"
+    "Let an AI write SQL",
+    "Export a list from the database",
+    "Let staff look up customers by name",
+    "Load a spreadsheet into a database",
+    "Get numbers out of a database with SQL"
   ],
   "asked": [
     {
@@ -190,7 +194,7 @@
       "a": "Only those that were approved for this report, each one by name. Never take all columns because it is quick, or the next new column comes along by itself. The screen, the export, the preview and the API need the same list. If you want one more field, ask the owner of the data or your data protection contact."
     }
   ],
-  "goal": "Separate user data from query structure and preserve authorisation.",
+  "goal": "Keep what people type apart from the query, and show each of them only what they may see.",
   "mins": 22,
   "cue": "Data goes in as a value. Never as part of the sentence.",
   "rule": "Bind every value. Map column names and sort orders to a fixed list. Return only approved fields, on the screen and in the export.",
@@ -343,13 +347,13 @@
         ]
       }
     ],
-    "practice": "Sketch safe search and sort. Test the screen, saved preview and CSV with invented fields.",
+    "practice": "Choose one search field of your application. Write down how the text gets into the query, which ways of sorting are allowed, and which columns may come out.",
     "rubric": [
-      "Binds search values and maps approved sort choices",
-      "Derives scope from verified membership",
-      "Checks the permitted title and excludes the address in all three views"
+      "Passes the text in as a value",
+      "Takes the sort order from a short list",
+      "Shows the same columns on the screen, in the preview and in the export"
     ],
-    "next": "Apply the field restrictions to the support export as well as the visible report."
+    "next": "Search for O’Neill in your own application, and see whether it is found."
   },
   "scene": {
     "setting": "You review reports for a support tool. People type a name to search for and choose a sort order.",

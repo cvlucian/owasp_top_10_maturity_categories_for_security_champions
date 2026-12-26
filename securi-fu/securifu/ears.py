@@ -253,8 +253,13 @@ class Bank:
         return sorted(best.items(), key=lambda item: (-item[1], str(item[0])))
 
 
+RULED_OUT = re.compile(r"(?:^|[,;.]|\b(?:and|but)\b)\s*(?:not|never)\s+(?!only|just|simply)(?:the|a|an|my|our|his|her|their|this|that|those|by|with|from|on|in|to|at|for)\b[^,;.]*?(?=[,;.]|\b(?:and|but)\b|$)", re.I)
+
+
 def choice(text, options, said):
     """Which of a few options somebody means. `said` holds sentences for each option. Returns pairs of a place and a mark, the best first."""
+    if len(words(rest := RULED_OUT.sub(" ", text))) > 2:  # "Not the finder, somebody who may decide." What somebody rules out does not help an option.
+        text = rest
     bank = Bank([(place, line) for place, option in enumerate(options) for line in (option, *(said[place] if place < len(said) else ()))])
     mine = dict.fromkeys(bank.spell(signs(text)))
     bags = [{sign for what, found in bank.lines if what == place for sign in found} for place in range(len(options))]

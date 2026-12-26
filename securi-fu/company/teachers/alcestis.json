@@ -35,7 +35,11 @@
     "Restore a backup",
     "Deploy on a Friday",
     "Plan for a day when everything is down",
-    "Reopen a service after an outage"
+    "Reopen a service after an outage",
+    "Switch a new version off again",
+    "Take a system down for an hour",
+    "Bring everything back after a failure",
+    "Update a system that everybody uses"
   ],
   "asked": [
     {
@@ -193,7 +197,7 @@
       "a": "Ask the people who do the work what hurts after an hour, a day and a week. The longest time that you can be without a service is the RTO. The RPO says how much new data you can lose. Write the plan in that order and keep it on paper too: which service, who restores it, from where. How the work goes on meanwhile is called business continuity."
     }
   ],
-  "goal": "Decide when an AI-generated change is safe to expand, stop or reverse in operation.",
+  "goal": "Decide whether a new version of an AI service may go to more people, has to stop or has to go back, and bring back the whole set.",
   "mins": 13,
   "cue": "Back is not the same as well. Check the whole set.",
   "rule": "Restore the complete set: model, instructions, tools and index. Clear the queue. Test the case that failed before you reopen.",
@@ -345,13 +349,13 @@
         ]
       }
     ],
-    "practice": "Write a canary stop rule, a rollback manifest and three retest outcomes. Add a feedback action.",
+    "practice": "Take one service of your team. Write down everything that has to go back together: model, instructions, tools, search index and waiting jobs. Add the sign that makes you stop, and who decides.",
     "rubric": [
-      "Stops the unsafe route and protects valid work",
-      "Restores the compatible bundle and reconciles queues",
-      "Verifies three outcomes and creates a regression check"
+      "Names every part, and not only the model",
+      "Says what happens to the jobs that are waiting",
+      "Ends with three tests: the right person gets in, the wrong one does not, and the waiting jobs are clean"
     ],
-    "next": "Rehearse the rollback with a second team and compare the restored baseline at both receivers."
+    "next": "Go back to the old version once on a quiet day, and write down what you had forgotten."
   },
   "scene": {
     "setting": "You reopen services after a rollback. A release is a set: model, instructions, tools and index.",

@@ -35,7 +35,12 @@
     "Create a service account or an API key",
     "Take over the jobs of a colleague who leaves",
     "Give somebody administrator rights",
-    "Delete old accounts"
+    "Delete old accounts",
+    "Throw out accounts that nobody uses",
+    "Let a script sign in somewhere",
+    "Hand your tasks over to somebody else",
+    "Give a trainee more rights for one hour",
+    "Share one account in a team"
   ],
   "asked": [
     {
@@ -191,7 +196,7 @@
       "a": "Look in the log of the side that let it in, and not at the job, which may believe that it is a lord. Many tools try one way in after the other: the new role, a saved key, somebody’s old sign-in. That is called a fallback. Take the old ones away, run the job again and read the log once more."
     }
   ],
-  "goal": "Reduce build identity privileges and prove revocation.",
+  "goal": "Give a job an account of its own with only the rights that it needs, and prove that the old way is closed.",
   "mins": 18,
   "cue": "A job is not a person. Do not let it wear one’s account.",
   "rule": "Use the job’s own short-lived role for one environment. Do not borrow a person’s account, even when it works.",
@@ -239,11 +244,11 @@
         ]
       },
       {
-        "ask": "You moved a job from a person’s account to a role of its own. The job still runs. What do you check first?",
+        "ask": "You moved a job from a person’s account to a role of its own. The first run is green. What do you check?",
         "options": [
           "In the log of the cloud, which identity it accepted",
           "That the new role has a clear name",
-          "That the job ended without an error"
+          "That the next run is green too"
         ],
         "correct": [
           0
@@ -340,13 +345,13 @@
         ]
       }
     ],
-    "practice": "Design a staged identity handover for a build worker.",
+    "practice": "Choose one job that runs by itself. Write down whose account it uses, what it may do, what it needs, and who can still get into the old account.",
     "rubric": [
-      "Separate staging and production",
-      "Retire old grants and recovery ownership",
-      "Verify an allowed and a refused operation"
+      "Uses one role for testing and another one for the live system",
+      "Closes the old account together with its way back in",
+      "Tries one thing that is allowed and one that is not"
     ],
-    "next": "Verify the receiving environment and the fate of the previous human identity."
+    "next": "Ask which jobs would stop if one certain colleague left tomorrow."
   },
   "scene": {
     "setting": "You approve identities for build jobs. A job gets its own short-lived role, for one environment.",

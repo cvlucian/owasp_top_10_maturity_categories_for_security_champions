@@ -35,7 +35,11 @@
     "Run something on Kubernetes",
     "Give a container a password",
     "Choose a base image",
-    "Move an application to a cluster"
+    "Move an application to a cluster",
+    "Add a log collector or a proxy next to an application",
+    "Start a script in a container",
+    "Run an open-source program on a server",
+    "Give a job in the cluster its rights"
   ],
   "asked": [
     {
@@ -193,7 +197,7 @@
       "a": "Cut its network and call your security team, but do not delete it, because the traces go with it. Write down the time, the pod and the host. Every credential that it could read counts as stolen, so have them all replaced. A new one starts only from an image that you know, and after the hole is closed."
     }
   ],
-  "goal": "Check the identity and runtime a workload actually receives.",
+  "goal": "Check what a program in a container really gets when it runs, and take away what it does not need.",
   "mins": 17,
   "cue": "If it does not need the key, it should not carry the key.",
   "rule": "Do not ask for a credential, a container or a folder that the task does not use. Check what was added when the job was admitted.",
@@ -300,9 +304,9 @@
         ]
       },
       {
-        "ask": "A new beta setting in Kubernetes names the owner of a credential file. Only one process should read that file. How do you check that it works?",
+        "ask": "A new beta setting in Kubernetes says who owns a credential file. Only one of two containers should be able to read it. How do you check that it works?",
         "options": [
-          "See whether the cluster supports it, then try to read the file as both processes after a renewal",
+          "See whether the cluster knows the setting, then try to read the file from both containers, once more after it was renewed",
           "Read the setting in the configuration",
           "Look at the owner of the file once, right after the start"
         ],
@@ -366,13 +370,13 @@
         ]
       }
     ],
-    "practice": "Recommend the minimum runtime and a safe way of testing it.",
+    "practice": "Choose one container that you run. Write down what it needs: folders, network, user and credentials. Then look at what the cluster has really given to it.",
     "rubric": [
-      "Checks actual reads by both processes across refresh",
-      "Preserves the PDF output",
-      "Verifies absence of unnecessary credentials and access"
+      "Looks at the running container, and not only at the file",
+      "Tries to read every credential from every container",
+      "Keeps the useful work going"
     ],
-    "next": "Compare what the admitted job can do with what the renderer actually needs."
+    "next": "Switch off the token of one workload that never talks to the cluster, and see whether anything breaks."
   },
   "scene": {
     "setting": "You admit workloads to a cluster. Each job gets what it needs and nothing else.",

@@ -37,7 +37,12 @@
     "Make slides or a letter with an AI tool",
     "Write the minutes of a meeting",
     "Hand over patients, pupils or customers to a colleague",
-    "Post a photo of colleagues or children"
+    "Post a photo of colleagues or children",
+    "Translate a contract with an online tool",
+    "Let AI summarise a meeting or an email",
+    "Send a list of names to somebody",
+    "Copy something out of a customer file",
+    "Show your screen in a call"
   ],
   "asked": [
     {
@@ -230,7 +235,7 @@
       "a": "Please do not, because nobody at work can protect a file in your private mailbox or on your own laptop, and it stays there for years. The same goes for a USB stick that travels in a coat pocket. Ask the service desk how you can work from home safely. One call, and you sleep better."
     }
   ],
-  "goal": "Use AI for everyday work while respecting the audience and data rules.",
+  "goal": "Use AI for everyday work, and share only what the reader and the tool may see.",
   "mins": 14,
   "cue": "Before you send it, read the list of who will receive it.",
   "rule": "Give an assistant or a group only what that audience may see. Check the label, every link and the full list of recipients before anything is sent.",
@@ -310,7 +315,7 @@
       {
         "ask": "By mistake you also gave the AI assistant the confidential pages about a colleague. What comes first?",
         "options": [
-          "Stop the sharing and report it in private to the person in charge",
+          "Send nothing more, and report it in private to the person in charge",
           "Post it in the team chat and ask for advice",
           "Delete the history and leave it at that"
         ],
@@ -380,13 +385,13 @@
         ]
       }
     ],
-    "practice": "Give an example of a permitted summary and describe how you would respond to a mistaken upload.",
+    "practice": "Take the last text that you gave to an AI tool. Mark everything that was about a person or a customer, and write the same request without it.",
     "rubric": [
-      "Uses invented data only",
-      "Checks the destination audience",
-      "Names a private reporting path"
+      "Says which tool it is and what it is approved for",
+      "Leaves out names and everything that points to a person",
+      "Knows whom to tell in private after a mistake"
     ],
-    "next": "Check that a summary cannot expose a restricted source through its citations."
+    "next": "Look up which AI tools your organisation has approved, and for what."
   },
   "scene": {
     "setting": "You prepare meeting notes at Halden Rail. The approved assistant may read general project notes only.",

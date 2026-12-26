@@ -37,7 +37,12 @@
     "Sign in on a page that a mail led you to",
     "Open an attachment from a stranger",
     "Sign in on a borrowed computer",
-    "Answer a message about a blocked account"
+    "Answer a message about a blocked account",
+    "Do your online banking",
+    "Open a shared document from somebody you do not know",
+    "Scan a QR code on a poster",
+    "Type a password into a page",
+    "Take a call about a virus on your computer"
   ],
   "asked": [
     {
@@ -203,7 +208,7 @@
       "a": "Yes, without mistakes, in every language, and with your name and your project in it. So good spelling tells you nothing any more. One question still helps: did I start this?"
     }
   ],
-  "goal": "Recognise phishing, turn down a sign-in that you did not start and recover safely.",
+  "goal": "Recognise phishing, turn down a sign-in that nobody asked for, and get the account back safely.",
   "mins": 14,
   "cue": "You did not start it? Then do not approve it.",
   "rule": "Never sign in through a message that you did not ask for. Approve a sign-in only when its owner started it just now and reached you through the published route. Never pass on a code. Close sessions that nobody claims before you open another.",
@@ -248,7 +253,7 @@
         ]
       },
       {
-        "ask": "You typed your password on the page behind the link, and now you have doubts. What comes first?",
+        "ask": "You typed your password on a page that a mail led you to. Now you have doubts. What comes first?",
         "options": [
           "Report it now, with the time and the device",
           "Wait and see whether something happens",
@@ -278,11 +283,11 @@
         ]
       },
       {
-        "ask": "Your phone shows three sign-in requests that you did not start. What do you do first?",
+        "ask": "Your phone shows three sign-in requests that you did not start. Then somebody calls and says they are from support. What do you do first?",
         "options": [
           "Decline all of them",
           "Approve one, so that it stops",
-          "Ask the person on the phone what they are about"
+          "Ask the caller what the requests are about"
         ],
         "correct": [
           0
@@ -308,7 +313,7 @@
         ]
       },
       {
-        "ask": "You approved one by mistake. What do you ask the real service desk for?",
+        "ask": "You approved a sign-in by mistake that you had not started. What do you ask the real service desk for?",
         "options": [
           "To close all open sessions and to check how the account can be recovered",
           "To lock my screen",
@@ -404,14 +409,14 @@
         ]
       }
     ],
-    "practice": "Write the call script for a colleague who typed a password on a false page and then approved a prompt.",
+    "practice": "Write down what you would say on the phone if you had typed your password on a false page and then approved a sign-in. Two sentences are enough.",
     "rubric": [
-      "Uses a known channel",
-      "Requests session containment",
-      "Confirms how access will be restored",
-      "Thanks the colleague and blames nobody"
+      "Uses the number that you already know",
+      "Asks to end all open sessions",
+      "Says when it was and on which device",
+      "Blames nobody"
     ],
-    "next": "Repeat the recovery check for a privileged account with a second approver."
+    "next": "Find the number of your service desk, and save it in your phone."
   },
   "scene": {
     "setting": "You help colleagues with their sign-in at Halden Rail. They ask you to approve a sign-in that is waiting.",

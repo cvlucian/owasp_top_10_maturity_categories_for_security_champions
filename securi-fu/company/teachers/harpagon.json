@@ -35,7 +35,12 @@
     "Send a payment again after an error",
     "Connect a payment service",
     "Give a customer the money back",
-    "Let an agent buy something"
+    "Let an agent buy something",
+    "Collect yearly fees online",
+    "Sell tickets or subscriptions",
+    "Book something automatically",
+    "Run a job again that stopped halfway",
+    "Connect a web shop with the bank"
   ],
   "asked": [
     {
@@ -190,7 +195,7 @@
       "a": "Somebody keeps a copy of a real request and sends it again, to be paid twice. The signature is still right, so the signature alone does not help. Put a one-time value, called a nonce, and the time into what is signed. Then refuse what you have seen before and what is too old."
     }
   ],
-  "goal": "Distinguish a lost response from a failed business action.",
+  "goal": "Tell a lost answer from a failed payment, and make sure that a retry never pays twice.",
   "mins": 18,
   "cue": "No answer does not mean no payment. Look before you retry.",
   "rule": "After a timeout, check the receiving ledger first. Retry with the same reference. Count everything that is already reserved against the limit.",
@@ -341,13 +346,13 @@
         ]
       }
     ],
-    "practice": "Reconcile P17 in four events. Under a £100 cap, can a child reserve £20 when £60 settled and £30 is reserved?",
+    "practice": "Choose one action in your system that costs money. Write down what happens when the answer gets lost halfway, and which number proves that it is still the same payment.",
     "rubric": [
-      "Binds one intent to caller, recipient and amount",
-      "Treats a missing response as uncertain",
-      "Verifies one settlement and checks the shared limit"
+      "Gives one intention one number, and uses it for every retry",
+      "Looks into the books before it tries again",
+      "Counts what is paid and what is still waiting against the limit"
     ],
-    "next": "Reconcile both attempts for P17 with the one approved £60 payment."
+    "next": "Ask your developers to press pay twice in the test system. Then count the payments."
   },
   "scene": {
     "setting": "You decide about payment retries for a ticket shop. After a timeout nobody knows yet whether the money moved.",

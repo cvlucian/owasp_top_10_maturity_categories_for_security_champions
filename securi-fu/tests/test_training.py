@@ -174,6 +174,26 @@ class Talk(Talking):
         self.assertIn("Your place is kept", self.say("I have to stop now")["say"][0]["text"])
         self.assertEqual(self.finish(self.say("go on"))["shown"], 7)
 
+    def test_something_has_really_happened(self):
+        """A story from real life is not marked as a wrong answer. In a real case the lesson waits."""
+        self.begin("hamlet")
+        self.say({"say": "Test me first"})
+        out = self.say({"say": "somebody opened our payroll folder last night and i still dont know who it was"})
+        if self.last(out, "choices") and out["say"][0]["text"].startswith("Is that your answer"):
+            self.assertIn("It has really happened", [item["say"] for item in self.last(out, "choices")["items"]])
+        self.assertFalse(any(goal["tries"] for goal in out["goals"]))
+        out = self.say({"say": "It has really happened"})
+        self.assertIn("Call your service desk or your security team now", out["say"][0]["text"])
+        self.assertEqual(self.last(out, "see")["teacher"], "stockmann")
+        self.assertFalse(any(goal["tries"] for goal in out["goals"]))
+
+    def test_the_lesson_can_be_wrong(self):
+        self.begin()
+        self.say({"say": "Test me first"})
+        out = self.say({"say": "i think there is a mistake in your question"})
+        self.assertIn("a person can correct it", out["say"][0]["text"])
+        self.assertFalse(any(goal["tries"] for goal in out["goals"]))
+
     def test_two_answers_in_two_sentences(self):
         self.begin()
         out = self.say("test me")

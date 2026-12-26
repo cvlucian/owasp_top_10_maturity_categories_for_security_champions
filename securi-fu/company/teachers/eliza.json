@@ -37,7 +37,14 @@
     "Mark essays with AI",
     "Plan the shifts with AI",
     "Check whether a story or a picture is true",
-    "Look something up with an assistant"
+    "Look something up with an assistant",
+    "Check a quote or a number before it is printed",
+    "Ask a chatbot about your health",
+    "Translate something important with AI",
+    "Let AI help to decide about people",
+    "Do homework with AI",
+    "Work out a dose, a tax or a price with AI",
+    "Sort applications or claims with AI"
   ],
   "asked": [
     {

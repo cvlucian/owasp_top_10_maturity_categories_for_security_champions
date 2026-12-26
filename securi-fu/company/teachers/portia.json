@@ -34,7 +34,11 @@
     "Write a specification for a coding agent",
     "Write requirements or user stories",
     "Describe what the software has to do",
-    "Accept software that a supplier delivers"
+    "Accept software that a supplier delivers",
+    "Write down what a customer wants us to build",
+    "Turn an idea into a task for an agent",
+    "Agree with a supplier on what they deliver",
+    "Decide when something is finished"
   ],
   "asked": [
     {
@@ -189,7 +193,7 @@
       "a": "Check at the moment that the rule names. If it speaks of delivery, a check at the start is not enough, because in between somebody may leave or a permission may be withdrawn. So check again just before the file goes out. If your rule names no moment, that is the first thing to repair."
     }
   ],
-  "goal": "Carry a security requirement through GitHub Spec Kit or Kiro into an observable test.",
+  "goal": "Turn a security rule into a test that has to pass before anything goes live.",
   "mins": 10,
   "cue": "If you cannot test the sentence, rewrite the sentence.",
   "rule": "Turn each requirement into one test that has to pass and one that has to be refused. Check the promise at the moment that the requirement names.",
@@ -339,13 +343,13 @@
         ]
       }
     ],
-    "practice": "Write R7 as a Given, When, Then example. Link it to a required task and an allowed comparison.",
+    "practice": "Take one sentence from your requirements that says “secure” or “only authorised”. Write it again as an example: given this, when that happens, then exactly this.",
     "rubric": [
-      "Identifies the first contradiction",
-      "Makes the change and test mandatory",
-      "Shows allowed and refused delivery receipts"
+      "Has a result that somebody else can answer with yes or no",
+      "Makes the test a must that nobody can skip",
+      "Shows one case that is allowed and one that is refused"
     ],
-    "next": "Carry the same tenant rule between two services and compare the outcomes."
+    "next": "Look for the word “optional” in your task list, and ask what happens when nobody does it."
   },
   "scene": {
     "setting": "You sign off requirements at Halden Rail. Requirement R7 says: an export reaches only a person who holds an active grant at the moment of delivery.",

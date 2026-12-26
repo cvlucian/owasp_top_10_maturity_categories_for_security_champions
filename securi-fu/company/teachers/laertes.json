@@ -34,7 +34,12 @@
     "Let somebody test your website",
     "Scan your own network",
     "Try an AI attack tool such as ARTEX",
-    "Read the report of a security test"
+    "Read the report of a security test",
+    "Check how safe your own website is",
+    "Give a tester access",
+    "Let hackers try your system",
+    "Buy a security check",
+    "Run a scanner in your own network"
   ],
   "asked": [
     {
@@ -189,7 +194,7 @@
       "a": "They stop at that point. One line as proof is enough, without names, and no copy leaves your house. They tell your contact at once where it was and what kind of data. You close the hole. Your privacy contact decides whether it has to be reported, because others may have found it before. Put this rule on the sheet before the start."
     }
   ],
-  "goal": "Commission an AI security test with a clear scope, a known tool and a way to stop it.",
+  "goal": "Set up an AI security test with a clear scope, a known tool and a way to stop it.",
   "mins": 14,
   "cue": "Before the bout, check the foils.",
   "rule": "Test only targets whose owner has signed for them, inside the agreed time, with a pinned and reviewed tool. Stop at once when the stop signal comes.",

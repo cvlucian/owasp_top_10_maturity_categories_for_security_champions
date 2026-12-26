@@ -34,41 +34,67 @@
     "Split a big task between agents",
     "Let one agent give work to another",
     "Plan work with AI-DLC",
-    "Build a system of many agents"
+    "Build a system of many agents",
+    "Let agents work while you sleep",
+    "Give an agent a very large task",
+    "Let agents talk to each other",
+    "Share work between agents and people"
   ],
   "asked": [
     {
       "q": "Can two agents work on the same files?",
       "also": [
         "How do I merge the work of two agents?",
-        "Can agents work in the same folder?",
-        "Does each agent need its own branch?",
-        "How do I avoid conflicts between agents?",
-        "Two agents have overwritten each other’s work"
+        "How do two agents work on one project without conflicts?",
+        "Can several agents work in one repository?",
+        "The agents overwrite each other’s files",
+        "Does each agent need its own branch?"
       ],
-      "a": "Better not at the same time. Give each one its own branch and its own working copy, and join the results one after the other. Files that both need, such as an interface, get one owner and are settled first. After each join, run all tests again. I once cut a kingdom into pieces before lunch. Cut the work with more care."
+      "a": "Give each agent its own branch and its own working copy, and join the results one after the other. Never let two of them change the same file at the same time. Files that both need, such as an interface, get one owner and are settled first. After each join, run all tests again. I once cut a kingdom into pieces before lunch. Cut the work with more care."
+    },
+    {
+      "q": "When are several agents better than one?",
+      "also": [
+        "Do many agents work faster than one?",
+        "Are many agents better?",
+        "How many agents should I run?",
+        "Does it make sense to use more than one agent?",
+        "Is one agent enough?"
+      ],
+      "a": "Begin with one, because for one connected task it is usually enough. More agents help when the work has parts that do not need each other, or when somebody should check it with fresh eyes. Every further agent costs more, and something gets lost at each handover. Add another only when you can say where its part ends, and never run more than you can check."
+    },
+    {
+      "q": "Does a subagent get all the rights of its parent?",
+      "also": [
+        "Does a subagent have the same rights as the main agent?",
+        "Which rights does a subagent get?",
+        "What is delegated authority?",
+        "The job started after the permission had ended",
+        "How long does a lent permission last?"
+      ],
+      "a": "No. It gets what its part needs, never more than the parent has, and only until a set time. Send the limit and the end along with every job. Let the service that does the work check both at that moment, so that it refuses a job that waited too long. When the parent loses its permission, the subagent has to lose it too."
+    },
+    {
+      "q": "How do I stop all agents at once?",
+      "also": [
+        "How do I switch off all agents?",
+        "One agent makes mistakes and the others go on",
+        "Is there an emergency stop for all agents?",
+        "How do I stop them all?",
+        "How do I stop a swarm?"
+      ],
+      "a": "Take away the rights that they all work with, and stop the queue, or the next job starts a minute later. That is quick only when all of them get their rights from one place, so build a switch there. Then find out which agents worked with the result of the one that went wrong. Practise this in good weather, and write down who may use the switch at night."
     },
     {
       "q": "What is a subagent?",
       "also": [
         "What is an orchestrator?",
         "What is a child agent?",
-        "How do subagents work?",
-        "Can an agent start other agents?",
-        "How does one agent pass work to another?"
+        "What is a multi-agent system?",
+        "What does the main agent do?",
+        "Can an agent start other agents?"
       ],
       "a": "An agent that another agent starts for one part of the work. It gets its own task, often with a fresh context, and reports back. The one that hands out the work is called the parent or the orchestrator. Give a subagent less power than its parent has, and never more. Say in its task what the result must look like and when it ends."
-    },
-    {
-      "q": "When do I need more than one agent?",
-      "also": [
-        "Are several agents better than one?",
-        "Is one agent enough?",
-        "How many agents should I run?",
-        "What do several agents cost?",
-        "Do many agents work faster than one?"
-      ],
-      "a": "When the work has parts that do not need each other, or when somebody should check it with fresh eyes. For one connected task, one agent is usually better. Every further agent costs more, and something gets lost at each handover. Begin with one. Add another only when you can say where its part ends, and never run more than you can check."
     },
     {
       "q": "What is A2A?",
@@ -76,40 +102,29 @@
         "What is the difference between A2A and MCP?",
         "What is an agent card?",
         "Which protocol do agents use to talk to each other?",
-        "What does Agent2Agent mean?",
+        "Do I need A2A when I already have MCP?",
         "How do agents of different companies talk to each other?"
       ],
-      "a": "A2A stands for Agent2Agent, an open protocol with which agents from different makers find each other and hand over tasks. MCP connects an agent with its tools, and A2A connects agents with each other. An agent card says what an agent offers and how to reach it. Its owner writes it, so find out who that is before you send anything."
+      "a": "A2A stands for Agent2Agent, an open protocol that lets agents from different makers find each other and hand over tasks. MCP connects an agent with its tools, and A2A connects agents with each other. An agent card says what an agent offers and how to reach it. Its owner writes it, so find out who that is before you send anything."
     },
     {
       "q": "Who decides when two agents disagree?",
       "also": [
-        "What if the agents do not agree?",
-        "Which of two agents is right?",
-        "Which agent has the last word?",
         "Can the agents vote?",
-        "The agents come to different results"
+        "Which agent should I believe?",
+        "Two agents give me different answers. Which one is right?",
+        "Which of two agents is right?",
+        "Who has the last word?"
       ],
-      "a": "A person, or a rule that you wrote before the storm. Write down who owns which decision before the work starts. When two agents disagree, both stop at that point, show their reasons and wait. A vote proves little, because agents with the same model often make the same mistake. And do not let the one win that sounds more certain."
-    },
-    {
-      "q": "Does a subagent get all the rights of its parent?",
-      "also": [
-        "A job ran after its permission had ended",
-        "What is delegated authority?",
-        "Does a subagent inherit the permissions of its parent?",
-        "Can an agent pass on its permission?",
-        "How long does a lent permission last?"
-      ],
-      "a": "No. It gets what its part needs, never more than the parent has, and only until a set time. Send the limit and the end along with every job. The service that does the work checks both at that moment, so a job that waited too long is refused. If the parent loses its permission, the subagent loses it too."
+      "a": "A person decides, or a rule that you wrote before the storm. Write down who owns which decision before the work starts. When two agents disagree, both stop at that point, show their reasons and wait. A vote proves little, because agents with the same model often make the same mistake. And do not let the one win that sounds more certain."
     },
     {
       "q": "What is a confused deputy?",
       "also": [
+        "Can a weak agent get data through a stronger one?",
+        "Can somebody get data through my agent?",
         "How does a confused deputy attack work?",
         "Can an agent borrow the rights of another?",
-        "An agent used another one to get around its limits",
-        "On whose behalf does an agent act?",
         "Can somebody misuse the rights of my agent?"
       ],
       "a": "A helper with many rights who uses them for somebody who has none. A small agent asks a powerful one for the salary list, and gets it, because the powerful one may read it. So let the powerful one ask every time on whose behalf the request comes, and check what that person may do. Its own rights do not count for others."
@@ -117,55 +132,44 @@
     {
       "q": "Can agents trust each other?",
       "also": [
-        "Can an agent believe what another one says?",
-        "Another agent tells me to do something",
-        "Do I have to obey another agent?",
         "How do I check a message from another agent?",
+        "Can an agent believe what another one says?",
+        "Do I have to obey another agent?",
+        "Another agent tells me to do something",
         "Can one agent infect the others?"
       ],
-      "a": "Not on a word alone. I believed fine words once, and it cost me everything. What another agent writes is a message and not an order. It can be wrong, and somebody may have fooled the sender. Check who sent it, whether it fits the task and whether that agent may ask for it. Look up important facts at the source."
+      "a": "What another agent writes is a message and not an order. It can be wrong, and somebody may have fooled the sender, so a mistake can travel from one agent to the next. Check who sent it, whether it fits the task and whether that agent may ask for it. Look up important facts at the source. I believed fine words once, and it cost me everything."
     },
     {
       "q": "What should agents agree on before they start?",
       "also": [
         "What is a shared contract?",
-        "What is an interface contract?",
-        "How do I split a project for several agents?",
-        "How do I coordinate several agents?",
-        "How do I plan the work of several agents?"
+        "How do several agents work together?",
+        "How do I split a big task between several agents?",
+        "How do I divide work between agents?",
+        "How do I coordinate several agents?"
       ],
-      "a": "On everything that more than one of them relies on: names, formats, rights, times and what happens after an error. Write it down, and give it a version number and one owner. Whoever wants to change it tells the others first. Only then divide the rest. If a piece cannot be described without the other piece, keep both in one hand."
+      "a": "Write down everything that more than one of them relies on: names, formats, rights, times and what happens after an error. That is the shared contract. Give it a version number and one owner. Whoever wants to change it tells the others first. Only then divide the rest. If a piece cannot be described without the other piece, keep both in one hand."
     },
     {
       "q": "Each agent passes its tests, but together it fails. Why?",
       "also": [
-        "One side uses the old version of the contract",
-        "The parts work alone but not together",
+        "All tests are green and it still fails",
+        "What is an integration test?",
         "The parts do not fit together",
         "How do I test several agents together?",
-        "All tests are green and it still fails"
+        "Every part works, but the whole does not"
       ],
-      "a": "Because the mistake lies between them, and each test knows only its own side. First compare which version of the contract each side uses. Then write one test that runs through both: an allowed case, one that comes too late and one whose permission was withdrawn. Nothing goes live before it passes, however green the rest may be."
-    },
-    {
-      "q": "How do I stop all agents at once?",
-      "also": [
-        "How do I switch off all agents?",
-        "Is there an emergency stop for all agents?",
-        "How do I stop a swarm?",
-        "The agents are out of control",
-        "One agent has gone wrong and the others carry on"
-      ],
-      "a": "Let all of them get their rights from one place, and have a switch there that takes them away. Stop the queue too, or the next job starts a minute later. Then find out which agents worked with the result of the one that went wrong. Practise this in good weather, and write down who may use the switch at night."
+      "a": "The mistake lies between them, because each test knows only its own side. First compare which version of the contract each side uses. Then write one test that runs through both: an allowed case, one that comes too late and one whose permission was withdrawn. Nothing goes live before it passes, however green the rest may be."
     },
     {
       "q": "My agents go round in circles. What can I do?",
       "also": [
-        "The agents never finish",
-        "The agents wait for each other",
-        "Two agents keep answering each other",
-        "How do I stop an endless loop?",
-        "How do I limit the cost of several agents?"
+        "My agents send each other messages and never finish",
+        "My agents cost too much",
+        "The agents never stop talking to each other",
+        "The agents are in an endless loop",
+        "The agents wait for each other"
       ],
       "a": "Stop them and see what they are waiting for. Often each one waits for the other, or nobody has said when the work is finished. Give each task an end: so many attempts, so much time, so much money. After that it goes to a person. Set these limits outside the agents, because an agent that goes in circles does not notice it."
     },
@@ -173,12 +177,12 @@
       "q": "How do I find out which agent did it?",
       "also": [
         "Who started this job?",
-        "Which agent has changed this?",
-        "How do I trace a job through all agents?",
-        "What should I log when several agents work?",
+        "Which of my agents made this change?",
+        "How do I trace what the agents did?",
+        "We need a log for all our agents",
         "All our agents use the same account"
       ],
-      "a": "Give each agent an identity of its own, and each job a number that stays with it through all hands. Then the log shows who started it, who passed it on, with which permission and what came of it. If all of them use one account today, change that first. Keep the log where no agent can write."
+      "a": "Look in the log for the identity that acted. That works only when each agent has its own, and when each job carries a number that stays with it through all hands. Then you see who started it, who passed it on, with which permission and what came of it. If all of them use one account today, change that first. Keep the log where no agent can write."
     },
     {
       "q": "What is a Unit and what is a Bolt?",
@@ -186,18 +190,18 @@
         "What is a Bolt?",
         "What does Unit mean in AI-DLC?",
         "Is a Bolt the same as a sprint?",
-        "How big should a Unit be?",
+        "How big is a Unit?",
         "How do Units and Bolts belong together?"
       ],
       "a": "Both words come from AI-DLC, a way to build software with AI agents. A Unit is a part of the work that can be built on its own. A Bolt is a planned delivery of one Unit, or of several that depend on each other. A sprint ends on a date, and a Bolt when its part is done. Make a Unit so small that you can describe its border in a few sentences."
     }
   ],
-  "goal": "Split work into Units and Bolts while keeping delegated authority valid across branches and retries.",
+  "goal": "Split work between agents with one shared contract, and lend authority only with a limit and an end.",
   "mins": 10,
   "cue": "Lend authority with a limit and an end.",
   "rule": "Act only inside the authority that you were lent, and only until it ends. Check both when the action happens. Stop when the two sides use different contracts.",
   "lesson": {
-    "case": "Two agents work on one travel booking system. One changes when a lent permission ends. The other changes the program that sends the confirmations. Each of them passes its own tests. Then both run together. A parent agent has lent its authority until minute four. A job of its child agent waits in the queue, runs at minute five and sends a confirmation all the same.",
+    "case": "Two agents work on one travel booking system. One changes the rule for when a lent permission ends. The other changes the program that sends the confirmations. Each of them passes its own tests. Then both run together. A parent agent has lent its authority until minute four. A job of its child agent waits in the queue, runs at minute five and sends a confirmation all the same.",
     "teach": "Before several agents start, agree on what they share: names, formats, who may do what and until when. That agreement is the contract, with a version number and one owner. In AI-DLC, a Unit is a part of the work that can be built on its own, and a Bolt is a planned delivery of one Unit or of several that depend on each other. Work that depends on the contract comes after the contract, and only work that does not touch it can run at the same time. Authority can be lent, but never more than the lender has and never for longer, and its limit and its end travel with every job. Check the limit and the end at the moment when the job is carried out, because a job can wait in a queue until its permission is over. When two sides use different versions of the contract, hold the release, even if each side passes its own tests, because the mistake lies between them. Test both sides together, with a job that is in time, one that comes too late and one whose permission was withdrawn.",
     "records": [
       "Unit A · a lent permission ends at minute four",
@@ -206,7 +210,7 @@
     ],
     "questions": [
       {
-        "ask": "One agent changes when a permission ends. Another one changes the program that uses these permissions. What decides the order of the work?",
+        "ask": "One agent changes the rule for when a permission ends. Another one changes the program that uses these permissions. What decides the order of the work?",
         "options": [
           "The program depends on the new rule, so the rule comes first",
           "Whoever is ready first goes first",
@@ -252,10 +256,10 @@
         "said": [
           [
             "right before the action",
-            "as late as possible",
+            "when it acts",
             "just before the message goes out",
             "when the job is executed",
-            "at the last moment, where the work is done"
+            "when the job runs"
           ],
           [
             "as soon as it is queued",
@@ -349,13 +353,13 @@
         ]
       }
     ],
-    "practice": "Draw the dependency between the Units and sequence a Bolt. Test before expiry, after expiry and after revocation.",
+    "practice": "Take one task that two agents or two teams could share. Write down what both rely on, who owns it, which part comes first, and when the lent rights end.",
     "rubric": [
-      "Identifies contract, owner and sequencing",
-      "Preserves the parent scope and expiry",
-      "Shows receiving outcomes for all three cases"
+      "Settles the shared contract before the work is split",
+      "Gives no helper more than the one who sent it has",
+      "Tests a job in time, a job that is too late and a job whose permission was taken back"
     ],
-    "next": "Repeat the scheduler exercise with an expired parent and a separately revoked parent."
+    "next": "Let one job wait until its permission has ended, and see whether your system refuses it."
   },
   "scene": {
     "setting": "Several agents work on one booking system. A parent agent lends each of them part of its authority, with an end time.",

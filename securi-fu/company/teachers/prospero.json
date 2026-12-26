@@ -34,7 +34,11 @@
     "Write rules for Claude Code or Grok Build",
     "Let an agent install packages",
     "Set up the tools of the developers",
-    "Let an agent work overnight"
+    "Let an agent work overnight",
+    "Let Copilot or Claude Code run commands",
+    "Decide what an agent may do alone",
+    "Give the whole team the same agent",
+    "Stop an agent that breaks things"
   ],
   "asked": [
     {
@@ -191,7 +195,7 @@
       "a": "First ask which tools your company has approved. Then ask four things of each one: can I limit what it reaches, can I see afterwards what it did, where do my code and my data go, and who may train a model with them? Try two of them on the same small task in a closed workspace. I praise no spirit by name, because they change too often."
     }
   ],
-  "goal": "Make the safe path repeatable through the workspace, tools, dependency policy and feedback loop.",
+  "goal": "Put the rules for coding agents into tools that hold, and do not hope that a prompt is enough.",
   "mins": 10,
   "cue": "A rule in a prompt is a wish. Put it in the tool.",
   "rule": "Install only from the approved source with a matching digest. Stop when a new install script appears. When a tool refuses, report it and do not look for a way around.",
@@ -333,13 +337,13 @@
         ]
       }
     ],
-    "practice": "Design a build check using metadata only. Write the feedback an agent receives on a mismatch.",
+    "practice": "Choose one rule that you have written into a prompt. Write down which check would stop the agent when it does not follow, and what the agent should be told then.",
     "rubric": [
-      "Compares source, digest and hook",
-      "Enforces the decision outside the prompt",
-      "Proves a clean replacement still builds"
+      "Runs the check outside the agent",
+      "Compares the source and the digest, and not only the version number",
+      "Says what to do instead, so that the work goes on"
     ],
-    "next": "Compare an unexpected registry and an added hook without running either package."
+    "next": "In a test project, ask the agent for something that your rules forbid. See who says no, the agent or the tool."
   },
   "scene": {
     "setting": "You run the workshop where coding agents build software. The rules are meant to live in the tools.",

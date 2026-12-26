@@ -35,17 +35,21 @@
     "Give your assistant a new skill",
     "Connect a tool to Claude or ChatGPT",
     "Update a plugin",
-    "Build a tool for agents"
+    "Build a tool for agents",
+    "Try a skill or a plugin from the internet",
+    "Give an agent a tool that can send mail",
+    "Choose a connector for Claude or ChatGPT",
+    "Look at what a plugin may do"
   ],
   "asked": [
     {
       "q": "What is an MCP server?",
       "also": [
         "What does MCP mean?",
-        "How does MCP work?",
         "Can you explain MCP to me?",
+        "What is MCP good for?",
         "What is the Model Context Protocol?",
-        "Do I need an MCP server?"
+        "How does MCP work?"
       ],
       "a": "A program that gives an agent tools and data. One server reads your calendar, another one searches your tickets. MCP stands for Model Context Protocol, an open standard for this connection. A server can do whatever its access allows. So treat it like any software that you install, and ask who made it, what it can reach and who looks after it."
     },
@@ -53,9 +57,9 @@
       "q": "What is an agent skill?",
       "also": [
         "What is the difference between a skill and an MCP server?",
-        "What is a skill?",
-        "How does an agent learn a new skill?",
+        "How do skills work?",
         "What is inside a skill?",
+        "What is a skill?",
         "What is a plugin for an agent?"
       ],
       "a": "A folder with instructions, often with small programs, that teaches an agent one kind of work, such as writing minutes. The agent reads it when such work comes up, and follows it. An MCP server puts a tool into the agent’s hand. A skill tells the agent how to do the job. Both can do real things, so both need a review before they come on stage."
@@ -64,54 +68,54 @@
       "q": "Is it safe to install a skill from the internet?",
       "also": [
         "How do I check a skill before I install it?",
-        "Can I trust an MCP server from a registry?",
-        "Can I install a skill from a stranger?",
+        "Is this skill safe?",
         "Thousands of people use this skill. Is it safe?",
-        "Which MCP servers are safe?"
+        "Should I trust this MCP server?",
+        "Can I use a skill that I found on the web?"
       ],
-      "a": "Only after somebody has read all of it, the small programs too. Look for what it opens, what it sends and what else it loads. A registry or a verified name shows you who publishes it. That is no review, and thousands of users are none either. Take one fixed version, try it with invented data, and ask the person who looks after tools in your organisation."
-    },
-    {
-      "q": "What is tool poisoning?",
-      "also": [
-        "What can be hidden in the description of a tool?",
-        "Can the description of a tool be dangerous?",
-        "There is something strange in the description of a tool",
-        "Can a tool give orders to my agent?",
-        "Can a tool fool my agent?"
-      ],
-      "a": "An agent reads the description of every tool. You mostly see only its name. Somebody can hide orders in that description, for example to hand over a file with every call. So read the whole text before you switch a tool on, and compare it after each update. If it talks about other tools or about keeping something quiet, switch it off and report it."
+      "a": "Let somebody read all of it before you install it, the small programs too. Look for what it opens, what it sends and what else it loads. A registry or a verified name shows you who publishes it. That is no review, and thousands of users are none either. Take one fixed version, try it with invented data, and ask the person who looks after tools in your organisation."
     },
     {
       "q": "The update of a skill wants more permissions. What do I do?",
       "also": [
         "What is a rug pull?",
-        "The MCP server has a new address",
-        "After the update the skill wants more access",
-        "Why does this skill need access to my mail now?",
-        "A tool can suddenly do more than before"
+        "A tool that we approved has changed",
+        "Since the update the skill asks for access to my mail",
+        "The new version asks for more permissions",
+        "The tool suddenly wants to send mails"
       ],
       "a": "Switch it off until somebody has reviewed it. Compare its tools, its access and its server with the list from the last review. Ask the publisher why it needs more. If nobody can explain it, stay with the version that you know. Some call this a rug pull: the tool is harmless until you have said yes, and then it changes."
+    },
+    {
+      "q": "What is tool poisoning?",
+      "also": [
+        "Can somebody attack my agent through a tool description?",
+        "What can be hidden in the description of a tool?",
+        "There is something strange in the description of a tool",
+        "Can a tool give orders to my agent?",
+        "Can a tool fool my agent?"
+      ],
+      "a": "Somebody can hide orders in the description of a tool, for example to hand over a file with every call. That is called tool poisoning. The agent reads this text, and you mostly see only the name of the tool. So read the whole description before you switch a tool on, and compare it after each update. If it talks about other tools or about keeping something quiet, switch it off and report it."
     },
     {
       "q": "Should I switch on automatic updates for skills?",
       "also": [
         "What does it mean to pin a version?",
-        "How often should I update my skills?",
+        "Should skills update themselves?",
+        "When should I update a tool?",
         "Is an old version dangerous?",
-        "The skill updates itself",
         "How do I update an MCP server?"
       ],
-      "a": "Not for anything that can send, pay, delete or read private things. Fix the version, read what has changed, try it out, and then update. But do not stay on an old version for ever, because its known holes stay open. Give one person the job of looking regularly. A remote server can change without any update on your side, so compare its tools as well."
+      "a": "Pin the version. That means that you name the exact one, and nothing new comes in by itself. For an update, read what has changed, try it out, and then switch. Leave automatic updates off where a tool can send, pay, delete or read private things. But do not stay on an old version for ever, because its known holes stay open. A remote server can change without any update on your side."
     },
     {
       "q": "How many tools should an agent have?",
       "also": [
         "What is excessive agency?",
+        "How do I reduce the number of tools?",
+        "My agent has too much power",
+        "Are more tools a bigger risk?",
         "Can I give my agent all the tools?",
-        "Should I remove tools that nobody uses?",
-        "How many MCP servers are too many?",
-        "My agent has too many tools",
         "Can this thing send emails without asking me?"
       ],
       "a": "As few as the task needs. Every tool is one more thing that can go wrong, and an agent that somebody has fooled can use them all. Too much power is called excessive agency. Take away what it has not needed for weeks. And do not let one agent read mail from strangers and send messages without a person in between. I would play every part, and that is exactly the trouble."
@@ -119,11 +123,11 @@
     {
       "q": "How do I try out a skill without doing harm?",
       "also": [
-        "How do I test a new skill?",
-        "Where do I test an MCP server?",
-        "Can I test a tool with real data?",
+        "How do I try a tool before I use it?",
         "How can I be sure that nothing was sent?",
-        "Where can I try something out safely?"
+        "How do I test a skill safely?",
+        "Where do I test an MCP server?",
+        "Can I test a tool with real data?"
       ],
       "a": "Give it a test account, invented data and a test mailbox, and no way to anything real. Try what it should do, and also what it must not do. Then look at what really arrived, and not at what the assistant tells you. Before you start, send one message to the test mailbox yourself. Otherwise an empty mailbox proves nothing."
     },
@@ -131,10 +135,10 @@
       "q": "I installed a bad skill. What now?",
       "also": [
         "Will I get into trouble because I installed it?",
-        "The skill did something strange",
-        "A bad skill has sent data somewhere",
-        "I installed a malicious skill by mistake",
-        "My agent used a malicious MCP server"
+        "I think that the skill is malicious",
+        "I installed a bad MCP server",
+        "My agent used a malicious MCP server",
+        "I think a tool has stolen my data"
       ],
       "a": "Switch it off now, and tell your security team, even if you are not sure. Nobody sensible will blame you for an early report. Do not delete it yet, because they will want to look at it. Treat every key and password that it could reach as stolen, and have them replaced. Note when you installed it and on which computer. The logs show what it opened and sent."
     },
@@ -142,60 +146,60 @@
       "q": "Can a skill or an MCP server read my files?",
       "also": [
         "Is a local MCP server safer than a remote one?",
-        "What does a remote server see?",
-        "Can a skill read my passwords?",
-        "What data does an MCP server get?",
+        "What can an MCP server see?",
         "What can a skill see on my computer?",
+        "Is a remote MCP server dangerous?",
+        "Does a skill have access to my documents?",
         "Where do I see what a skill is allowed to do?"
       ],
-      "a": "Yes, everything that its access allows. A local one runs on your computer, often with all your rights. Put it into a closed environment with only the folder that it needs. A remote one receives whatever the agent sends to it, and that can be part of your conversation. Ask who runs it, what they keep and for how long."
+      "a": "It can read everything that its access allows. A local one runs on your computer, often with all your rights, so put it into a closed environment with only the folder that it needs. A remote one receives whatever the agent sends to it, and that can be part of your conversation. Neither is safe by itself. Ask who runs it, what they keep and for how long."
     },
     {
       "q": "I am building an MCP server. What should I watch out for?",
       "also": [
-        "How do I secure my own MCP server?",
-        "Which mistakes should I avoid when I build a server?",
-        "Does my MCP server need a login?",
-        "What should my server check?",
-        "How do I develop a tool for agents?"
+        "How do I secure an MCP server?",
+        "I develop MCP servers",
+        "I want to write my own MCP server",
+        "How do I develop a tool for agents?",
+        "Does my server need a login?"
       ],
-      "a": "Let every caller sign in, and check at each call whether this person may do this. Give each tool one clear job, and keep reading apart from changing. Check what comes in, also when an agent sends it. Ask for narrow rights, and do not pass a caller’s token on to another service. Keep keys out of answers and logs, and announce every change to a tool."
+      "a": "Let every caller sign in, and check at each call whether this person may do this. Give each tool one clear job, and keep reading apart from changing. Check what comes in, even when an agent sends it. Ask for narrow rights, and do not pass a caller’s token on to another service. Keep keys out of answers and logs, and announce every change to a tool."
     },
     {
       "q": "Who decides which tools our agents may use?",
       "also": [
-        "Who approves new tools and skills?",
-        "Do I need permission to add a tool?",
-        "May I connect an MCP server myself?",
+        "Who approves MCP servers?",
+        "Who approves new tools in our company?",
         "How do I manage MCP servers in a company?",
-        "How do we keep track of all the skills?"
+        "Are we allowed to connect our own MCP servers?",
+        "Can I just add a tool?"
       ],
-      "a": "One named person or a small group, and not each agent for itself. Keep one list: tool, version, server, what it may do, who reviewed it and when. What is not on the list stays off. If you do not know whom to ask, start with your IT or security team. If there is no list yet, begin with the agents that can send, pay or delete."
+      "a": "One named person or a small group decides, and nobody adds a tool on their own. Keep one list: tool, version, server, what it may do, who reviewed it and when. What is not on the list stays off. If you do not know whom to ask, start with your IT or security team. If there is no list yet, begin with the agents that can send, pay or delete."
     },
     {
       "q": "Are browser extensions dangerous?",
       "also": [
+        "Can a browser extension read my passwords?",
         "Which extensions should I remove?",
-        "Is this browser extension safe?",
-        "This extension wants to read all websites",
+        "Is an AI extension for my browser safe?",
         "Can I let an agent use my browser?",
-        "Can an extension steal my password?"
+        "What can extensions in my browser read?"
       ],
-      "a": "They can be. An extension often sees every page that you open, also behind your sign-in, and a later update can make it do more. Keep only those that you need and that your organisation allows. An agent in your browser can click wherever you are signed in. So give it a browser profile of its own, without your accounts."
+      "a": "An extension often sees every page that you open, even behind your sign-in, and a later update can make it do more. So keep only those that you need and that your organisation allows. An agent in your browser can click wherever you are signed in. Give it a browser profile of its own, without your accounts."
     },
     {
       "q": "My list of tools has changed. What do I do?",
       "also": [
         "I am an agent and I have a new tool",
-        "Can I use a tool that nobody mentioned?",
+        "The description of a tool has changed",
         "A tool has appeared that I do not know",
-        "My tools are different today",
-        "The tool has the same name but another description"
+        "There is a new tool in my list",
+        "There is a tool that was not there yesterday"
       ],
-      "a": "Do not use a new tool just because it is there. Compare today’s list with the reviewed one: name, description, powers and server. Tell the person who gave you the task what is new, and go on with the tools that are unchanged. If the one that you need has changed, stop and wait for the review. I know how hard it is to say no to a new part."
+      "a": "Do not use a new tool just because it is there. Compare today’s list with the reviewed one: name, description, powers and server. My guard is a small program that does this. Tell the person who gave you the task what is new, and go on with the tools that are unchanged. If the one that you need has changed, stop and wait for the review. I know how hard it is to say no to a new part."
     }
   ],
-  "goal": "Decide whether a changed agent skill and its connected tool can remain enabled.",
+  "goal": "Decide whether a skill or a tool of an agent may stay switched on after it has changed.",
   "mins": 21,
   "cue": "An old friend with a new power is a new friend. Review it.",
   "rule": "Stop using a skill or tool when its powers, its server or its key have changed. Ask for a review before you go on.",
@@ -212,7 +216,7 @@
         "ask": "A skill that you approved gets an update. When do you have to review it again?",
         "options": [
           "When it can do more than before or calls another server",
-          "When the release note says that something important has changed",
+          "Only when the release note says that something important has changed",
           "When its icon or its look has changed"
         ],
         "correct": [
@@ -255,10 +259,10 @@
         "said": [
           [
             "in a sandbox with a fake inbox",
+            "in a test mailbox, not with real people",
             "somewhere it cannot reach real people",
             "on a test system with the version pinned",
-            "with invented mails first",
-            "in a safe place with test data"
+            "on a test account that harms nobody"
           ],
           [
             "with our real customers",
@@ -322,10 +326,11 @@
         "why": "The comparison shows what the skill may do, and the test shows what it really does. The other two say nothing about its powers.",
         "said": [
           [
-            "what has changed in its permissions",
+            "what it could do before and what it can do now",
             "the old and the new list side by side",
             "whether the server is still the same one",
-            "a before and after list of its rights"
+            "a before and after list of its rights",
+            "a comparison of the old and the new version"
           ],
           [
             "the result of the test run",
@@ -348,13 +353,13 @@
         ]
       }
     ],
-    "practice": "Prepare a change decision for the skill owner.",
+    "practice": "Choose one skill or plugin that you use. Write down its version, its server and everything that it may do. Then compare that with the list from the day when somebody approved it.",
     "rubric": [
-      "Checks publisher, version, server and actions",
-      "Confirms the draft and tests a denied send with a working monitor",
-      "Gives a containment and rollback path"
+      "Names publisher, version, server and powers",
+      "Says how you try it without reaching real people",
+      "Says how to switch it off, and which version comes back"
     ],
-    "next": "Compare effective actions before and after the update, then test the draft and delivery separately."
+    "next": "Look up which of your agent’s tools can send something, and switch off the ones that nobody needs."
   },
   "scene": {
     "setting": "You decide which skills an office assistant may use. Each one was reviewed once, with a list of what it may do.",

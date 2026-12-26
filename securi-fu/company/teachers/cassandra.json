@@ -35,7 +35,11 @@
     "Answer an auditor",
     "Decide which hole to fix first",
     "Accept a risk",
-    "Fill in a security questionnaire"
+    "Fill in a security questionnaire",
+    "Check whether the findings of last year were really fixed",
+    "Get a certificate such as ISO 27001",
+    "Answer the security questions of a customer",
+    "Write down a risk"
   ],
   "asked": [
     {
@@ -194,7 +198,7 @@
       "a": "A vulnerability is a weak spot, and a known one usually has a number, the CVE. A finding is written proof that something is not as it should be. A risk is what could happen to you because of it, and how bad that would be. You repair the first, close the second and decide about the third."
     }
   ],
-  "goal": "Distinguish a recommendation from an observed improvement in an agent.",
+  "goal": "Tell a recommendation from a repair, and close a finding only with proof.",
   "mins": 18,
   "cue": "A warning is worth what it changes.",
   "rule": "Do not report a finding as fixed because you have read it. Show the change, one refused case, one working case and an independent review.",
@@ -350,13 +354,13 @@
         ]
       }
     ],
-    "practice": "Draft the acceptance criteria for a governance change.",
+    "practice": "Take one finding from your last audit. Write down what would prove that it is repaired, who looks, and what you do until then.",
     "rubric": [
-      "Human review and independent verification",
-      "Positive and negative evidence",
-      "Recovery to a known safe state"
+      "Names somebody independent who has tried it",
+      "Shows one case that has to work and one that has to be refused",
+      "Stops the damage until the repair is live"
     ],
-    "next": "Apply the two-route check to an account screen and an export. Keep a failing surface open for repair."
+    "next": "Open one finding that is marked as done, and ask to see the proof."
   },
   "scene": {
     "setting": "You close audit findings at Halden Rail. A finding closes when the behaviour has changed.",

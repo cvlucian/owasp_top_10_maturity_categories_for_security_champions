@@ -1163,8 +1163,14 @@ class _Quiet(WSGIRequestHandler):
         """No addresses in the log."""
 
 
+def warm(academy):
+    """The ears need half a second to open. This happens next to the first requests, so that nobody waits for it."""
+    threading.Thread(target=lambda: academy.ears, daemon=True).start()
+
+
 def serve(academy, host="127.0.0.1", port=8140):
     """The small server for your own machine. In public, gunicorn runs `securifu.wsgi:app` behind Caddy."""
+    warm(academy)
     try:
         server = make_server(host, port, Site(academy), _Server, _Quiet)
     except OSError as problem:

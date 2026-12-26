@@ -26,10 +26,28 @@ WAYS = ("talk", "path")
 NUMBERS = {word: n for n, pair in enumerate(("first one", "second two", "third three", "fourth four", "fifth five", "sixth six")) for word in pair.split()}
 ORDINAL = re.compile(r"\b(first|second|third|fourth|fifth|sixth) one\b")
 FILLERS = re.compile(r"\b(?:option|options|answer|answers|number|record|i|would|say|choose|pick|take|it[’']?s|and|or|the|is|my|please|then|both|because of|because)\b|[(),.;:&+\"“”!?-]")
-ASKS = re.compile(r"(?:what|why|how|who|whom|whose|when|where|which|can|could|should|would|is|are|do(?! not\b|n[’']?t)|does|did|may|must|will|tell me|explain|i have a question|i do not understand|i don[’']t understand)\b", re.I)
+DOES = r"(?:is|are|am|was|were|do|does|did|can|could|should|would|may|must|will|shall|has|have|had|(?:is|are|was|were|do|does|did|ca|could|should|would|wo)n[’']?t)"
+ONE = r"(?:i|we|you|he|she|it|they|this|that|these|those|there|the|a|an|my|our|your|his|her|its|their|some\w*|any\w*|every\w*|one|all|both|each|most|many|people|ai|agents?)"
+ASKS = re.compile(rf"""(?:(?:hi|hello|hey|ok|okay|and|but|so|well|sorry|please|also|wait|um|hm+|just|then|omg|help)\b[\s,.!]*)*(?:
+    (?!do\ (?:the|a|an|this|that|it|some\w*|one|every\w*|all|both|each)\b|have\ (?!i\b|we\b|you\b)){DOES}\ {ONE}\b      # "Is it", "can the agent", "do we". But "do it by hand" and "have them call" are answers.
+  | do\ (?!not\b|nothing\b|it\b|the\b|an?\b|this\b|that\b)\w+(?:\ \w+)?\ (?:get|have|need|know|see|use|come|count|work|run|read|share|learn|make)\b
+  | (?:can|is|are|does|did|may|must)\ (?!not\b|be\b|been\b|\w+ed\b)[\w-]+(?:\ [\w-]+){{3}}                          # "Can staging and production use", "are random IDs safer than".
+  | (?:(?:from|in|on|at|for|to|with)\ )?(?:what|why|how|who|whom|whose|when|where|which)(?:\ {DOES}|(?:\ \w+){{1,4}}\ (?:do|does|did|can|could|should|would|will|must|may))\ {ONE}\b   # "What is the", "how much coverage do we". But "what the branch is called" is an answer.
+  | what(?:\ (?:does|did|if|about|happens|means|counts|else|now)\b|(?:\ is|\ are|[’']?s)\ (?!\w+ed\b))
+  | why(?:$|\ (?:{DOES}|not)\b) | how\ (?:{DOES}|to|come|about)\b | how\ (?:much|many|often|long|big|high|far|fast|safe|old|hard)(?:\ \w+)?\ (?:is|are|do|does|can|should|must|will)\ \w
+  | (?:which|who|where)\b.*\ (?:is|are)\ (?:the\ )?(?:\w+er|\w+est|good|enough|right)$
+  | (?:tell\ me|explain|i\ have\ a\ question|i\ (?:do\ not|don[’']?t)\ (?:understand|get\ it))\b)
+  | .*(?:\b(?:am|do|does|did|can|could|should|must|may|shall)\ (?:i|we)\b | \b(?:now\ what|what\ now)\b                  # "I pushed a password, what do I do".
+  | [,;.:]\ (?:so\ |and\ |but\ |or\ )?(?:(?!do\ |have\ ){DOES}\ {ONE}\b|(?:how|why|what|who|where)\ {DOES}\ {ONE}\b|what[’']?s\ (?:the|better|best)\b)
+  | \b(?:so|and|but)\ (?:how|why|what|who|where)\ {DOES}\ {ONE}\b
+  | [,;.]\ (?:right|ok|correct|why|or\ not|is\ it)$ )""", re.I | re.X | re.S)
 AND = re.compile(r"\s*(?:[,;\n&+]|\b(?:and|plus|also|as well as|together with)\b)\s*", re.I)
 GOOD, AHEAD, SURE, NEAR = 0.38, 1.2, 0.58, 0.3  # How well words have to fit an answer and how far ahead of the next one, when a question is clear, and what is worth offering.
 AWAY = 0.64  # How sure a teacher has to be before it sends somebody to a colleague.
+LIKE, KNOWN, TOLD = 0.8, 0.45, 0.6  # How well a question has to fit an answer before it counts as one, how well a story has to fit something that the teacher knows, and how well it has to fit an answer.
+STORY = re.compile(r"""(?!.*\b(?:should|would|will|i[’']?d|if)\b)(?:(?:help|omg|please|sorry|hi|hello|and|so|but)\b[\s,.!]*)*(?:i|i[’']?m|we|he|she|they|it|my|our|the|a|an|some(?:body|one)|every(?:body|one)|there|theres|since|last|this\ morning|tonight|yesterday)\b
+    (?=.*\b(?:tonight|yesterday|tomor+ow|right\ now|since|last\ (?:week|night|month|year)|this\ (?:morning|week)|al+ready|still|\w+\ (?:hours?|minutes?|weeks?|days?)\ ago|on\ (?:mon|tues|wednes|thurs|fri|satur|sun)day
+    |just\ (?:\w+ed|took|got|saw|left|rang|sent|went|came|lost|found|broke|told))\b)\S*(?:\s+\S+){7,}""", re.I | re.X | re.S)  # Somebody tells what has happened: "The testers just took our shop down."
 PLAIN = {"right": ("Right.", "Yes.", "Good.", "That is it."), "wrong": ("Not quite.", "No.", "Not that one.")}
 DICE = random.SystemRandom()
 
@@ -50,6 +68,14 @@ def picked(text, count):
             return None
         out.append(place)
     return sorted(set(out)) or None
+
+
+REAL = "It has really happened"
+
+
+def asks(text):
+    """Whether somebody asks something. Many people leave the question mark out, so the order of the words counts as well."""
+    return "?" in text or bool(ASKS.match(text))
 
 
 def clear(marks):
@@ -144,8 +170,8 @@ class Trainings:
         """The goals of one training and how far it is."""
         row = self._row(number, chair)
         teacher, goals = self.company.known(row["teacher"]), json.loads(row["state"])["goals"]
-        asks = [question["ask"] for question in teacher["lesson"]["questions"]]
-        out = [{"id": key, "text": "Decide two live requests" if key == "scene" else asks[int(key[1:])] if int(key[1:]) < len(asks) else "A question of this lesson", "shown": bool(goal["shown"]), "tries": goal["tries"]} for key, goal in goals.items()]
+        texts = [question["ask"] for question in teacher["lesson"]["questions"]]
+        out = [{"id": key, "text": "Decide two live requests" if key == "scene" else texts[int(key[1:])] if int(key[1:]) < len(texts) else "A question of this lesson", "shown": bool(goal["shown"]), "tries": goal["tries"]} for key, goal in goals.items()]
         return {"training": row["id"], "teacher": row["teacher"], "name": teacher["name"], "edition": row["edition"], "way": row["way"], "goals": out, "shown": sum(goal["shown"] for goal in out), "of": len(out), "done": row["done"]}
 
     # ---- the two ways
@@ -327,7 +353,7 @@ class Talk:
     def _wish(self, text, least=0.0):
         """One of the small things of a talk, such as "say that again"."""
         name, mark = self.ears.wish(text)
-        return (name, text) if mark >= max(0.72, least) else None
+        return (name, text) if mark >= max(0.72, least if least > 0.97 else min(0.97, least)) else None
 
     def _free(self, text):
         known = self.ears.asked(self.teacher["id"], text)
@@ -348,13 +374,15 @@ class Talk:
         half = [n for n, place in enumerate(order) if place in self.state.get("half", ())]
         if places:
             return ("choice", sorted({*places, *half})) if many > 1 and len(places) < many else ("choice", places)
-        marks, known, asking = choice(text, shown, said), self.ears.asked(self.teacher["id"], text), text.endswith("?") or bool(ASKS.match(text))
-        about = known[0][1] if known else 0
+        marks, known, asking = choice(text, shown, said), self.ears.asked(self.teacher["id"], text), asks(text)
+        about, best = known[0][1] if known else 0, marks[0][1]
         named = not asking and clear(marks) is not None  # "Stop it" may be the answer, and not the wish to go.
-        if wish := self._wish(text, max(about, marks[0][1] + 0.25 if named else 0 if asking else marks[0][1])):
+        if wish := self._wish(text, max(about, 1.25 if named and best > 0.97 else best + 0.25 if named else 0 if asking else best)):
             return wish
-        if about >= SURE and about > marks[0][1] or asking and (about >= marks[0][1] or marks[0][1] < SURE):
+        if about > best and about >= KNOWN or asking and (about >= best or best < LIKE):  # A question, or a story from real life that needs an answer first.
             return "question", text
+        if NEAR <= best < TOLD and STORY.match(text):
+            return "story", marks[0][0]
         if many > 1:
             found = several(text, shown, said, many, half)
             if len(found) == many:
@@ -399,7 +427,7 @@ class Talk:
             places = picked(rest, len(records)) or ()
             if move != "go" or not rest:
                 return "move", (move, None if move == "go" else ([names[n] for n in places] or named or [None])[0])
-        known, asking = self.ears.asked(self.teacher["id"], text), text.endswith("?") or bool(ASKS.match(text)) and not lower.startswith(("i would", "would"))
+        known, asking = self.ears.asked(self.teacher["id"], text), asks(text)
         about, (move, mark) = known[0][1] if known else 0, self.ears.move(text, self._play()["act"])
         if wish := self._wish(text, max(about, mark)):
             return wish
@@ -438,7 +466,7 @@ class Talk:
         if self.state["step"] == "hello":
             self.state["mode"] = "test"
             return self._question()
-        return self._here(_text("We are in the middle of it."))
+        return self._here(_text("Then it goes quickly. A right answer counts at once."))
 
     def _on_ask(self, text):
         return [_text("Ask me. These are the ones I hear most."), _choices(*(item["q"] for item in self.teacher["asked"][:4]))]
@@ -496,7 +524,7 @@ class Talk:
         if not left:
             return [_text("Nothing is left. You are done with me.")]
         minutes = max(1, round(self.teacher["mins"] * left / len(self.state["goals"])))
-        return self._here(_text(f"{_count(left, 'thing').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}. You can stop at any time, and your place is kept."))
+        return self._here(_text(f"I keep no score, only goals. {_count(left, 'goal').capitalize()} of {len(self.state['goals'])} {'is' if left == 1 else 'are'} left. That is about {_count(minutes, 'minute')}. You can stop at any time, and your place is kept."))
 
     def _on_language(self, text):
         return self._here(_text("I teach in English only, in short sentences. Your browser can translate the page while we talk."))
@@ -510,6 +538,11 @@ class Talk:
     def _on_invented(self, text):
         return self._here(_text("The case is invented, so nobody has to blush. The facts in the lesson have sources, and they stand on my page."))
 
+    def _on_mistake(self, text):
+        """Somebody finds the lesson wrong. That is worth more than a right answer."""
+        contact = self.all.company.plans["seller"]["contact"]
+        return self._here(_text(f"That can be. A person has approved this lesson, and a person can correct it. Please write to {contact if '@' in contact else 'us, the address stands at the end of our page about privacy'}. Until then I ask what the lesson asks."))
+
     def _on_who(self, text):
         return self._here(_text(f"I am {self.teacher['name']}, a teacher made of software. The name comes from {self.teacher['play']['title']} by {self.teacher['play']['author']}. A person has approved my lesson, and I say the same to everybody."))
 
@@ -517,7 +550,7 @@ class Talk:
         return self._here(_text("What you write is read and forgotten. Only the goals that you have reached stay. In an organisation, a manager sees which trainings are done and not what you said."))
 
     def _on_thanks(self, text):
-        return self._here(_text("You are welcome."))
+        return self._here(_text("You are welcome." if re.search(r"\b(?:thank|thanks|thx|cheers|great|helps?)\b", text, re.I) else "Good."))
 
     def _on_hello(self, text):
         return self._here(_text("Good to see you."))
@@ -533,6 +566,15 @@ class Talk:
         options = self.lesson["questions"][self.state["queue"][0]]["options"]
         shown = [options[self.state["order"][n]] for n in places]
         return [_text("Do you mean one of these?"), {"kind": "choices", "items": [*({"text": option, "say": option} for option in shown), {"text": "Neither", "say": "Repeat the question"}]}]
+
+    def _on_story(self, place):
+        """It sounds like something that has really happened. Then a lesson is not what this person needs."""
+        option = self.lesson["questions"][self.state["queue"][0]]["options"][self.state["order"][place]]
+        return [_text("Is that your answer, or has it really happened?"), {"kind": "choices", "items": [{"text": f"My answer: {option}", "say": option}, *({"text": line, "say": line} for line in (REAL, "Neither"))]}]
+
+    def _on_real(self, text):
+        out = [_text("Then leave the lesson, it can wait. Call your service desk or your security team now, on a number that you know. Say what you saw, when, and on which device. Do not tidy up first, because the traces help. If nobody answers, ask the next person who can decide.")]
+        return out if self.teacher["id"] == "stockmann" or "stockmann" not in self.all.company.teachers else [*out, _see(self.all.company.teachers["stockmann"])]
 
     def _on_half(self, places):
         """One of two. The teacher remembers it and asks for the other one."""
@@ -564,7 +606,7 @@ class Talk:
         if found:
             other = self.all.company.teachers[found[0]]
             return [_text(f"That is not my subject. {other['name']} knows about {_or(other['knows'])}."), _see(other)]
-        return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*(near or [item["q"] for item in asked[:3]]))]
+        return [_text("I am not sure that I understand you. Is it one of these?" if near else f"That I do not know. I know about {_or(self.teacher['knows'])}."), _choices(*(near or [item["q"] for item in asked[:3]]), *([REAL] if STORY.match(text) else []))]
 
     def _on_unclear(self, text):
         if self.state["step"] == "ask":

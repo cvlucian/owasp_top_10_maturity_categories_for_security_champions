@@ -35,7 +35,12 @@
     "Update your computer or phone",
     "Install software for a school or an office",
     "Add a package from npm or PyPI",
-    "Choose a supplier for software"
+    "Choose a supplier for software",
+    "Take over a file or a patch from somebody you do not know",
+    "Use a free tool from the internet",
+    "Put an update on 200 computers",
+    "Buy cheap software",
+    "Install apps on school tablets"
   ],
   "asked": [
     {
@@ -184,7 +189,7 @@
       "a": "Five things. Do you publish digests or signatures, and where? Does a release need two people? Can we delay and stop your updates ourselves? How fast do you tell us about a break-in, and on which number? What does your updater do on our devices? Put the answers into the contract. Silence is an answer as well."
     }
   ],
-  "goal": "Check what you install or update, even when it comes from the usual place.",
+  "goal": "Check every installation and every update, even when it comes from the usual place.",
   "mins": 14,
   "cue": "Right door, wrong cart. Check what it is.",
   "rule": "Install only a version whose digest matches what the vendor published. Let releases that are not urgent age for a few days. Do not run an install script that fetches more code.",

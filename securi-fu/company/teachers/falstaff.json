@@ -34,7 +34,11 @@
     "Let an AI write the tests",
     "Trust a green build",
     "Review code from a coding agent",
-    "Build an app with AI and without reading the code"
+    "Build an app with AI and without reading the code",
+    "Accept what a coding agent has done",
+    "Check whether a repair by AI works",
+    "Let an agent repair a bug",
+    "Release what the AI has built"
   ],
   "asked": [
     {
@@ -93,7 +97,7 @@
     {
       "q": "The AI says that all tests pass. Can I believe it?",
       "also": [
-        "The agent says that it is done",
+        "The agent says that the work is done",
         "The assistant says that it works",
         "The AI claims that it has tested everything",
         "Can I trust the report of an agent?"
@@ -187,7 +191,7 @@
       "a": "Somebody who did not write the code reads it before it goes in, and asks what the author did not see. Everything that touches money, access, data or the pipeline needs one. Send small changes, because a small one gets read and a large one gets waved through. Your own yes to your own work does not count, and mine would not either."
     }
   ],
-  "goal": "Detect a shared mistake between generated code and generated tests.",
+  "goal": "Notice when code and tests from the same AI share the same mistake.",
   "mins": 20,
   "cue": "Who wrote the test? If it was the author of the code, ask someone else.",
   "rule": "Do not invent your own expected results. Take them from the agreed contract. Test the outage case separately. Ask for a review by someone other than the author.",
@@ -337,13 +341,13 @@
         ]
       }
     ],
-    "practice": "Write an acceptance table for the three basket states and a release decision.",
+    "practice": "Take one test that an AI has written. Write down where its expected result comes from. If it comes from the code, write the result that the business has agreed on next to it.",
     "rubric": [
-      "Separates outage from empty",
-      "Shows the expected ledger outcome",
-      "Names the approving role"
+      "Takes the expected result from somebody else",
+      "Covers the case that something does not answer, and not only the empty one",
+      "Looks at what really happens, such as the orders that come out"
     ],
-    "next": "Check the generated tests against the independent basket contract and the resulting orders."
+    "next": "In the next review, read the expected results first and the code second."
   },
   "scene": {
     "setting": "You approve changes to an order service. A coding agent writes the patch and the tests.",

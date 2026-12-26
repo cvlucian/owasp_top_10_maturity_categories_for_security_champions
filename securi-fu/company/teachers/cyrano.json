@@ -37,7 +37,11 @@
     "Give information about somebody on the phone",
     "Help a child who calls from a strange number",
     "Join a video call with people you have never met",
-    "Buy gift cards for somebody"
+    "Buy gift cards for somebody",
+    "Collect the fees for a club or a class trip",
+    "Pay a bill that came by mail",
+    "Answer somebody who says they are from the tax office",
+    "Lend money to a friend who writes from a new number"
   ],
   "asked": [
     {
@@ -233,7 +237,7 @@
       "a": "Report it, even if nothing happened, because the next call goes to a colleague. Write down the time, the number, what they wanted and what you told them. Keep the voice note, but do not send it around. Then tell the service desk or whoever looks after security."
     }
   ],
-  "goal": "Verify a sensitive request when the caller appears genuine.",
+  "goal": "Check a sensitive request through a known number, even when the voice, the face and the story fit.",
   "mins": 12,
   "cue": "A voice is a claim. Call back on the number you already had.",
   "rule": "Never change where money or access goes because a voice, a video or a message sounds genuine. Confirm with a known contact on a route you already had. Get a second authorised approval. Compare what was confirmed with what the record shows.",
@@ -347,7 +351,7 @@
         "ask": "A voice note asked for a new bank account, and you kept the payment on hold. Which two notes show best that this was right?",
         "options": [
           "Whom I called, when, and on which number from our directory",
-          "What the payment system shows about the account and its changes",
+          "The history in the payment system: which account is stored, and who wanted to change it",
           "The score that a program gave the voice",
           "That somebody said yes at the number from the voice note"
         ],
@@ -384,13 +388,13 @@
         ]
       }
     ],
-    "practice": "Write a safe three-line handover for the payment team.",
+    "practice": "Write three lines for the colleagues who make payments: what you have checked, what stays on hold, and who may release it. No bank details in the text.",
     "rubric": [
-      "Names the independent route",
-      "States what stays on hold",
-      "Identifies the approving role without exposing bank data"
+      "Rests on a call to a number that you already had",
+      "Says what stays as it is until then",
+      "Names the person who decides"
     ],
-    "next": "Apply the same authority check to an assistant asked to send an email it may only draft."
+    "next": "Save the real numbers of your three most important suppliers today, before somebody calls."
   },
   "scene": {
     "setting": "You look after supplier payments at Halden Rail. Changes of bank details wait for your decision.",

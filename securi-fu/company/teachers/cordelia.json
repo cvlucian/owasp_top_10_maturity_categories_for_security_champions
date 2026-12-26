@@ -35,7 +35,12 @@
     "Finish the quarterly report",
     "Explain a risk to your manager",
     "Choose numbers for a report",
-    "Look for Security Champions"
+    "Look for Security Champions",
+    "Show your manager how safe we are",
+    "Prepare slides for the board",
+    "Check whether a good number is really good",
+    "Ask for money for security",
+    "Read a report full of green lights"
   ],
   "asked": [
     {
@@ -194,7 +199,7 @@
       "a": "A colleague in a normal team who looks after security there, next to their own work. They ask early, help the others and know whom to call, so a small security team reaches further. They do not carry the blame. If you want to become one, tell your team lead, and agree on the hours first. A Champion without time is only a name on a list."
     }
   ],
-  "goal": "Challenge a strong percentage when evidence is missing.",
+  "goal": "Ask what a good number counts and what it leaves out, and say honestly what is not known yet.",
   "mins": 16,
   "cue": "Ask what the 100% is a percentage of.",
   "rule": "Report what was tested, what failed and what was never tried. Do not round a gap away.",
@@ -350,13 +355,13 @@
         ]
       }
     ],
-    "practice": "Write four sentences on participation, coverage, test outcomes and learning. Include the next owner and retest.",
+    "practice": "Take one percentage from your last report. Write under it what it is a percentage of, what it does not show, and who looks again and when.",
     "rubric": [
-      "Names numerator and denominator",
-      "Explains the failure and planned retest",
-      "Gives outstanding learner reviews an owner"
+      "Names both numbers behind the percentage",
+      "Says what has failed, and not only what was done",
+      "Gives every open point a name and a date"
     ],
-    "next": "Separate repeated observations, distinct causes and affected services when reporting a failed check."
+    "next": "Add one line to your next report: what we do not know yet."
   },
   "scene": {
     "setting": "You sign the monthly security report of Halden Rail. The board reads the first number.",

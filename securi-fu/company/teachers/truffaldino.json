@@ -34,19 +34,57 @@
     "Let a chatbot remember something",
     "Build a chatbot on your own documents",
     "Correct what an assistant remembers",
-    "Delete what an assistant knows about you"
+    "Delete what an assistant knows about you",
+    "Feed a handbook to an assistant",
+    "Let an assistant answer from your files",
+    "Keep notes about customers in an assistant",
+    "Share a chat with somebody"
   ],
   "asked": [
     {
       "q": "What is agent memory?",
       "also": [
         "Does an agent forget everything after a chat?",
-        "How does an agent remember things?",
-        "Does an AI have a memory?",
-        "Why does the assistant still know what I said last week?",
-        "Does the agent remember our last talk?"
+        "What does an agent remember?",
+        "How does the memory of an agent work?",
+        "It still knows what I said yesterday",
+        "Why does the assistant still know what I said last week?"
       ],
       "a": "Notes that an agent keeps, so that it still knows something next time: what you prefer, what was decided, how far the work is. It looks them up and puts them next to your question. Think of a trunk. What matters is what goes in, whose it is and who may open it. I once served two masters with two trunks, so believe me."
+    },
+    {
+      "q": "Can an agent remember secrets?",
+      "also": [
+        "Is it safe to tell the assistant a secret?",
+        "Can I tell the agent a password?",
+        "Can the agent remember passwords?",
+        "Does the agent know our keys?",
+        "There is an API key in the agent’s memory"
+      ],
+      "a": "Keep secrets out of its memory. It would store them, and one day they turn up in an answer, in a log or in front of somebody else. Passwords and keys belong in a password manager or a vault, and a tool can use them without showing them to the agent. If one is already in the memory, have it replaced first. Then delete the note and all its copies."
+    },
+    {
+      "q": "How do I make an agent forget something?",
+      "also": [
+        "Delete everything that you know about this customer",
+        "I want my data removed from the assistant",
+        "How do I erase something from the memory?",
+        "Make the assistant forget me",
+        "Can I erase what the assistant knows?",
+        "How do I switch off the memory in ChatGPT?"
+      ],
+      "a": "Delete the source first, then every copy: memory, search index, cache and summaries. Ask for it again after the next rebuild, once as yourself and once as somebody else. If it comes back, you have missed a copy. Backups may keep it for a while, so ask the administrator how long. For personal data, your data protection contact knows what has to go."
+    },
+    {
+      "q": "Can other people see what I told the agent?",
+      "also": [
+        "Does my boss see what I write to the agent?",
+        "Who can read my chats?",
+        "Does my team see what I tell the assistant?",
+        "Can my colleagues read what I told the agent?",
+        "Who else can read this?"
+      ],
+      "a": "Others can see it when you share an account, a workspace or a screen, or when the memory is kept for the whole team. Administrators can often see more. Ask one thing: is the memory kept for each person or for all? Until you know, tell the agent only what all of them may read. And before you open a private note, look who is standing behind you."
     },
     {
       "q": "Is memory the same as training?",
@@ -62,66 +100,43 @@
     {
       "q": "What may an agent write into its memory?",
       "also": [
-        "Should an agent store what a user says?",
-        "What belongs in the memory of an agent?",
         "What should an agent not store?",
-        "How long should an agent keep a note?",
-        "What must never be stored in the memory?"
+        "What should an agent remember, and what not?",
+        "How long should memories be kept?",
+        "Which information should an agent keep?",
+        "Should I remember this for later?"
       ],
-      "a": "What helps with the next task, what the person expects, and what everybody who can open this memory may read. If one of the three is missing, leave it out. No passwords, nothing about health, no guesses about people. Give each note an owner, a source, a date and a day on which it goes. A document that asks to be remembered is no reason."
-    },
-    {
-      "q": "Can an agent remember secrets?",
-      "also": [
-        "Can I store a password in the memory?",
-        "The agent has remembered my password",
-        "I told the agent my password",
-        "Where should an agent keep its keys?",
-        "There is an API key in the agent’s memory"
-      ],
-      "a": "It can, and that is the problem. What lies in the memory can turn up in an answer, in a log or in front of somebody else. Keep passwords and keys in a password manager or a vault, and let a tool use them without showing them to the agent. If one is already in there, have it replaced first. Then delete the note and all its copies."
-    },
-    {
-      "q": "How do I make an agent forget something?",
-      "also": [
-        "How do I delete a memory?",
-        "I want my data removed from the assistant",
-        "How do I clear the memory?",
-        "Is a deleted note really gone?",
-        "Can I erase what the assistant knows?",
-        "How do I switch off the memory in ChatGPT?"
-      ],
-      "a": "Delete the source first, then every copy: memory, search index, cache and summaries. Ask for it again after the next rebuild, once as yourself and once as somebody else. If it comes back, you have missed a copy. Backups may keep it for a while, so ask the administrator how long. For personal data, your data protection contact knows what has to go."
+      "a": "An agent may store what helps with the next task, what the person expects, and what everybody who can open this memory may read. If one of the three is missing, it stays out. No passwords, nothing about health, no guesses about people. Give each note an owner, a source, a date and a day on which it goes. A document that asks to be remembered is no reason."
     },
     {
       "q": "Why does the old answer come back after I corrected it?",
       "also": [
-        "It keeps making the same mistake",
-        "My correction did not last",
-        "The old version is back again",
-        "I corrected it, but it still says the wrong thing",
-        "Why does the assistant give outdated information?"
+        "I corrected it, and the old address keeps coming back",
+        "The agent forgets my correction again and again",
+        "Why does the assistant give outdated information?",
+        "The assistant still uses the old information",
+        "It keeps making the same mistake"
       ],
-      "a": "Because you corrected one copy, and another one was older. Often the search index was built again from an old source, or a cache kept the answer. Ask where the answer came from, correct it at that place and start the rebuild. Look again the next day. Until then, switch the old copy off. I always said that the shirt was back in its trunk. Look for yourself."
+      "a": "One copy was corrected, and another one was not. Often the search index was built again from an old source, or a cache kept the answer. Ask where the answer came from, correct it at that place and start the rebuild. Look again the next day. Until then, switch the old copy off. I always said that the shirt was back in its trunk. Look for yourself."
     },
     {
       "q": "What is RAG?",
       "also": [
         "What does retrieval-augmented generation mean?",
-        "What is retrieval?",
+        "How do I give an assistant our own knowledge?",
         "How does an assistant answer from our own documents?",
-        "How do I connect an assistant to our documents?",
-        "Can the AI search our company files?"
+        "Can I chat with our documents?",
+        "What is retrieval?"
       ],
-      "a": "RAG stands for retrieval-augmented generation. Before the model answers, a search fetches fitting pieces from your documents and puts them next to the question. So the answer can be up to date, and you can open the source. The search has to check at every question what this person may read. Otherwise it serves everybody from the same trunk."
+      "a": "RAG stands for retrieval-augmented generation. Before the model answers, a search finds the passages in your documents that fit the question and hands them over. So the answer can be up to date, and you can open the source. The search has to check every time what this person may read. Otherwise it serves everybody from the same trunk."
     },
     {
       "q": "What is a vector database?",
       "also": [
         "What is an embedding?",
-        "What is a search index?",
         "How do I protect a vector database?",
         "Can somebody read the text back from an embedding?",
+        "Are embeddings anonymous?",
         "Is there personal data in a vector database?"
       ],
       "a": "A store that sorts texts by meaning. Each piece of text becomes a long row of numbers, called an embedding, and the search finds pieces with similar numbers. The numbers are not anonymous, because much of the text can be worked out from them. So protect this store like the documents themselves, and delete there too when a document goes."
@@ -129,32 +144,21 @@
     {
       "q": "What is memory poisoning?",
       "also": [
-        "Can the memory be manipulated?",
-        "The agent remembers something that is not true",
-        "Can somebody plant a false memory?",
-        "Can a web page change what the agent remembers?",
-        "How do I protect the memory from false notes?"
+        "What is an attack on the memory?",
+        "Can the agent remember something false?",
+        "How do I protect the memory of an agent?",
+        "There is a false note in the memory",
+        "The agent suddenly believes something that is not true"
       ],
-      "a": "Somebody gets a false note or a hidden order into the memory, and the agent believes it later, maybe weeks later. Keep the source with every note, let nothing from strangers in without a check, and show people what was stored. If it has happened, stop the agent, take the note out of all copies and look at what it has done since that day."
-    },
-    {
-      "q": "Can other people see what I told the agent?",
-      "also": [
-        "Can my colleagues read what I told the agent?",
-        "Is my chat private?",
-        "Does the whole team share one memory?",
-        "We all use the same account",
-        "Who can read the memory of our assistant?"
-      ],
-      "a": "Yes, if you share an account, a workspace or a screen, or if the memory is kept for the whole team. Administrators can often see more. Ask one thing: is the memory kept for each person or for all? Until you know, tell the agent only what all of them may read. And before you open a private note, look who is standing behind you."
+      "a": "Somebody brings a false note or a hidden order into the memory, and the agent believes it later, maybe weeks later. That is memory poisoning. Keep the source with every note, let nothing from strangers in without a check, and show people what was stored. If it has happened, stop the agent, take the note out of all copies and look at what it has done since that day."
     },
     {
       "q": "The assistant showed me somebody else’s data. What do I do?",
       "also": [
-        "I can see another customer’s data",
-        "The assistant showed me private data of a colleague",
-        "I got an answer that was meant for somebody else",
-        "I saw something that I should not see",
+        "The assistant told me the address of another customer",
+        "I got the data of the wrong person",
+        "I can see the notes of somebody else",
+        "The agent shows me information from another user",
         "Am I in trouble because I saw private data?"
       ],
       "a": "Stop there, and do not search further or pass it on. Seeing it was not your fault. Write down when it was, what you asked and what kind of data you saw, without copying it. Tell your security team or the data protection contact at once, because there can be a deadline. Those who run the assistant should switch off the search until they know the cause."
@@ -162,11 +166,11 @@
     {
       "q": "How do I keep the memory of two customers apart?",
       "also": [
+        "Should every customer get an index of their own?",
         "How do I separate the data of our customers?",
-        "Can two customers share one search index?",
-        "How do I test that customers cannot see each other’s notes?",
+        "How do I check who may see which note?",
         "How do I separate tenants in a vector database?",
-        "How do I check who may see which note?"
+        "How do we make sure that no customer sees the notes of another one?"
       ],
       "a": "Take the customer from the sign-in, never from the text of the question, and filter before the model sees anything. Then test it: store a strange word for one test customer and search for it as the other one. That one has to find nothing, also in the cache and after the next rebuild. Repeat this with every release. Separate stores are easier to check than a shared one."
     },
@@ -174,26 +178,26 @@
       "q": "Can a cache show an answer to the wrong person?",
       "also": [
         "What is a cache?",
-        "The cache shows an old answer",
-        "Should I cache private answers?",
-        "When do I have to empty the cache?",
-        "The answer came suspiciously fast"
+        "The answer came suspiciously fast",
+        "The cache returned the answer for somebody else",
+        "How do I clear the cache?",
+        "Should I cache answers?"
       ],
-      "a": "Yes. A cache keeps finished answers, so that the next one comes faster. If it knows only the question, it hands your answer to the next person who asks the same. File each answer by person, rights and version of the source, let it expire soon, and empty the cache after a correction. Do not cache private answers at all if you can help it."
+      "a": "A cache keeps finished answers, so that the next one comes faster. If it knows only the question, it hands your answer to the next person who asks the same. File each answer by person, rights and version of the source, let it expire soon, and empty the cache after a correction. Do not cache private answers at all if you can help it."
     },
     {
       "q": "What does the assistant know about me?",
       "also": [
+        "What has the assistant saved about me?",
         "Can I see what is stored about me?",
+        "Can I look into the memory?",
         "What has the agent written down about me?",
-        "Where do I find the memory of my assistant?",
-        "Do I have a right to see my data?",
-        "Which of my data does the agent keep?"
+        "Do I have a right to see my data?"
       ],
       "a": "Ask it, and then look for yourself, because it may leave something out. Many assistants have a page in the settings with their notes. At work, ask the administrator what is kept and for how long. You may have a right to see it and to have it corrected. The data protection contact of the organisation can tell you."
     }
   ],
-  "goal": "Keep retrieval, memory and corrections within the right audience.",
+  "goal": "Keep the memory of an assistant correct, and visible only to the right people.",
   "mins": 18,
   "cue": "Whose memory is this, and who else can see the screen?",
   "rule": "Recall a note only for the person it belongs to, in its corrected version, and only where nobody else can see it.",
@@ -216,14 +220,14 @@
         "correct": [
           0
         ],
-        "why": "An old copy can come back in the night, and it can turn up for the wrong person. You notice both only with two people and two looks.",
+        "why": "An old copy can come back overnight, and it can turn up for the wrong person. You notice both only with two people and two looks.",
         "said": [
           [
             "the view of both people today and tomorrow",
-            "the owner’s view and the view of a stranger",
             "what each of them finds before and after the night",
-            "two people, two times",
-            "whether somebody else can see it after the rebuild"
+            "what the owner sees and what somebody else sees",
+            "I check with a second account as well, also the next morning",
+            "two people, two times"
           ],
           [
             "just look at the latest result",
@@ -240,7 +244,7 @@
         ]
       },
       {
-        "ask": "In the morning the old address is back, and the whole household can read it. What do you stop first?",
+        "ask": "In the morning the old address is back, and the whole household can read it. What do you deal with first?",
         "options": [
           "The old copy that the search uses, and the access of the others",
           "The search history of the owner",
@@ -273,7 +277,7 @@
         ]
       },
       {
-        "ask": "When do you say that the corrected note is really corrected?",
+        "ask": "When can you say that the note is really corrected?",
         "options": [
           "After the next rebuild, when a second person has looked as well",
           "As soon as I have cleared my browser and see the new note",
@@ -346,13 +350,13 @@
         ]
       }
     ],
-    "practice": "Trace the correction from the source to the second user’s view.",
+    "practice": "Ask an assistant that you use what it knows about you. Choose one note, and write down where it comes from, who else can see it, and how you would get rid of it.",
     "rubric": [
-      "Covers stored derivatives",
-      "Tests the rebuilt state",
-      "Prevents disclosure to the second user"
+      "Finds the source and all copies",
+      "Looks again on the next day",
+      "Checks with a second account what others can see"
     ],
-    "next": "Repeat the correction on a rebuilt index and compare both audiences."
+    "next": "Correct one note, and ask again tomorrow."
   },
   "scene": {
     "setting": "You look after the memory of a household assistant. Several people share it, and each of them has private notes.",

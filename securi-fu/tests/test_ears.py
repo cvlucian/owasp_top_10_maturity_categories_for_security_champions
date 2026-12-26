@@ -3,9 +3,11 @@
 import json
 import math
 import pathlib
+import types
 import unittest
 
 from securifu import ears
+from securifu.training import Talk, asks
 
 from .base import Academy
 
@@ -35,6 +37,19 @@ class Words(unittest.TestCase):
         for nothing in ("", "?!", "语", "a the of"):
             self.assertLess(max([mark for _, mark in bank.marks(nothing)], default=0), 0.6, nothing)
 
+    def test_what_somebody_rules_out(self):
+        options, said = ["The person who found it", "A manager who may decide"], [["the finder"], ["somebody with a say in it"]]
+        self.assertEqual(ears.choice("not the finder, somebody who may decide", options, said)[0][0], 1)
+        self.assertEqual(ears.choice("not the finder", options, said)[0][0], 0)  # Nothing else is left of it. The teacher asks back when it is not clear.
+
+    def test_questions_without_a_question_mark(self):
+        for text in ("is it safe to click update now", "can the agent choose by itself", "am i allowed to say no", "what is a canary", "whats a digest", "how much coverage do we need", "why does it matter", "hi, where do i start", "tell me more about it",
+                     "i already pasted the whole file, what now", "we use ai to read cvs, is that safe", "omg i pushed a password, waht do i do", "who can i ask about this", "do child tasks get their own token", "Really?", "how to find white text", "which one is the best"):
+            self.assertTrue(asks(text), text)
+        for text in ("where the build came from and what is deployed", "who approved which commit", "what the branch is called", "how secure we are", "when they lose their access again", "do it by hand", "do not pay", "have them call back", "can be undone",
+                     "who fixes it and when", "how many rules there are", "somebody who can decide but isnt the one who found it", "why it was refused, and what it may use instead", "is not safe", "which hash was built in, and which hashes run today"):
+            self.assertFalse(asks(text), text)
+
 
 class House(Academy):
     def test_every_question_finds_its_answer(self):
@@ -49,26 +64,30 @@ class House(Academy):
             for line in lines:
                 self.assertEqual(self.academy.ears.wish(line), (name, 1.0))
 
+    def meant(self, name, place, text):
+        """What a teacher makes of a message while this question is waiting, and the options that it stands for."""
+        teacher, talk = self.company.teachers[name], Talk.__new__(Talk)
+        talk.all, talk.teacher, talk.lesson = types.SimpleNamespace(academy=self.academy, company=self.company), teacher, teacher["lesson"]
+        talk.state = {"queue": [place], "order": list(range(len(teacher["lesson"]["questions"][place]["options"]))), "step": "ask"}
+        kind, value = talk._choice({"say": text}, " ".join(text.split()))
+        return kind, value if kind in ("choice", "half", "between") else []
+
     def test_people_who_have_not_seen_our_lists(self):
-        """Somebody wrote these messages with only the lesson in front of them. We keep what the teachers understood, so that no change makes it worse without a word."""
-        heard, wrong, back = json.loads(HEARD.read_text("utf-8")), [], []
+        """Somebody wrote these messages with only the lessons in front of them. The shares say what the teachers made of them, so that no change makes it worse without a word."""
+        heard = json.loads(HEARD.read_text("utf-8"))
+        wrong, back, taken = [], [], []
         for name, place, text, means in heard["answers"]:
-            question = self.company.teachers[name]["lesson"]["questions"][place]
-            found = ears_choice(question, text)
-            (wrong if found and not set(found) <= set(means) else back if found != means else []).append((name, place, text, found, means))
-        self.assertLessEqual(len(wrong) / len(heard["answers"]), heard["wrong"], wrong)
-        self.assertLessEqual(len(wrong + back) / len(heard["answers"]), heard["back"], back)
+            kind, found = self.meant(name, place, text)
+            if kind in ("choice", "half") and not set(found) <= set(means):
+                wrong.append((name, place, text, found, means))
+            elif kind != "choice" or found != means:
+                back.append((name, place, text, kind, found, means))
+        for name, text in heard["questions"]:
+            taken += [(name, place, text, found) for place in range(len(self.company.teachers[name]["lesson"]["questions"])) for kind, found in [self.meant(name, place, text)] if kind in ("choice", "half")]
         lost = [(text, fits, found) for text, fits in heard["search"] if not set(found := self.academy.find(text)[:3]) & set(fits)]
-        self.assertLessEqual(len(lost) / len(heard["search"]), heard["lost"], lost)
-
-
-def ears_choice(question, text):
-    from securifu.training import clear, several
-    many = len(question["correct"])
-    if many > 1:
-        return several(text, question["options"], question["said"], many)
-    place = clear(ears.choice(text, question["options"], question["said"]))
-    return [] if place is None else [place]
+        times = sum(len(self.company.teachers[name]["lesson"]["questions"]) for name, _ in heard["questions"])
+        for name, found, count in (("wrong", wrong, len(heard["answers"])), ("back", back, len(heard["answers"])), ("taken", taken, times), ("lost", lost, len(heard["search"]))):
+            self.assertLessEqual(len(found) / count, heard["most"][name], (name, len(found), count, found))
 
 
 if __name__ == "__main__":

@@ -35,7 +35,12 @@
     "Let customers download files",
     "Add a customer area to a website",
     "Write an API",
-    "Keep the data of two customers apart"
+    "Keep the data of two customers apart",
+    "Show customers their bills",
+    "Fix a page that shows the data of the wrong person",
+    "Let parents see only their own child",
+    "Give each shop or school its own area",
+    "Look up an order by its number"
   ],
   "asked": [
     {
@@ -187,17 +192,17 @@
       "a": "List every place where an ID, a name or a file key comes in from outside, and find the line that checks the owner. Begin with money, personal data, exports and downloads. A scanner often misses this hole, because it does not know whose record it is. A test with two customers finds it."
     }
   ],
-  "goal": "Keep object access tied to a verified tenant on every path.",
+  "goal": "Show everybody only their own data on every way out: on the page, in a download and in a job that runs later.",
   "mins": 20,
   "cue": "The same number can belong to two customers. Ask whose it is.",
   "rule": "Look up every object by tenant and identifier together. Check membership again at delivery. Compare the owner in the file with the person who asked.",
   "lesson": {
-    "case": "Many customers fetch their account statements from one service. Each customer has a workspace of its own, which developers call a tenant. The page lists only the customer’s own statements. The new download service looks up a statement by its number alone. That is design A. But the same number can exist in more than one workspace, so somebody proposes design B.",
+    "case": "Many customers fetch their account statements from one service. Each customer has a workspace of its own, which developers call a tenant. The page lists only the customer’s own statements. The new download service looks up a statement by its number alone. But the same number can exist in more than one workspace.",
     "teach": "A number says which statement somebody wants, and not which customer it belongs to. So the server finds out who is asking, from its own session and not from the browser, and looks only among the statements that this person may read. A download can wait in a queue for days, and in the meantime somebody may lose their access, so an old yes is worth nothing when the file goes out. Cached files and saved links need the same care. Test with two customers and try both requests, the permitted one and the forbidden one, because a broken service refuses everybody. Look at both ends, at the decision of the server and at the delivery, because a page can hide a file that anybody can still fetch.",
     "records": [
       "Caller · works for customer Blue and may read statements",
-      "Design A · looks up the statement by its number alone",
-      "Design B · checks where the caller belongs, then looks up by customer and number, then checks the permission"
+      "First design · looks up the statement by its number alone",
+      "Second design · checks where the caller belongs, then looks up by customer and number, then checks the permission"
     ],
     "questions": [
       {
@@ -233,16 +238,16 @@
         ]
       },
       {
-        "ask": "Somebody queued a download on Thursday and lost their access on Friday. The job runs on Monday. What should it do?",
+        "ask": "Somebody asked for a download on Thursday, and it went into a queue. On Friday they lost their access. The program that works through the queue gets there on Monday. What should it do?",
         "options": [
           "Check the access again, just before the file goes out",
           "Deliver the file, because the access was valid on Thursday",
-          "Fetch the file with the worker’s own rights"
+          "Fetch the file with its own rights, because the program may read everything"
         ],
         "correct": [
           0
         ],
-        "why": "The worker acts for this person, so only this person’s access counts. And it counts at the moment when the file goes out, not when somebody asked for it.",
+        "why": "The program acts for this person, so only this person’s access counts. And it counts at the moment when the file goes out, not when somebody asked for it.",
         "said": [
           [
             "check again if they still have access",
@@ -337,13 +342,13 @@
         ]
       }
     ],
-    "practice": "Describe the data access rule and a regression test covering an asynchronous export.",
+    "practice": "Choose one number in an address or a download of your application. Write down how the server finds out whether this person may see it, now and when the file goes out later.",
     "rubric": [
-      "Derives authority from current, verified membership",
-      "Uses invented requests, permitted and refused",
-      "Checks the worker and the actual delivery"
+      "Lets the server look up who is asking, and does not believe the request",
+      "Tests one request that is allowed and one that is not, with invented data",
+      "Checks the file that really arrives"
     ],
-    "next": "Use the same statement number in two workspaces and compare the actual files delivered."
+    "next": "Create two test customers that have a record with the same number, and compare what each of them gets."
   },
   "scene": {
     "setting": "You release downloads for a statement service. Every customer has a workspace, and statement numbers repeat across workspaces.",
